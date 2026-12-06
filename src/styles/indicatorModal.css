@@ -539,6 +539,40 @@
     color: var(--text-primary);
 }
 
+/* En celular: Desde y Hasta lado a lado; la lista del segundo se abre hacia la izquierda */
+@media (max-width: 720px) {
+    .date-range-picker {
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+    }
+
+    .date-range-field {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .date-range-button {
+        min-width: 0;
+        width: 100%;
+        min-height: 36px;
+        font-size: 0.85rem;
+    }
+
+    .date-range-field:last-child .date-range-dropdown {
+        left: auto;
+        right: 0;
+    }
+
+    .date-range-dropdown {
+        width: min(260px, calc(100vw - 2rem));
+    }
+
+    .range-option {
+        padding: 0.5rem 0;
+        font-size: 0.78rem;
+    }
+}
+
 /* Ventana de tabla (DataTableModal) */
 .table-modal {
     width: min(760px, calc(100vw - 3rem));
