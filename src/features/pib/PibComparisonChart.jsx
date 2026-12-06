@@ -10,7 +10,7 @@ const PibComparisonChart = ({ data }) => {
     const normalizeEntry = (entry) => {
         const importValue = entry.import < 0 ? entry.import : -Math.abs(entry.import || 0);
         return {
-            name: entry.name || 'Estructura',
+            name: entry.name || '',
             consumo: entry.consumo,
             inversion: entry.inversion,
             gasto: entry.gasto,
@@ -43,7 +43,7 @@ const PibComparisonChart = ({ data }) => {
                     minWidth: '200px'
                 }}>
                     <p style={{ fontWeight: 700, margin: '0 0 0.5rem 0', color: 'var(--text-primary)' }}>
-                        Composicion
+                        Composición
                     </p>
                     {payload.map((entry, index) => (
                         <div key={index} style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
@@ -93,7 +93,7 @@ const PibComparisonChart = ({ data }) => {
 
                     {/* Components - Recharts stacks positives on top and negatives on bottom automatically */}
                     <Bar dataKey="consumo" stackId="pib" name="Consumo" fill={colors.consumo} stroke={colors.consumo} strokeWidth={0.8} />
-                    <Bar dataKey="inversion" stackId="pib" name="Inversion" fill={colors.inversion} stroke={colors.inversion} strokeWidth={0.8} />
+                    <Bar dataKey="inversion" stackId="pib" name="Inversión" fill={colors.inversion} stroke={colors.inversion} strokeWidth={0.8} />
                     <Bar dataKey="gasto" stackId="pib" name="Gasto Gob." fill={colors.gasto} stroke={colors.gasto} strokeWidth={0.8} />
                     <Bar dataKey="export" stackId="pib" name="Exportaciones" fill={colors.export} stroke={colors.export} strokeWidth={0.8} />
                     <Bar dataKey="import" stackId="pib" name="Importaciones" fill={colors.import} stroke={colors.import} strokeWidth={0.8} />

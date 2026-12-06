@@ -19,7 +19,7 @@ const BlogPostPriceCoordinator = lazy(() => import('../features/blog-posts/BlogP
 const VIDEO_ITEMS = [
     {
         title: 'Videos explicativos',
-        badge: 'PROXIMAMENTE',
+        badge: 'PRÓXIMAMENTE',
         description: 'Series cortas y entrevistas para explicar datos con claridad.'
     }
 ];

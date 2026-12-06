@@ -17,12 +17,12 @@ const CHART_ORDER = ['ipc', 'dolar', 'desempleo', 'cobre'];
 const IMACEC_PLACEHOLDER = {
     id: 'imacec',
     title: 'IMACEC',
-    subtitle: 'Indice 2018=100',
+    subtitle: 'Índice 2018=100',
     value: '--',
     variation: '',
     trend: 'neutral',
-    period: 'Serie en preparacion',
-    description: 'Indicador Mensual de Actividad Economica'
+    period: 'Serie en preparación',
+    description: 'Indicador Mensual de Actividad Económica'
 };
 
 // Muestra la sección apenas se monta (con la animación de entrada de .reveal).

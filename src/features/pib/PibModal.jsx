@@ -143,7 +143,7 @@ const PibModal = ({
                 <div className="pib-modal-header">
                     <div>
                         <h3 className="pib-modal-title">PIB corriente</h3>
-                        <p className="pib-modal-subtitle">Composicion del PIB a precios del periodo (referencia 2018).</p>
+                        <p className="pib-modal-subtitle">Composición del PIB a precios del período (referencia 2018).</p>
                     </div>
                     <button
                         type="button"
@@ -199,25 +199,25 @@ const PibModal = ({
                 </div>
                 <div className="pib-modal-scroll">
                     <section className="pib-modal-section">
-                        <h4>Que es PIB corriente</h4>
+                        <h4>Qué es el PIB corriente</h4>
                         <p>
-                            El PIB corriente mide el valor de los bienes y servicios finales producidos en el pais
-                            usando los precios del periodo observado. Esto significa que recoge cambios en cantidades
-                            y tambien cambios en precios.
+                            El PIB corriente mide el valor de los bienes y servicios finales producidos en el país
+                            usando los precios del período observado. Esto significa que recoge cambios en cantidades
+                            y también cambios en precios.
                         </p>
                         <p>
-                            Es util para conocer el tamano nominal de la economia y para comparar la composicion del
-                            gasto dentro de un mismo periodo.
+                            Es útil para conocer el tamaño nominal de la economía y para comparar la composición del
+                            gasto dentro de un mismo período.
                         </p>
                     </section>
                     <section className="pib-modal-section">
-                        <h4>Que es PIB real</h4>
+                        <h4>Qué es el PIB real</h4>
                         <p>
-                            El PIB real ajusta los valores a precios constantes, eliminando el efecto de la inflacion.
-                            Asi se puede observar el crecimiento economico en terminos de volumen.
+                            El PIB real ajusta los valores a precios constantes, eliminando el efecto de la inflación.
+                            Así se puede observar el crecimiento económico en términos de volumen.
                         </p>
                         <p>
-                            Al comparar distintos periodos, el PIB real permite ver si la economia produce mas o menos
+                            Al comparar distintos períodos, el PIB real permite ver si la economía produce más o menos
                             bienes y servicios, sin que el resultado se distorsione por variaciones de precios.
                         </p>
                     </section>
