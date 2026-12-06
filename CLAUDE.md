@@ -17,9 +17,12 @@ español, y preferir soluciones simples y legibles.
   con versiones) y `data/silver` (limpieza y catálogo); `python/construir_gold.py` arma
   `public/data/gold/` (lo único que lee el sitio). Nada de eso se edita a mano. Detalle en
   `docs/arquitectura.md`.
-- Una serie nueva del Banco Central se describe en `python/catalogo.py` (la prueba lo exige). Los
-  cálculos que el sitio muestra (inflación, variaciones, per cápita) van en gold
-  (`construir_gold.py`), no en el navegador.
+- Una serie nueva del Banco Central se describe en `python/catalogo.py` (la prueba lo exige) y se
+  regenera `docs/catalogo.md` (`npm run catalogo:documento`). Los cálculos que el sitio muestra
+  (inflación, variaciones, % del PIB, diferenciales) van en gold: la fórmula en `python/calculos.py`
+  y el indicador en `construir_gold.py`, no en el navegador.
+- Silver tiene solo dos formas (`python/lago/silver.py`): serie (`{"clave", "datos"}`) o tabla larga
+  (`{"clave", "columnas", "registros"}`).
 - Las series se referencian por **clave** (`dolar`, `pib_reg_RM`), definidas en
   `python/bcch_shared.py` y `src/data/bcch/seriesKeys.js`. Nunca por el código del Banco Central
   dentro del frontend.
@@ -40,6 +43,7 @@ npm run import-ied-paises               # IED por país (también corre solo en 
 npm run import-proyecciones             # IPoM y FMI (también corre solo en la sincronización)
 npm run import-mercados-eeuu            # tasas y mercados de EE.UU. (también corre solo)
 npm run construir-gold                  # arma public/data/gold desde silver (también corre solo)
+npm run catalogo:documento              # regenera docs/catalogo.md (también corre solo)
 npm run lago:cambios -- dipres          # qué cambió en cada versión guardada de una fuente
 python -m pytest python/tests
 ```
@@ -50,22 +54,25 @@ python -m pytest python/tests
 - `src/data/bcch/`: `client.js` (carga el JSON una vez), `indicators.js` (tarjetas y series de detalle),
   `useBcchData.js` (datos de la página Datos). `src/data/gold/indicators.js`: indicadores ya calculados.
 - `src/features/overview/`: `IndicatorCard` y la vista de detalle en `detail/` (desgloses por
-  indicador en `detail/breakdowns/`). Rango de fechas y variación en 12 meses en `useIndicatorSeries`.
+  indicador en `detail/breakdowns/`). Rango de fechas y variación en 12 meses (leída de gold) en
+  `useIndicatorSeries`.
 - `src/features/regional/`: `useRegionalView` (cálculos) + componentes de cada ficha.
 - `src/features/datos/`: `DatosPage` con el menú de secciones (solo se muestra la elegida, que va en
   la URL: `/datos#ied`).
 - `src/features/mercados/`: tasas y mercados de Chile y EE.UU. (tasas, tasas reales e inflación,
-  monedas y materias primas). Cálculos en `mercadosView.js`; datos de EE.UU. en `src/data/mercados/`.
+  monedas y materias primas). Diferenciales y variaciones vienen de gold; curvas y paso a semanal en
+  `mercadosView.js`; datos de EE.UU. en `src/data/mercados/`.
 - `src/features/proyecciones/`: proyecciones de crecimiento (EEE, IPoM y FMI). Cálculos en
   `projectionsView.js`; vistas "Por año" y "Revisiones".
 - `src/features/ied/`: inversión extranjera directa: globo, barra y mapa de Chile o lista de sectores
   (`IedFlowChart`), hacia Chile o desde Chile. Datos y estado en `useIedView`; geometría pura en
   `iedLayout.js`; sectores (nombre corto e ícono) en `iedSectors.js`.
 - `src/features/pib/`: composición del PIB (`usePibComposition`).
-- `src/features/fiscal/`: finanzas públicas (DIPRES). Cálculos en `fiscalView.js`, textos de cada
-  partida en `fiscalNotes.js`.
+- `src/features/fiscal/`: finanzas públicas (DIPRES). Monto, % del PIB y variación real vienen de
+  gold; `fiscalView.js` arma árbol e historia; textos de cada partida en `fiscalNotes.js`.
 - `src/features/fuentes/`: sección Fuentes. Qué es cada fuente en `sourcesCatalog.js`; las fechas
-  (último dato y `checked_at`, día en que se revisó la fuente) se leen de los JSON en `sourcesView.js`.
+  (último dato y `checked_at`, día en que se revisó la fuente) se leen de los JSON en `sourcesView.js`,
+  que marca como atrasada una fuente con más de 3 días sin revisarse.
 - `src/shared/components/TrendChart.jsx`: todos los gráficos de línea (`detailed` agrega ejes).
 - `src/shared/components/DataReveal.jsx`: efecto de carga de todas las secciones de Datos (`ascii-reveal`,
   estilo dither, instalado desde GitHub fijado a un commit). Recibe `loading` y `replayOn` (lo que,
@@ -73,7 +80,10 @@ python -m pytest python/tests
 - `src/shared/utils/`: funciones puras con pruebas (`*.test.js`).
 - `src/styles/`: `global.css` importa las partes en orden; variables de tema en `variables.css`.
 - `python/lago/`: núcleo del lago (`bronze.py`: versiones y registro de cambios; `silver.py`; rutas).
-  `python/catalogo.py` (catálogo de series), `python/construir_gold.py`, `python/lago_cambios.py`.
+  `python/catalogo.py` (catálogo de series), `python/construir_gold.py`, `python/calculos.py` (todas
+  las fórmulas de gold), `python/semaforo.py` (criterios del semáforo, umbrales propuestos),
+  `python/revisar_fuentes.py` (aviso de fuentes atrasadas), `python/documentar_catalogo.py`,
+  `python/lago_cambios.py`.
 - `python/`: `bcch_shared.py` (registro de series), `sync_bcch_data.py`, `import_dipres.py`,
   `import_ied_paises.py` (Excel de IED por país y sector), `import_proyecciones.py` (IPoM y FMI), `import_mercados_eeuu.py` (Tesoro, NY Fed y FRED), `buscar_series.py` (busca códigos en el catálogo
   de la API), pruebas en `python/tests/`.

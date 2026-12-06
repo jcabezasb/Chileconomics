@@ -86,7 +86,10 @@ def test_site_files_keep_their_format(lago):
     assert inflacion["series_origen"] == ["ipc_general"]
     assert inflacion["datos"][0] == {"date": "2021-02-01", "value": 12.2}
     catalogo = _leer(lago, "catalogo.json")
-    assert [i["id"] for i in catalogo["indicadores"]] == ["inflacion", "dolar_var12m", "vix_var12m"]
+    assert [i["id"] for i in catalogo["indicadores"]] == ["inflacion", "inflacion_mensual", "dolar_var12m", "vix_var12m"]
+    luces = {item["id"]: item for item in _leer(lago, "semaforo.json")["items"]}
+    assert luces["inflacion"]["color"] == "rojo"  # la serie de prueba termina en 11,5%
+    assert luces["desempleo"]["color"] == "sin_datos"
     assert any(s["clave"] == "dolar" for s in catalogo["series"])
     fuentes = {f["fuente"]: f["revisada"] for f in _leer(lago, "fuentes.json")["fuentes"]}
     assert fuentes["bcch"] == "2026-12-06" and fuentes["ied_paises"] == "2026-12-05"

@@ -26,18 +26,33 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     cambian todos los días haría crecer el repositorio en gigabytes al año.
 
   `npm run lago:cambios [fuente] [recurso]` muestra el registro de forma legible.
-- **Silver (`data/silver/<fuente>/`)**: datos limpios armados desde bronze. Series como
-  `{"clave", "datos": [{"date", "value"}]}` (Banco Central y EE.UU., un archivo por serie); la DIPRES,
-  la IED y las proyecciones guardan su estructura limpia en un archivo. Cada fuente tiene `_estado.json`
-  con el día en que se revisó. Si una fuente falla, queda el silver anterior.
-  `data/silver/catalogo.json` (`python/catalogo.py`) describe cada serie: nombre, descripción en
-  lenguaje simple, unidad, frecuencia, si su variación se mide en % o en puntos, sinónimos, fuente y
-  fechas. Una prueba falla si una serie del registro no está descrita.
-- **Gold (`public/data/gold/`)**: lo único que se publica. Los JSON de cada sección del sitio
-  (`bcch_series.json`, `finanzas_publicas.json`, `ied_paises.json`, `proyecciones.json`,
-  `mercados_eeuu.json`), los indicadores calculados (`indicadores/<id>.json`: inflación, variaciones
-  del IMACEC, crecimiento y PIB per cápita nacional y regional) y `catalogo.json`. Los indicadores usan
-  las mismas fórmulas que `src/shared/utils` y una prueba lo verifica con valores calculados en JS.
+- **Silver (`data/silver/<fuente>/`)**: datos limpios armados desde bronze, con solo dos formas
+  (`python/lago/silver.py`):
+  - **serie** `{"clave", "unidad"?, "datos": [{"date", "value"}]}`, un archivo por serie: Banco Central,
+    EE.UU. y cada partida de la DIPRES (`dipres/dipres_<id>.json`).
+  - **tabla larga** `{"clave", "unidad"?, "fuente"?, "nota"?, "columnas", "registros"}`: una fila por
+    dato y una columna por dimensión. La IED por país y sector (`ied_paises/ied.json`), las proyecciones
+    (`proyecciones/ipom.json` con mínimo y máximo, `proyecciones/fmi.json`) y el listado de partidas
+    de la DIPRES (`dipres/partidas.json`: id, nombre, padre).
+
+  Cada fuente tiene `_estado.json` con el día en que se revisó. Si una fuente falla, queda el silver
+  anterior. `data/silver/catalogo.json` (`python/catalogo.py`) describe cada serie: nombre,
+  descripción en lenguaje simple, unidad, frecuencia, cómo se compara (`porcentual` o `diferencia`),
+  sinónimos, fuente y fechas. Una prueba falla si una serie no está descrita o si su frecuencia no
+  calza con los datos. `docs/catalogo.md` lo muestra en tablas para revisarlo (`npm run catalogo:documento`).
+- **Gold (`public/data/gold/`)**: lo único que se publica. Todas las fórmulas están en
+  `python/calculos.py` (funciones puras con pruebas); el sitio ya no calcula, solo filtra y dibuja.
+  - Los JSON de cada sección del sitio (`bcch_series.json`, `finanzas_publicas.json`, `ied_paises.json`,
+    `proyecciones.json`, `mercados_eeuu.json`), armados desde silver. `finanzas_publicas.json` trae
+    además, por partida y período, el monto, el % del PIB y la variación real.
+  - `indicadores/<id>.json`: inflación (anual y mensual), crecimiento del PIB, variaciones en 12 meses
+    (IMACEC, dólar, cobre, monedas, TCR, petróleo, dólar global, VIX), cambio del desempleo en 12
+    meses, PIB per cápita nacional y regional, diferenciales de tasas Chile − EE.UU., compensación
+    inflacionaria y balance, ingresos y gasto fiscal como % del PIB.
+  - `semaforo.json`: verde, amarillo o rojo para inflación, actividad, desempleo, dólar y balance
+    fiscal. El color sale de reglas fijas de `python/semaforo.py` (umbrales propuestos, para revisar),
+    con la regla y su fundamento en palabras simples.
+  - `catalogo.json` (series e indicadores) y `fuentes.json` (último día en que se revisó cada fuente).
 
 Piezas:
 
@@ -59,7 +74,11 @@ Piezas:
 - **Fecha de revisión**: `checked_at` (día en que se consultó la fuente con éxito) va en
   `finanzas_publicas.json`, `ied_paises.json`, en `ipom` y `weo` de `proyecciones.json` y en `sources`
   de `mercados_eeuu.json`; en `bcch_series.json` es `last_update`. Si una fuente falla, queda la fecha
-  anterior. La sección Fuentes muestra esa fecha junto al último dato de cada fuente.
+  anterior. La sección Fuentes muestra esa fecha junto al último dato de cada fuente y la marca como
+  **atrasada** si lleva más de 3 días sin revisarse.
+- **Aviso de fuentes atrasadas** (`python/revisar_fuentes.py`): el último paso de la sincronización
+  diaria falla si una fuente lleva más de 3 días sin revisarse con éxito. La corrida queda en rojo y
+  GitHub manda un correo. Va después del commit, así lo que sí se actualizó se publica igual.
 
 Formato del JSON:
 
@@ -80,13 +99,13 @@ Las fechas son texto `YYYY-MM-DD`. Las series mensuales y trimestrales vienen co
 |---|---|
 | `app/` | `App.jsx` (elige la vista según la URL), `routes.js`, hooks `useRoute`, `useTheme`, `useRevealOnScroll` y la navegación (`shell/`) |
 | `features/datos/` | `DatosPage`: arma la página /datos. Un menú fijo arriba (`datosSections.js`) elige qué sección se muestra; la elegida queda en la URL (`/datos#proyecciones`, ver `useDatosSection`) y solo esa se monta |
-| `features/mercados/` | Tasas y mercados: Chile vs. EE.UU. en los mismos plazos. Pestañas Tasas (curvas del día, tasas de política, diferencial a 2, 5 o 10 años), Tasas reales e inflación (bonos en UF vs. TIPS, compensación inflacionaria) y Monedas y materias primas. `mercadosView.js` (funciones puras) junta y resta series por fecha y las pasa a semanal; estado en `useMercadosView`. Los datos de EE.UU. vienen de `data/mercados/client.js`. |
+| `features/mercados/` | Tasas y mercados: Chile vs. EE.UU. en los mismos plazos. Pestañas Tasas (curvas del día, tasas de política, diferencial a 2, 5 o 10 años), Tasas reales e inflación (bonos en UF vs. TIPS, compensación inflacionaria) y Monedas y materias primas. Diferenciales, compensación inflacionaria y variaciones en 12 meses vienen de gold; `mercadosView.js` (funciones puras) arma las curvas del día y pasa las series a semanal; estado en `useMercadosView`. Los datos de EE.UU. vienen de `data/mercados/client.js`. |
 | `features/proyecciones/` | Proyecciones de crecimiento del PIB: Banco Central (EEE e IPoM) y FMI (WEO). `projectionsView.js` (funciones puras) arma las ediciones de cada fuente, el crecimiento efectivo y las dos vistas: `ProjectionsYearChart` (por año) y `ProjectionsRevisionChart` (cómo cambió lo proyectado para un año). Estado en `useProjectionsView` |
 | `features/overview/` | Tarjetas de indicadores (`IndicatorCard`) y vista de detalle (`detail/`): gráfico principal, selector de fechas y un desglose por indicador (`detail/breakdowns/`) |
 | `features/regional/` | Mapa y fichas regionales. `useRegionalView` concentra los cálculos; los componentes solo dibujan |
 | `features/ied/` | Inversión extranjera directa. `IedFlowChart` dibuja globo, barra y mapa de Chile o lista de sectores (hacia Chile) o sectores, barra y globo (desde Chile); el globo va en un canvas (`GlobeCanvas`, más fluido que SVG al girar) y se gira con `useGlobeRotation`. `IedLinesChart` es la vista alternativa de líneas. `useIedView` carga las series por región y `ied_paises.json`, y maneja sentido, año y destacado. Geometría pura en `iedLayout.js`; países y su ubicación en `iedCountries.js` |
 | `features/pib/` | Composición del PIB por el lado del gasto (`usePibComposition`) |
-| `features/fiscal/` | Finanzas públicas: `useFiscalView` carga los datos de la DIPRES; `fiscalView.js` suma por período, calcula % del PIB y variación real; `FiscalTree` es la tabla desplegable |
+| `features/fiscal/` | Finanzas públicas: `useFiscalView` carga `finanzas_publicas.json` de gold, que ya trae el monto, el % del PIB y la variación real de cada partida por período; `fiscalView.js` arma el árbol, la historia y los textos; `FiscalTree` es la tabla desplegable |
 | `features/fuentes/` | Fuentes: un botón por institución y una tabla con cada dato, la sección donde se usa, su frecuencia, el último dato y la fecha de revisión. `sourcesCatalog.js` es la lista fija; `sourcesView.js` (funciones puras) lee las fechas de los cuatro JSON |
 | `features/blog*`, `contact/`, `development/` | Secciones de contenido |
 | `shared/components/` | `TrendChart` (todos los gráficos de línea), `SeriesTable` (tablas de series de tiempo: agrupar por período, variaciones, ordenar, copiar), `DataTable` (tablas simples), `DataTableModal`, `controls`, `DataReveal` (efecto de carga `ascii-reveal`, estilo dither, de todas las secciones de Datos: decodifica el contenido al llegar los datos y al cambiar de pestaña, período o región) |
@@ -97,14 +116,18 @@ Datos y gráficos se cargan solo al entrar a /datos (`React.lazy`), y las librer
 
 ## Decisiones de cálculo
 
-- **Variación en 12 meses** (`shared/utils/dates.js: buildYoYSeries`): se compara por fecha, no por
-  posición. En series diarias, si el mismo día del año anterior no tuvo dato (fin de semana o
-  feriado), se usa el último dato de hasta 7 días antes.
+- **Variación en 12 meses** (gold `indicadores/<clave>_var12m.json`, `calculos.var_12_meses`): se
+  compara por fecha, no por posición. En series diarias, si el mismo día del año anterior no tuvo dato
+  (fin de semana o feriado), se usa el último dato de hasta 7 días antes. El selector "Var. 12 meses"
+  del detalle carga estos archivos.
+- **Finanzas públicas** (`calculos.estadisticas_fiscales`): el monto de un período es la suma de sus
+  meses; el % del PIB usa el PIB nominal de los mismos trimestres (si el período no son trimestres
+  completos, no hay %); la variación real deflacta cada mes por su IPC y no se informa si el monto
+  cambia de signo.
 - **Rangos 1A/2A/5A** (`filterByRange`): se cuentan hacia atrás desde el último dato de cada serie.
 - **Composición del PIB**: la inversión suma FBKF y variación de existencias; el gasto de gobierno
   se completa como residuo (PIB − C − I − X + M) cuando falta en la serie oficial.
-- **PIB per cápita regional** (gold `indicadores/pib_per_capita*.json`, misma fórmula que
-  `shared/utils/perCapita.js`): suma de los últimos 4 trimestres de PIB
+- **PIB per cápita regional** (gold `indicadores/pib_per_capita*.json`, `calculos.per_capita_anual`): suma de los últimos 4 trimestres de PIB
   regional (miles de millones, encadenado 2018) dividida por la población proyectada del INE para
   ese año. El promedio regional es la suma de las regiones (no el PIB nacional, porque parte del
   PIB no se asigna a ninguna región).

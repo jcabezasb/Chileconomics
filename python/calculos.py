@@ -194,3 +194,20 @@ def ipc_mensual(ipc):
 def pib_trimestral_millones(pib_nominal):
     """PIB nominal trimestral (miles de millones, fecha del primer mes) -> {'YYYY-T1': millones}."""
     return {f"{p['date'][:4]}-T{(int(p['date'][5:7]) - 1) // 3 + 1}": p["value"] * 1000 for p in validos(pib_nominal)}
+
+
+def porcentaje_del_pib_anual(serie_mensual, pib_nominal):
+    """Monto anual como % del PIB nominal del mismo año, solo para años con los 12 meses y los 4 trimestres.
+
+    serie_mensual: montos mensuales en millones de pesos (DIPRES); pib_nominal: trimestral en miles de
+    millones (Banco Central). Resultado: [{"date": "YYYY-01-01", "value": %}].
+    """
+    por_mes = {p["date"][:7]: p["value"] for p in validos(serie_mensual)}
+    pib = pib_trimestral_millones(pib_nominal)
+    out = []
+    for anio in sorted({int(clave[:4]) for clave in por_mes}):
+        total = suma_periodo(por_mes, anio, 12)
+        pib_anio = pib_periodo(pib, anio, 12)
+        if total is not None and pib_anio:
+            out.append({"date": f"{anio}-01-01", "value": total / pib_anio * 100})
+    return _redondear(out)

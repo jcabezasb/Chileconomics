@@ -10,6 +10,9 @@
       qué es cada serie (silver/catalogo.json) y cada indicador
   fuentes.json
       último día en que se revisó con éxito cada fuente (para saber si los datos están al día)
+  semaforo.json
+      verde, amarillo o rojo para inflación, actividad, desempleo, dólar y balance fiscal, con la regla y
+      su fundamento (criterios en semaforo.py)
 
 Si a una fuente le falta silver, su archivo de gold no se toca (queda el anterior).
 
@@ -21,14 +24,16 @@ from pathlib import Path
 
 import catalogo
 from calculos import (diferencia_12_meses, diferencia_por_fecha, estadisticas_fiscales, ipc_mensual,
-                      per_capita_anual, periodos_fiscales, pib_trimestral_millones, var_12_meses, var_por_rezago)
+                      per_capita_anual, periodos_fiscales, pib_trimestral_millones, porcentaje_del_pib_anual,
+                      var_12_meses, var_por_rezago)
 import import_dipres
 import import_ied_paises
 import import_proyecciones
 import revisar_fuentes
+import semaforo
 from bcch_shared import REGIONS, SERIES_CONFIG
 from lago import rutas, silver
-from lago.archivos import escribir_json
+from lago.archivos import escribir_json, leer_json
 
 
 def _gold(nombre):
@@ -52,6 +57,15 @@ def _definiciones():
          "Variación en 12 meses de los precios de alimentos y energía.",
          "Variación % del IPC volátil respecto de 12 meses atrás", "%", "M", ["ipc_volatile"],
          lambda s: var_por_rezago(s["ipc_volatile"], 12)),
+        ("inflacion_mensual", "Inflación mensual (IPC)",
+         "Cuánto subieron los precios respecto del mes anterior (el dato que publica el INE cada mes).",
+         "Variación % del IPC general respecto del mes anterior", "%", "M", ["ipc_general"],
+         lambda s: var_por_rezago(s["ipc_general"], 1)),
+        ("desempleo_dif12m", "Desempleo: cambio en 12 meses",
+         "Cuántos puntos subió o bajó la tasa de desempleo respecto del mismo mes del año anterior "
+         "(así no se confunde con los cambios propios de cada época del año).",
+         "Tasa de desempleo menos la del mismo mes del año anterior", "puntos porcentuales", "M", ["desempleo"],
+         lambda s: diferencia_12_meses(s["desempleo"])),
         ("pib_crecimiento", "Crecimiento del PIB",
          "Cuánto creció la economía respecto del mismo trimestre del año anterior.",
          "Variación % del PIB real respecto de 4 trimestres atrás", "%", "T", ["pib_real"],
@@ -87,6 +101,17 @@ def _definiciones():
                      f"Variación % de {clave} respecto de la misma fecha del año anterior (en series diarias, el dato "
                      "más cercano hasta 7 días antes)", "%", frecuencia, [clave],
                      lambda s, clave=clave: var_12_meses(s[clave])))
+    # Finanzas públicas como % del PIB, por año cerrado.
+    fiscales = {"balance": ("balance_fiscal_pib", "Balance fiscal", "Ingresos menos gastos del Gobierno Central "
+                                                                    "Total en el año: si es negativo, hubo déficit."),
+                "ingresos": ("ingresos_fiscales_pib", "Ingresos fiscales",
+                             "Todo lo que recaudó el Gobierno Central Total en el año."),
+                "gastos": ("gasto_fiscal_pib", "Gasto fiscal", "Todo lo que gastó el Gobierno Central Total en el año.")}
+    for partida, (ident, nombre, descripcion) in fiscales.items():
+        defs.append((ident, f"{nombre} (% del PIB)", f"{descripcion} Como % del PIB nominal del año.",
+                     f"Suma de los 12 meses de dipres_{partida} / PIB nominal del año (4 trimestres de pib_total) × 100",
+                     "%", "A", [f"dipres_{partida}", "pib_total"],
+                     lambda s, partida=partida: porcentaje_del_pib_anual(s[f"dipres_{partida}"], s["pib_total"])))
     # Tasas: Chile contra EE.UU. y compensación inflacionaria (nominal − real) en cada país.
     for plazo in ("2", "5", "10"):
         defs.append((f"diferencial_tasas_{plazo}", f"Diferencial de tasas Chile − EE.UU. a {plazo} años",
@@ -119,8 +144,8 @@ def _definiciones():
 
 
 def _serie_silver(clave):
-    """Datos de una serie de silver: del Banco Central o de los mercados de EE.UU. (None si no está)."""
-    for fuente in ("bcch", "mercados_eeuu"):
+    """Datos de una serie de silver: Banco Central, mercados de EE.UU. o DIPRES (None si no está)."""
+    for fuente in ("bcch", "mercados_eeuu", "dipres"):
         contenido = silver.leer(fuente, f"{clave}.json")
         if contenido:
             return contenido["datos"]
@@ -232,6 +257,9 @@ def construir_gold():
         print(f"{nombre}: {'actualizado' if cambio else 'sin cambios'}")
     indicadores = construir_indicadores()
     print(f"Indicadores: {len(indicadores)}")
+    luces = semaforo.construir(lambda ident: leer_json(_gold(f"indicadores/{ident}.json")))
+    escribir_json(_gold("semaforo.json"), luces, compacto=False)
+    print("Semáforo: " + ", ".join(f"{item['nombre']} {item['color']}" for item in luces["items"]))
     series = catalogo.escribir_catalogo()
     escribir_json(_gold("catalogo.json"), {"series": series, "indicadores": indicadores}, compacto=False)
     print(f"Catálogo: {len(series)} series y {len(indicadores)} indicadores")

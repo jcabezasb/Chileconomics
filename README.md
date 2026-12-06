@@ -38,6 +38,7 @@ cp .env.example .env   # y completar BCCH_USER / BCCH_PASSWORD
 | `npm run import-dipres` | Descarga e importa el informe más reciente de la DIPRES (también corre solo cada día) |
 | `npm run construir-gold` | Arma `public/data/gold/` (lo que lee el sitio) desde silver |
 | `npm run lago:cambios` | Muestra qué cambió en cada versión guardada de las fuentes (bronze) |
+| `npm run catalogo:documento` | Regenera `docs/catalogo.md` (el catálogo en tablas, para revisarlo) |
 | `.venv/bin/python -m pytest python/tests` | Pruebas de Python |
 
 ## Estructura

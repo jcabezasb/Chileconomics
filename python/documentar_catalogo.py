@@ -14,6 +14,7 @@ from pathlib import Path
 
 import catalogo
 import construir_gold
+import semaforo
 from lago import rutas
 
 DOCUMENTO = Path(rutas.RAIZ) / "docs" / "catalogo.md"
@@ -50,7 +51,8 @@ Las descripciones las redactó Claude y conviene que las valide un economista, s
 4. **Indicadores calculados.** ¿Las fórmulas son las que usarías? (inflación por rezago de 12
    observaciones, crecimiento del PIB contra el mismo trimestre, PIB per cápita con la suma de 4
    trimestres).
-5. **Series sin datos.** Algunas series están configuradas pero el Banco Central no publica datos
+5. **Semáforo.** Los umbrales (al final de este documento) son una propuesta: ¿son los que usarías?
+6. **Series sin datos.** Algunas series están configuradas pero el Banco Central no publica datos
    (marcadas «sin datos» abajo): minería en regiones donde casi no hay, y la expectativa del PIB de
    un año que la encuesta aún no pregunta.
 """
@@ -124,6 +126,12 @@ def documento():
     partes.append("## Indicadores calculados (gold)\n\nLos calcula `python/construir_gold.py` con las fórmulas de "
                   "`python/calculos.py`. El PIB per cápita regional se muestra solo para la Región Metropolitana "
                   "(igual para las 16).\n\n" + _tabla(["Id", "Nombre", "Unidad", "Frecuencia", "Fórmula", "Descripción"], filas) + "\n")
+    unidades = {d[0]: d[4] for d in construir_gold._definiciones()}
+    filas = [[c["nombre"], f"`{c['indicador']}`", semaforo.RESUMENES[c["resumen"]],
+              semaforo.regla_en_texto(c, unidades[c["indicador"]]), c["fundamento"]] for c in semaforo.CRITERIOS]
+    partes.append("## Semáforo (criterios propuestos)\n\nEl color lo decide una regla fija de `python/semaforo.py`; "
+                  "los umbrales son una propuesta para revisar y ajustar ahí mismo.\n\n"
+                  + _tabla(["Tema", "Indicador", "Se mira", "Regla", "Fundamento"], filas) + "\n")
     return "\n".join(partes)
 
 

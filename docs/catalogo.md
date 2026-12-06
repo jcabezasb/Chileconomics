@@ -24,7 +24,8 @@ Las descripciones las redactó Claude y conviene que las valide un economista, s
 4. **Indicadores calculados.** ¿Las fórmulas son las que usarías? (inflación por rezago de 12
    observaciones, crecimiento del PIB contra el mismo trimestre, PIB per cápita con la suma de 4
    trimestres).
-5. **Series sin datos.** Algunas series están configuradas pero el Banco Central no publica datos
+5. **Semáforo.** Los umbrales (al final de este documento) son una propuesta: ¿son los que usarías?
+6. **Series sin datos.** Algunas series están configuradas pero el Banco Central no publica datos
    (marcadas «sin datos» abajo): minería en regiones donde casi no hay, y la expectativa del PIB de
    un año que la encuesta aún no pregunta.
 
@@ -239,6 +240,8 @@ Los calcula `python/construir_gold.py` con las fórmulas de `python/calculos.py`
 | `inflacion` | Inflación anual (IPC) | % | mensual | Variación % del IPC general respecto de 12 meses atrás | Cuánto subieron los precios respecto del mismo mes del año anterior. |
 | `inflacion_subyacente` | Inflación subyacente anual (IPC sin volátiles) | % | mensual | Variación % del IPC subyacente respecto de 12 meses atrás | Inflación sin alimentos ni energía: la tendencia de fondo de los precios. |
 | `inflacion_volatil` | Inflación de volátiles anual | % | mensual | Variación % del IPC volátil respecto de 12 meses atrás | Variación en 12 meses de los precios de alimentos y energía. |
+| `inflacion_mensual` | Inflación mensual (IPC) | % | mensual | Variación % del IPC general respecto del mes anterior | Cuánto subieron los precios respecto del mes anterior (el dato que publica el INE cada mes). |
+| `desempleo_dif12m` | Desempleo: cambio en 12 meses | puntos porcentuales | mensual | Tasa de desempleo menos la del mismo mes del año anterior | Cuántos puntos subió o bajó la tasa de desempleo respecto del mismo mes del año anterior (así no se confunde con los cambios propios de cada época del año). |
 | `pib_crecimiento` | Crecimiento del PIB | % | trimestral | Variación % del PIB real respecto de 4 trimestres atrás | Cuánto creció la economía respecto del mismo trimestre del año anterior. |
 | `pib_per_capita` | PIB per cápita | pesos por habitante | anual | Suma de los 4 trimestres del PIB real × 10⁹ / población del año | Lo que produce la economía por habitante en un año (precios encadenados, referencia 2018). |
 | `imacec_var12m` | IMACEC: variación en 12 meses | % | mensual | Variación % de imacec respecto del mismo mes del año anterior | Cuánto creció la actividad (IMACEC) respecto del mismo mes del año anterior. |
@@ -260,6 +263,9 @@ Los calcula `python/construir_gold.py` con las fórmulas de `python/calculos.py`
 | `tcr_5_var12m` | Tipo de cambio real con los 5 principales socios (TCR-5): variación en 12 meses | % | mensual | Variación % de tcr_5 respecto de la misma fecha del año anterior (en series diarias, el dato más cercano hasta 7 días antes) | Cuánto cambió (tipo de cambio real con los 5 principales socios (tcr-5)) respecto de un año antes. |
 | `dolar_global_var12m` | Dólar global (índice amplio de la Fed): variación en 12 meses | % | diaria | Variación % de dolar_global respecto de la misma fecha del año anterior (en series diarias, el dato más cercano hasta 7 días antes) | Cuánto cambió (dólar global (índice amplio de la fed)) respecto de un año antes. |
 | `vix_var12m` | VIX, volatilidad del S&P 500: variación en 12 meses | % | diaria | Variación % de vix respecto de la misma fecha del año anterior (en series diarias, el dato más cercano hasta 7 días antes) | Cuánto cambió (vix, volatilidad del s&p 500) respecto de un año antes. |
+| `balance_fiscal_pib` | Balance fiscal (% del PIB) | % | anual | Suma de los 12 meses de dipres_balance / PIB nominal del año (4 trimestres de pib_total) × 100 | Ingresos menos gastos del Gobierno Central Total en el año: si es negativo, hubo déficit. Como % del PIB nominal del año. |
+| `ingresos_fiscales_pib` | Ingresos fiscales (% del PIB) | % | anual | Suma de los 12 meses de dipres_ingresos / PIB nominal del año (4 trimestres de pib_total) × 100 | Todo lo que recaudó el Gobierno Central Total en el año. Como % del PIB nominal del año. |
+| `gasto_fiscal_pib` | Gasto fiscal (% del PIB) | % | anual | Suma de los 12 meses de dipres_gastos / PIB nominal del año (4 trimestres de pib_total) × 100 | Todo lo que gastó el Gobierno Central Total en el año. Como % del PIB nominal del año. |
 | `diferencial_tasas_2` | Diferencial de tasas Chile − EE.UU. a 2 años | puntos porcentuales | diaria | bcp_2 − ust_2, en los días con dato en ambos | Cuánto más rinde un bono del Banco Central en pesos (BCP) que uno del Tesoro de EE.UU., a 2 años. |
 | `diferencial_tasas_5` | Diferencial de tasas Chile − EE.UU. a 5 años | puntos porcentuales | diaria | bcp_5 − ust_5, en los días con dato en ambos | Cuánto más rinde un bono del Banco Central en pesos (BCP) que uno del Tesoro de EE.UU., a 5 años. |
 | `diferencial_tasas_10` | Diferencial de tasas Chile − EE.UU. a 10 años | puntos porcentuales | diaria | bcp_10 − ust_10, en los días con dato en ambos | Cuánto más rinde un bono del Banco Central en pesos (BCP) que uno del Tesoro de EE.UU., a 10 años. |
@@ -268,3 +274,16 @@ Los calcula `python/construir_gold.py` con las fórmulas de `python/calculos.py`
 | `compensacion_inflacion_chile_10` | Compensación inflacionaria a 10 años, Chile | puntos porcentuales | diaria | bcp_10 − bcu_10, en los días con dato en ambos | Inflación promedio que descuenta el mercado para los próximos 10 años: tasa del bono en pesos menos la del bono en UF. |
 | `compensacion_inflacion_eeuu_10` | Compensación inflacionaria a 10 años, EE.UU. | puntos porcentuales | diaria | ust_10 − tips_10, en los días con dato en ambos | Inflación promedio que descuenta el mercado en EE.UU. para los próximos 10 años: tasa del bono del Tesoro menos la del TIPS (bono indexado a la inflación). |
 | `pib_per_capita_RM` | PIB per cápita, Metropolitana | pesos por habitante | anual | Suma de los 4 trimestres del PIB regional real × 10⁹ / población regional del año | Lo que produce la región de Metropolitana por habitante en un año (precios encadenados, referencia 2018). |
+
+## Semáforo (criterios propuestos)
+
+El color lo decide una regla fija de `python/semaforo.py`; los umbrales son una propuesta para revisar y ajustar ahí mismo.
+
+| Tema | Indicador | Se mira | Regla | Fundamento |
+|---|---|---|---|---|
+| Inflación | `inflacion` | último dato | Verde entre 2% y 4%; amarillo entre 1% y 5%; rojo fuera de esos rangos. | El Banco Central tiene como meta una inflación de 3% anual, con un rango de tolerancia de 2% a 4%. Fuera de ese rango, los precios suben demasiado rápido (o demasiado lento). |
+| Inflación subyacente | `inflacion_subyacente` | último dato | Verde entre 2% y 4%; amarillo entre 1% y 5%; rojo fuera de esos rangos. | Misma meta de 3% (rango de 2% a 4%), aplicada a la inflación sin alimentos ni energía: muestra si el alza de precios es persistente y no solo un golpe pasajero. |
+| Crecimiento de la actividad | `imacec_var12m` | promedio de los últimos 3 datos | Verde desde 2%; amarillo desde 0%; rojo fuera de esos rangos. | Crecer alrededor de 2% al año es lo que la economía chilena puede sostener según las estimaciones del Banco Central (su crecimiento de tendencia). Bajo 0%, la economía se achica. Se usa el promedio de 3 meses del IMACEC para no reaccionar a un mes aislado. |
+| Desempleo | `desempleo_dif12m` | último dato | Verde hasta 0,3 pp; amarillo hasta 1 pp; rojo fuera de esos rangos. | Se mira cuánto cambió la tasa de desempleo en un año (contra el mismo mes, para no confundirse con la época del año). Un alza de más de 1 punto en 12 meses suele aparecer cuando la economía entra en recesión. |
+| Dólar | `dolar_var12m` | último dato | Verde entre -10% y 10%; amarillo entre -20% y 20%; rojo fuera de esos rangos. | Lo que preocupa es un movimiento brusco en cualquier dirección: un dólar mucho más caro encarece lo importado y empuja la inflación; uno mucho más barato reduce los ingresos de los exportadores. Se mira la variación en 12 meses. |
+| Balance fiscal | `balance_fiscal_pib` | último dato | Verde desde -1%; amarillo desde -3%; rojo fuera de esos rangos. | Un déficit (gastar más de lo que se recauda) se paga con deuda. Déficits sobre 3% del PIB hacen crecer la deuda pública rápido; bajo 1%, son fáciles de sostener. Se mira el último año completo. |

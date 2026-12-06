@@ -1,0 +1,137 @@
+{
+ "nota": "Criterios propuestos, pendientes de revisión por el equipo de Chileconomics. El color sale de reglas fijas (no de una IA).",
+ "items": [
+  {
+   "id": "inflacion",
+   "nombre": "Inflación",
+   "color": "amarillo",
+   "valor": 4.52,
+   "unidad": "%",
+   "fecha": "2026-10-01",
+   "resumen": "último dato",
+   "indicador": "inflacion",
+   "regla": "Verde entre 2% y 4%; amarillo entre 1% y 5%; rojo fuera de esos rangos.",
+   "umbrales": {
+    "verde": [
+     2,
+     4
+    ],
+    "amarillo": [
+     1,
+     5
+    ]
+   },
+   "fundamento": "El Banco Central tiene como meta una inflación de 3% anual, con un rango de tolerancia de 2% a 4%. Fuera de ese rango, los precios suben demasiado rápido (o demasiado lento)."
+  },
+  {
+   "id": "inflacion_subyacente",
+   "nombre": "Inflación subyacente",
+   "color": "verde",
+   "valor": 3.29,
+   "unidad": "%",
+   "fecha": "2026-10-01",
+   "resumen": "último dato",
+   "indicador": "inflacion_subyacente",
+   "regla": "Verde entre 2% y 4%; amarillo entre 1% y 5%; rojo fuera de esos rangos.",
+   "umbrales": {
+    "verde": [
+     2,
+     4
+    ],
+    "amarillo": [
+     1,
+     5
+    ]
+   },
+   "fundamento": "Misma meta de 3% (rango de 2% a 4%), aplicada a la inflación sin alimentos ni energía: muestra si el alza de precios es persistente y no solo un golpe pasajero."
+  },
+  {
+   "id": "actividad",
+   "nombre": "Crecimiento de la actividad",
+   "color": "rojo",
+   "valor": -1.04,
+   "unidad": "%",
+   "fecha": "2026-10-01",
+   "resumen": "promedio de los últimos 3 datos",
+   "indicador": "imacec_var12m",
+   "regla": "Verde desde 2%; amarillo desde 0%; rojo fuera de esos rangos.",
+   "umbrales": {
+    "verde": [
+     2,
+     null
+    ],
+    "amarillo": [
+     0,
+     null
+    ]
+   },
+   "fundamento": "Crecer alrededor de 2% al año es lo que la economía chilena puede sostener según las estimaciones del Banco Central (su crecimiento de tendencia). Bajo 0%, la economía se achica. Se usa el promedio de 3 meses del IMACEC para no reaccionar a un mes aislado."
+  },
+  {
+   "id": "desempleo",
+   "nombre": "Desempleo",
+   "color": "rojo",
+   "valor": 1.53,
+   "unidad": "puntos porcentuales",
+   "fecha": "2026-10-01",
+   "resumen": "último dato",
+   "indicador": "desempleo_dif12m",
+   "regla": "Verde hasta 0,3 pp; amarillo hasta 1 pp; rojo fuera de esos rangos.",
+   "umbrales": {
+    "verde": [
+     null,
+     0.3
+    ],
+    "amarillo": [
+     null,
+     1.0
+    ]
+   },
+   "fundamento": "Se mira cuánto cambió la tasa de desempleo en un año (contra el mismo mes, para no confundirse con la época del año). Un alza de más de 1 punto en 12 meses suele aparecer cuando la economía entra en recesión."
+  },
+  {
+   "id": "dolar",
+   "nombre": "Dólar",
+   "color": "amarillo",
+   "valor": 12.82,
+   "unidad": "%",
+   "fecha": "2026-12-07",
+   "resumen": "último dato",
+   "indicador": "dolar_var12m",
+   "regla": "Verde entre -10% y 10%; amarillo entre -20% y 20%; rojo fuera de esos rangos.",
+   "umbrales": {
+    "verde": [
+     -10,
+     10
+    ],
+    "amarillo": [
+     -20,
+     20
+    ]
+   },
+   "fundamento": "Lo que preocupa es un movimiento brusco en cualquier dirección: un dólar mucho más caro encarece lo importado y empuja la inflación; uno mucho más barato reduce los ingresos de los exportadores. Se mira la variación en 12 meses."
+  },
+  {
+   "id": "balance_fiscal",
+   "nombre": "Balance fiscal",
+   "color": "amarillo",
+   "valor": -2.8,
+   "unidad": "%",
+   "fecha": "2025-01-01",
+   "resumen": "último dato",
+   "indicador": "balance_fiscal_pib",
+   "regla": "Verde desde -1%; amarillo desde -3%; rojo fuera de esos rangos.",
+   "umbrales": {
+    "verde": [
+     -1,
+     null
+    ],
+    "amarillo": [
+     -3,
+     null
+    ]
+   },
+   "fundamento": "Un déficit (gastar más de lo que se recauda) se paga con deuda. Déficits sobre 3% del PIB hacen crecer la deuda pública rápido; bajo 1%, son fáciles de sostener. Se mira el último año completo."
+  }
+ ]
+}

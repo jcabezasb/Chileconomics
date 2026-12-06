@@ -52,8 +52,10 @@ reviews:
         - Estos scripts llenan el lago de datos: data/bronze (copia exacta de cada fuente, con versiones),
           data/silver (limpieza y catálogo) y public/data/gold (lo que lee el sitio, lo arma
           construir_gold.py). Nada de eso se edita a mano.
-        - Una serie nueva se describe en python/catalogo.py. Los cálculos que muestra el sitio van en gold,
-          con las mismas fórmulas que src/shared/utils (hay pruebas que lo comparan).
+        - Una serie nueva se describe en python/catalogo.py (y se regenera docs/catalogo.md). Los cálculos que
+          muestra el sitio van en gold: fórmulas en python/calculos.py, con pruebas.
+        - Silver tiene solo dos formas (python/lago/silver.py): serie o tabla larga.
+        - Los umbrales del semáforo (python/semaforo.py) son decisiones del dueño: no cambiarlos sin pedirlo.
         - El registro de series está en python/bcch_shared.py y debe coincidir con src/data/bcch/seriesKeys.js.
         - Nunca escribir credenciales en el código: se leen de variables de entorno (BCCH_USER, BCCH_PASSWORD).
         - Si cambia el formato de un JSON, revisar que el frontend que lo lee se actualice en el mismo PR.
