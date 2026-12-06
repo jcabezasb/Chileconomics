@@ -5,9 +5,12 @@
         padding: 0 0.85rem;
     }
 
-    .hero-header {
-        height: 100vh;
-        min-height: 100vh;
+    /* Más bajo que la pantalla: los accesos (Datos, Blog...) se alcanzan a ver sin deslizar */
+    .hero-header,
+    .intro-only .hero-header {
+        height: 66vh;
+        height: 66svh;
+        min-height: 360px;
         padding: 1.2rem 0 0.6rem;
         gap: 0.45rem;
     }
