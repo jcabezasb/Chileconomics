@@ -10,6 +10,7 @@ import MercadosSection from '../mercados/MercadosSection';
 import SourcesSection from '../fuentes/SourcesSection';
 import { DATOS_SECTIONS } from './datosSections';
 import useDatosSection from './useDatosSection';
+import useMenuScroll from './useMenuScroll';
 
 const CHART_ORDER = ['ipc', 'dolar', 'desempleo', 'cobre'];
 
@@ -35,6 +36,7 @@ const DatosPage = ({ theme }) => {
     const { loading, indicators, regionalData, realPibData, populationData, nominalSeries, availablePeriods } = useBcchData();
     const { section, chooseSection } = useDatosSection();
     const headerRef = useRef(null);
+    const menu = useMenuScroll(section);
 
     const chartIndicators = useMemo(() => (
         indicators
@@ -69,7 +71,11 @@ const DatosPage = ({ theme }) => {
                 <h1 className="data-title">DATOS</h1>
             </section>
             <nav className="datos-menu" aria-label="Secciones de datos">
-                <div className="datos-menu-track">
+                <div
+                    ref={menu.trackRef}
+                    className={`datos-menu-track${menu.edges.left ? ' has-more-left' : ''}${menu.edges.right ? ' has-more-right' : ''}`}
+                    onScroll={menu.onScroll}
+                >
                     {DATOS_SECTIONS.map(({ id, label, icon: Icon }) => (
                         <button
                             key={id}

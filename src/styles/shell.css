@@ -187,6 +187,7 @@
 }
 
 .datos-menu-track {
+    position: relative;
     display: flex;
     justify-content: center;
     gap: 0.4rem;
@@ -251,6 +252,23 @@
     .datos-menu-track {
         justify-content: flex-start;
         padding: 0 0.25rem;
+        --fade-left: 0px;
+        --fade-right: 0px;
+        mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent 100%);
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent 100%);
+    }
+
+    /* Degradado en el borde donde quedan secciones ocultas: indica que el menú se desliza */
+    .datos-menu-track.has-more-left {
+        --fade-left: 28px;
+    }
+
+    .datos-menu-track.has-more-right {
+        --fade-right: 36px;
+    }
+
+    .data-header {
+        padding-top: 2rem;
     }
 
     .datos-menu-item {
