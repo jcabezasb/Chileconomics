@@ -71,7 +71,11 @@ def test_site_files_keep_their_format(lago):
         "unit": "millones de pesos", "start": "2026-01", "last_period": "2026-03",
         "tree": [{"id": "ingresos", "label": "Ingresos", "children": [{"id": "iva", "label": "IVA"}]}],
         "extra": [{"id": "balance", "label": "Balance"}],
-        "series": {"ingresos": [10, None, 12], "iva": [None, 4, None], "balance": [None, None, None]}}
+        "series": {"ingresos": [10, None, 12], "iva": [None, 4, None], "balance": [None, None, None]},
+        # Sin el mes de febrero de ingresos ni IPC/PIB en silver: nada se puede calcular y queda en null.
+        "periods": [{"id": "2026-ytd", "year": 2026, "months": 3, "partial": True}],
+        "stats": {ident: {"2026-ytd": {"value": None, "pct_pib": None, "real_change": None}}
+                  for ident in ("ingresos", "iva", "balance")}}
     ied = _leer(lago, "ied_paises.json")
     assert list(ied) == ["checked_at", "source", "unit", "note", "years", "inward", "outward"]
     assert ied["years"] == [2025] and ied["inward"]["flows"]["total"] == [1.0]
@@ -82,7 +86,7 @@ def test_site_files_keep_their_format(lago):
     assert inflacion["series_origen"] == ["ipc_general"]
     assert inflacion["datos"][0] == {"date": "2021-02-01", "value": 12.2}
     catalogo = _leer(lago, "catalogo.json")
-    assert [i["id"] for i in catalogo["indicadores"]] == ["inflacion"]
+    assert [i["id"] for i in catalogo["indicadores"]] == ["inflacion", "dolar_var12m", "vix_var12m"]
     assert any(s["clave"] == "dolar" for s in catalogo["series"])
     fuentes = {f["fuente"]: f["revisada"] for f in _leer(lago, "fuentes.json")["fuentes"]}
     assert fuentes["bcch"] == "2026-12-06" and fuentes["ied_paises"] == "2026-12-05"

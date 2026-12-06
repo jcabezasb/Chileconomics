@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import TrendChart from '../../../../shared/components/TrendChart';
-import { getChartData } from '../../../../data/bcch/indicators';
-import { buildYoYSeries, mergeSeriesByDate } from '../../../../shared/utils/dates';
+import { getChartData, getChartVar12m } from '../../../../data/bcch/indicators';
+import { mergeSeriesByDate } from '../../../../shared/utils/dates';
 import { downloadCsv } from '../../../../shared/utils/download';
 import { formatNumber } from '../../../../shared/utils/format';
 import { buildJoinedReturns, buildRollingCorrelation, correlationBetween, toWeekly } from '../../../../shared/utils/correlation';
@@ -23,6 +23,8 @@ const WINDOWS = [{ key: 'corr3m', size: 13 }, { key: 'corr12m', size: 52 }];
 const ZERO_LINE = [{ y: 0, label: '' }];
 
 const loadDolar = () => getChartData('dolar');
+const loadDolarVar12m = () => getChartVar12m('dolar');
+const loadNothing = () => Promise.resolve(null);
 const formatCorrelation = (value) => (Number.isFinite(Number(value)) && value !== null ? formatNumber(Number(value), 2) : '');
 const rebaseTo100 = (series) => {
     const base = series[0]?.value;
@@ -39,9 +41,10 @@ const CobreBreakdown = ({ theme, cobreSeries, mainSeries, yoyEnabled, periodLabe
         const returns = buildJoinedReturns(toWeekly(cobreSeries), toWeekly(dolar));
         return { returns, rows: buildRollingCorrelation(returns, WINDOWS) };
     }, [dolar, cobreSeries]);
-    const dolarYoY = useMemo(() => (dolar && yoyEnabled ? buildYoYSeries(dolar) : null), [dolar, yoyEnabled]);
+    // Variación en 12 meses del dólar, ya calculada en gold (solo si se pidió).
+    const dolarYoY = useAsyncData(yoyEnabled ? loadDolarVar12m : loadNothing);
 
-    if (!dolar?.length || !mainSeries.length) return null;
+    if (!dolar?.length || !mainSeries.length || (yoyEnabled && !dolarYoY)) return null;
 
     const start = mainSeries[0].date;
     const end = mainSeries[mainSeries.length - 1].date;

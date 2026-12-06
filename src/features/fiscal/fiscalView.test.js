@@ -1,20 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import {
-    buildHistory,
-    buildMacroContext,
-    buildPeriods,
-    buildTreeView,
-    monthlyRows,
-    nodeStats,
-    prepareFiscalData,
-    realChange,
-    treeCsv
-} from './fiscalView';
+import { buildHistory, buildTreeView, monthlyRows, nodeStats, prepareFiscalData, treeCsv } from './fiscalView';
 import { formatNumber } from '../../shared/utils/format';
 import { formatPct, formatPesos, niceTicks } from './fiscalFormat';
 
 // Dos años: 2025 completo y 2026 hasta junio. Cada mes: ingresos 10, gastos 12 (tributarios 8 + otros 2).
+// Los totales por período, el % del PIB y la variación real vienen de gold (python/calculos.py).
 const months = (count, value) => Array.from({ length: count }, () => value);
+const stat = (value, pctPib = null, realChange = null) => ({ value, pct_pib: pctPib, real_change: realChange });
 const payload = {
     start: '2025-01',
     last_period: '2026-06',
@@ -28,56 +20,46 @@ const payload = {
         otros: months(18, 2),
         gastos: [...months(12, 12), ...months(6, 15)],
         balance: [...months(12, -2), ...months(6, 1)]
+    },
+    periods: [
+        { id: '2026-ytd', year: 2026, months: 6, partial: true },
+        { id: '2025', year: 2025, months: 12, partial: false }
+    ],
+    stats: {
+        ingresos: { '2025': stat(120, 3), '2026-ytd': stat(60) },
+        tributarios: { '2025': stat(96, 2.4), '2026-ytd': stat(48) },
+        otros: { '2025': stat(24, 0.6), '2026-ytd': stat(12) },
+        gastos: { '2025': stat(144, 3.6), '2026-ytd': stat(90, null, 13.6) }
     }
 };
 const data = prepareFiscalData(payload);
 
-// IPC: 100 en 2025 y 110 en 2026. PIB: 1 (mil millones) por trimestre = 1.000 millones.
-const ipc = [
-    ...Array.from({ length: 12 }, (_, i) => ({ date: `2025-${String(i + 1).padStart(2, '0')}-01`, value: 100 })),
-    ...Array.from({ length: 6 }, (_, i) => ({ date: `2026-${String(i + 1).padStart(2, '0')}-01`, value: 110 }))
-];
-const pibNominal = ['2025-01-01', '2025-04-01', '2025-07-01', '2025-10-01', '2026-01-01'].map((date) => ({ date, value: 1 }));
-const context = buildMacroContext({ ipc, pibNominal });
-
 describe('fiscalView', () => {
-    it('ofrece el año en curso acumulado y los años cerrados', () => {
-        const periods = buildPeriods(data);
-        expect(periods.map((period) => period.id)).toEqual(['2026-ytd', '2025']);
-        expect(periods[0]).toMatchObject({ year: 2026, months: 6, partial: true, label: '2026 (ene–jun)' });
+    it('arma los textos del año en curso acumulado y de los años cerrados', () => {
+        expect(data.periods.map((period) => period.id)).toEqual(['2026-ytd', '2025']);
+        expect(data.periods[0]).toMatchObject({ year: 2026, months: 6, partial: true, label: '2026 (ene–jun)', short: 'ene–jun 2026' });
+        expect(data.periods[1]).toMatchObject({ label: '2025', short: '2025' });
     });
 
-    it('suma el período y calcula el % del PIB de los mismos trimestres', () => {
-        const year = nodeStats(data, context, 'ingresos', { year: 2025, months: 12 });
-        expect(year.value).toBe(120);
-        expect(year.pctPib).toBeCloseTo(3);
-        // Falta el PIB del 2° trimestre de 2026: no se inventa el %.
-        expect(nodeStats(data, context, 'ingresos', { year: 2026, months: 6 }).pctPib).toBeNull();
-        expect(nodeStats(data, context, 'ingresos', { year: 2026, months: 3 }).pctPib).toBeCloseTo(3);
-    });
-
-    it('calcula la variación real deflactando por el IPC', () => {
-        // Gastos: 15 a precios de 110 contra 12 a precios de 100 -> 15/1,1/12 - 1 = 13,6%
-        expect(realChange(data.series.gastos, context.ipc, 2026, 6)).toBeCloseTo((15 / 1.1 / 12 - 1) * 100);
-        // El balance cambia de signo: la variación no tiene sentido.
-        expect(realChange(data.series.balance, context.ipc, 2026, 6)).toBeNull();
-        // 2024 no existe.
-        expect(realChange(data.series.gastos, context.ipc, 2025, 12)).toBeNull();
+    it('lee de gold el monto, el % del PIB y la variación real', () => {
+        expect(nodeStats(data, 'gastos', data.periods[0])).toEqual({ value: 90, pctPib: null, realChange: 13.6 });
+        // Una partida sin estadísticas queda vacía, sin inventar valores.
+        expect(nodeStats(data, 'balance', data.periods[1])).toEqual({ value: null, pctPib: null, realChange: null });
     });
 
     it('arma el árbol con el peso de cada partida en su rama', () => {
-        const [ingresos] = buildTreeView(data, context, { year: 2025, months: 12 });
+        const [ingresos] = buildTreeView(data, data.periods[1]);
         expect(ingresos.share).toBe(100);
         expect(ingresos.children.map((child) => child.share)).toEqual([80, 20]);
         expect(ingresos.children[0].depth).toBe(1);
-        const csv = treeCsv(buildTreeView(data, context, { year: 2025, months: 12 }), formatNumber).split('\n');
+        const csv = treeCsv(buildTreeView(data, data.periods[1]), formatNumber).split('\n');
         expect(csv[0]).toBe('partida;monto_millones_pesos;porcentaje_pib;variacion_real_pct');
         expect(csv[1]).toBe('Ingresos;120;3,00;');
         expect(csv[2]).toBe('  Tributarios;96;2,40;');
     });
 
     it('arma la historia anual y la serie mensual', () => {
-        const history = buildHistory(data, context, 'gastos', buildPeriods(data));
+        const history = buildHistory(data, 'gastos', data.periods);
         expect(history.map((entry) => entry.label)).toEqual(['2025', '2026*']);
         expect(history[1].value).toBe(90);
         expect(monthlyRows(data, 'gastos')[12]).toEqual({ date: '2026-01-01', value: 15 });

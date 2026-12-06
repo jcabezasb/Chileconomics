@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { loadBcchData } from '../../data/bcch/client';
 import { SERIES } from '../../data/bcch/seriesKeys';
+import { INDICATORS, loadIndicators } from '../../data/gold/indicators';
 import { US_SERIES, loadUsMarkets } from '../../data/mercados/client';
-import { chartRows, diffByDate, lastPoint, lastYears, weekly, yearChange, yieldCurves } from './mercadosView';
+import { chartRows, lastChange, lastPoint, lastYears, weekly, yieldCurves } from './mercadosView';
 
 // Bonos de Chile por plazo: en pesos (BCP) y en UF (BCU/BTU).
 const CHILE_NOMINAL = { 2: SERIES.bcp2, 5: SERIES.bcp5, 10: SERIES.bcp10 };
@@ -17,12 +18,24 @@ const MARKETS = [
     { id: 'vix', label: 'VIX (volatilidad del S&P 500)', unit: 'índice', source: 'Cboe (FRED)', decimals: 1, us: US_SERIES.vix }
 ];
 
-// Datos y estado de la sección Mercados: pestaña, rango y plazos elegidos.
+// Indicadores ya calculados en gold: diferenciales, compensación inflacionaria y variación en 12 meses.
+const GOLD_INDICATORS = {
+    ...Object.fromEntries(Object.keys(CHILE_NOMINAL).map((t) => [`spread${t}`, INDICATORS.rateSpread(t)])),
+    ...Object.fromEntries(Object.keys(CHILE_REAL).flatMap((t) => [
+        [`breakevenChile${t}`, INDICATORS.breakevenChile(t)],
+        [`breakevenUs${t}`, INDICATORS.breakevenUs(t)]
+    ])),
+    ...Object.fromEntries(MARKETS.map((item) => [`var12m-${item.id}`, INDICATORS.var12m(item.chile || item.us)]))
+};
+
 // Lectores de una serie (lista vacía si no está).
 const readers = (data) => ({
     chile: (key) => data?.chile[key] || [],
-    us: (key) => data?.us[key] || []
+    us: (key) => data?.us[key] || [],
+    gold: (name) => data?.gold[name] || []
 });
+
+// Datos y estado de la sección Mercados: pestaña, rango y plazos elegidos.
 
 const useMercadosView = () => {
     const [data, setData] = useState(null);
@@ -33,8 +46,8 @@ const useMercadosView = () => {
 
     useEffect(() => {
         let isActive = true;
-        Promise.all([loadBcchData(), loadUsMarkets()]).then(([bcch, us]) => {
-            if (isActive) setData({ chile: bcch.series, us: us?.series || {} });
+        Promise.all([loadBcchData(), loadUsMarkets(), loadIndicators(GOLD_INDICATORS)]).then(([bcch, us, gold]) => {
+            if (isActive) setData({ chile: bcch.series, us: us?.series || {}, gold });
         });
         return () => {
             isActive = false;
@@ -43,7 +56,7 @@ const useMercadosView = () => {
 
     const rates = useMemo(() => {
         if (!data) return null;
-        const { chile, us } = readers(data);
+        const { chile, us, gold } = readers(data);
         const curves = yieldCurves(
             { policy: chile(SERIES.tpm), ...Object.fromEntries(Object.entries(CHILE_NOMINAL).map(([t, key]) => [t, chile(key)])) },
             { policy: us(US_SERIES.effr), ...Object.fromEntries(['1', '2', '3', '5', '10'].map((t) => [t, us(US_SERIES.treasury(t))])) }
@@ -54,23 +67,19 @@ const useMercadosView = () => {
             fedLow: lastPoint(us(US_SERIES.fedLow)),
             fedHigh: lastPoint(us(US_SERIES.fedHigh)),
             curves,
-            spreads: Object.fromEntries(Object.entries(CHILE_NOMINAL).map(([t, key]) => [t, diffByDate(chile(key), us(US_SERIES.treasury(t)))]))
+            spreads: Object.fromEntries(Object.keys(CHILE_NOMINAL).map((t) => [t, gold(`spread${t}`)]))
         };
     }, [data]);
 
     const real = useMemo(() => {
         if (!data) return null;
-        const { chile, us } = readers(data);
-        return Object.fromEntries(Object.entries(CHILE_REAL).map(([t, key]) => {
-            const chileReal = chile(key);
-            const usReal = us(US_SERIES.tips(t));
-            return [t, {
-                chile: chileReal,
-                us: usReal,
-                breakevenChile: diffByDate(chile(CHILE_NOMINAL[t]), chileReal),
-                breakevenUs: diffByDate(us(US_SERIES.treasury(t)), usReal)
-            }];
-        }));
+        const { chile, us, gold } = readers(data);
+        return Object.fromEntries(Object.entries(CHILE_REAL).map(([t, key]) => [t, {
+            chile: chile(key),
+            us: us(US_SERIES.tips(t)),
+            breakevenChile: gold(`breakevenChile${t}`),
+            breakevenUs: gold(`breakevenUs${t}`)
+        }]));
     }, [data]);
 
     // Gráficos del rango elegido (semanales).
@@ -88,13 +97,13 @@ const useMercadosView = () => {
 
     const markets = useMemo(() => {
         if (!data) return null;
-        const { chile, us } = readers(data);
+        const { chile, us, gold } = readers(data);
         return MARKETS.map((item) => {
             const series = item.chile ? chile(item.chile) : us(item.us);
             return {
                 ...item,
                 last: lastPoint(series),
-                change: yearChange(series),
+                change: lastChange(series, gold(`var12m-${item.id}`)),
                 spark: weekly(lastYears(series, 2))
             };
         });

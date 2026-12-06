@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react';
 import { makeAxisFormatter, makeValueFormatter } from '../../../../shared/utils/detailStats';
 
-// Carga asíncrona de las series de un desglose (null mientras carga).
+// Carga asíncrona de las series de un desglose (null mientras carga). Si cambia el cargador (nivel o
+// variación en 12 meses), devuelve null hasta tener lo nuevo: nunca datos de la otra unidad.
 export const useAsyncData = (loader) => {
-    const [data, setData] = useState(null);
+    const [state, setState] = useState({ loader: null, data: null });
     useEffect(() => {
         let isActive = true;
-        loader().then((result) => {
-            if (isActive) setData(result);
+        loader().then((data) => {
+            if (isActive) setState({ loader, data });
         });
         return () => {
             isActive = false;
         };
     }, [loader]);
-    return data;
+    return state.loader === loader ? state.data : null;
 };
 
 export const percentFormatter = makeValueFormatter({ suffix: '%' });

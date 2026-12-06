@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import TrendChart from '../../../../shared/components/TrendChart';
-import { getFxDetailSeries, getTcrDetailSeries } from '../../../../data/bcch/indicators';
+import { getFxDetailSeries, getFxDetailVar12m, getTcrDetailSeries, getTcrDetailVar12m } from '../../../../data/bcch/indicators';
 import { mergeSeriesByDate } from '../../../../shared/utils/dates';
 import { downloadCsv } from '../../../../shared/utils/download';
 import { latestValueOf, makeAxisFormatter, makeValueFormatter, periodChangeOf } from '../../../../shared/utils/detailStats';
@@ -20,11 +20,13 @@ const TCR_SERIES = [
     { key: 'tcr5', label: 'TCR-5', color: '#f97316' }
 ];
 
+// En nivel o como variación en 12 meses (ya calculada en gold).
 const loadFx = () => Promise.all([getFxDetailSeries(), getTcrDetailSeries()]).then(([fx, tcr]) => ({ fx, tcr }));
+const loadFxVar12m = () => Promise.all([getFxDetailVar12m(), getTcrDetailVar12m()]).then(([fx, tcr]) => ({ fx, tcr }));
 
 // Tipo de cambio: peso contra otras monedas y tipo de cambio real.
-const FxBreakdown = ({ theme, prepare, transform, range, yoyEnabled }) => {
-    const raw = useAsyncData(loadFx);
+const FxBreakdown = ({ theme, prepare, range, yoyEnabled }) => {
+    const raw = useAsyncData(yoyEnabled ? loadFxVar12m : loadFx);
     const fileSuffix = yoyEnabled ? '-var12m' : '';
     // Monedas de valor bajo (ARS, JPY) necesitan 2 decimales.
     const fxFormat = (value) => (
@@ -57,7 +59,7 @@ const FxBreakdown = ({ theme, prepare, transform, range, yoyEnabled }) => {
                         subtitle={yoyEnabled ? 'Var. % en 12 meses' : `Pesos por ${currency.code}`}
                         latest={latestValueOf(series, fxFormat)}
                         change={periodChangeOf(series, yoyEnabled)}
-                        table={() => singleSeriesTable(transform(raw.fx[currency.key] || []), `${currency.code}/CLP`, fxFormat, { percentUnit: yoyEnabled, range })}
+                        table={() => singleSeriesTable(raw.fx[currency.key] || [], `${currency.code}/CLP`, fxFormat, { percentUnit: yoyEnabled, range })}
                         onDownload={() => downloadCsv(buildCsv(series, [{ key: 'value' }], 2), `${currency.key}-clp${fileSuffix}.csv`)}
                     >
                         <TrendChart

@@ -1,0 +1,91 @@
+"""Pruebas de las fórmulas de gold (python/calculos.py). Los casos de finanzas públicas y de la variación
+en 12 meses son los que antes probaba el sitio en JavaScript (fiscalView.test.js y dates.js)."""
+
+import pytest
+
+import calculos as c
+
+
+def s(*pares):
+    return [{"date": fecha, "value": valor} for fecha, valor in pares]
+
+
+# --- Variaciones -----------------------------------------------------------------------------------
+
+def test_var_12_meses_mensual_usa_el_mismo_mes_del_anio_anterior():
+    serie = s(("2025-01-01", 100), ("2025-02-01", 0), ("2025-03-01", 50), ("2026-01-01", 110), ("2026-02-01", 5),
+              ("2026-04-01", 70))
+    # Febrero 2025 es 0 (no se divide por cero) y abril 2025 no existe: esos meses no tienen variación.
+    assert c.var_12_meses(serie) == s(("2026-01-01", 10.0))
+
+
+def test_var_12_meses_diaria_busca_hasta_7_dias_antes():
+    serie = s(("2025-03-07", 100), ("2025-03-10", 200), ("2026-03-08", 110), ("2026-03-10", 210), ("2026-03-20", 1))
+    # 8 mar 2026 (domingo) -> 8 mar 2025 no existe, usa el 7; el 20 de marzo no tiene dato en los 7 días previos.
+    assert c.var_12_meses(serie) == s(("2026-03-08", 10.0), ("2026-03-10", 5.0))
+
+
+def test_var_12_meses_29_de_febrero():
+    serie = s(("2023-02-28", 100), ("2024-02-29", 120))
+    assert c.var_12_meses(serie) == s(("2024-02-29", 20.0))
+
+
+def test_diferencia_12_meses_en_puntos():
+    serie = s(("2025-01-01", 8.0), ("2025-02-01", 8.5), ("2026-01-01", 9.1), ("2026-02-01", 8.0))
+    assert c.diferencia_12_meses(serie) == s(("2026-01-01", 1.1), ("2026-02-01", -0.5))
+
+
+def test_diferencia_por_fecha_solo_en_fechas_comunes():
+    chile = s(("2026-10-14", 5.9), ("2026-10-15", 6.0))
+    eeuu = s(("2026-10-15", 5.1), ("2026-10-16", 5.0))
+    assert c.diferencia_por_fecha(chile, eeuu) == s(("2026-10-15", 0.9))
+
+
+def test_ignora_valores_nulos():
+    assert c.diferencia_por_fecha(s(("2026-01-01", None)), s(("2026-01-01", 1))) == []
+
+
+# --- Finanzas públicas -----------------------------------------------------------------------------
+# 2025 completo y 2026 hasta junio. Cada mes: ingresos 10; gastos 12 en 2025 y 15 en 2026; balance -2 y 1.
+# IPC: 100 en 2025 y 110 en 2026. PIB: 1 (mil millones) por trimestre = 1.000 millones, sin el 2° de 2026.
+
+def _meses(valor_2025, valor_2026):
+    return {**{f"2025-{m:02d}": valor_2025 for m in range(1, 13)}, **{f"2026-{m:02d}": valor_2026 for m in range(1, 7)}}
+
+
+INGRESOS, GASTOS, BALANCE = _meses(10, 10), _meses(12, 15), _meses(-2, 1)
+IPC = c.ipc_mensual(s(*[(f"{fecha}-01", 100 if fecha < "2026" else 110) for fecha in _meses(0, 0)]))
+PIB = c.pib_trimestral_millones(s(*[(fecha, 1) for fecha in ("2025-01-01", "2025-04-01", "2025-07-01", "2025-10-01",
+                                                             "2026-01-01")]))
+
+
+def test_periodos_fiscales():
+    assert c.periodos_fiscales(2025, 2026, 6) == [
+        {"id": "2026-ytd", "year": 2026, "months": 6, "partial": True},
+        {"id": "2025", "year": 2025, "months": 12, "partial": False}]
+    assert [p["id"] for p in c.periodos_fiscales(2024, 2025, 12)] == ["2025", "2024"]
+
+
+def test_monto_y_porcentaje_del_pib():
+    anio = c.estadisticas_fiscales(INGRESOS, IPC, PIB, {"year": 2025, "months": 12})
+    assert anio["value"] == 120 and anio["pct_pib"] == pytest.approx(3)
+    # Falta el PIB del 2° trimestre de 2026: no se inventa el %.
+    assert c.estadisticas_fiscales(INGRESOS, IPC, PIB, {"year": 2026, "months": 6})["pct_pib"] is None
+    assert c.estadisticas_fiscales(INGRESOS, IPC, PIB, {"year": 2026, "months": 3})["pct_pib"] == pytest.approx(3)
+    # Un período que no son trimestres completos no tiene %.
+    assert c.estadisticas_fiscales(INGRESOS, IPC, PIB, {"year": 2026, "months": 5})["pct_pib"] is None
+
+
+def test_variacion_real_deflacta_por_el_ipc():
+    # Gastos: 15 a precios de 110 contra 12 a precios de 100 -> 15/1,1/12 - 1 = 13,6%.
+    assert c.variacion_real(GASTOS, IPC, 2026, 6) == pytest.approx((15 / 1.1 / 12 - 1) * 100)
+    # El balance cambia de signo: la variación no tiene sentido.
+    assert c.variacion_real(BALANCE, IPC, 2026, 6) is None
+    # 2024 no existe.
+    assert c.variacion_real(GASTOS, IPC, 2025, 12) is None
+
+
+def test_falta_un_mes_no_hay_monto():
+    sin_marzo = {k: v for k, v in INGRESOS.items() if k != "2025-03"}
+    assert c.suma_periodo(sin_marzo, 2025, 12) is None
+    assert c.suma_periodo(sin_marzo, 2025, 2) == 20

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import TrendChart from '../../../../shared/components/TrendChart';
-import { getImacecDetailSeries } from '../../../../data/bcch/indicators';
+import { getImacecDetailSeries, getImacecDetailVar12m } from '../../../../data/bcch/indicators';
 import { mergeSeriesByDate } from '../../../../shared/utils/dates';
 import { downloadCsv } from '../../../../shared/utils/download';
 import { latestValueOf, periodChangeOf } from '../../../../shared/utils/detailStats';
@@ -29,8 +29,9 @@ const toggleGoods = (selection, id) => {
 };
 
 // IMACEC: producción de bienes (con selección de componentes), comercio y servicios, y no minero.
-const ImacecBreakdown = ({ theme, prepare, transform, range, yoyEnabled }) => {
-    const raw = useAsyncData(getImacecDetailSeries);
+const ImacecBreakdown = ({ theme, prepare, range, yoyEnabled }) => {
+    // En nivel (índice) o como variación en 12 meses, ya calculada en gold.
+    const raw = useAsyncData(yoyEnabled ? getImacecDetailVar12m : getImacecDetailSeries);
     const [selection, setSelection] = useState(['total']);
     const { format, axis, unitLabel } = indexOrPercent(yoyEnabled);
     const fileSuffix = yoyEnabled ? '-var12m' : '';
@@ -65,7 +66,7 @@ const ImacecBreakdown = ({ theme, prepare, transform, range, yoyEnabled }) => {
                     />
                 )}
                 table={() => (isSingle
-                    ? singleSeriesTable(transform(raw[selectedGoods[0].key]), selectedGoods[0].seriesLabel, format, { percentUnit: yoyEnabled, range })
+                    ? singleSeriesTable(raw[selectedGoods[0].key], selectedGoods[0].seriesLabel, format, { percentUnit: yoyEnabled, range })
                     : multiSeriesTable(goodsData, goodsDefs, format))}
                 onDownload={() => downloadCsv(
                     buildCsv(goodsData, isSingle ? [{ key: 'value' }] : goodsDefs),
@@ -108,7 +109,7 @@ const ImacecBreakdown = ({ theme, prepare, transform, range, yoyEnabled }) => {
                 subtitle={unitLabel}
                 latest={latestValueOf(series.no_minero, format)}
                 change={periodChangeOf(series.no_minero, yoyEnabled)}
-                table={() => singleSeriesTable(transform(raw.no_minero), 'IMACEC no minero', format, { percentUnit: yoyEnabled, range })}
+                table={() => singleSeriesTable(raw.no_minero, 'IMACEC no minero', format, { percentUnit: yoyEnabled, range })}
                 onDownload={() => downloadCsv(buildCsv(series.no_minero, [{ key: 'value' }]), `imacec-no-minero${fileSuffix}.csv`)}
             >
                 <TrendChart

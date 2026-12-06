@@ -1,18 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { loadFiscalData } from '../../data/dipres/client';
-import { getSeriesMap } from '../../data/bcch/client';
-import { SERIES } from '../../data/bcch/seriesKeys';
-import {
-    buildHistory,
-    buildMacroContext,
-    buildPeriods,
-    buildTreeView,
-    nodeStats,
-    prepareFiscalData
-} from './fiscalView';
+import { buildHistory, buildTreeView, nodeStats, prepareFiscalData } from './fiscalView';
 
-// Datos de la sección de finanzas públicas: carga el JSON de la DIPRES y, del Banco Central,
-// el IPC (para la variación real) y el PIB nominal (para el % del PIB).
+// Datos de la sección de finanzas públicas: el JSON de gold trae los montos de la DIPRES y, ya
+// calculados, el % del PIB y la variación real de cada partida en cada período.
 const useFiscalView = () => {
     const [state, setState] = useState(null);
     const [periodId, setPeriodId] = useState(null);
@@ -20,13 +11,10 @@ const useFiscalView = () => {
 
     useEffect(() => {
         let isActive = true;
-        Promise.all([
-            loadFiscalData(),
-            getSeriesMap({ ipc: SERIES.ipcGeneral, pibNominal: SERIES.pibNominal })
-        ]).then(([payload, macro]) => {
+        loadFiscalData().then((payload) => {
             if (!isActive) return;
             const data = prepareFiscalData(payload);
-            setState(data ? { data, context: buildMacroContext(macro), periods: buildPeriods(data) } : { error: true });
+            setState(data?.periods.length ? { data, periods: data.periods } : { error: true });
         });
         return () => {
             isActive = false;
@@ -40,10 +28,10 @@ const useFiscalView = () => {
 
     const view = useMemo(() => {
         if (!state?.data || !period) return null;
-        const { data, context, periods } = state;
-        const tree = buildTreeView(data, context, period);
-        const summary = ['ingresos', 'gastos', 'balance'].map((id) => ({ id, ...nodeStats(data, context, id, period) }));
-        const historyOf = (id) => buildHistory(data, context, id, periods);
+        const { data, periods } = state;
+        const tree = buildTreeView(data, period);
+        const summary = ['ingresos', 'gastos', 'balance'].map((id) => ({ id, ...nodeStats(data, id, period) }));
+        const historyOf = (id) => buildHistory(data, id, periods);
         return { tree, summary, historyOf };
     }, [state, period]);
 

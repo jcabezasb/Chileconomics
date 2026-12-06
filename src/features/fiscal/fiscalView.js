@@ -1,16 +1,16 @@
-// Cálculos de la sección de finanzas públicas (funciones puras, con pruebas en fiscalView.test.js).
-// Los montos vienen mensuales en millones de pesos; aquí se suman por período y se expresan
-// como % del PIB y como variación real (deflactando cada mes por el IPC).
+// Datos de la sección de finanzas públicas (funciones puras, con pruebas en fiscalView.test.js).
+// Los montos vienen mensuales en millones de pesos. El monto de cada período, el % del PIB y la
+// variación real ya vienen calculados en gold (python/calculos.py): aquí solo se arman la vista y
+// los textos.
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 const monthKey = (year, month) => `${year}-${String(month).padStart(2, '0')}`;
 
-// JSON de import_dipres.py -> { tree, extra, startYear, lastYear, lastMonth, series: { id: Map('2025-03' -> valor) } }
+// JSON de gold (finanzas_publicas.json) -> { tree, extra, periods, stats, series: { id: Map('2025-03' -> valor) } }
 export const prepareFiscalData = (payload) => {
     if (!payload?.series || !payload.start) return null;
     const [startYear, startMonth] = payload.start.split('-').map(Number);
-    const [lastYear, lastMonth] = payload.last_period.split('-').map(Number);
     const series = {};
     Object.entries(payload.series).forEach(([id, values]) => {
         const byMonth = new Map();
@@ -26,102 +26,37 @@ export const prepareFiscalData = (payload) => {
         extra: payload.extra || [],
         source: payload.source,
         sourceUrl: payload.source_url,
-        startYear,
-        lastYear,
-        lastMonth,
+        periods: buildPeriods(payload.periods || []),
+        stats: payload.stats || {},
         series
     };
 };
 
-// Contexto macro: IPC mensual (índice) y PIB nominal trimestral (miles de millones -> millones).
-export const buildMacroContext = ({ ipc = [], pibNominal = [] }) => ({
-    ipc: new Map(ipc.map(({ date, value }) => [date.slice(0, 7), value])),
-    pib: new Map(pibNominal.map(({ date, value }) => [
-        `${date.slice(0, 4)}-T${Math.ceil(Number(date.slice(5, 7)) / 3)}`,
-        value * 1000
-    ]))
-});
+// Períodos de gold (el año en curso acumulado y los años cerrados) con sus textos.
+export const buildPeriods = (periods) => periods.map((period) => (
+    period.partial
+        ? {
+            ...period,
+            label: `${period.year} (ene–${MONTHS[period.months - 1]})`,
+            short: `ene–${MONTHS[period.months - 1]} ${period.year}`
+        }
+        : { ...period, label: String(period.year), short: String(period.year) }
+));
 
-// Períodos para elegir: el año en curso acumulado (si no está completo) y los años cerrados.
-export const buildPeriods = ({ startYear, lastYear, lastMonth }) => {
-    const periods = [];
-    if (lastMonth < 12) {
-        periods.push({
-            id: `${lastYear}-ytd`,
-            year: lastYear,
-            months: lastMonth,
-            partial: true,
-            label: `${lastYear} (ene–${MONTHS[lastMonth - 1]})`,
-            short: `ene–${MONTHS[lastMonth - 1]} ${lastYear}`
-        });
-    }
-    for (let year = lastMonth < 12 ? lastYear - 1 : lastYear; year >= startYear; year -= 1) {
-        periods.push({ id: String(year), year, months: 12, partial: false, label: String(year), short: String(year) });
-    }
-    return periods;
-};
-
-// Suma de los meses 1..months de un año. null si falta algún mes.
-const sumMonths = (byMonth, year, months, transform = (value) => value) => {
-    if (!byMonth) return null;
-    let total = 0;
-    for (let month = 1; month <= months; month += 1) {
-        const key = monthKey(year, month);
-        if (!byMonth.has(key)) return null;
-        const value = transform(byMonth.get(key), key);
-        if (!Number.isFinite(value)) return null;
-        total += value;
-    }
-    return total;
-};
-
-export const periodTotal = (byMonth, year, months) => sumMonths(byMonth, year, months);
-
-// Monto en pesos constantes (cada mes dividido por su IPC). Sirve para comparar entre años.
-const realTotal = (byMonth, ipc, year, months) => sumMonths(
-    byMonth,
-    year,
-    months,
-    (value, key) => (ipc.has(key) ? value / ipc.get(key) : NaN)
-);
-
-// Variación real contra los mismos meses del año anterior. Solo tiene sentido si ambos montos
-// tienen el mismo signo (en un balance que pasa de déficit a superávit no se informa).
-export const realChange = (byMonth, ipc, year, months) => {
-    const current = realTotal(byMonth, ipc, year, months);
-    const previous = realTotal(byMonth, ipc, year - 1, months);
-    if (current === null || previous === null || previous === 0) return null;
-    if (Math.sign(current) !== Math.sign(previous)) return null;
-    return (current / previous - 1) * 100;
-};
-
-// PIB nominal de los mismos trimestres del período (los informes de la DIPRES son trimestrales).
-export const periodPib = (pib, year, months) => {
-    if (months % 3 !== 0) return null;
-    let total = 0;
-    for (let quarter = 1; quarter <= months / 3; quarter += 1) {
-        const value = pib.get(`${year}-T${quarter}`);
-        if (!Number.isFinite(value)) return null;
-        total += value;
-    }
-    return total;
-};
-
-export const nodeStats = (data, context, id, period) => {
-    const byMonth = data.series[id];
-    const value = periodTotal(byMonth, period.year, period.months);
-    const pib = periodPib(context.pib, period.year, period.months);
+// Monto, % del PIB y variación real de una partida en un período (null si gold no lo tiene).
+export const nodeStats = (data, id, period) => {
+    const stats = data.stats[id]?.[period.id] || {};
     return {
-        value,
-        pctPib: value !== null && pib ? (value / pib) * 100 : null,
-        realChange: realChange(byMonth, context.ipc, period.year, period.months)
+        value: stats.value ?? null,
+        pctPib: stats.pct_pib ?? null,
+        realChange: stats.real_change ?? null
     };
 };
 
 // Árbol con los números del período. share = peso dentro del total de su rama (ingresos o gastos).
-export const buildTreeView = (data, context, period) => {
+export const buildTreeView = (data, period) => {
     const decorate = (node, rootValue, depth) => {
-        const stats = nodeStats(data, context, node.id, period);
+        const stats = nodeStats(data, node.id, period);
         const root = depth === 0 ? stats.value : rootValue;
         return {
             ...node,
@@ -135,11 +70,11 @@ export const buildTreeView = (data, context, period) => {
 };
 
 // Historia anual de una partida: años cerrados y, al final, el año en curso acumulado.
-export const buildHistory = (data, context, id, periods) => (
+export const buildHistory = (data, id, periods) => (
     [...periods].reverse().map((period) => ({
         label: period.partial ? `${period.year}*` : String(period.year),
         period,
-        ...nodeStats(data, context, id, period)
+        ...nodeStats(data, id, period)
     }))
 );
 

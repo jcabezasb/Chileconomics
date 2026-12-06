@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getChartData } from '../../data/bcch/indicators';
-import { buildYoYSeries, filterByRange } from '../../shared/utils/dates';
+import { getChartData, getChartVar12m } from '../../data/bcch/indicators';
+import { filterByRange } from '../../shared/utils/dates';
 import { DEFAULT_RANGE, YOY_ELIGIBLE } from './indicatorFormat';
 
-// Serie principal de un indicador + rango de fechas elegido + (opcional) variación en 12 meses.
-// `prepare(serie)` aplica la misma unidad y rango a cualquier otra serie (desgloses).
+// Serie principal de un indicador + rango de fechas elegido + (opcional) variación en 12 meses, que
+// viene ya calculada de gold. `prepare(serie)` aplica el mismo rango a cualquier otra serie (desgloses).
 const useIndicatorSeries = (indicatorId, { allowYoY = false } = {}) => {
     const [chartData, setChartData] = useState([]);
+    const [yoy, setYoy] = useState({ id: null, data: [] });
     const [timeRange, setTimeRange] = useState(DEFAULT_RANGE);
     const [customRange, setCustomRange] = useState({ start: '', end: '' });
     const [showYoY, setShowYoY] = useState(false);
@@ -26,20 +27,26 @@ const useIndicatorSeries = (indicatorId, { allowYoY = false } = {}) => {
 
     const yoyEnabled = allowYoY && showYoY && YOY_ELIGIBLE.has(indicatorId);
 
-    const applyRange = useCallback(
+    // La variación en 12 meses se carga recién cuando se pide.
+    useEffect(() => {
+        if (!yoyEnabled) return undefined;
+        let isActive = true;
+        getChartVar12m(indicatorId).then((data) => {
+            if (isActive) setYoy({ id: indicatorId, data });
+        });
+        return () => {
+            isActive = false;
+        };
+    }, [indicatorId, yoyEnabled]);
+
+    const prepare = useCallback(
         (series) => filterByRange(series, timeRange, customRange),
         [timeRange, customRange]
     );
-    // Misma unidad que el gráfico (nivel o variación en 12 meses), sin recortar al rango.
-    const transform = useCallback(
-        (series) => (yoyEnabled ? buildYoYSeries(series) : series),
-        [yoyEnabled]
-    );
-    const prepare = useCallback((series) => applyRange(transform(series)), [applyRange, transform]);
 
-    const yoySeries = useMemo(() => (allowYoY ? buildYoYSeries(chartData) : []), [allowYoY, chartData]);
+    const yoySeries = yoy.id === indicatorId ? yoy.data : [];
     const fullData = yoyEnabled ? yoySeries : chartData;
-    const displayData = useMemo(() => applyRange(fullData), [applyRange, fullData]);
+    const displayData = useMemo(() => prepare(fullData), [prepare, fullData]);
     // Fechas visibles: las tablas calculan variaciones con toda la serie y muestran solo este tramo.
     const range = useMemo(() => (
         displayData.length ? { start: displayData[0].date, end: displayData[displayData.length - 1].date } : null
@@ -57,7 +64,6 @@ const useIndicatorSeries = (indicatorId, { allowYoY = false } = {}) => {
         showYoY,
         setShowYoY,
         yoyEnabled,
-        transform,
         prepare
     };
 };

@@ -6969,7 +6969,7 @@
    "id": "imacec_var12m",
    "nombre": "IMACEC: variación en 12 meses",
    "descripcion": "Cuánto creció la actividad (IMACEC) respecto del mismo mes del año anterior.",
-   "formula": "Variación % de imacec respecto de 12 meses atrás",
+   "formula": "Variación % de imacec respecto del mismo mes del año anterior",
    "unidad": "%",
    "frecuencia": "M",
    "series_origen": [
@@ -6981,7 +6981,7 @@
    "id": "imacec_bienes_var12m",
    "nombre": "IMACEC producción de bienes: variación en 12 meses",
    "descripcion": "Cuánto creció la actividad (IMACEC producción de bienes) respecto del mismo mes del año anterior.",
-   "formula": "Variación % de imacec_bienes respecto de 12 meses atrás",
+   "formula": "Variación % de imacec_bienes respecto del mismo mes del año anterior",
    "unidad": "%",
    "frecuencia": "M",
    "series_origen": [
@@ -6993,7 +6993,7 @@
    "id": "imacec_mineria_var12m",
    "nombre": "IMACEC minería: variación en 12 meses",
    "descripcion": "Cuánto creció la actividad (IMACEC minería) respecto del mismo mes del año anterior.",
-   "formula": "Variación % de imacec_mineria respecto de 12 meses atrás",
+   "formula": "Variación % de imacec_mineria respecto del mismo mes del año anterior",
    "unidad": "%",
    "frecuencia": "M",
    "series_origen": [
@@ -7005,7 +7005,7 @@
    "id": "imacec_industria_var12m",
    "nombre": "IMACEC industria: variación en 12 meses",
    "descripcion": "Cuánto creció la actividad (IMACEC industria) respecto del mismo mes del año anterior.",
-   "formula": "Variación % de imacec_industria respecto de 12 meses atrás",
+   "formula": "Variación % de imacec_industria respecto del mismo mes del año anterior",
    "unidad": "%",
    "frecuencia": "M",
    "series_origen": [
@@ -7017,7 +7017,7 @@
    "id": "imacec_resto_bienes_var12m",
    "nombre": "IMACEC resto de bienes: variación en 12 meses",
    "descripcion": "Cuánto creció la actividad (IMACEC resto de bienes) respecto del mismo mes del año anterior.",
-   "formula": "Variación % de imacec_resto_bienes respecto de 12 meses atrás",
+   "formula": "Variación % de imacec_resto_bienes respecto del mismo mes del año anterior",
    "unidad": "%",
    "frecuencia": "M",
    "series_origen": [
@@ -7029,7 +7029,7 @@
    "id": "imacec_comercio_var12m",
    "nombre": "IMACEC comercio: variación en 12 meses",
    "descripcion": "Cuánto creció la actividad (IMACEC comercio) respecto del mismo mes del año anterior.",
-   "formula": "Variación % de imacec_comercio respecto de 12 meses atrás",
+   "formula": "Variación % de imacec_comercio respecto del mismo mes del año anterior",
    "unidad": "%",
    "frecuencia": "M",
    "series_origen": [
@@ -7041,7 +7041,7 @@
    "id": "imacec_servicios_var12m",
    "nombre": "IMACEC servicios: variación en 12 meses",
    "descripcion": "Cuánto creció la actividad (IMACEC servicios) respecto del mismo mes del año anterior.",
-   "formula": "Variación % de imacec_servicios respecto de 12 meses atrás",
+   "formula": "Variación % de imacec_servicios respecto del mismo mes del año anterior",
    "unidad": "%",
    "frecuencia": "M",
    "series_origen": [
@@ -7053,13 +7053,236 @@
    "id": "imacec_no_minero_var12m",
    "nombre": "IMACEC no minero: variación en 12 meses",
    "descripcion": "Cuánto creció la actividad (IMACEC no minero) respecto del mismo mes del año anterior.",
-   "formula": "Variación % de imacec_no_minero respecto de 12 meses atrás",
+   "formula": "Variación % de imacec_no_minero respecto del mismo mes del año anterior",
    "unidad": "%",
    "frecuencia": "M",
    "series_origen": [
     "imacec_no_minero"
    ],
    "archivo": "indicadores/imacec_no_minero_var12m.json"
+  },
+  {
+   "id": "dolar_var12m",
+   "nombre": "Dólar observado: variación en 12 meses",
+   "descripcion": "Cuánto cambió (dólar observado) respecto de un año antes.",
+   "formula": "Variación % de dolar respecto de la misma fecha del año anterior (en series diarias, el dato más cercano hasta 7 días antes)",
+   "unidad": "%",
+   "frecuencia": "D",
+   "series_origen": [
+    "dolar"
+   ],
+   "archivo": "indicadores/dolar_var12m.json"
+  },
+  {
+   "id": "cobre_var12m",
+   "nombre": "Precio del cobre: variación en 12 meses",
+   "descripcion": "Cuánto cambió (precio del cobre) respecto de un año antes.",
+   "formula": "Variación % de cobre respecto de la misma fecha del año anterior (en series diarias, el dato más cercano hasta 7 días antes)",
+   "unidad": "%",
+   "frecuencia": "D",
+   "series_origen": [
+    "cobre"
+   ],
+   "archivo": "indicadores/cobre_var12m.json"
+  },
+  {
+   "id": "petroleo_wti_var12m",
+   "nombre": "Petróleo WTI: variación en 12 meses",
+   "descripcion": "Cuánto cambió (petróleo wti) respecto de un año antes.",
+   "formula": "Variación % de petroleo_wti respecto de la misma fecha del año anterior (en series diarias, el dato más cercano hasta 7 días antes)",
+   "unidad": "%",
+   "frecuencia": "D",
+   "series_origen": [
+    "petroleo_wti"
+   ],
+   "archivo": "indicadores/petroleo_wti_var12m.json"
+  },
+  {
+   "id": "tc_cny_var12m",
+   "nombre": "Yuan chino (pesos por yuan): variación en 12 meses",
+   "descripcion": "Cuánto cambió (yuan chino (pesos por yuan)) respecto de un año antes.",
+   "formula": "Variación % de tc_cny respecto de la misma fecha del año anterior (en series diarias, el dato más cercano hasta 7 días antes)",
+   "unidad": "%",
+   "frecuencia": "D",
+   "series_origen": [
+    "tc_cny"
+   ],
+   "archivo": "indicadores/tc_cny_var12m.json"
+  },
+  {
+   "id": "tc_eur_var12m",
+   "nombre": "Euro (pesos por euro): variación en 12 meses",
+   "descripcion": "Cuánto cambió (euro (pesos por euro)) respecto de un año antes.",
+   "formula": "Variación % de tc_eur respecto de la misma fecha del año anterior (en series diarias, el dato más cercano hasta 7 días antes)",
+   "unidad": "%",
+   "frecuencia": "D",
+   "series_origen": [
+    "tc_eur"
+   ],
+   "archivo": "indicadores/tc_eur_var12m.json"
+  },
+  {
+   "id": "tc_ars_var12m",
+   "nombre": "Peso argentino (pesos chilenos por peso argentino): variación en 12 meses",
+   "descripcion": "Cuánto cambió (peso argentino (pesos chilenos por peso argentino)) respecto de un año antes.",
+   "formula": "Variación % de tc_ars respecto de la misma fecha del año anterior (en series diarias, el dato más cercano hasta 7 días antes)",
+   "unidad": "%",
+   "frecuencia": "D",
+   "series_origen": [
+    "tc_ars"
+   ],
+   "archivo": "indicadores/tc_ars_var12m.json"
+  },
+  {
+   "id": "tc_jpy_var12m",
+   "nombre": "Yen japonés (pesos por yen): variación en 12 meses",
+   "descripcion": "Cuánto cambió (yen japonés (pesos por yen)) respecto de un año antes.",
+   "formula": "Variación % de tc_jpy respecto de la misma fecha del año anterior (en series diarias, el dato más cercano hasta 7 días antes)",
+   "unidad": "%",
+   "frecuencia": "D",
+   "series_origen": [
+    "tc_jpy"
+   ],
+   "archivo": "indicadores/tc_jpy_var12m.json"
+  },
+  {
+   "id": "tcr_var12m",
+   "nombre": "Tipo de cambio real: variación en 12 meses",
+   "descripcion": "Cuánto cambió (tipo de cambio real) respecto de un año antes.",
+   "formula": "Variación % de tcr respecto de la misma fecha del año anterior (en series diarias, el dato más cercano hasta 7 días antes)",
+   "unidad": "%",
+   "frecuencia": "M",
+   "series_origen": [
+    "tcr"
+   ],
+   "archivo": "indicadores/tcr_var12m.json"
+  },
+  {
+   "id": "tcr_5_var12m",
+   "nombre": "Tipo de cambio real con los 5 principales socios (TCR-5): variación en 12 meses",
+   "descripcion": "Cuánto cambió (tipo de cambio real con los 5 principales socios (tcr-5)) respecto de un año antes.",
+   "formula": "Variación % de tcr_5 respecto de la misma fecha del año anterior (en series diarias, el dato más cercano hasta 7 días antes)",
+   "unidad": "%",
+   "frecuencia": "M",
+   "series_origen": [
+    "tcr_5"
+   ],
+   "archivo": "indicadores/tcr_5_var12m.json"
+  },
+  {
+   "id": "dolar_global_var12m",
+   "nombre": "Dólar global (índice amplio de la Fed): variación en 12 meses",
+   "descripcion": "Cuánto cambió (dólar global (índice amplio de la fed)) respecto de un año antes.",
+   "formula": "Variación % de dolar_global respecto de la misma fecha del año anterior (en series diarias, el dato más cercano hasta 7 días antes)",
+   "unidad": "%",
+   "frecuencia": "D",
+   "series_origen": [
+    "dolar_global"
+   ],
+   "archivo": "indicadores/dolar_global_var12m.json"
+  },
+  {
+   "id": "vix_var12m",
+   "nombre": "VIX, volatilidad del S&P 500: variación en 12 meses",
+   "descripcion": "Cuánto cambió (vix, volatilidad del s&p 500) respecto de un año antes.",
+   "formula": "Variación % de vix respecto de la misma fecha del año anterior (en series diarias, el dato más cercano hasta 7 días antes)",
+   "unidad": "%",
+   "frecuencia": "D",
+   "series_origen": [
+    "vix"
+   ],
+   "archivo": "indicadores/vix_var12m.json"
+  },
+  {
+   "id": "diferencial_tasas_2",
+   "nombre": "Diferencial de tasas Chile − EE.UU. a 2 años",
+   "descripcion": "Cuánto más rinde un bono del Banco Central en pesos (BCP) que uno del Tesoro de EE.UU., a 2 años.",
+   "formula": "bcp_2 − ust_2, en los días con dato en ambos",
+   "unidad": "puntos porcentuales",
+   "frecuencia": "D",
+   "series_origen": [
+    "bcp_2",
+    "ust_2"
+   ],
+   "archivo": "indicadores/diferencial_tasas_2.json"
+  },
+  {
+   "id": "diferencial_tasas_5",
+   "nombre": "Diferencial de tasas Chile − EE.UU. a 5 años",
+   "descripcion": "Cuánto más rinde un bono del Banco Central en pesos (BCP) que uno del Tesoro de EE.UU., a 5 años.",
+   "formula": "bcp_5 − ust_5, en los días con dato en ambos",
+   "unidad": "puntos porcentuales",
+   "frecuencia": "D",
+   "series_origen": [
+    "bcp_5",
+    "ust_5"
+   ],
+   "archivo": "indicadores/diferencial_tasas_5.json"
+  },
+  {
+   "id": "diferencial_tasas_10",
+   "nombre": "Diferencial de tasas Chile − EE.UU. a 10 años",
+   "descripcion": "Cuánto más rinde un bono del Banco Central en pesos (BCP) que uno del Tesoro de EE.UU., a 10 años.",
+   "formula": "bcp_10 − ust_10, en los días con dato en ambos",
+   "unidad": "puntos porcentuales",
+   "frecuencia": "D",
+   "series_origen": [
+    "bcp_10",
+    "ust_10"
+   ],
+   "archivo": "indicadores/diferencial_tasas_10.json"
+  },
+  {
+   "id": "compensacion_inflacion_chile_5",
+   "nombre": "Compensación inflacionaria a 5 años, Chile",
+   "descripcion": "Inflación promedio que descuenta el mercado para los próximos 5 años: tasa del bono en pesos menos la del bono en UF.",
+   "formula": "bcp_5 − bcu_5, en los días con dato en ambos",
+   "unidad": "puntos porcentuales",
+   "frecuencia": "D",
+   "series_origen": [
+    "bcp_5",
+    "bcu_5"
+   ],
+   "archivo": "indicadores/compensacion_inflacion_chile_5.json"
+  },
+  {
+   "id": "compensacion_inflacion_eeuu_5",
+   "nombre": "Compensación inflacionaria a 5 años, EE.UU.",
+   "descripcion": "Inflación promedio que descuenta el mercado en EE.UU. para los próximos 5 años: tasa del bono del Tesoro menos la del TIPS (bono indexado a la inflación).",
+   "formula": "ust_5 − tips_5, en los días con dato en ambos",
+   "unidad": "puntos porcentuales",
+   "frecuencia": "D",
+   "series_origen": [
+    "ust_5",
+    "tips_5"
+   ],
+   "archivo": "indicadores/compensacion_inflacion_eeuu_5.json"
+  },
+  {
+   "id": "compensacion_inflacion_chile_10",
+   "nombre": "Compensación inflacionaria a 10 años, Chile",
+   "descripcion": "Inflación promedio que descuenta el mercado para los próximos 10 años: tasa del bono en pesos menos la del bono en UF.",
+   "formula": "bcp_10 − bcu_10, en los días con dato en ambos",
+   "unidad": "puntos porcentuales",
+   "frecuencia": "D",
+   "series_origen": [
+    "bcp_10",
+    "bcu_10"
+   ],
+   "archivo": "indicadores/compensacion_inflacion_chile_10.json"
+  },
+  {
+   "id": "compensacion_inflacion_eeuu_10",
+   "nombre": "Compensación inflacionaria a 10 años, EE.UU.",
+   "descripcion": "Inflación promedio que descuenta el mercado en EE.UU. para los próximos 10 años: tasa del bono del Tesoro menos la del TIPS (bono indexado a la inflación).",
+   "formula": "ust_10 − tips_10, en los días con dato en ambos",
+   "unidad": "puntos porcentuales",
+   "frecuencia": "D",
+   "series_origen": [
+    "ust_10",
+    "tips_10"
+   ],
+   "archivo": "indicadores/compensacion_inflacion_eeuu_10.json"
   },
   {
    "id": "pib_per_capita_XV",

@@ -1,7 +1,7 @@
 // Indicadores que muestra la sección Datos: series del Banco Central y, para los cálculos (inflación,
 // variación del IMACEC), los indicadores ya calculados de la capa gold.
 import { formatDayLabel, formatMonthLabelSpace, formatNumber } from '../../shared/utils/format';
-import { INDICATORS, loadIndicator } from '../gold/indicators';
+import { INDICATORS, loadIndicator, loadIndicators } from '../gold/indicators';
 import { getSeries, getSeriesMap, loadBcchData } from './client';
 import { SERIES } from './seriesKeys';
 
@@ -114,6 +114,12 @@ export const getChartData = (indicatorId) => cached(`chart:${indicatorId}`, asyn
     }
 });
 
+// Variación en 12 meses de la serie principal (selector "Var. 12m" del detalle), desde gold.
+const CHART_SERIES = { imacec: SERIES.imacec, dolar: SERIES.dolar, cobre: SERIES.cobre };
+export const getChartVar12m = (indicatorId) => cached(`chart12m:${indicatorId}`, async () => (
+    CHART_SERIES[indicatorId] ? loadIndicator(INDICATORS.var12m(CHART_SERIES[indicatorId])) : []
+));
+
 export const getIpcDetailSeries = () => cached('ipcDetail', async () => {
     const [core, volatile] = await Promise.all([
         loadIndicator(INDICATORS.inflacionSubyacente),
@@ -123,7 +129,8 @@ export const getIpcDetailSeries = () => cached('ipcDetail', async () => {
     return { core, volatile };
 });
 
-export const getImacecDetailSeries = () => cached('imacecDetail', () => getSeriesMap({
+// Desgloses del detalle: { nombre: clave de la serie }.
+const IMACEC_DETAIL = {
     bienes: SERIES.imacecBienes,
     mineria: SERIES.imacecMineria,
     industria: SERIES.imacecIndustria,
@@ -131,18 +138,20 @@ export const getImacecDetailSeries = () => cached('imacecDetail', () => getSerie
     comercio: SERIES.imacecComercio,
     servicios: SERIES.imacecServicios,
     no_minero: SERIES.imacecNoMinero
-}));
+};
+const FX_DETAIL = { cny: SERIES.cny, eur: SERIES.eur, ars: SERIES.ars, jpy: SERIES.jpy };
+const TCR_DETAIL = { tcr: SERIES.tcr, tcr5: SERIES.tcr5 };
 
-export const getFxDetailSeries = () => cached('fxDetail', () => getSeriesMap({
-    cny: SERIES.cny,
-    eur: SERIES.eur,
-    ars: SERIES.ars,
-    jpy: SERIES.jpy
-}));
+// Las mismas series como variación en 12 meses, ya calculada en gold.
+const var12mOf = (keys) => loadIndicators(
+    Object.fromEntries(Object.entries(keys).map(([name, key]) => [name, INDICATORS.var12m(key)]))
+);
 
-export const getTcrDetailSeries = () => cached('tcrDetail', () => getSeriesMap({
-    tcr: SERIES.tcr,
-    tcr5: SERIES.tcr5
-}));
+export const getImacecDetailSeries = () => cached('imacecDetail', () => getSeriesMap(IMACEC_DETAIL));
+export const getImacecDetailVar12m = () => cached('imacecDetail12m', () => var12mOf(IMACEC_DETAIL));
+export const getFxDetailSeries = () => cached('fxDetail', () => getSeriesMap(FX_DETAIL));
+export const getFxDetailVar12m = () => cached('fxDetail12m', () => var12mOf(FX_DETAIL));
+export const getTcrDetailSeries = () => cached('tcrDetail', () => getSeriesMap(TCR_DETAIL));
+export const getTcrDetailVar12m = () => cached('tcrDetail12m', () => var12mOf(TCR_DETAIL));
 
 export const getLastUpdate = async () => (await loadBcchData()).lastUpdate;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chartRows, diffByDate, lastYears, valueOn, weekly, yearChange, yieldCurves } from './mercadosView';
+import { chartRows, lastChange, lastYears, valueOn, weekly, yieldCurves } from './mercadosView';
 
 const s = (pairs) => pairs.map(([date, value]) => ({ date, value }));
 
@@ -22,17 +22,11 @@ describe('mercadosView', () => {
         expect(weekly(series).map((p) => p.date)).toEqual(['2026-10-18', '2026-10-19']);
     });
 
-    it('diffByDate resta solo en las fechas comunes', () => {
-        const chile = s([['2026-10-14', 5.9], ['2026-10-15', 6]]);
-        const us = s([['2026-10-15', 5.1], ['2026-10-16', 5]]);
-        const diff = diffByDate(chile, us);
-        expect(diff.map((p) => p.date)).toEqual(['2026-10-15']);
-        expect(diff[0].value).toBeCloseTo(0.9);
-    });
-
-    it('yearChange compara con el valor de hace un año', () => {
-        expect(yearChange(s([['2025-10-15', 100], ['2026-10-15', 110]]))).toBeCloseTo(10);
-        expect(yearChange(s([['2026-10-15', 110]]))).toBeNull();
+    it('lastChange usa la variación del mismo día del último dato', () => {
+        const series = s([['2026-10-14', 100], ['2026-10-15', 110]]);
+        expect(lastChange(series, s([['2026-10-15', 10]]))).toBe(10);
+        expect(lastChange(series, s([['2026-10-14', 9]]))).toBeNull();
+        expect(lastChange(series, [])).toBeNull();
     });
 
     it('yieldCurves usa la fecha más reciente común y omite plazos sin dato', () => {

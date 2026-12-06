@@ -3,7 +3,9 @@
   bcch_series.json, finanzas_publicas.json, ied_paises.json, proyecciones.json, mercados_eeuu.json
       los datos de cada sección del sitio (mismo formato que antes del lago)
   indicadores/<id>.json
-      indicadores calculados con los criterios del sitio (inflación, variaciones, per cápita)
+      indicadores calculados con los criterios del sitio (inflación, variaciones, per cápita, diferenciales
+      de tasas); las fórmulas están en calculos.py
+  finanzas_publicas.json trae además, por partida y período, el % del PIB y la variación real
   catalogo.json
       qué es cada serie (silver/catalogo.json) y cada indicador
   fuentes.json
@@ -14,11 +16,12 @@ Si a una fuente le falta silver, su archivo de gold no se toca (queda el anterio
 Uso: npm run construir-gold
 """
 
-import math
 import sys
 from pathlib import Path
 
 import catalogo
+from calculos import (diferencia_12_meses, diferencia_por_fecha, estadisticas_fiscales, ipc_mensual,
+                      per_capita_anual, periodos_fiscales, pib_trimestral_millones, var_12_meses, var_por_rezago)
 import import_dipres
 import import_ied_paises
 import import_proyecciones
@@ -27,56 +30,9 @@ from bcch_shared import REGIONS, SERIES_CONFIG
 from lago import rutas, silver
 from lago.archivos import escribir_json
 
-DECIMALES = 6
-
 
 def _gold(nombre):
     return Path(rutas.GOLD) / nombre
-
-
-# --- Cálculos (mismas fórmulas que src/shared/utils del sitio) -------------------------------------
-
-def _validos(datos):
-    """Puntos con valor numérico (como normalizeSeries del sitio)."""
-    out = []
-    for punto in datos or []:
-        valor = punto.get("value")
-        if isinstance(valor, (int, float)) and not isinstance(valor, bool) and math.isfinite(valor):
-            out.append({"date": punto["date"], "value": float(valor)})
-    return out
-
-
-def var_por_rezago(datos, rezago):
-    """Variación % respecto de `rezago` observaciones atrás (12 en mensuales = 12 meses; 4 en trimestrales).
-
-    Igual que yoyByLag de src/shared/utils/series.js: se cuentan observaciones con dato, no fechas.
-    """
-    validos = _validos(datos)
-    out = []
-    for i in range(rezago, len(validos)):
-        anterior = validos[i - rezago]["value"]
-        if anterior:
-            cambio = (validos[i]["value"] - anterior) / anterior * 100
-            out.append({"date": validos[i]["date"], "value": round(cambio, DECIMALES)})
-    return out
-
-
-def per_capita_anual(pib_trimestral, poblacion):
-    """PIB por habitante de cada año completo: suma de los 4 trimestres (miles de millones) × 10⁹ / población.
-
-    Igual que buildAnnualPerCapita de src/shared/utils/perCapita.js. Resultado en pesos por habitante.
-    """
-    personas = {p["date"][:4]: p["value"] for p in _validos(poblacion) if p["value"] > 0}
-    por_anio = {}
-    for punto in _validos(pib_trimestral):
-        anio = punto["date"][:4]
-        suma, cuenta = por_anio.get(anio, (0.0, 0))
-        por_anio[anio] = (suma + punto["value"], cuenta + 1)
-    return [
-        {"date": f"{anio}-01-01", "value": round(suma * 1e9 / personas[anio], DECIMALES)}
-        for anio, (suma, cuenta) in sorted(por_anio.items())
-        if cuenta == 4 and anio in personas
-    ]
 
 
 # --- Indicadores -----------------------------------------------------------------------------------
@@ -114,8 +70,43 @@ def _definiciones():
     for clave, nombre in sectores.items():
         defs.append((f"{clave}_var12m", f"{nombre}: variación en 12 meses",
                      f"Cuánto creció la actividad ({nombre}) respecto del mismo mes del año anterior.",
-                     f"Variación % de {clave} respecto de 12 meses atrás", "%", "M", [clave],
-                     lambda s, clave=clave: var_por_rezago(s[clave], 12)))
+                     f"Variación % de {clave} respecto del mismo mes del año anterior", "%", "M", [clave],
+                     lambda s, clave=clave: var_12_meses(s[clave])))
+    # Variación en 12 meses de precios y monedas (el selector "Var. 12m" del sitio y la sección Mercados).
+    precios = {
+        "dolar": ("Dólar observado", "D"), "cobre": ("Precio del cobre", "D"), "petroleo_wti": ("Petróleo WTI", "D"),
+        "tc_cny": ("Yuan chino (pesos por yuan)", "D"), "tc_eur": ("Euro (pesos por euro)", "D"),
+        "tc_ars": ("Peso argentino (pesos chilenos por peso argentino)", "D"),
+        "tc_jpy": ("Yen japonés (pesos por yen)", "D"), "tcr": ("Tipo de cambio real", "M"),
+        "tcr_5": ("Tipo de cambio real con los 5 principales socios (TCR-5)", "M"),
+        "dolar_global": ("Dólar global (índice amplio de la Fed)", "D"), "vix": ("VIX, volatilidad del S&P 500", "D"),
+    }
+    for clave, (nombre, frecuencia) in precios.items():
+        defs.append((f"{clave}_var12m", f"{nombre}: variación en 12 meses",
+                     f"Cuánto cambió ({nombre.lower()}) respecto de un año antes.",
+                     f"Variación % de {clave} respecto de la misma fecha del año anterior (en series diarias, el dato "
+                     "más cercano hasta 7 días antes)", "%", frecuencia, [clave],
+                     lambda s, clave=clave: var_12_meses(s[clave])))
+    # Tasas: Chile contra EE.UU. y compensación inflacionaria (nominal − real) en cada país.
+    for plazo in ("2", "5", "10"):
+        defs.append((f"diferencial_tasas_{plazo}", f"Diferencial de tasas Chile − EE.UU. a {plazo} años",
+                     f"Cuánto más rinde un bono del Banco Central en pesos (BCP) que uno del Tesoro de EE.UU., a {plazo} años.",
+                     f"bcp_{plazo} − ust_{plazo}, en los días con dato en ambos", "puntos porcentuales", "D",
+                     [f"bcp_{plazo}", f"ust_{plazo}"],
+                     lambda s, plazo=plazo: diferencia_por_fecha(s[f"bcp_{plazo}"], s[f"ust_{plazo}"])))
+    for plazo in ("5", "10"):
+        defs.append((f"compensacion_inflacion_chile_{plazo}", f"Compensación inflacionaria a {plazo} años, Chile",
+                     f"Inflación promedio que descuenta el mercado para los próximos {plazo} años: tasa del bono en pesos "
+                     "menos la del bono en UF.",
+                     f"bcp_{plazo} − bcu_{plazo}, en los días con dato en ambos", "puntos porcentuales", "D",
+                     [f"bcp_{plazo}", f"bcu_{plazo}"],
+                     lambda s, plazo=plazo: diferencia_por_fecha(s[f"bcp_{plazo}"], s[f"bcu_{plazo}"])))
+        defs.append((f"compensacion_inflacion_eeuu_{plazo}", f"Compensación inflacionaria a {plazo} años, EE.UU.",
+                     f"Inflación promedio que descuenta el mercado en EE.UU. para los próximos {plazo} años: tasa del "
+                     "bono del Tesoro menos la del TIPS (bono indexado a la inflación).",
+                     f"ust_{plazo} − tips_{plazo}, en los días con dato en ambos", "puntos porcentuales", "D",
+                     [f"ust_{plazo}", f"tips_{plazo}"],
+                     lambda s, plazo=plazo: diferencia_por_fecha(s[f"ust_{plazo}"], s[f"tips_{plazo}"])))
     for region in REGIONS:
         rid = region[0]
         nombre = catalogo.REGION_NOMBRES[rid]
@@ -128,8 +119,12 @@ def _definiciones():
 
 
 def _serie_silver(clave):
-    contenido = silver.leer("bcch", f"{clave}.json")
-    return contenido["datos"] if contenido else None
+    """Datos de una serie de silver: del Banco Central o de los mercados de EE.UU. (None si no está)."""
+    for fuente in ("bcch", "mercados_eeuu"):
+        contenido = silver.leer(fuente, f"{clave}.json")
+        if contenido:
+            return contenido["datos"]
+    return None
 
 
 def construir_indicadores():
@@ -173,8 +168,18 @@ def gold_mercados():
 
 
 def gold_dipres():
+    """Finanzas públicas: montos mensuales y, por partida y período, monto, % del PIB y variación real."""
     partidas = import_dipres.formato_sitio()
-    return {"checked_at": silver.estado("dipres").get("checked_at"), **partidas} if partidas else None
+    if not partidas:
+        return None
+    _, por_mes = import_dipres.leer_silver()
+    ipc = ipc_mensual(_serie_silver("ipc_general"))
+    pib = pib_trimestral_millones(_serie_silver("pib_total"))
+    ultimo_anio, ultimo_mes = map(int, partidas["last_period"].split("-"))
+    periodos = periodos_fiscales(int(partidas["start"][:4]), ultimo_anio, ultimo_mes)
+    stats = {ident: {p["id"]: estadisticas_fiscales(por_mes.get(ident, {}), ipc, pib, p) for p in periodos}
+             for ident in partidas["series"]}
+    return {"checked_at": silver.estado("dipres").get("checked_at"), **partidas, "periods": periodos, "stats": stats}
 
 
 def gold_ied():

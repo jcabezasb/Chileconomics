@@ -60,7 +60,6 @@ const IndicatorDetail = ({ indicator, theme, onClose }) => {
         showYoY,
         setShowYoY,
         yoyEnabled,
-        transform,
         prepare
     } = useIndicatorSeries(id, { allowYoY: true });
     const [view, setView] = useState('chart');
@@ -76,7 +75,7 @@ const IndicatorDetail = ({ indicator, theme, onClose }) => {
         ? (latestYoY ? `${formatNumber(latestYoY.value, 1)}%` : '--')
         : indicator.value;
     const subtitle = yoyEnabled ? 'Var. % en 12 meses' : indicator.subtitle;
-    const breakdownProps = { theme, prepare, transform, range, yoyEnabled };
+    const breakdownProps = { theme, prepare, range, yoyEnabled };
 
     return (
         <div className="detail">

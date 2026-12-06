@@ -1,4 +1,5 @@
-// Cálculos de la sección Mercados (funciones puras, probadas en mercadosView.test.js).
+// Cálculos de presentación de la sección Mercados (funciones puras, probadas en mercadosView.test.js).
+// Los diferenciales, la compensación inflacionaria y las variaciones en 12 meses vienen de gold.
 // Series como [{ date: 'YYYY-MM-DD', value }] ordenadas por fecha.
 
 export const RANGES = [
@@ -46,20 +47,12 @@ export const weekly = (series) => {
     return Array.from(byWeek.values());
 };
 
-// a − b en las fechas que tienen ambas series (por ejemplo, Chile menos EE.UU. al mismo plazo).
-export const diffByDate = (a, b) => {
-    const other = new Map((b || []).map((point) => [point.date, point.value]));
-    return (a || [])
-        .filter((point) => other.has(point.date))
-        .map((point) => ({ date: point.date, value: point.value - other.get(point.date) }));
-};
-
-// Variación porcentual del último dato contra el de un año antes (o null).
-export const yearChange = (series) => {
+// Variación en 12 meses del último dato, desde la serie ya calculada en gold (var12m). Solo si es del
+// mismo día que el último dato de la serie (si no, null: no se muestra una variación de otra fecha).
+export const lastChange = (series, var12m) => {
     const last = lastPoint(series);
-    if (!last) return null;
-    const before = valueOn(series, shiftYears(last.date, 1));
-    return Number.isFinite(before) && before !== 0 ? (last.value / before - 1) * 100 : null;
+    const change = lastPoint(var12m);
+    return last && change && change.date === last.date ? change.value : null;
 };
 
 // Curvas del día: la fecha es la más reciente que tienen ambos países en sus bonos, y cada punto

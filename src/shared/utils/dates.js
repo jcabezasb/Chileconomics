@@ -32,44 +32,6 @@ export const getSeriesFrequency = (series) => (
     (series || []).slice(0, 24).some((entry) => (entry?.date || '').split('-')[2] !== '01') ? 'daily' : 'monthly'
 );
 
-// Variación % en 12 meses según la fecha (no la posición): en series diarias busca el mismo día
-// del año anterior o, si no hubo dato (fin de semana, feriado), hasta 7 días antes.
-export const buildYoYSeries = (series) => {
-    const points = (series || [])
-        .filter((entry) => entry?.date && Number.isFinite(Number(entry.value)))
-        .map((entry) => ({ date: entry.date, value: Number(entry.value) }))
-        .sort((a, b) => a.date.localeCompare(b.date));
-    if (!points.length) return [];
-
-    const variation = (value, previous) => (previous ? ((value - previous) / previous) * 100 : null);
-
-    if (getSeriesFrequency(points) === 'monthly') {
-        const byMonth = new Map(points.map((point) => [toMonthKey(point.date), point.value]));
-        return points
-            .map((point) => {
-                const [year, month] = toMonthKey(point.date).split('-');
-                const yoy = variation(point.value, byMonth.get(`${Number(year) - 1}-${month}`));
-                return yoy === null ? null : { date: point.date, value: yoy };
-            })
-            .filter(Boolean);
-    }
-
-    const byDay = new Map(points.map((point) => [point.date, point.value]));
-    const findPrevious = (target) => {
-        for (let back = 0; back <= 7; back += 1) {
-            const key = back ? shiftDays(target, -back) : target;
-            if (byDay.has(key)) return byDay.get(key);
-        }
-        return null;
-    };
-    return points
-        .map((point) => {
-            const yoy = variation(point.value, findPrevious(shiftYears(point.date)));
-            return yoy === null ? null : { date: point.date, value: yoy };
-        })
-        .filter(Boolean);
-};
-
 // { a: serieA, b: serieB } -> [{ date, a, b }] ordenado por fecha (para gráficos de varias series).
 export const mergeSeriesByDate = (seriesByKey) => {
     const rows = new Map();
