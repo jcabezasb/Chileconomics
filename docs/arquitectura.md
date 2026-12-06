@@ -1,37 +1,65 @@
 # Arquitectura
 
-## Flujo de datos
+## Flujo de datos: el lago (bronze, silver y gold)
 
 ```
-API Banco Central ──(python/sync_bcch_data.py, diario)──> public/data/bcch_series.json
+fuentes ──(scripts de python/, sincronización diaria)──> data/bronze   copia exacta, con versiones
+                                                          data/silver   limpieza + catálogo
+                                 python/construir_gold.py ─> public/data/gold   lo que leen el sitio y la IA
                                                                    │
-                                          src/data/bcch/client.js ─┘ (una sola descarga, en caché)
-                                                   │
-                     ┌─────────────────────────────┼──────────────────────────────┐
-              indicators.js                  useBcchData.js                 componentes
-       (tarjetas, series de detalle)   (regiones, PIB, población)     (piden series por clave)
+                     src/data/*/client.js y src/data/gold/indicators.js (una descarga, en caché)
 ```
+
+Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
+`docs/superpowers/specs/2026-12-06-lago-de-datos-design.md`.
+
+- **Bronze (`data/bronze/<fuente>/`)**: lo que entrega cada fuente, tal cual (Excel, CSV, JSON o XML).
+  En cada descarga se compara con la última versión guardada (`python/lago/bronze.py`): si el contenido
+  es igual no se guarda nada; si cambió, se guarda la versión nueva y `registro.jsonl` anota qué cambió
+  (fechas nuevas, valores revisados, filas o celdas). La comparación es por contenido: en los Excel se
+  comparan las celdas (no la fecha interna del archivo) y en el XML del FMI se ignora el encabezado.
+  Dos modos:
+  - **copias** (Excel de la DIPRES, IED e IPoM, que cambian pocas veces al año): cada versión queda en
+    su propio archivo con fecha, `bronze/dipres/<recurso>/2026-12-06.xlsx`.
+  - **git** (respuestas de API: Banco Central, Tesoro, NY Fed, FRED, FMI): se sobrescribe el archivo y
+    la versión anterior queda en el historial de git. Una copia diaria completa de las series que
+    cambian todos los días haría crecer el repositorio en gigabytes al año.
+
+  `npm run lago:cambios [fuente] [recurso]` muestra el registro de forma legible.
+- **Silver (`data/silver/<fuente>/`)**: datos limpios armados desde bronze. Series como
+  `{"clave", "datos": [{"date", "value"}]}` (Banco Central y EE.UU., un archivo por serie); la DIPRES,
+  la IED y las proyecciones guardan su estructura limpia en un archivo. Cada fuente tiene `_estado.json`
+  con el día en que se revisó. Si una fuente falla, queda el silver anterior.
+  `data/silver/catalogo.json` (`python/catalogo.py`) describe cada serie: nombre, descripción en
+  lenguaje simple, unidad, frecuencia, si su variación se mide en % o en puntos, sinónimos, fuente y
+  fechas. Una prueba falla si una serie del registro no está descrita.
+- **Gold (`public/data/gold/`)**: lo único que se publica. Los JSON de cada sección del sitio
+  (`bcch_series.json`, `finanzas_publicas.json`, `ied_paises.json`, `proyecciones.json`,
+  `mercados_eeuu.json`), los indicadores calculados (`indicadores/<id>.json`: inflación, variaciones
+  del IMACEC, crecimiento y PIB per cápita nacional y regional) y `catalogo.json`. Los indicadores usan
+  las mismas fórmulas que `src/shared/utils` y una prueba lo verifica con valores calculados en JS.
+
+Piezas:
 
 - **`python/bcch_shared.py`** es el registro de series: cada clave (`dolar`, `pib_reg_RM`, ...) apunta
   a un código del Banco Central. Las series regionales se generan desde la tabla `REGIONS`.
-- **`python/sync_bcch_data.py`** descarga todo y escribe el JSON. Si una serie falla conserva la
-  versión anterior; si fallan más del 20% no escribe nada y termina con error (así el sitio nunca
-  publica datos incompletos).
+- **`python/sync_bcch_data.py`** pide cada serie directo a la API REST del Banco Central (mismos
+  parámetros que `bcchapi`) para guardar la respuesta exacta. Si una serie falla conserva la versión
+  anterior; si fallan más del 20% no escribe nada y termina con error (así el sitio nunca publica datos
+  incompletos).
 - **`src/data/bcch/seriesKeys.js`** lista las mismas claves del lado del frontend. Una prueba
-  (`dataContract.test.js`) verifica que todas existan en el JSON.
-- **`python/import_dipres.py`** lee el Excel trimestral de la DIPRES (hojas `Total` e `IngTrib`) y
-  escribe `public/data/finanzas_publicas.json`: el árbol de partidas (`tree`) y una serie mensual
-  por partida, en millones de pesos, desde `start` hasta `last_period`. Corre en la sincronización
-  diaria: busca en la página de la DIPRES el Excel más reciente (el primero de la lista) y lo importa.
-- **`python/import_mercados_eeuu.py`** escribe `public/data/mercados_eeuu.json` con tasas y precios
-  de EE.UU. desde 2015: curva del Tesoro (1, 2, 3, 5 y 10 años) y curva real TIPS (5 y 10), tasa efectiva
-  y rango meta de la Fed (NY Fed, desde 2016) y, vía FRED, el índice amplio del dólar y el VIX. Mismo
-  formato de series que `bcch_series.json`; `sources` guarda la fecha de revisión de cada fuente. Con
-  historia guardada solo vuelve a bajar los dos últimos años.
-- **Fecha de revisión**: los importadores guardan `checked_at` (día en que consultaron la fuente con
-  éxito) en `finanzas_publicas.json`, `ied_paises.json` y en `ipom` y `weo` de `proyecciones.json`; en
-  `bcch_series.json` es `last_update`. Si una fuente falla, queda la fecha anterior. La sección
-  Fuentes muestra esa fecha junto al último dato de cada fuente.
+  (`dataContract.test.js`) verifica que todas existan en gold.
+- **`python/import_dipres.py`** lee los Excel anuales de la DIPRES (hojas `Total` e `IngTrib`): el árbol
+  de partidas (`tree`) y una serie mensual por partida, en millones de pesos. Cada día descarga el más
+  reciente; `--todos` descarga todos los años. Silver junta la última versión de cada año.
+- **`python/import_mercados_eeuu.py`**: curva del Tesoro (1, 2, 3, 5 y 10 años) y real TIPS (5 y 10),
+  tasa efectiva y rango meta de la Fed (NY Fed, desde marzo de 2016) y, vía FRED, el índice amplio del
+  dólar y el VIX, desde 2015. Bronze guarda un archivo por año del Tesoro y la NY Fed; cada día se
+  vuelven a bajar solo los dos últimos años.
+- **Fecha de revisión**: `checked_at` (día en que se consultó la fuente con éxito) va en
+  `finanzas_publicas.json`, `ied_paises.json`, en `ipom` y `weo` de `proyecciones.json` y en `sources`
+  de `mercados_eeuu.json`; en `bcch_series.json` es `last_update`. Si una fuente falla, queda la fecha
+  anterior. La sección Fuentes muestra esa fecha junto al último dato de cada fuente.
 
 Formato del JSON:
 
@@ -75,7 +103,8 @@ Datos y gráficos se cargan solo al entrar a /datos (`React.lazy`), y las librer
 - **Rangos 1A/2A/5A** (`filterByRange`): se cuentan hacia atrás desde el último dato de cada serie.
 - **Composición del PIB**: la inversión suma FBKF y variación de existencias; el gasto de gobierno
   se completa como residuo (PIB − C − I − X + M) cuando falta en la serie oficial.
-- **PIB per cápita regional** (`shared/utils/perCapita.js`): suma de los últimos 4 trimestres de PIB
+- **PIB per cápita regional** (gold `indicadores/pib_per_capita*.json`, misma fórmula que
+  `shared/utils/perCapita.js`): suma de los últimos 4 trimestres de PIB
   regional (miles de millones, encadenado 2018) dividida por la población proyectada del INE para
   ese año. El promedio regional es la suma de las regiones (no el PIB nacional, porque parte del
   PIB no se asigna a ninguna región).

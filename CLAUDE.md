@@ -13,11 +13,13 @@ español, y preferir soluciones simples y legibles.
 
 - `main` es producción (Vercel publica cada push). Trabajar en ramas; la vista previa de Vercel y el
   CI (`.github/workflows/ci.yml`) validan antes del merge.
-- `public/data/bcch_series.json` lo genera `python/sync_bcch_data.py`,
-  `public/data/finanzas_publicas.json` lo genera `python/import_dipres.py`,
-  `public/data/ied_paises.json` lo genera `python/import_ied_paises.py` y
-  `public/data/proyecciones.json` lo genera `python/import_proyecciones.py` y
-  `public/data/mercados_eeuu.json` lo genera `python/import_mercados_eeuu.py`: no editarlos a mano.
+- Lago de datos: los importadores de `python/` escriben `data/bronze` (copia exacta de cada fuente,
+  con versiones) y `data/silver` (limpieza y catálogo); `python/construir_gold.py` arma
+  `public/data/gold/` (lo único que lee el sitio). Nada de eso se edita a mano. Detalle en
+  `docs/arquitectura.md`.
+- Una serie nueva del Banco Central se describe en `python/catalogo.py` (la prueba lo exige). Los
+  cálculos que el sitio muestra (inflación, variaciones, per cápita) van en gold
+  (`construir_gold.py`), no en el navegador.
 - Las series se referencian por **clave** (`dolar`, `pib_reg_RM`), definidas en
   `python/bcch_shared.py` y `src/data/bcch/seriesKeys.js`. Nunca por el código del Banco Central
   dentro del frontend.
@@ -37,6 +39,8 @@ npm run import-dipres                   # finanzas públicas (también corre sol
 npm run import-ied-paises               # IED por país (también corre solo en la sincronización)
 npm run import-proyecciones             # IPoM y FMI (también corre solo en la sincronización)
 npm run import-mercados-eeuu            # tasas y mercados de EE.UU. (también corre solo)
+npm run construir-gold                  # arma public/data/gold desde silver (también corre solo)
+npm run lago:cambios -- dipres          # qué cambió en cada versión guardada de una fuente
 python -m pytest python/tests
 ```
 
@@ -44,7 +48,7 @@ python -m pytest python/tests
 
 - `src/app/`: `App.jsx` elige la vista según la URL (`routes.js`); hooks de ruta, tema y animaciones.
 - `src/data/bcch/`: `client.js` (carga el JSON una vez), `indicators.js` (tarjetas y series de detalle),
-  `useBcchData.js` (datos de la página Datos).
+  `useBcchData.js` (datos de la página Datos). `src/data/gold/indicators.js`: indicadores ya calculados.
 - `src/features/overview/`: `IndicatorCard` y la vista de detalle en `detail/` (desgloses por
   indicador en `detail/breakdowns/`). Rango de fechas y variación en 12 meses en `useIndicatorSeries`.
 - `src/features/regional/`: `useRegionalView` (cálculos) + componentes de cada ficha.
@@ -68,6 +72,8 @@ python -m pytest python/tests
   al cambiar, vuelve a decodificar el contenido); `data-ascii="skip"` deja quietas las barras de botones.
 - `src/shared/utils/`: funciones puras con pruebas (`*.test.js`).
 - `src/styles/`: `global.css` importa las partes en orden; variables de tema en `variables.css`.
+- `python/lago/`: núcleo del lago (`bronze.py`: versiones y registro de cambios; `silver.py`; rutas).
+  `python/catalogo.py` (catálogo de series), `python/construir_gold.py`, `python/lago_cambios.py`.
 - `python/`: `bcch_shared.py` (registro de series), `sync_bcch_data.py`, `import_dipres.py`,
   `import_ied_paises.py` (Excel de IED por país y sector), `import_proyecciones.py` (IPoM y FMI), `import_mercados_eeuu.py` (Tesoro, NY Fed y FRED), `buscar_series.py` (busca códigos en el catálogo
   de la API), pruebas en `python/tests/`.

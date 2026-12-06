@@ -129,8 +129,9 @@ def describir_cambios(anterior, nuevo: bytes, extension: str) -> dict:
         viejo, actual = _observaciones_bcch(anterior), _observaciones_bcch(nuevo)
         if viejo is not None and actual is not None:
             cambios = _cambios_por_clave(viejo, actual, "fechas_nuevas", "valores_revisados", "fechas_eliminadas")
-            for revision in cambios.get("valores_revisados", []):
-                revision["fecha"] = revision.pop("clave")
+            if "valores_revisados" in cambios:
+                cambios["valores_revisados"] = [{"fecha": r["clave"], "antes": r["antes"], "despues": r["despues"]}
+                                                for r in cambios["valores_revisados"]]
             return cambios or {"sin_cambios_en_datos": True}
     if extension == "csv":
         cambios = _cambios_por_clave(_filas_csv(anterior), _filas_csv(nuevo), "filas_nuevas", "filas_modificadas",

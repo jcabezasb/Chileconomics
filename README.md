@@ -7,10 +7,11 @@ Sitio: https://chileconomics.cl
 
 ## Cómo funciona (en una frase)
 
-Un script de Python descarga todos los días las series del Banco Central y las guarda en
-`public/data/bcch_series.json`; el sitio (React) lee ese archivo y dibuja todo en el navegador.
-La misma sincronización descarga el informe trimestral más reciente de la DIPRES (finanzas públicas),
-la IED por país y las proyecciones del IPoM y del FMI. No hay servidor ni base de datos. La sección
+Scripts de Python descargan todos los días las series del Banco Central, el informe de la DIPRES
+(finanzas públicas), la IED por país, las proyecciones del IPoM y del FMI y los mercados de EE.UU., y
+los pasan por un lago de datos de tres capas: **bronze** (copia exacta de cada fuente, con versiones),
+**silver** (datos limpios y catálogo) y **gold** (`public/data/gold/`, lo que lee el sitio). El sitio
+(React) lee gold y dibuja todo en el navegador. No hay servidor ni base de datos. La sección
 *Fuentes* de la página Datos dice de dónde viene cada dato y cuándo se revisó.
 
 ## Instalación
@@ -35,6 +36,8 @@ cp .env.example .env   # y completar BCCH_USER / BCCH_PASSWORD
 | `npm test` | Pruebas del frontend (Vitest) |
 | `npm run sync-data` | Descarga las series del Banco Central (requiere `.env` y el entorno de Python activo) |
 | `npm run import-dipres` | Descarga e importa el informe más reciente de la DIPRES (también corre solo cada día) |
+| `npm run construir-gold` | Arma `public/data/gold/` (lo que lee el sitio) desde silver |
+| `npm run lago:cambios` | Muestra qué cambió en cada versión guardada de las fuentes (bronze) |
 | `.venv/bin/python -m pytest python/tests` | Pruebas de Python |
 
 ## Estructura
@@ -42,13 +45,15 @@ cp .env.example .env   # y completar BCCH_USER / BCCH_PASSWORD
 ```
 src/
   app/          Shell del sitio: rutas, tema, navegación
-  data/bcch/    Carga del JSON y cálculo de indicadores
+  data/bcch/    Carga de las series y armado de indicadores
+  data/gold/    Indicadores ya calculados en gold
   data/dipres/  Carga de los datos de finanzas públicas
   features/     Una carpeta por sección (overview, regional, pib, blog, ...)
   shared/       Componentes y funciones reutilizables
   styles/       CSS por sección (global.css los importa en orden)
-python/         Sincronización con el Banco Central e importadores (DIPRES, IED por país, proyecciones)
-public/data/    JSON generados por los scripts de python/ (no editar a mano)
+python/         Sincronización e importadores de cada fuente, catálogo y construcción de gold
+data/           Lago de datos: bronze (copias exactas) y silver (limpieza y catálogo); no se publica
+public/data/gold/  Lo que lee el sitio, generado por python/construir_gold.py (no editar a mano)
 docs/           Arquitectura y flujo de trabajo
 ```
 

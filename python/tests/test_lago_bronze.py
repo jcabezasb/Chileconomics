@@ -115,3 +115,16 @@ def test_long_change_lists_are_truncated(lago):
 def test_resource_names_are_sanitized(lago):
     entrada = bronze.guardar_version("proyecciones", "fmi_WEO_2025_OCT_VINTAGE_1.0.0", b"<a/>", "xml", "git")
     assert entrada["archivo"] == "proyecciones/fmi_WEO_2025_OCT_VINTAGE_1-0-0.xml"
+
+
+def test_change_log_tool_lists_versions(lago, capsys):
+    import lago_cambios
+
+    bronze.guardar_version("bcch", "dolar", respuesta_bcch([("02-01-2026", "900")]), "json", "git", hoy=date(2026, 12, 6))
+    bronze.guardar_version("bcch", "dolar", respuesta_bcch([("02-01-2026", "901")]), "json", "git", hoy=date(2026, 12, 7))
+    assert lago_cambios.main(["bcch", "dolar"]) == 0
+    salida = capsys.readouterr().out
+    assert "2026-12-06  bcch/dolar.json" in salida and "primera versión" in salida
+    assert 'valores revisados (1): {"fecha": "2026-01-02", "antes": "900", "despues": "901"}' in salida
+    assert lago_cambios.main([]) == 0
+    assert "bcch: 2 versiones, 1 recursos, última 2026-12-07" in capsys.readouterr().out
