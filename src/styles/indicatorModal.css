@@ -431,16 +431,10 @@
         display: none;
     }
 
+    /* Los controles bajan a una segunda línea en vez de quedar ocultos a la derecha */
     .detail-toolbar {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        scrollbar-width: none;
-        margin: 0.8rem -1rem 0;
-        padding: 0 1rem 2px;
-    }
-
-    .detail-toolbar::-webkit-scrollbar {
-        display: none;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
     }
 
     .detail-toolbar-spacer {
