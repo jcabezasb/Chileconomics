@@ -608,8 +608,12 @@
         padding: 1rem 0.9rem 1.1rem;
     }
 
+    /* El gráfico se achica tanto que estos textos quedan ilegibles: los datos están en la ficha y la lista */
     .ied-labels,
-    .ied-focus-hint {
+    .ied-focus-hint,
+    .ied-leader-caption,
+    .ied-bar-title,
+    .ied-chile-note {
         display: none;
     }
 

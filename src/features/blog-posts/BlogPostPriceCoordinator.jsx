@@ -1399,6 +1399,9 @@ const BlogPostPriceCoordinator = () => {
             <MarketShiftBlock demand={demandRows} supply={supplyRows} shift={3} />
             <DollarExampleBlock demand={demandRows} supply={supplyRows} />
             <QuizBlock />
+            <footer className="blog-post-footer">
+                <a className="blog-post-back" href="/blog">Volver al blog</a>
+            </footer>
         </article>
             <Analytics />
             <SpeedInsights />
