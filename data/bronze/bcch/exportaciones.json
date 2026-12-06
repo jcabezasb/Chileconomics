@@ -1,0 +1,627 @@
+{
+  "Codigo": 0,
+  "Descripcion": "Success",
+  "Series": {
+    "descripEsp": "Exportaciones bienes y servicios a precios corrientes serie empalmada, referencia 2018  (miles de millones de pesos)",
+    "descripIng": "Exports of goods and services, at current prices, linked series, reference 2018 (billions of pesos)",
+    "seriesId": "F033.XBS.FLU.N.CLP.EP18.0.T",
+    "Obs": [
+      {
+        "indexDateString": "01-01-1996",
+        "value": "2124.61314627497",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-1996",
+        "value": "2145.45118595608",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-1996",
+        "value": "2010.51197288239",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-1996",
+        "value": "2125.7758063064",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-1997",
+        "value": "2518.61790679219",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-1997",
+        "value": "2326.47972927172",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-1997",
+        "value": "2177.06104952741",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-1997",
+        "value": "2280.20363860341",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-1998",
+        "value": "2471.11109236414",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-1998",
+        "value": "2415.3741734212",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-1998",
+        "value": "2263.89381519253",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-1998",
+        "value": "2339.21554207045",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-1999",
+        "value": "2639.9202155818",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-1999",
+        "value": "2581.65921478908",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-1999",
+        "value": "2650.1317895468",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-1999",
+        "value": "3016.47941285374",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2000",
+        "value": "3181.24087828119",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2000",
+        "value": "2958.89116887669",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2000",
+        "value": "3235.0346588511",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2000",
+        "value": "3341.58500568066",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2001",
+        "value": "3593.18520221994",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2001",
+        "value": "3622.88053249711",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2001",
+        "value": "3520.7763226577",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2001",
+        "value": "3724.72096808703",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2002",
+        "value": "3788.09692478747",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2002",
+        "value": "3857.57863602243",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2002",
+        "value": "3709.07308635474",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2002",
+        "value": "4267.08871807285",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2003",
+        "value": "4760.68320448072",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2003",
+        "value": "4616.66066125354",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2003",
+        "value": "4477.73932256824",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2003",
+        "value": "4691.239330915",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2004",
+        "value": "5387.26889246929",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2004",
+        "value": "5921.80117825915",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2004",
+        "value": "6271.78018377102",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2004",
+        "value": "6386.07360123777",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2005",
+        "value": "6480.86408345681",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2005",
+        "value": "6968.71096593507",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2005",
+        "value": "6702.02933683211",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2005",
+        "value": "7355.78209031644",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2006",
+        "value": "8437.14243587519",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2006",
+        "value": "9445.45656077874",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2006",
+        "value": "9176.36657571358",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2006",
+        "value": "8725.56948323923",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2007",
+        "value": "10192.0927667436",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2007",
+        "value": "10856.5051339046",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2007",
+        "value": "9689.9561611559",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2007",
+        "value": "9950.28537367578",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2008",
+        "value": "10183.5726545924",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2008",
+        "value": "9889.05419071703",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2008",
+        "value": "9311.44620950227",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2008",
+        "value": "9254.03781197548",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2009",
+        "value": "8314.41707689586",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2009",
+        "value": "8556.5066548538",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2009",
+        "value": "8621.3174934932",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2009",
+        "value": "10190.1648991476",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2010",
+        "value": "9440.41080936603",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2010",
+        "value": "10083.0193429543",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2010",
+        "value": "11014.6677339686",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2010",
+        "value": "11451.1384817123",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2011",
+        "value": "11343.3531598409",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2011",
+        "value": "11499.4353576948",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2011",
+        "value": "10608.345733184",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2011",
+        "value": "12345.4533723607",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2012",
+        "value": "11285.7045240896",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2012",
+        "value": "11266.1046485961",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2012",
+        "value": "9848.76602025036",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2012",
+        "value": "11589.6875195895",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2013",
+        "value": "10346.672947491",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2013",
+        "value": "11141.783382323",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2013",
+        "value": "11005.284353162",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2013",
+        "value": "11565.296308656",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2014",
+        "value": "12173.975543472",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2014",
+        "value": "12420.207962563",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2014",
+        "value": "11652.284328394",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2014",
+        "value": "12583.232366641",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2015",
+        "value": "12150.268720683",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2015",
+        "value": "11237.72128521",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2015",
+        "value": "11043.049342417",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2015",
+        "value": "11872.698313103",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2016",
+        "value": "12249.586251331",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2016",
+        "value": "11348.119200758",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2016",
+        "value": "11030.016939902",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2016",
+        "value": "12496.708248547",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2017",
+        "value": "11923.975066181",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2017",
+        "value": "12217.717598647",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2017",
+        "value": "12735.722373733",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2017",
+        "value": "13924.967863456",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2018",
+        "value": "13267.107640553",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2018",
+        "value": "13114.121564054",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2018",
+        "value": "13198.997623932",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2018",
+        "value": "14463.731247541",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2019",
+        "value": "13782.905622496",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2019",
+        "value": "13042.678900243",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2019",
+        "value": "13335.464583792",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2019",
+        "value": "14342.768886304",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2020",
+        "value": "15354.181226978",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2020",
+        "value": "15684.752208288",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2020",
+        "value": "14805.650302596",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2020",
+        "value": "17210.253198245",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2021",
+        "value": "17041.379466768",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2021",
+        "value": "17878.881970473",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2021",
+        "value": "18873.062602145",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2021",
+        "value": "22803.226116071",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2022",
+        "value": "21240.522835544",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2022",
+        "value": "22429.575760002",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2022",
+        "value": "24293.920526316",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2022",
+        "value": "25704.715217563",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2023",
+        "value": "23268.065092889",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2023",
+        "value": "19923.378788029",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2023",
+        "value": "20369.283419328",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2023",
+        "value": "23254.690371323",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2024",
+        "value": "26945.955941587",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2024",
+        "value": "24883.447074813",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2024",
+        "value": "24956.354508965",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2024",
+        "value": "28013.433222399",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2025",
+        "value": "29028.875524722",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2025",
+        "value": "27843.787201541",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2025",
+        "value": "28286.943095783",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-10-2025",
+        "value": "32348.796999765",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2026",
+        "value": "32393.9678738068",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-04-2026",
+        "value": "32058.4367265394",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-07-2026",
+        "value": "32350.8077028994",
+        "statusCode": "OK"
+      }
+    ]
+  },
+  "SeriesInfos": []
+}

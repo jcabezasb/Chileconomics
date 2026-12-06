@@ -1,0 +1,82 @@
+{
+  "Codigo": 0,
+  "Descripcion": "Success",
+  "Series": {
+    "descripEsp": "Región de Antofagasta| Inversión Extranjera Directa por región | BCCh | Serie anual | Millones de dólares | Stock",
+    "descripIng": "Region of Antofagasta | Foreign Direct Investment by region | BCCh | Annual Series | Millions of dollars | Stock",
+    "seriesId": "F068.G1.STO.Z.IED.Z.Z.Z.Z.CL.IED.6.RII.A",
+    "Obs": [
+      {
+        "indexDateString": "01-01-2012",
+        "value": "32085.677704",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2013",
+        "value": "33522.278457",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2014",
+        "value": "35174.199002",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2015",
+        "value": "42011.401297",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2016",
+        "value": "41351.059495",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2017",
+        "value": "41218.713544",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2018",
+        "value": "40031.969485",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2019",
+        "value": "37578.40988",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2020",
+        "value": "38796.482392",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2021",
+        "value": "41730.704878",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2022",
+        "value": "43614.246229",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2023",
+        "value": "45765.206046",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2024",
+        "value": "46663.644995",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2025",
+        "value": "52301.726531",
+        "statusCode": "OK"
+      }
+    ]
+  },
+  "SeriesInfos": []
+}

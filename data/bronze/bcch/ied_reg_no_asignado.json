@@ -1,0 +1,82 @@
+{
+  "Codigo": 0,
+  "Descripcion": "Success",
+  "Series": {
+    "descripEsp": "No asignado | Inversión Extranjera Directa por región | BCCh | Serie anual | Millones de dólares | Stock",
+    "descripIng": "Not allocated | Foreign Direct Investment by region | BCCh | Annual series | Millions of dollars | Stock",
+    "seriesId": "F068.G1.STO.Z.IED.Z.Z.Z.Z.CL.IED.6.NA.A",
+    "Obs": [
+      {
+        "indexDateString": "01-01-2012",
+        "value": "57674.246692",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2013",
+        "value": "54270.324345",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2014",
+        "value": "51045.498885",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2015",
+        "value": "39052.356162",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2016",
+        "value": "48940.790029",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2017",
+        "value": "60613.818244",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2018",
+        "value": "64739.604534",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2019",
+        "value": "65298.652608",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2020",
+        "value": "75638.606189",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2021",
+        "value": "77290.677534",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2022",
+        "value": "80659.856736",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2023",
+        "value": "81131.372849",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2024",
+        "value": "83249.261558",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2025",
+        "value": "85569.966345",
+        "statusCode": "OK"
+      }
+    ]
+  },
+  "SeriesInfos": []
+}

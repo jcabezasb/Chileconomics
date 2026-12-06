@@ -1,0 +1,82 @@
+{
+  "Codigo": 0,
+  "Descripcion": "Success",
+  "Series": {
+    "descripEsp": "Región de Valparaíso | Inversión Extranjera Directa por región | BCCh | Serie anual | Millones de dólares | Stock",
+    "descripIng": "Region of Valparaíso | Foreign Direct Investment by region | BCCh | Annual series | Millions of dollars | Stock",
+    "seriesId": "F068.G1.STO.Z.IED.Z.Z.Z.Z.CL.IED.6.RV.A",
+    "Obs": [
+      {
+        "indexDateString": "01-01-2012",
+        "value": "5033.813889",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2013",
+        "value": "5693.5123865",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2014",
+        "value": "5999.606156",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2015",
+        "value": "6534.9216317",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2016",
+        "value": "6965.6696468",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2017",
+        "value": "7295.3863202",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2018",
+        "value": "6513.0594388",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2019",
+        "value": "7157.6713208",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2020",
+        "value": "6758.2707888",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2021",
+        "value": "6349.2282225",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2022",
+        "value": "7619.4575205",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2023",
+        "value": "9985.5270852",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2024",
+        "value": "9132.787166",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "01-01-2025",
+        "value": "9899.1252059",
+        "statusCode": "OK"
+      }
+    ]
+  },
+  "SeriesInfos": []
+}
