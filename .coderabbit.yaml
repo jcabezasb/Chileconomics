@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Configuración de CodeRabbit (revisión automática de Pull Requests).
+# Referencia: https://docs.coderabbit.ai/reference/configuration
+
+language: "es"
+tone_instructions: >-
+  Escribe en español claro y directo. El dueño es economista y está aprendiendo desarrollo:
+  explica el porqué de cada sugerencia en pocas palabras y prefiere soluciones simples y legibles.
+
+reviews:
+  # "chill": comenta lo importante, sin llenar el PR de detalles menores.
+  profile: "chill"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: true
+  auto_review:
+    enabled: true
+    drafts: false
+
+  # Archivos que no se revisan: datos generados por los scripts de Python y el lockfile de npm.
+  path_filters:
+    - "!public/data/**"
+    - "!package-lock.json"
+    - "!dist/**"
+
+  # Reglas del proyecto (ver CLAUDE.md y docs/).
+  path_instructions:
+    - path: "src/**/*.{js,jsx}"
+      instructions: |
+        - Las series del Banco Central se referencian por clave (por ejemplo `dolar`, `pib_reg_RM`),
+          definidas en src/data/bcch/seriesKeys.js. Marca cualquier código de serie del Banco Central
+          escrito directamente en el frontend.
+        - Nada de datos inventados o de relleno en la interfaz: si falta un dato se muestra un estado vacío.
+        - Componentes funcionales con hooks; la lógica de datos va en hooks o funciones puras, no en el JSX.
+        - Fechas como texto `YYYY-MM-DD` (shared/utils/dates.js) y números con `formatNumber` (formato es-CL).
+        - Textos de la interfaz y comentarios en español, con tildes y ortografía correctas.
+    - path: "src/**/*.css"
+      instructions: |
+        - Usar las variables de tema de src/styles/variables.css en vez de colores fijos, para que funcionen
+          los modos claro y oscuro.
+        - Revisar que los cambios no rompan la vista en celular (hasta 768 px): botones de al menos ~32 px
+          de alto y sin desborde horizontal.
+    - path: "src/**/*.test.js"
+      instructions: |
+        - Pruebas con Vitest de funciones puras. Verifica que cubran casos vacíos o con datos faltantes.
+    - path: "python/**/*.py"
+      instructions: |
+        - Estos scripts generan los JSON de public/data, que nunca se editan a mano.
+        - El registro de series está en python/bcch_shared.py y debe coincidir con src/data/bcch/seriesKeys.js.
+        - Nunca escribir credenciales en el código: se leen de variables de entorno (BCCH_USER, BCCH_PASSWORD).
+        - Si cambia el formato de un JSON, revisar que el frontend que lo lee se actualice en el mismo PR.
+
+chat:
+  auto_reply: true
