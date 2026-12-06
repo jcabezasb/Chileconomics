@@ -1,179 +1,170 @@
-# Lago de datos para la IA (bronze, silver y gold)
+# Lago de datos (bronze, silver y gold)
 
-Fecha: 2026-12-06 · Estado: borrador para aprobación
+Fecha: 2026-12-06 · Estado: aprobado por el dueño con cambios (todas las fuentes, bronze versionado,
+el sitio lee gold).
 
 ## Para qué
 
 Chileconomics quiere sumar un chatbot y un semáforo de alertas que expliquen la economía a personas
 sin formación económica. Para eso la IA necesita acceso a **todos** los datos del sitio, ordenados y
-descritos, y con los cálculos hechos por código según criterios definidos por el dueño (economista),
-nunca por el modelo. Este documento cubre solo esa base: el "lago de datos". El chatbot, sus
-herramientas y el semáforo vienen después y se diseñan aparte.
+descritos, con los cálculos hechos por código según criterios definidos por el dueño (economista),
+nunca por el modelo. El chatbot, sus herramientas y el semáforo se diseñan después, sobre este lago.
 
-Los modelos de lenguaje no leerán archivos directamente: las herramientas del chatbot (código) leerán
-el lago y le pasarán al modelo resultados chicos. Por eso el lago se optimiza para que el código lo lea
-fácil y para que el dueño lo pueda abrir y revisar.
+Las tres capas:
+
+- **bronze**: copia exacta de lo que entrega cada fuente (Excel, CSV, JSON o XML, tal cual), con
+  historial de versiones.
+- **silver**: la limpieza: datos ordenados y validados de cada fuente, más un **catálogo** que describe
+  cada serie.
+- **gold**: los cálculos y lo que consumen el sitio, el semáforo y el chatbot.
 
 ## Objetivos
 
-- Una carpeta `data/` con tres capas:
-  - **bronze**: lo que entrega la fuente, tal cual, para poder reprocesar sin volver a descargar.
-  - **silver**: series limpias en un único formato, más un **catálogo** que describe cada serie.
-  - **gold**: indicadores calculados con los criterios del sitio (inflación, crecimiento, etc.).
-- Que la sincronización diaria existente (`.github/workflows/data-sync.yml`) llene el lago.
-- Historial de versiones de los datos vía git (qué decía cada dato en cada fecha), sin que el
-  repositorio crezca de forma descontrolada.
+- Las cinco fuentes en el lago: Banco Central (API), DIPRES, IED por país, proyecciones (IPoM y FMI) y
+  mercados de EE.UU. (Tesoro, Fed de Nueva York y FRED).
+- **Bronze versionado**: en cada descarga se compara con la última versión guardada. Si el contenido es
+  igual, no se guarda nada. Si cambió (aunque sea un número o una celda), se guarda la nueva versión y
+  se anota en un registro qué cambió (qué fechas, filas o celdas).
+- El sitio (gráficos y tablas) lee gold, y los indicadores calculados (inflación, variaciones,
+  per cápita) salen de gold en vez de calcularse en el navegador.
+- La sincronización diaria de GitHub llena las tres capas.
 
 ## No objetivos (por ahora)
 
 - El chatbot, su menú de herramientas, la función de Vercel y el semáforo.
-- Las otras cuatro fuentes (DIPRES, IED por país, proyecciones, mercados de EE.UU.): se suman después,
-  una a una, con la misma estructura. La estructura de carpetas debe admitirlas sin rediseño.
-- Cambiar el sitio: sigue leyendo `public/data/*.json` exactamente como hoy. `bcch_series.json` debe
-  seguir generándose con el mismo contenido.
-- Una herramienta para consultar versiones antiguas (vintages): basta con que el historial exista.
+- Indicadores nuevos (tasas reales, umbrales de alerta, ratios nuevos): los define el dueño después,
+  con el formato de gold.
+- Una interfaz para navegar versiones: basta el registro y una herramienta de línea de comandos.
 
-## Anti-objetivos (lo que haría fracasar esto aunque funcione)
+## Anti-objetivos
 
-- Números en gold que no coincidan con los que muestra el sitio para el mismo indicador.
-- Datos inventados o de relleno: si falta un dato, falta (regla del proyecto).
-- Romper o atrasar la publicación diaria del sitio porque falló algo del lago.
-- Infraestructura nueva (bases de datos, servicios externos, cuentas): todo son archivos en el repo.
+- Números en gold distintos de los que el sitio mostraba antes para el mismo indicador.
+- Datos inventados o de relleno: si falta un dato, falta.
+- Romper o atrasar la publicación diaria: si una fuente falla se conserva lo anterior, como hoy.
+- Infraestructura nueva: todo son archivos en el repo.
+- Un repositorio que crezca sin control.
 
-## Enfoques considerados
-
-| Enfoque | Qué es | Por qué sí / no |
-|---|---|---|
-| **A. Archivos en el repo (elegido)** | Carpetas `bronze/silver/gold` con JSON, llenadas por los scripts de Python | Sin servicios nuevos, reutiliza scripts y pruebas, historial gratis con git, legible por el dueño |
-| B. Un archivo SQLite/DuckDB | Tablas consultables con SQL | Flexible, pero suma tecnología, DuckDB es problemático en funciones de Vercel y git no muestra diferencias en binarios |
-| C. Base en la nube (Supabase) | Postgres administrado | Agrega un punto de falla y credenciales para ~10 MB de datos de solo lectura; tendría sentido después para datos operacionales del chatbot (conversaciones, límites de uso), no para esto |
-
-El dueño eligió A. Formato JSON en silver y gold (CSV y Parquet descartados: no aportan con este
-volumen y Parquet no es legible a simple vista). Si los datos crecieran mucho, pasar de A a B es directo.
-
-## Diseño
+## Decisiones
 
 ### Estructura
 
 ```
-data/
-  bronze/
-    bcch/<clave>.json          respuesta de la API por serie, sin redondear ni recortar
-  silver/
-    catalogo.json              una entrada por serie (ver abajo)
-    series/<clave>.json        {"clave", "datos": [{"date": "YYYY-MM-DD", "value": n|null}]}
-  gold/
-    <indicador>.json           indicadores calculados (ver abajo)
-  manifiesto.json              fecha de la última corrida y, por capa, qué se actualizó
+data/                                  no se publica (Vercel solo sirve public/)
+  bronze/<fuente>/...                  copias exactas
+  bronze/<fuente>/registro.jsonl       una línea por versión nueva: fecha, archivo, huella, qué cambió
+  silver/catalogo.json                 descripción de cada serie de todas las fuentes
+  silver/<fuente>/...                  datos limpios + _estado.json (día en que se revisó la fuente)
+public/data/gold/                      lo que consumen el sitio, el semáforo y el chatbot
+  bcch_series.json, finanzas_publicas.json, ied_paises.json, proyecciones.json, mercados_eeuu.json
+                                       mismo formato que los JSON actuales de public/data
+  indicadores/<id>.json                indicadores calculados
+  catalogo.json                        catálogo de series + indicadores
 ```
 
-- `data/` va en la raíz del repo, fuera de `public/`: Vercel no la publica. La futura función del
-  chatbot la incluirá en su paquete.
-- Un archivo por serie, sobrescrito en cada corrida. **No** se crean archivos con fecha: git guarda las
-  versiones anteriores.
-- Ningún archivo de serie lleva la fecha de descarga adentro (si no, cambiaría todos los días aunque el
-  dato no cambie). Esa fecha va solo en `manifiesto.json`.
-- Un archivo solo se reescribe si su contenido cambió. Así el commit diario contiene solo lo que cambió.
+Los JSON actuales de `public/data/*.json` pasan a `public/data/gold/` y los escribe solo el paso de gold.
 
-### Bronze (Banco Central)
+### Versiones en bronze: dos modos
 
-Lo que `bcchapi` devuelve por serie, convertido a JSON sin transformar: sin redondear, con los valores
-nulos y sin recortar los nulos iniciales. Para el Banco Central la diferencia con silver es chica, pero
-la capa existe para que las fuentes en Excel (que vienen después) tengan el mismo esquema, y para poder
-rehacer silver si se corrige la limpieza.
+Guardar una copia completa con fecha de cada versión de las respuestas de API que cambian todos los
+días (dólar, cobre, tasas, Tesoro) sumaría unos 6 MB diarios, más de 2 GB al año en la carpeta del
+repo. Por eso:
+
+| Modo | Fuentes | Cómo se guarda una versión nueva |
+|---|---|---|
+| **copias** | Excel de DIPRES, IED e IPoM (cambian pocas veces al año) | Un archivo nuevo con fecha junto a los anteriores: `bronze/dipres/<recurso>/2026-12-06.xlsx`. Ambos quedan en la carpeta y se pueden abrir y comparar. |
+| **git** | Respuestas de API (Banco Central, Tesoro, NY Fed, FRED, FMI) | Se sobrescribe el archivo (`bronze/bcch/dolar.json`); la versión anterior queda en el historial de git, que guarda solo diferencias comprimidas. |
+
+En ambos modos el registro anota cada versión nueva con el detalle del cambio, así que siempre se
+puede saber dónde cambió algo sin abrir los archivos.
+
+**Comparar contenido, no bytes.** La huella de un archivo ignora lo que cambia en cada descarga aunque
+los datos sean iguales: en los Excel se comparan los valores de las celdas (no la fecha interna del
+archivo) y en el XML del FMI se ignora el encabezado (trae la hora de la consulta).
+
+**Qué anota el registro como cambio:**
+- JSON del Banco Central: fechas nuevas, valores revisados (fecha, antes y después) y fechas eliminadas.
+- CSV: filas nuevas, eliminadas y modificadas.
+- Excel: celdas modificadas (hoja, celda, antes y después).
+- XML: solo que cambió, con su tamaño.
+Las listas se truncan a 50 elementos con el total.
+
+`python/lago_cambios.py` (`npm run lago:cambios -- <fuente>`) muestra el registro de forma legible.
+
+### Recursos de bronze por fuente
+
+| Fuente | Modo | Archivos | Qué se descarga cada día |
+|---|---|---|---|
+| bcch | git | `bcch/<clave>.json` (respuesta GetSeries, sin credenciales) | las 271 series completas |
+| dipres | copias | `dipres/<recurso>/<fecha>.xlsx`, un recurso por Excel anual | el informe más reciente |
+| ied_paises | copias | `ied_paises/ied_pais_sector_region/<fecha>.xlsx` | el Excel completo |
+| proyecciones | copias + git | `proyecciones/ipom/<fecha>.xlsx`, `proyecciones/fmi/<flujo>_<versión>.xml` | Excel del IPoM y ediciones del WEO |
+| mercados_eeuu | git | `tesoro/<tipo>_<año>.csv`, `nyfed/effr_<año>.json`, `fred/<código>.csv` | los dos últimos años del Tesoro y NY Fed; FRED completo |
+
+Las series del Banco Central se piden directo a la API REST, con los mismos parámetros que usa
+`bcchapi`, para guardar los bytes exactos de la respuesta.
 
 ### Silver
 
-- `series/<clave>.json`: la misma limpieza que hoy hace `sync_bcch_data.py` (fecha `YYYY-MM-DD`,
-  6 decimales, desde el primer valor no nulo). El contenido de `datos` debe ser idéntico a
-  `bcch_series.json → series[clave].data`.
-- `catalogo.json`: lista de entradas, una por clave de `SERIES_CONFIG`:
+Silver se reconstruye desde bronze (la última versión de cada recurso). En las fuentes donde bronze
+no contiene toda la historia (las ediciones antiguas del FMI que ya no publica la API), silver combina lo
+que ya tenía con lo que trae bronze, y bronze manda.
 
-| Campo | Ejemplo | Origen |
-|---|---|---|
-| `clave` | `"desempleo"` | `SERIES_CONFIG` |
-| `nombre` | `"Tasa de desempleo"` | escrito a mano (nacionales) o por plantilla (regionales) |
-| `descripcion` | `"Porcentaje de la fuerza de trabajo que busca empleo y no lo encuentra."` | ídem; español simple, 1 o 2 frases, pensado para una persona sin formación económica |
-| `categoria` | `"mercado_laboral"` | escrito a mano por grupo |
-| `unidad` | `"% de la fuerza de trabajo"` | escrito a mano por grupo |
-| `frecuencia` | `"M"` | `SERIES_CONFIG` (D, M, T, A) |
-| `tipo_variacion` | `"puntos"` | `"porcentual"` para niveles e índices, `"puntos"` para tasas y porcentajes |
-| `sinonimos` | `["cesantía", "paro", "desocupación"]` | escrito a mano; sirve para que la IA encuentre la serie |
-| `region` | `null` o `"RM"` | plantilla regional |
-| `fuente` | `"Banco Central de Chile (BDE), con datos del INE"` | por grupo |
-| `codigo_fuente` | `"F049.DES.TAS.INE9.10.M"` | `SERIES_CONFIG` (solo trazabilidad; el sitio sigue sin usarlo) |
-| `desde`, `hasta` | `"1986-03-01"`, `"2026-10-01"` | calculado desde silver |
+| Fuente | Silver |
+|---|---|
+| bcch | `silver/bcch/<clave>.json`: `{"clave", "datos": [{"date", "value"}]}` con la misma limpieza que hoy |
+| mercados_eeuu | `silver/mercados_eeuu/<clave>.json`: mismo formato, desde 2015, 4 decimales |
+| dipres | `silver/dipres/partidas.json`: estructura de partidas y valores mensuales (millones de pesos) |
+| ied_paises | `silver/ied_paises/ied.json`: años y bloques por sentido, medida, continente, país y sector |
+| proyecciones | `silver/proyecciones/ipom.json` y `fmi.json`: ediciones con sus proyecciones por año |
 
-Los metadatos escritos a mano viven en un módulo de Python nuevo (`python/catalogo.py`), junto al
-registro de series. Las series regionales (unas 200), las de IED regional y las de expectativas (EEE)
-se describen con plantillas, no una por una. Una prueba exige que toda clave de `SERIES_CONFIG` tenga
-entrada completa en el catálogo: agregar una serie sin describirla hace fallar el CI.
+Cada fuente tiene `silver/<fuente>/_estado.json` con el día en que se revisó (`revisado`) y la URL o
+nombre de la fuente.
+
+**Arranque**: el primer silver se construye descargando todo lo que se puede (los 12 Excel anuales de
+la DIPRES, todos los años del Tesoro y la NY Fed). Lo que no se puede descargar al armar el lago (la
+API del Banco Central necesita credenciales y la página del IPoM bloquea descargas fuera de GitHub
+Actions) se siembra una sola vez desde los JSON actuales del sitio, y la primera sincronización diaria
+lo reemplaza con datos sacados de bronze.
+
+### Catálogo (`silver/catalogo.json`, publicado también en gold)
+
+Una entrada por serie de todas las fuentes: `clave`, `fuente`, `nombre`, `descripcion` (español simple),
+`categoria`, `unidad`, `frecuencia` (D, M, T, A), `tipo_variacion` (`porcentual` o `puntos`), `sinonimos`,
+`region`, `codigo_fuente`, `archivo` (dónde está en silver), `desde`, `hasta`. Las series regionales,
+de IED regional, de expectativas y las partidas de la DIPRES usan plantillas. Una prueba exige
+entrada completa para cada serie.
 
 ### Gold
 
-Cada archivo:
+- Los cinco JSON del sitio, con **el mismo contenido** que los actuales (prueba de igualdad al migrar).
+- `indicadores/<id>.json`: `{"id", "nombre", "descripcion", "formula", "unidad", "frecuencia",
+  "series_origen", "datos": [{"date", "value"}]}` con 6 decimales. Primera tanda, con las mismas fórmulas
+  que hoy usa el sitio:
+  - `inflacion`, `inflacion_subyacente`, `inflacion_volatil`: variación % respecto de 12 observaciones
+    atrás de `ipc_general`, `ipc_core`, `ipc_volatile` (= `yoyByLag(serie, 12)`).
+  - `imacec_var12m` y `imacec_<sector>_var12m`: ídem para el IMACEC y sus sectores.
+  - `pib_crecimiento`: variación % respecto de 4 trimestres atrás de `pib_real`.
+  - `pib_per_capita` y `pib_per_capita_<región>`: suma de los 4 trimestres de cada año completo × 10⁹
+    sobre la población del año (= `buildAnnualPerCapita`).
+- `catalogo.json`: catálogo de series + metadatos de los indicadores.
 
-```json
-{
-  "id": "inflacion",
-  "nombre": "Inflación anual (IPC)",
-  "descripcion": "Cuánto subieron los precios respecto del mismo mes del año anterior.",
-  "formula": "Variación % del IPC general respecto del mismo mes del año anterior",
-  "unidad": "%",
-  "frecuencia": "M",
-  "series_origen": ["ipc_general"],
-  "datos": [{"date": "2026-10-01", "value": 3.9}]
-}
-```
+El sitio carga sus datos desde `/data/gold/` y lee de gold la inflación y las variaciones del IMACEC en
+vez de calcularlas.
 
-Primera tanda: **los indicadores que el sitio ya calcula**, con su misma fórmula, para que sitio e IA
-digan lo mismo:
+### Flujo diario (`data-sync.yml`)
 
-- `inflacion`, `inflacion_subyacente`, `inflacion_volatil`: variación en 12 meses de `ipc_general`,
-  `ipc_core`, `ipc_volatile` (hoy `yoyByLag(serie, 12)` en `src/shared/utils/series.js`).
-- `imacec_var12m` y sus sectores (`imacec_*`): variación en 12 meses.
-- `pib_crecimiento`: variación del `pib_real` respecto del mismo trimestre del año anterior.
-- `pib_per_capita` nacional y regional: suma de 4 trimestres sobre la población del año
-  (hoy `buildAnnualPerCapita` en `src/shared/utils/perCapita.js`).
-
-Los indicadores nuevos (tasas reales, ratios, umbrales del semáforo) los define el dueño más adelante,
-con el mismo formato.
-
-### Flujo diario
-
-1. `sync_bcch_data.py` descarga como hoy y, además, escribe bronze.
-2. Un paso nuevo (`python/construir_lago.py`, que también se puede correr a mano con `npm run construir-lago`) lee bronze,
-   escribe silver (series y catálogo) y gold, y actualiza el manifiesto.
-3. `bcch_series.json` se sigue escribiendo igual que hoy.
-4. `data-sync.yml` agrega `data/` al `git add` y corre el paso 2 con `continue-on-error`, igual que las
-   otras fuentes: si el lago falla, el sitio se publica igual.
-
-Las protecciones actuales se mantienen: si una serie falla se conserva su versión anterior en todas las
-capas (bronze no se toca), y si falla más del 20% no se escribe nada. Gold guarda los valores con
-6 decimales, como silver; el redondeo para mostrar lo hace quien los use.
+Cada paso de fuente descarga → guarda bronze → reconstruye su silver (si falla, se conserva lo anterior,
+como hoy). Después, `python/construir_gold.py` arma gold desde silver. Si gold falla, el paso falla y no
+se hace commit: el sitio sigue con los datos anteriores y el error queda visible. El commit incluye
+`data/` y `public/data/gold/`.
 
 ### Tamaño esperado
 
-Hoy el repo pesa 13 MB tras ~10 meses de commits diarios de un JSON de 6 MB. Con un archivo por serie,
-cada día cambian solo las ~15 series diarias, y git guarda diferencias comprimidas. Se espera un
-crecimiento de pocos MB por año (decenas como máximo cuando entren los Excel de otras fuentes).
-GitHub empieza a advertir cerca de 1 GB.
-
-### Pruebas
-
-- Catálogo completo y válido para cada clave de `SERIES_CONFIG` (campos obligatorios, `tipo_variacion`
-  y `frecuencia` con valores permitidos).
-- Silver idéntico a `bcch_series.json` para las mismas series.
-- Gold: cada fórmula con datos de ejemplo y resultados conocidos. Los resultados esperados se obtienen
-  una vez con las funciones de JavaScript del sitio (`yoyByLag`, `buildAnnualPerCapita`) y quedan
-  fijos en la prueba de Python, para asegurar que ambos calculan lo mismo.
-- Un archivo sin cambios no se reescribe.
+Repo actual: 13 MB tras ~10 meses. Bronze en modo git crece con diferencias comprimidas (pocos MB al año);
+las copias de Excel suman unos pocos MB por versión, unas 10 a 20 versiones al año. Se espera crecer
+decenas de MB al año; GitHub advierte cerca de 1 GB.
 
 ## Lo que queda a criterio de quien construye
 
-- Nombres exactos de funciones y la organización interna de los módulos de Python.
-- Si bronze se guarda desde el DataFrame de `bcchapi` o desde los registros previos a la limpieza.
-- Cómo se manejan los huecos al calcular variaciones en 12 meses, siempre que el resultado coincida
-  con el sitio en las series actuales.
-- Redacción de las descripciones del catálogo: un primer borrador lo escribe quien construye y lo
-  revisa el dueño antes del merge.
+- Nombres internos y organización de los módulos de Python.
+- Redacción de las descripciones del catálogo (borrador para que el dueño revise).
