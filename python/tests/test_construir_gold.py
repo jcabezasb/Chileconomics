@@ -1,0 +1,82 @@
+"""Pruebas de gold: mismos cálculos que el sitio y mismo formato de los JSON que lee."""
+
+import json
+
+import pytest
+
+import construir_gold as gold
+from lago import silver
+
+# Serie mensual con un dato faltante y un cero, y los resultados que da yoyByLag (src/shared/utils/series.js).
+MENSUAL = [{"date": f"20{20 + i // 12}-{i % 12 + 1:02d}-01", "value": v} for i, v in enumerate(
+    [100, 101, None, 102.5, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112.2, 113, 0, 115, 116])]
+JS_YOY_12 = [("2021-02-01", 12.200000000000003), ("2021-03-01", 11.881188118811881), ("2021-04-01", -100),
+             ("2021-05-01", 11.650485436893204), ("2021-06-01", 11.538461538461538)]
+# buildAnnualPerCapita (src/shared/utils/perCapita.js): 2022 tiene un solo trimestre y no se calcula.
+PIB = [{"date": f"{2020 + i // 4}-{(i % 4) * 3 + 1:02d}-01", "value": v} for i, v in enumerate(range(10, 19))]
+POB = [{"date": "2020-01-01", "value": 19000000}, {"date": "2021-01-01", "value": 19100000},
+       {"date": "2022-01-01", "value": 19200000}]
+JS_PER_CAPITA = [("2020-01-01", 2421.0526315789475), ("2021-01-01", 3246.0732984293195)]
+
+
+def test_var_por_rezago_matches_the_site():
+    assert gold.var_por_rezago(MENSUAL, 12) == [{"date": d, "value": round(v, 6)} for d, v in JS_YOY_12]
+    assert len(gold.var_por_rezago(MENSUAL, 4)) == 13
+
+
+def test_per_capita_matches_the_site():
+    assert gold.per_capita_anual(PIB, POB) == [{"date": d, "value": round(v, 6)} for d, v in JS_PER_CAPITA]
+
+
+def _sembrar_bcch(claves_valores, actualizado="2026-12-06 00:10:00"):
+    for clave, datos in claves_valores.items():
+        silver.escribir("bcch", f"{clave}.json", {"clave": clave, "datos": datos})
+    silver.guardar_estado("bcch", {"actualizado": actualizado})
+
+
+def _leer(lago, nombre):
+    return json.loads((lago / "gold" / nombre).read_text(encoding="utf-8"))
+
+
+def test_site_files_keep_their_format(lago):
+    _sembrar_bcch({"dolar": [{"date": "2026-01-02", "value": 900.0}], "ipc_general": MENSUAL})
+    silver.escribir("mercados_eeuu", "vix.json", {"clave": "vix", "datos": [{"date": "2026-01-02", "value": 15.0}]})
+    silver.guardar_estado("mercados_eeuu", {"fuentes": {"fred": {"name": "FRED", "url": "u", "checked_at": "2026-12-06",
+                                                                 "series": ["vix"]}}})
+    silver.escribir("dipres", "partidas.json", {"source": "DIPRES", "start": "2026-01", "series": {}})
+    silver.guardar_estado("dipres", {"checked_at": "2026-12-06"})
+    silver.escribir("ied_paises", "ied.json", {"unit": "U", "note": "N", "years": [2025], "inward": {}, "outward": {}})
+    silver.guardar_estado("ied_paises", {"checked_at": "2026-12-05", "source": "S"})
+    silver.escribir("proyecciones", "fmi.json", {"vintages": [{"date": "2026-10-01"}]})
+    silver.guardar_estado("proyecciones", {"nota": "nota", "weo": {"source": "W", "checked_at": "2026-12-06"}})
+    assert gold.construir_gold() == 0
+
+    bcch = _leer(lago, "bcch_series.json")
+    assert bcch["last_update"] == "2026-12-06 00:10:00"
+    assert list(bcch["series"]) == ["ipc_general", "dolar"]  # orden del registro de series
+    assert bcch["series"]["dolar"] == {"data": [{"date": "2026-01-02", "value": 900.0}]}
+    assert _leer(lago, "mercados_eeuu.json")["series"] == {"vix": {"data": [{"date": "2026-01-02", "value": 15.0}]}}
+    assert _leer(lago, "finanzas_publicas.json") == {"checked_at": "2026-12-06", "source": "DIPRES", "start": "2026-01",
+                                                     "series": {}}
+    assert list(_leer(lago, "ied_paises.json")) == ["checked_at", "source", "unit", "note", "years", "inward", "outward"]
+    assert _leer(lago, "proyecciones.json") == {"note": "nota", "weo": {"source": "W", "vintages": [{"date": "2026-10-01"}],
+                                                                       "checked_at": "2026-12-06"}}
+    inflacion = _leer(lago, "indicadores/inflacion.json")
+    assert inflacion["series_origen"] == ["ipc_general"]
+    assert inflacion["datos"][0] == {"date": "2021-02-01", "value": 12.2}
+    catalogo = _leer(lago, "catalogo.json")
+    assert [i["id"] for i in catalogo["indicadores"]] == ["inflacion"]
+    assert any(s["clave"] == "dolar" for s in catalogo["series"])
+
+
+def test_missing_silver_keeps_previous_gold(lago):
+    (lago / "gold").mkdir(parents=True)
+    (lago / "gold" / "ied_paises.json").write_text('{"antes": true}', encoding="utf-8")
+    assert gold.construir_gold() == 0
+    assert _leer(lago, "ied_paises.json") == {"antes": True}
+    assert not (lago / "gold" / "indicadores").exists()
+
+
+@pytest.mark.parametrize("ident", ["inflacion", "pib_crecimiento", "imacec_var12m", "pib_per_capita", "pib_per_capita_RM"])
+def test_every_indicator_is_defined(ident):
+    assert ident in [d[0] for d in gold._definiciones()]
