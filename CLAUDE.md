@@ -75,6 +75,10 @@ python -m pytest python/tests
 - `src/features/fuentes/`: sección Fuentes. Qué es cada fuente en `sourcesCatalog.js`; las fechas
   (último dato y `checked_at`, día en que se revisó la fuente) se leen de los JSON en `sourcesView.js`,
   que marca como atrasada una fuente con más de 3 días sin revisarse.
+- `src/features/chat/`: botón y ventana del asistente de datos (aparece solo si `/api/chat` está activo).
+- `api/chat.js`: función de Vercel del chatbot; herramientas, instrucciones y ciclo con el modelo en
+  `api/_lib/` (detalle en `docs/chatbot.md`). La clave `ANTHROPIC_API_KEY` va solo en Vercel. Las
+  herramientas leen gold y no calculan nada que el sitio muestre: eso va en gold.
 - `src/shared/components/TrendChart.jsx`: todos los gráficos de línea (`detailed` agrega ejes).
 - `src/shared/components/DataReveal.jsx`: efecto de carga de todas las secciones de Datos (`ascii-reveal`,
   estilo dither, instalado desde GitHub fijado a un commit). Recibe `loading` y `replayOn` (lo que,

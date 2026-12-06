@@ -177,6 +177,12 @@ Datos y gráficos se cargan solo al entrar a /datos (`React.lazy`), y las librer
 - **Gráficos largos** (`shared/utils/downsample.js`): con más de 600 puntos se dibujan con LTTB, que
   conserva peaks y caídas. Tablas, CSV y estadísticas usan siempre la serie completa.
 
+## Chatbot
+
+`api/chat.js` es una función de Vercel que responde preguntas con un modelo de Claude y un menú de
+herramientas que leen gold (`api/_lib/`). El modelo elige la herramienta; los números los calcula el
+código. Cómo activarlo, costos y protecciones en `docs/chatbot.md`.
+
 ## Estilos
 
 `src/styles/global.css` solo importa las partes en orden (el orden importa para la cascada).
