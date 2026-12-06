@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import DataReveal from '../../shared/components/DataReveal';
 import PibComparisonChart from './PibComparisonChart';
+import { PIB_COMPONENT_COLORS } from './pibColors';
 import PibModal from './PibModal';
 import usePibComposition from './usePibComposition';
 import { buildSparklinePaths } from '../../shared/utils/sparkline';
@@ -29,11 +30,10 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
         <section
             className="pib-composition-section reveal reveal-delay-3"
             ref={sectionRef}
-            style={{ padding: '4rem 0' }}
         >
             <div className="overview-pib">
                 <div className="overview-pib-header">
-                    <h3 className="overview-pib-title">Composicion del PIB corriente</h3>
+                    <h3 className="overview-pib-title">Composición del PIB corriente</h3>
                     <div className="overview-pib-info">
                         <button
                             type="button"
@@ -46,7 +46,7 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
                         <button
                             className="overview-pib-tooltip"
                             type="button"
-                            aria-label="Explicacion del PIB corriente"
+                            aria-label="Explicación del PIB corriente"
                             aria-expanded={showPibInfo}
                             onClick={() => setShowPibInfo((prev) => !prev)}
                         >
@@ -54,8 +54,8 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
                         </button>
                         {showPibInfo ? (
                             <div className="overview-pib-info-box">
-                                El PIB mide el valor total de los bienes y servicios finales producidos en el pais.
-                                &ldquo;Corriente&rdquo; significa que esta expresado a precios del periodo, sin ajuste por inflacion.
+                                El PIB mide el valor total de los bienes y servicios finales producidos en el país.
+                                &ldquo;Corriente&rdquo; significa que está expresado a precios del período, sin ajuste por inflación.
                             </div>
                         ) : null}
                     </div>
@@ -89,7 +89,7 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
                                         onChange={(event) => setSelectedQuarter(event.target.value)}
                                     >
                                         {periodQuarters.map((quarter) => (
-                                            <option key={quarter} value={quarter}>{quarter}</option>
+                                            <option key={quarter} value={quarter}>{String(quarter).replace('Q', 'T')}</option>
                                         ))}
                                     </select>
                                 </div>
@@ -103,7 +103,16 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
                             <div className="pib-table-rows">
                                 {tableRows.map((row) => (
                                     <div key={row.id} className="pib-table-row">
-                                        <span className="pib-col-name">{row.title}</span>
+                                        <span className="pib-col-name">
+                                            {PIB_COMPONENT_COLORS[row.key] ? (
+                                                <span
+                                                    className="pib-col-dot"
+                                                    style={{ background: PIB_COMPONENT_COLORS[row.key] }}
+                                                    aria-hidden="true"
+                                                />
+                                            ) : null}
+                                            {row.title}
+                                        </span>
                                         <span className="pib-col-value">{row.value.split(' ')[0]}</span>
                                         <span className="pib-col-share">{row.weight}%</span>
                                         <div className="pib-col-trend">

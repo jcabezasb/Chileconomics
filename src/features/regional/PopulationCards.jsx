@@ -29,7 +29,7 @@ const PopulationCards = ({ population, onOpenTable }) => {
                     <div className="regional-pop-header">
                         <div className="regional-pop-label">Población Total (INE)</div>
                         <button type="button" className="regional-download" onClick={onOpenTable} disabled={!hasData}>
-                            Mas detalles
+                            Más detalles
                         </button>
                     </div>
                     <div className="regional-pop-value">{show(population.total)}</div>

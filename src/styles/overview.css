@@ -190,6 +190,16 @@
     white-space: nowrap;
 }
 
+/* Punto con el color del componente en el gráfico */
+.pib-col-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 0.45rem;
+    border-radius: 2px;
+    vertical-align: 0.05em;
+}
+
 .pib-col-value,
 .pib-col-share,
 .pib-col-trend {

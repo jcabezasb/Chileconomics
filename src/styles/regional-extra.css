@@ -10,6 +10,29 @@
     width: 100%;
 }
 
+.regional-region-picker {
+    display: none;
+}
+
+/* En celular: lista de regiones sobre el mapa */
+@media (max-width: 768px) {
+    .regional-region-picker {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    .regional-region-picker select {
+        flex: 1;
+        min-height: 40px;
+        font-size: 1rem;
+    }
+}
+
 .regional-map-legend {
     display: flex;
     flex-direction: column;

@@ -70,3 +70,23 @@
     outline: 2px solid var(--map-fill-hover);
     outline-offset: 2px;
 }
+
+/* En celular: botones más altos para tocarlos con el dedo sin errores */
+@media (max-width: 768px) {
+    .detail-segmented {
+        flex-wrap: wrap;
+        max-width: 100%;
+        border-radius: 20px;
+    }
+
+    .detail-segment {
+        min-height: 34px;
+        padding: 0.4rem 0.8rem;
+        font-size: 0.76rem;
+    }
+
+    .detail-icon-btn {
+        width: 36px;
+        height: 36px;
+    }
+}

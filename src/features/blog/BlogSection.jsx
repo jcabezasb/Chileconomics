@@ -7,7 +7,7 @@ const blogPosts = [
         time: 'Lectura breve',
         title: 'El precio como coordinador',
         excerpt:
-            'El precio resume informacion dispersa: escasez, costos y valoraciones. Es el numero que permite que millones de decisiones descentralizadas se coordinen sin un plan central.',
+            'El precio resume información dispersa: escasez, costos y valoraciones. Es el número que permite que millones de decisiones descentralizadas se coordinen sin un plan central.',
         href: '/blog/el-precio-como-coordinador'
     }
 ];
@@ -16,9 +16,9 @@ const BlogSection = () => (
     <section id="blog" className="blog-section">
         <div className="blog-hero">
             <div className="blog-kicker">CHILECONOMICS</div>
-            <h1 className="blog-title">Blog de divulgacion</h1>
+            <h1 className="blog-title">Blog de divulgación</h1>
             <p className="blog-subtitle">
-                Ideas economicas claras, visuales y directas. Primer paso: entender el precio como el
+                Ideas económicas claras, visuales y directas. Primer paso: entender el precio como el
                 gran coordinador.
             </p>
         </div>
@@ -32,7 +32,7 @@ const BlogSection = () => (
                     </div>
                     <h2 className="blog-link-title">{post.title}</h2>
                     <p className="blog-link-excerpt">{post.excerpt}</p>
-                    <span className="blog-link-cta">Leer articulo</span>
+                    <span className="blog-link-cta">Leer artículo</span>
                 </a>
             ))}
         </div>

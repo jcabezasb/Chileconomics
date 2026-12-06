@@ -13,7 +13,7 @@ const STATS_OPTIONS = { lag: 4, historyPoints: 4 };
 const COMPONENTS = [
     { id: 'pib', key: 'total', title: 'PIB Total' },
     { id: 'consumo', key: 'consumo', title: 'Consumo Privado' },
-    { id: 'inversion', key: 'inversion', title: 'Inversion (FBKF)' },
+    { id: 'inversion', key: 'inversion', title: 'Inversión (FBKF)' },
     { id: 'gasto', key: 'gasto', title: 'Gasto Gobierno' },
     { id: 'exportaciones', key: 'export', title: 'Exportaciones' },
     { id: 'importaciones', key: 'import', title: 'Importaciones' }
@@ -84,6 +84,7 @@ const usePibComposition = (nominalSeries, availablePeriods) => {
     const compositionData = useMemo(() => {
         if (!stats?.total) return null;
         return {
+            name: `${String(selectedQuarter).replace('Q', 'T')}-${selectedYear}`,
             total: stats.total.value,
             consumo: stats.consumo?.value ?? 0,
             inversion: stats.inversion?.value ?? 0,
@@ -91,7 +92,7 @@ const usePibComposition = (nominalSeries, availablePeriods) => {
             export: stats.export?.value ?? 0,
             import: -Math.abs(stats.import?.value ?? 0)
         };
-    }, [stats]);
+    }, [stats, selectedQuarter, selectedYear]);
 
     // Filas de la tabla: valor, peso en el PIB y tendencia de los últimos 4 trimestres.
     const tableRows = useMemo(() => {
@@ -103,6 +104,7 @@ const usePibComposition = (nominalSeries, availablePeriods) => {
             const variation = componentStats?.variation ?? null;
             return {
                 id,
+                key,
                 title,
                 value: `${formatNumber(value, 1)} MM CLP`,
                 weight: id === 'pib' ? 100 : Number(((Math.abs(value) / compositionData.total) * 100).toFixed(1)),

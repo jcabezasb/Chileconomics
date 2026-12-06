@@ -22,7 +22,7 @@ const supplyRows = [
 const quizItems = [
     {
         id: 'quiz-demand-up',
-        question: 'Si aumenta la demanda y la oferta se mantiene, que pasa con el equilibrio?',
+        question: 'Si aumenta la demanda y la oferta se mantiene, ¿qué pasa con el equilibrio?',
         options: [
             'Sube el precio y sube la cantidad',
             'Baja el precio y sube la cantidad',
@@ -34,19 +34,19 @@ const quizItems = [
     },
     {
         id: 'quiz-supply-up',
-        question: 'Si aumenta la oferta y la demanda se mantiene, que pasa con el equilibrio?',
+        question: 'Si aumenta la oferta y la demanda se mantiene, ¿qué pasa con el equilibrio?',
         options: [
             'Baja el precio y sube la cantidad',
             'Sube el precio y baja la cantidad',
             'No cambia'
         ],
         correctIndex: 0,
-        explanation: 'Con mas oferta, el precio baja y la cantidad aumenta.',
+        explanation: 'Con más oferta, el precio baja y la cantidad aumenta.',
         chart: 'supply-up'
     },
     {
         id: 'quiz-surplus',
-        question: 'Si el precio esta por encima del equilibrio, que ocurre?',
+        question: 'Si el precio está por encima del equilibrio, ¿qué ocurre?',
         options: [
             'Exceso de oferta',
             'Escasez',
@@ -933,8 +933,8 @@ const MarketShiftBlock = ({ demand, supply, shift = 3 }) => {
             <span className="blog-block-eyebrow">Concepto 04</span>
             <h2>Desplazamientos de oferta y demanda</h2>
             <p>
-                Cuando una curva se desplaza, cambia el precio y la cantidad de equilibrio. Observa como un
-                aumento o una reduccion mueven el punto de equilibrio.
+                Cuando una curva se desplaza, cambia el precio y la cantidad de equilibrio. Observa cómo un
+                aumento o una reducción mueven el punto de equilibrio.
             </p>
             <div className="shift-grid">
                 <ShiftPanel
@@ -1065,9 +1065,9 @@ const DollarExampleBlock = ({ demand, supply }) => {
         <section className={sectionClassName} ref={sectionRef} style={sectionStyle}>
             {demandKeyframes ? <style>{demandKeyframes}</style> : null}
             <span className="blog-block-eyebrow">Concepto 05</span>
-            <h2>Ejemplo: precio del dolar en el tiempo</h2>
+            <h2>Ejemplo: precio del dólar en el tiempo</h2>
             <p>
-                El precio varia con la demanda. La linea recorre la serie de tiempo y, en paralelo, la
+                El precio varía con la demanda. La línea recorre la serie de tiempo y, en paralelo, la
                 curva de demanda se desplaza para reflejar esos cambios.
             </p>
             <div className="dollar-grid">
@@ -1077,7 +1077,7 @@ const DollarExampleBlock = ({ demand, supply }) => {
                         className="dollar-chart"
                         viewBox={`0 0 ${marketLayout.width} ${marketLayout.height}`}
                         role="img"
-                        aria-label="Oferta y demanda del dolar"
+                        aria-label="Oferta y demanda del dólar"
                     >
                         <defs>
                             <clipPath id={marketClipId.current} clipPathUnits="userSpaceOnUse">
@@ -1115,12 +1115,12 @@ const DollarExampleBlock = ({ demand, supply }) => {
                     </svg>
                 </div>
                 <div className="dollar-panel">
-                    <div className="dollar-title">Precio del dolar</div>
+                    <div className="dollar-title">Precio del dólar</div>
                     <svg
                         className="dollar-series-chart"
                         viewBox={`0 0 ${seriesLayout.width} ${seriesLayout.height}`}
                         role="img"
-                        aria-label="Serie de tiempo del precio del dolar"
+                        aria-label="Serie de tiempo del precio del dólar"
                     >
                         <defs>
                             <clipPath id={seriesClipId.current} clipPathUnits="userSpaceOnUse">
@@ -1287,7 +1287,7 @@ const QuizBlock = () => {
         >
             <span className="blog-block-eyebrow">Concepto 06</span>
             <h2>Mini quiz</h2>
-            <p>Responde para ver la explicacion y el grafico.</p>
+            <p>Responde para ver la explicación y el gráfico.</p>
             <div className="quiz-stack">
                 {quizItems.map((item, index) => {
                     const unlocked = index === 0 || answers[index - 1] !== null;
@@ -1346,7 +1346,7 @@ const BlogPostPriceCoordinator = () => {
                     </div>
                     <h1 className="blog-post-title">El precio como coordinador</h1>
                     <p className="blog-post-lead">
-                        El precio resume informacion dispersa: escasez, costos y valoraciones. Es el numero que
+                        El precio resume información dispersa: escasez, costos y valoraciones. Es el número que
                         permite que millones de decisiones descentralizadas se coordinen sin un plan central.
                     </p>
                 </header>
@@ -1355,15 +1355,15 @@ const BlogPostPriceCoordinator = () => {
                     <div className="blog-story-grid">
                         <div className="blog-story-card">
                             <h3>Precio</h3>
-                            <p>La senal que ordena que se produce, cuanto y para quien.</p>
+                            <p>La señal que ordena qué se produce, cuánto y para quién.</p>
                         </div>
                         <div className="blog-story-card">
                             <h3>Demanda</h3>
-                            <p>Cuanto estan dispuestos a comprar a cada precio.</p>
+                            <p>Cuánto están dispuestos a comprar a cada precio.</p>
                         </div>
                         <div className="blog-story-card">
                             <h3>Oferta</h3>
-                            <p>Cuanto estan dispuestos a vender a cada precio.</p>
+                            <p>Cuánto están dispuestos a vender a cada precio.</p>
                         </div>
                     </div>
                 </section>
@@ -1374,7 +1374,7 @@ const BlogPostPriceCoordinator = () => {
                 >
                     <p>
                         La tabla muestra pares (precio, cantidad). Al avanzar, los valores se unen, se convierten
-                        en puntos y forman la curva para visualizar la relacion entre precio y cantidad.
+                        en puntos y forman la curva para visualizar la relación entre precio y cantidad.
                     </p>
                 </section>
 
@@ -1382,7 +1382,7 @@ const BlogPostPriceCoordinator = () => {
                     rows={demandRows}
                     kicker="Concepto 01"
                     heading="Demanda: la pendiente negativa"
-                    description="A mayor precio, menor cantidad demandada. Esta relacion inversa se ve en una tabla simple y luego toma forma como curva."
+                    description="A mayor precio, menor cantidad demandada. Esta relación inversa se ve en una tabla simple y luego toma forma como curva."
                     quantityLabel="Cantidad Demandada"
                     curveTitle="Curva de demanda"
                 />
@@ -1390,7 +1390,7 @@ const BlogPostPriceCoordinator = () => {
                     rows={supplyRows}
                     kicker="Concepto 02"
                     heading="Oferta: la pendiente positiva"
-                    description="A mayor precio, mayor cantidad ofrecida. La relacion directa se observa en una tabla y luego se convierte en curva."
+                    description="A mayor precio, mayor cantidad ofrecida. La relación directa se observa en una tabla y luego se convierte en curva."
                     quantityLabel="Cantidad Ofertada"
                     curveTitle="Curva de oferta"
                     curveColor="#facc15"
@@ -1399,6 +1399,9 @@ const BlogPostPriceCoordinator = () => {
             <MarketShiftBlock demand={demandRows} supply={supplyRows} shift={3} />
             <DollarExampleBlock demand={demandRows} supply={supplyRows} />
             <QuizBlock />
+            <footer className="blog-post-footer">
+                <a className="blog-post-back" href="/blog">Volver al blog</a>
+            </footer>
         </article>
             <Analytics />
             <SpeedInsights />
