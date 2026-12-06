@@ -17,7 +17,7 @@ const LaborCards = ({ cards, theme, onOpenTable }) => (
                             onClick={() => onOpenTable(card)}
                             disabled={!chartData.length}
                         >
-                            Mas detalles
+                            Más detalles
                         </button>
                     </div>
                     <div className="regional-labor-value">

@@ -35,7 +35,7 @@ const RegionalSection = ({ sectionRef, theme, loading, regionalData, realPibData
                         <h2 className="regional-title">Análisis Geográfico y Demográfico</h2>
                         <p className="regional-subtitle">
                             {selectedRegion
-                                ? `Explorando datos detallados de la ${selectedRegion}.`
+                                ? `Mostrando datos de ${selectedRegion}.`
                                 : 'Visión general de Chile. Selecciona una región en el mapa para ver estadísticas locales.'}
                         </p>
                     </div>

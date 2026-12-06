@@ -152,3 +152,17 @@
 .indicator-card-edge.is-end {
     right: 0.85rem;
 }
+
+@media (max-width: 768px) {
+    .indicator-card-ranges {
+        gap: 0.3rem;
+    }
+
+    .indicator-card-range,
+    .indicator-card--featured .indicator-card-range {
+        min-width: 34px;
+        min-height: 30px;
+        padding: 0.3rem 0.55rem;
+        font-size: 0.72rem;
+    }
+}

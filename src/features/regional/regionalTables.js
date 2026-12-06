@@ -64,7 +64,7 @@ export const perCapitaRankingTable = ({ rows, average }) => {
         subtitle: 'Últimos 12 meses, pesos encadenados (referencia 2018) por habitante.',
         ranking: {
             columns: [
-                { key: 'rank', label: '#', width: '36px' },
+                { key: 'rank', label: '#', width: '22px' },
                 { key: 'region', label: 'Región', emphasis: true, width: 'minmax(0, 1.3fr)' },
                 { key: 'value', label: 'Por habitante', align: 'right', emphasis: true, bar: 'share', width: 'minmax(0, 1.6fr)' },
                 { key: 'ratio', label: 'vs promedio', align: 'right' },

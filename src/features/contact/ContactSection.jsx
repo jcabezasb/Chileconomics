@@ -19,7 +19,7 @@ const ContactSection = () => (
             <article className="placeholder-card">
                 <div className="placeholder-card-header">
                     <div className="placeholder-card-title">Redes sociales</div>
-                    <span className="placeholder-badge">PROXIMAMENTE</span>
+                    <span className="placeholder-badge">PRÓXIMAMENTE</span>
                 </div>
                 <p className="placeholder-card-text">
                     En esta sección aparecerán los accesos oficiales a redes.

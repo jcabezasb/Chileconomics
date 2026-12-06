@@ -52,12 +52,12 @@ export const getKeyIndicators = () => cached('keyIndicators', async () => {
         ...(imacecLatest ? [{
             id: 'imacec',
             title: 'IMACEC',
-            subtitle: 'Indice 2018=100',
+            subtitle: 'Índice 2018=100',
             value: fmt(imacecLatest.value),
             variation: imacecYoY ? `${signed(imacecYoY.value, '%')} YoY` : '',
             trend: imacecYoY ? trendOf(imacecYoY.value) : 'neutral',
             period: formatMonthLabelSpace(imacecLatest.date),
-            description: 'Indicador Mensual de Actividad Economica'
+            description: 'Indicador Mensual de Actividad Económica'
         }] : []),
         {
             id: 'ipc',
@@ -97,7 +97,7 @@ export const getKeyIndicators = () => cached('keyIndicators', async () => {
             variation: desempleoDelta === null ? '' : signed(desempleoDelta, 'pp'),
             trend: trendOf(desempleoDelta),
             period: formatMonthLabelSpace(desempleoLatest.date),
-            description: 'Tasa de desocupacion nacional'
+            description: 'Tasa de desocupación nacional'
         }
     ];
 });

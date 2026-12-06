@@ -1,22 +1,16 @@
 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
+import { PIB_COMPONENT_COLORS } from './pibColors';
 
 const PibComparisonChart = ({ data }) => {
     // data format: { name: 'PIB Structural', total: 51880, consumo: 31000, inversion: 11000, gasto: 7000, export: 16000, import: -13120 }
 
-    // Premium Color Palette
-    const colors = {
-        consumo: '#00E5FF',
-        inversion: '#7C4DFF',
-        gasto: '#00FF85',
-        export: '#FFD600',
-        import: '#FF3D71'
-    };
+    const colors = PIB_COMPONENT_COLORS;
 
     const normalizeEntry = (entry) => {
         const importValue = entry.import < 0 ? entry.import : -Math.abs(entry.import || 0);
         return {
-            name: entry.name || 'Estructura',
+            name: entry.name || '',
             consumo: entry.consumo,
             inversion: entry.inversion,
             gasto: entry.gasto,
@@ -46,10 +40,10 @@ const PibComparisonChart = ({ data }) => {
                     borderRadius: '8px',
                     padding: '0.75rem',
                     boxShadow: 'var(--shadow-lg)',
-                    minWidth: '240px'
+                    minWidth: '200px'
                 }}>
                     <p style={{ fontWeight: 700, margin: '0 0 0.5rem 0', color: 'var(--text-primary)' }}>
-                        Composicion
+                        Composición
                     </p>
                     {payload.map((entry, index) => (
                         <div key={index} style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
@@ -74,7 +68,7 @@ const PibComparisonChart = ({ data }) => {
                 <BarChart
                     data={chartData}
                     margin={{ top: 20, right: 30, left: 10, bottom: 20 }}
-                    barSize={barSize}
+                    maxBarSize={barSize}
                     stackOffset="sign"
                 >
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" opacity={0.4} />
@@ -99,7 +93,7 @@ const PibComparisonChart = ({ data }) => {
 
                     {/* Components - Recharts stacks positives on top and negatives on bottom automatically */}
                     <Bar dataKey="consumo" stackId="pib" name="Consumo" fill={colors.consumo} stroke={colors.consumo} strokeWidth={0.8} />
-                    <Bar dataKey="inversion" stackId="pib" name="Inversion" fill={colors.inversion} stroke={colors.inversion} strokeWidth={0.8} />
+                    <Bar dataKey="inversion" stackId="pib" name="Inversión" fill={colors.inversion} stroke={colors.inversion} strokeWidth={0.8} />
                     <Bar dataKey="gasto" stackId="pib" name="Gasto Gob." fill={colors.gasto} stroke={colors.gasto} strokeWidth={0.8} />
                     <Bar dataKey="export" stackId="pib" name="Exportaciones" fill={colors.export} stroke={colors.export} strokeWidth={0.8} />
                     <Bar dataKey="import" stackId="pib" name="Importaciones" fill={colors.import} stroke={colors.import} strokeWidth={0.8} />

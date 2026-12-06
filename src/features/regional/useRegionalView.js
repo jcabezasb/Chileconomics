@@ -49,7 +49,7 @@ const buildNationalLabor = (regionalData) => {
 const LABOR_CARDS = [
     { id: 'labor-ftr', field: 'ftr', title: 'Fuerza de trabajo', color: '#38bdf8', unit: 'personas', thousands: true },
     { id: 'labor-ocu', field: 'ocu', title: 'Ocupados', color: '#22c55e', unit: 'personas', thousands: true },
-    { id: 'labor-des', field: 'des', title: 'Tasa de desocupacion', color: '#facc15', unit: '%', thousands: false }
+    { id: 'labor-des', field: 'des', title: 'Tasa de desocupación', color: '#facc15', unit: '%', thousands: false }
 ];
 
 const useRegionalView = ({ regionalData, realPibData, populationData }) => {
