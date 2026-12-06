@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import DataReveal from '../../shared/components/DataReveal';
-import PibComparisonChart, { PIB_COMPONENT_COLORS } from './PibComparisonChart';
+import PibComparisonChart from './PibComparisonChart';
+import { PIB_COMPONENT_COLORS } from './pibColors';
 import PibModal from './PibModal';
 import usePibComposition from './usePibComposition';
 import { buildSparklinePaths } from '../../shared/utils/sparkline';

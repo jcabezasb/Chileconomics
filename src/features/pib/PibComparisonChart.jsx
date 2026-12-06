@@ -1,14 +1,6 @@
 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
-
-// Color de cada componente (clave de los datos). La tabla de la sección usa los mismos colores.
-export const PIB_COMPONENT_COLORS = {
-    consumo: '#00E5FF',
-    inversion: '#7C4DFF',
-    gasto: '#00FF85',
-    export: '#FFD600',
-    import: '#FF3D71'
-};
+import { PIB_COMPONENT_COLORS } from './pibColors';
 
 const PibComparisonChart = ({ data }) => {
     // data format: { name: 'PIB Structural', total: 51880, consumo: 31000, inversion: 11000, gasto: 7000, export: 16000, import: -13120 }
