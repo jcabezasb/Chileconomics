@@ -1,89 +1,97 @@
 // La conversación con el modelo: se le pasa la pregunta y el menú de herramientas; cuando pide una
 // herramienta, este código la corre con los datos de gold y le devuelve el resultado; se repite hasta
 // que el modelo responde con texto (como máximo MAX_VUELTAS veces).
+//
+// Usa el formato "chat completions" (el de OpenAI), que es el que habla OpenRouter con todos sus modelos.
 import { DEFINICIONES, ejecutarHerramienta } from './herramientas.js';
 import { INSTRUCCIONES } from './instrucciones.js';
 
-export const MODELO_POR_DEFECTO = 'claude-opus-5-5';
 export const MAX_VUELTAS = 6;
-const MAX_TOKENS = 2000;
-
-// Modelos que aceptan "fallbacks": si el modelo rechaza una pregunta por seguridad, la API la reintenta
-// con otro modelo dentro de la misma llamada.
-const CON_RESPALDO = new Set(['claude-opus-5-5', 'claude-opus-5', 'claude-fable-5-2', 'claude-fable-5-1', 'claude-sonnet-5-5']);
+const MAX_TOKENS = 1500;
+// Vercel corta la función a los 60 segundos; se deja margen para responder un error ordenado.
+const PLAZO_MS = 50000;
 
 const NO_PUEDO = 'No puedo responder esa pregunta. Prueba preguntando por algún dato de la economía chilena.';
 const SIN_RESPUESTA = 'No alcancé a armar una respuesta. Prueba con una pregunta más concreta.';
 
-const textoDe = (contenido) => contenido
-    .filter((bloque) => bloque.type === 'text')
-    .map((bloque) => bloque.text)
-    .join('\n')
-    .trim();
+// El menú de herramientas en el formato de chat completions.
+export const HERRAMIENTAS_CHAT = DEFINICIONES.map(({ name, description, input_schema: parametros }) => ({
+    type: 'function',
+    function: { name, description, parameters: parametros }
+}));
 
-// Resultado de una herramienta como bloque tool_result (con is_error si falló, para que el modelo lo
-// lea y corrija la pregunta en vez de inventar).
-const resultadoHerramienta = (bloque, fuente) => {
-    const { ok, resultado, error } = ejecutarHerramienta(bloque.name, bloque.input, fuente);
+// Los argumentos llegan como texto JSON; si el modelo los escribió mal, se le avisa como error.
+const leerArgumentos = (texto) => {
+    try {
+        const valor = JSON.parse(texto || '{}');
+        return valor && typeof valor === 'object' && !Array.isArray(valor) ? valor : null;
+    } catch {
+        return null;
+    }
+};
+
+// Corre una herramienta pedida y arma el mensaje "tool" con su resultado (o el error, para que el
+// modelo lo lea y corrija la pregunta en vez de inventar).
+const resultadoHerramienta = (llamada, fuente) => {
+    const nombre = llamada.function?.name;
+    const entrada = leerArgumentos(llamada.function?.arguments);
+    const { ok, resultado, error } = entrada
+        ? ejecutarHerramienta(nombre, entrada, fuente)
+        : { ok: false, error: 'Los argumentos no son un JSON válido. Vuelve a pedir la herramienta.' };
     return {
-        consulta: { herramienta: bloque.name, entrada: bloque.input, ok },
-        bloque: {
-            type: 'tool_result',
-            tool_use_id: bloque.id,
-            content: ok ? JSON.stringify(resultado) : error,
-            ...(ok ? {} : { is_error: true })
-        }
+        consulta: { herramienta: nombre, entrada: entrada || {}, ok },
+        mensaje: { role: 'tool', tool_call_id: llamada.id, content: ok ? JSON.stringify(resultado) : `Error: ${error}` }
     };
 };
 
 /**
  * Responde una conversación.
  * @param {object} opciones
- * @param {object} opciones.cliente  cliente de la API de Anthropic (new Anthropic())
- * @param {object} opciones.fuente   acceso a gold (crearFuente)
- * @param {Array}  opciones.mensajes [{ role: 'user' | 'assistant', content: string }], el último del usuario
- * @param {string} [opciones.modelo]
- * @param {string} [opciones.hoy]    fecha AAAA-MM-DD
- * @returns {Promise<{respuesta: string, consultas: Array}>}
+ * @param {Function} opciones.llamar   envía una petición al modelo (crearLlamada en openrouter.js)
+ * @param {object}   opciones.fuente   acceso a gold (crearFuente)
+ * @param {Array}    opciones.mensajes [{ role: 'user' | 'assistant', content: string }], el último del usuario
+ * @param {string}   [opciones.hoy]    fecha AAAA-MM-DD
+ * @param {number}   [opciones.plazoMs] tiempo máximo total
+ * @returns {Promise<{respuesta: string, consultas: Array, modelo?: string}>}
  */
-export const conversar = async ({ cliente, fuente, mensajes, modelo = MODELO_POR_DEFECTO, hoy }) => {
-    const historial = [...mensajes];
+export const conversar = async ({ llamar, fuente, mensajes, hoy, plazoMs = PLAZO_MS }) => {
+    const historial = [
+        { role: 'system', content: `${INSTRUCCIONES}\n\nHoy es ${hoy}.` },
+        ...mensajes
+    ];
     const consultas = [];
-    const respaldo = CON_RESPALDO.has(modelo)
-        ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }
-        : {};
+    const termina = Date.now() + plazoMs;
 
     for (let vuelta = 1; vuelta <= MAX_VUELTAS; vuelta += 1) {
+        const restante = termina - Date.now();
+        if (restante <= 0) break;
         const ultima = vuelta === MAX_VUELTAS;
-        const respuesta = await cliente.beta.messages.create({
-            model: modelo,
-            max_tokens: MAX_TOKENS,
-            // Las instrucciones (y antes, las herramientas) quedan en caché; la fecha va después.
-            system: [
-                { type: 'text', text: INSTRUCCIONES, cache_control: { type: 'ephemeral' } },
-                { type: 'text', text: `Hoy es ${hoy}.` }
-            ],
-            tools: DEFINICIONES,
-            // En la última vuelta ya no puede pedir herramientas: tiene que responder con lo que tiene.
-            ...(ultima ? { tool_choice: { type: 'none' } } : {}),
-            // Preguntas de datos: esfuerzo bajo basta y responde más rápido.
-            output_config: { effort: 'low' },
+        const datos = await llamar({
             messages: historial,
-            ...respaldo
-        });
+            // Las herramientas van en cada petición; en la última vuelta ya no puede pedirlas y tiene
+            // que responder con lo que tiene.
+            tools: HERRAMIENTAS_CHAT,
+            tool_choice: ultima ? 'none' : 'auto',
+            max_tokens: MAX_TOKENS,
+            // Respuestas de datos: poca creatividad.
+            temperature: 0.2
+        }, AbortSignal.timeout(restante));
 
-        if (respuesta.stop_reason === 'refusal') return { respuesta: NO_PUEDO, consultas };
+        const eleccion = datos.choices?.[0];
+        const mensaje = eleccion?.message;
+        if (eleccion?.finish_reason === 'content_filter') return { respuesta: NO_PUEDO, consultas, modelo: datos.model };
 
-        const pedidas = respuesta.content.filter((bloque) => bloque.type === 'tool_use');
-        if (respuesta.stop_reason !== 'tool_use' || !pedidas.length) {
-            return { respuesta: textoDe(respuesta.content) || SIN_RESPUESTA, consultas };
+        const pedidas = mensaje?.tool_calls || [];
+        if (!pedidas.length || ultima) {
+            const texto = typeof mensaje?.content === 'string' ? mensaje.content.trim() : '';
+            return { respuesta: texto || SIN_RESPUESTA, consultas, modelo: datos.model };
         }
 
-        // Se devuelve el turno completo del modelo, sin cambios, y todos los resultados en un solo mensaje.
-        historial.push({ role: 'assistant', content: respuesta.content });
-        const resultados = pedidas.map((bloque) => resultadoHerramienta(bloque, fuente));
+        // Se devuelve el turno del modelo (texto y herramientas pedidas) y un mensaje por resultado.
+        historial.push({ role: 'assistant', content: mensaje.content || null, tool_calls: pedidas });
+        const resultados = pedidas.map((llamada) => resultadoHerramienta(llamada, fuente));
         consultas.push(...resultados.map((r) => r.consulta));
-        historial.push({ role: 'user', content: resultados.map((r) => r.bloque) });
+        historial.push(...resultados.map((r) => r.mensaje));
     }
     return { respuesta: SIN_RESPUESTA, consultas };
 };

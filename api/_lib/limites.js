@@ -1,7 +1,8 @@
 // Límite simple de preguntas por persona (por IP): MAX_PREGUNTAS cada VENTANA_MS.
 //
 // Ojo: vive en la memoria de cada instancia de la función, así que es un freno básico contra el abuso,
-// no una garantía. El tope real de gasto se fija en la consola de Anthropic (límite mensual).
+// no una garantía. El tope real lo pone OpenRouter (cupo diario de los modelos gratuitos o
+// límite de gasto de la clave).
 export const MAX_PREGUNTAS = 15;
 export const VENTANA_MS = 10 * 60 * 1000;
 

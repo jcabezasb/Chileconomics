@@ -6,13 +6,13 @@
 //                   -> { respuesta, consultas: [{ herramienta, entrada, ok }] }
 //
 // Variables de entorno (en Vercel: Settings > Environment Variables; nunca en el repositorio):
-//   ANTHROPIC_API_KEY  clave de la API de Anthropic (obligatoria)
-//   CHAT_MODELO        modelo a usar (opcional; por defecto claude-opus-5-5)
-import Anthropic from '@anthropic-ai/sdk';
-import { conversar, MODELO_POR_DEFECTO } from './_lib/conversar.js';
+//   OPENROUTER_API_KEY  clave de OpenRouter (obligatoria)
+//   CHAT_MODELOS        modelos a usar, separados por coma (opcional; por defecto, modelos gratuitos)
+import { conversar } from './_lib/conversar.js';
 import { crearFuente, leerDelDisco } from './_lib/datos.js';
 import { limitar } from './_lib/limites.js';
 import { validarMensajes } from './_lib/mensajes.js';
+import { crearLlamada, ErrorDelModelo, modelosDesde } from './_lib/openrouter.js';
 
 const fuente = crearFuente(leerDelDisco);
 
@@ -23,11 +23,24 @@ const responder = (res, estado, cuerpo) => {
 
 const fechaDeChile = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date());
 
+// Qué decirle a la persona según lo que falló.
+const mensajeDeError = (err) => {
+    if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
+        return [504, 'El chat tardó demasiado en responder. Intenta de nuevo o con una pregunta más corta.'];
+    }
+    if (err instanceof ErrorDelModelo && (err.estado === 429 || err.estado === 402)) {
+        // 429: se acabó el cupo diario de los modelos gratuitos o están saturados; 402: sin saldo.
+        return [503, 'El chat alcanzó su límite de uso por ahora. Intenta más tarde.'];
+    }
+    if (err instanceof ErrorDelModelo) return [502, 'El chat no pudo responder. Intenta de nuevo.'];
+    return [500, 'El chat no pudo responder. Intenta de nuevo.'];
+};
+
 export default async function handler(req, res) {
-    const activo = Boolean(process.env.ANTHROPIC_API_KEY);
-    if (req.method === 'GET') return responder(res, 200, { activo });
+    const clave = process.env.OPENROUTER_API_KEY;
+    if (req.method === 'GET') return responder(res, 200, { activo: Boolean(clave) });
     if (req.method !== 'POST') return responder(res, 405, { error: 'Método no permitido.' });
-    if (!activo) return responder(res, 503, { error: 'El chat no está disponible por ahora.' });
+    if (!clave) return responder(res, 503, { error: 'El chat no está disponible por ahora.' });
 
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'desconocida';
     if (!limitar(ip)) {
@@ -38,25 +51,18 @@ export default async function handler(req, res) {
     if (error) return responder(res, 400, { error });
 
     try {
-        const resultado = await conversar({
-            cliente: new Anthropic(),
+        const { respuesta, consultas, modelo } = await conversar({
+            llamar: crearLlamada({ clave, modelos: modelosDesde(process.env.CHAT_MODELOS) }),
             fuente,
             mensajes,
-            modelo: process.env.CHAT_MODELO || MODELO_POR_DEFECTO,
             hoy: fechaDeChile()
         });
-        return responder(res, 200, resultado);
+        // Queda en los registros de Vercel qué modelo respondió (útil si la calidad cambia).
+        console.log('Chat: respondió', modelo || '(sin modelo)', 'con', consultas.length, 'consultas');
+        return responder(res, 200, { respuesta, consultas });
     } catch (err) {
-        // El SDK ya reintenta lo que vale la pena reintentar; aquí solo se elige el mensaje.
-        if (err instanceof Anthropic.RateLimitError || err instanceof Anthropic.InternalServerError) {
-            console.error('Chat: servicio saturado', err.status, err.message);
-            return responder(res, 503, { error: 'El chat tiene mucha demanda en este momento. Intenta en un rato.' });
-        }
-        if (err instanceof Anthropic.APIError) {
-            console.error('Chat: error de la API', err.status, err.message);
-            return responder(res, 502, { error: 'El chat no pudo responder. Intenta de nuevo.' });
-        }
-        console.error('Chat: error inesperado', err);
-        return responder(res, 500, { error: 'El chat no pudo responder. Intenta de nuevo.' });
+        console.error('Chat: error', err?.estado || err?.name, err?.message);
+        const [estado, texto] = mensajeDeError(err);
+        return responder(res, estado, { error: texto });
     }
 }

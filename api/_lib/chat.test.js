@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { conversar, MAX_VUELTAS } from './conversar';
+import { crearLlamada, ErrorDelModelo, MODELOS_POR_DEFECTO, modelosDesde } from './openrouter';
 import { crearFuente } from './datos';
 import { ejecutarHerramienta } from './herramientas';
 import { limitar, MAX_PREGUNTAS } from './limites';
@@ -128,55 +129,86 @@ describe('herramientas', () => {
     });
 });
 
-// Cliente falso de la API: devuelve las respuestas indicadas, en orden, y guarda lo que recibió.
-const clienteFalso = (respuestas) => {
-    const create = vi.fn();
-    respuestas.forEach((r) => create.mockResolvedValueOnce(r));
-    return { beta: { messages: { create } }, create };
+// Llamada falsa al modelo: devuelve los mensajes indicados, en orden, y guarda lo que recibió.
+const respuestaDe = (mensaje, finish = 'stop') => ({ model: 'modelo/prueba:free', choices: [{ finish_reason: finish, message: mensaje }] });
+const pedirHerramienta = (id, nombre, argumentos) => ({ id, type: 'function', function: { name: nombre, arguments: argumentos } });
+const llamadaFalsa = (respuestas) => {
+    const llamar = vi.fn();
+    respuestas.forEach((r) => llamar.mockResolvedValueOnce(r));
+    return llamar;
 };
 const PREGUNTA = [{ role: 'user', content: '¿Cómo va la inflación?' }];
 
 describe('conversar', () => {
     it('corre las herramientas que pide el modelo y devuelve su respuesta', async () => {
-        const cliente = clienteFalso([
-            { stop_reason: 'tool_use', content: [
-                { type: 'text', text: 'Busco el dato.' },
-                { type: 'tool_use', id: 't1', name: 'ultimo_dato', input: { clave: 'inflacion' } },
-                { type: 'tool_use', id: 't2', name: 'ultimo_dato', input: { clave: 'no_existe' } }] },
-            { stop_reason: 'end_turn', content: [{ type: 'text', text: 'La inflación es **5%** a marzo de 2025.' }] }
+        const llamar = llamadaFalsa([
+            respuestaDe({ role: 'assistant', content: 'Busco el dato.', tool_calls: [
+                pedirHerramienta('t1', 'ultimo_dato', '{"clave":"inflacion"}'),
+                pedirHerramienta('t2', 'ultimo_dato', '{"clave":"no_existe"}'),
+                pedirHerramienta('t3', 'ultimo_dato', '{clave: inflacion')] }, 'tool_calls'),
+            respuestaDe({ role: 'assistant', content: 'La inflación es **5%** a marzo de 2025.' })
         ]);
-        const { respuesta, consultas } = await conversar({ cliente, fuente, mensajes: PREGUNTA, hoy: '2026-12-06' });
-        expect(respuesta).toBe('La inflación es **5%** a marzo de 2025.');
-        expect(consultas.map((c) => [c.herramienta, c.ok])).toEqual([['ultimo_dato', true], ['ultimo_dato', false]]);
+        const resultado = await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06' });
+        expect(resultado.respuesta).toBe('La inflación es **5%** a marzo de 2025.');
+        expect(resultado.modelo).toBe('modelo/prueba:free');
+        expect(resultado.consultas.map((c) => [c.herramienta, c.ok])).toEqual([['ultimo_dato', true], ['ultimo_dato', false], ['ultimo_dato', false]]);
 
-        const segunda = cliente.create.mock.calls[1][0];
-        const resultados = segunda.messages[2].content;
-        expect(resultados).toHaveLength(2); // ambos resultados en un solo mensaje
-        expect(JSON.parse(resultados[0].content)).toMatchObject({ valor: 5 });
-        expect(resultados[1]).toMatchObject({ tool_use_id: 't2', is_error: true });
-        expect(segunda.system[1].text).toBe('Hoy es 2026-12-06.');
-        expect(segunda.fallbacks).toBe('default');
+        const primera = llamar.mock.calls[0][0];
+        expect(primera.messages[0]).toMatchObject({ role: 'system' });
+        expect(primera.messages[0].content).toMatch(/Hoy es 2026-12-06\.$/);
+        expect(primera.tools[0]).toMatchObject({ type: 'function', function: { name: 'buscar_datos' } });
+        expect(primera.tool_choice).toBe('auto');
+
+        const segunda = llamar.mock.calls[1][0].messages;
+        expect(segunda[2]).toMatchObject({ role: 'assistant', tool_calls: expect.any(Array) });
+        expect(segunda[3]).toMatchObject({ role: 'tool', tool_call_id: 't1' });
+        expect(JSON.parse(segunda[3].content)).toMatchObject({ valor: 5 });
+        expect(segunda[4].content).toMatch(/^Error:/);
+        expect(segunda[5].content).toMatch(/JSON válido/);
     });
 
-    it('sin respaldo para modelos que no lo aceptan', async () => {
-        const cliente = clienteFalso([{ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Hola' }] }]);
-        await conversar({ cliente, fuente, mensajes: PREGUNTA, modelo: 'claude-haiku-5-5', hoy: '2026-12-06' });
-        expect(cliente.create.mock.calls[0][0]).not.toHaveProperty('fallbacks');
+    it('si el proveedor filtra la pregunta, responde con un aviso', async () => {
+        const llamar = llamadaFalsa([respuestaDe({ role: 'assistant', content: '' }, 'content_filter')]);
+        expect((await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06' })).respuesta).toMatch(/No puedo/);
     });
 
-    it('si el modelo rechaza la pregunta, responde con un aviso', async () => {
-        const cliente = clienteFalso([{ stop_reason: 'refusal', content: [] }]);
-        expect((await conversar({ cliente, fuente, mensajes: PREGUNTA, hoy: '2026-12-06' })).respuesta).toMatch(/No puedo/);
+    it('sin texto en la respuesta, avisa en vez de quedar en blanco', async () => {
+        const llamar = llamadaFalsa([respuestaDe({ role: 'assistant', content: null })]);
+        expect((await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06' })).respuesta).toMatch(/No alcancé/);
     });
 
     it('en la última vuelta ya no ofrece herramientas', async () => {
-        const pedir = { stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 't', name: 'semaforo', input: {} }] };
-        const cliente = clienteFalso([...Array(MAX_VUELTAS - 1).fill(pedir), { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Listo' }] }]);
-        const { respuesta } = await conversar({ cliente, fuente, mensajes: PREGUNTA, hoy: '2026-12-06' });
+        const pedir = respuestaDe({ role: 'assistant', content: null, tool_calls: [pedirHerramienta('t', 'semaforo', '{}')] }, 'tool_calls');
+        const llamar = llamadaFalsa([...Array(MAX_VUELTAS - 1).fill(pedir), respuestaDe({ role: 'assistant', content: 'Listo' })]);
+        const { respuesta } = await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06' });
         expect(respuesta).toBe('Listo');
-        expect(cliente.create).toHaveBeenCalledTimes(MAX_VUELTAS);
-        expect(cliente.create.mock.calls[MAX_VUELTAS - 1][0].tool_choice).toEqual({ type: 'none' });
-        expect(cliente.create.mock.calls[0][0]).not.toHaveProperty('tool_choice');
+        expect(llamar).toHaveBeenCalledTimes(MAX_VUELTAS);
+        expect(llamar.mock.calls[MAX_VUELTAS - 1][0].tool_choice).toBe('none');
+    });
+});
+
+describe('openrouter', () => {
+    const fetchFalso = (estado, cuerpo) => vi.fn().mockResolvedValue({ ok: estado < 400, status: estado, json: async () => cuerpo });
+
+    it('envía la clave y la lista de modelos de respaldo', async () => {
+        const fetch = fetchFalso(200, { choices: [] });
+        await crearLlamada({ clave: 'abc', modelos: ['a:free', 'b:free'], fetch })({ messages: [] });
+        const [url, opciones] = fetch.mock.calls[0];
+        expect(url).toBe('https://openrouter.ai/api/v1/chat/completions');
+        expect(opciones.headers.Authorization).toBe('Bearer abc');
+        expect(JSON.parse(opciones.body)).toMatchObject({ model: 'a:free', models: ['a:free', 'b:free'], messages: [] });
+    });
+
+    it('convierte los errores en ErrorDelModelo con su código', async () => {
+        const sinCupo = crearLlamada({ clave: 'x', modelos: ['a'], fetch: fetchFalso(429, { error: { code: 429, message: 'Rate limit' } }) });
+        await expect(sinCupo({})).rejects.toMatchObject({ name: 'ErrorDelModelo', estado: 429 });
+        const errorEscondido = crearLlamada({ clave: 'x', modelos: ['a'], fetch: fetchFalso(200, { error: { message: 'falló' } }) });
+        await expect(errorEscondido({})).rejects.toBeInstanceOf(ErrorDelModelo);
+    });
+
+    it('lee la lista de modelos de la variable de entorno', () => {
+        expect(modelosDesde(' a:free , b ')).toEqual(['a:free', 'b']);
+        expect(modelosDesde('')).toEqual(MODELOS_POR_DEFECTO);
     });
 });
 

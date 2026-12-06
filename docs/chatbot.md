@@ -7,7 +7,7 @@ y nuestro código calcula con los archivos de gold. Así el chat dice lo mismo q
 ## Cómo funciona
 
 ```
-navegador (src/features/chat)  ->  POST /api/chat  ->  modelo de Claude
+navegador (src/features/chat)  ->  POST /api/chat  ->  modelo de IA (OpenRouter)
                                         |                  | pide una herramienta
                                         |   <--------------+
                                         +-> api/_lib/herramientas.js lee public/data/gold y calcula
@@ -17,6 +17,7 @@ navegador (src/features/chat)  ->  POST /api/chat  ->  modelo de Claude
 
 - `api/chat.js`: la función de Vercel. Guarda la clave, limita preguntas por persona y maneja errores.
 - `api/_lib/conversar.js`: el ciclo con el modelo (pregunta, herramientas, respuesta).
+- `api/_lib/openrouter.js`: la conexión con OpenRouter y la lista de modelos por defecto.
 - `api/_lib/herramientas.js`: el menú de herramientas. Cada una tiene una descripción para el modelo y
   una función que calcula.
 - `api/_lib/instrucciones.js`: las instrucciones fijas del modelo (cómo responder y qué no hacer).
@@ -45,34 +46,53 @@ cálculo va en gold (`python/calculos.py`), no aquí.
 
 ## Activarlo (una vez)
 
-1. Crear una clave de la API en la consola de Claude (https://platform.claude.com), en *API keys*.
-2. En la misma consola, fijar un **límite de gasto mensual** (*Limits*). Es el tope real de costo.
-3. En Vercel: *Settings > Environment Variables*, agregar `ANTHROPIC_API_KEY` con esa clave para
+El chat usa [OpenRouter](https://openrouter.ai), un servicio que da acceso a muchos modelos de IA con
+una sola clave, entre ellos modelos **gratuitos** (los que terminan en `:free`).
+
+1. En OpenRouter: *Settings > API Keys*, crear una clave (se le puede poner un límite de gasto; con
+   modelos gratuitos puede quedar en 0).
+2. En OpenRouter: *Settings > Privacy*. Los proveedores de modelos gratuitos pueden guardar las
+   preguntas o usarlas para entrenar; si la configuración no lo permite, OpenRouter no encuentra
+   modelos gratuitos y el chat responde con error. Revisar esa opción.
+3. En Vercel: *Settings > Environment Variables*, agregar `OPENROUTER_API_KEY` con esa clave para
    *Production* (y *Preview* si se quiere probar en las vistas previas). **Nunca** en el repositorio.
 4. Volver a publicar (*Redeploy*). El botón "Pregúntale a los datos" aparece solo.
 
 Sin la clave, el sitio funciona igual y el botón no aparece.
 
-## Costo y modelo
+## Modelos y cupo
 
-Por defecto usa `claude-opus-5-5`, con esfuerzo bajo (responde más rápido y gasta menos). Cada pregunta
-hace entre 2 y 5 llamadas al modelo. Se puede cambiar el modelo sin tocar código con la variable
-`CHAT_MODELO` en Vercel; por ejemplo `claude-haiku-5-5`, mucho más barato, pero con respuestas algo
-menos cuidadosas. Conviene revisar el gasto real en la consola después de los primeros días.
+Por defecto prueba, en orden, `google/gemma-4-31b-it:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`
+y `openrouter/free` (un modelo gratuito al azar que acepte herramientas). Si uno no responde (sin cupo,
+caído o saturado), OpenRouter pasa al siguiente en la misma llamada. Los registros de Vercel dicen qué
+modelo respondió cada pregunta.
 
-Precios por millón de tokens (a noviembre de 2026; revisar los vigentes en la consola):
+Los modelos gratuitos no cobran, pero tienen cupo (a diciembre de 2026; revisar en la documentación
+de OpenRouter):
 
-| Modelo | Entrada | Salida |
-|---|---|---|
-| `claude-opus-5-5` | US$ 4 | US$ 20 |
-| `claude-haiku-5-5` | US$ 0,10 | US$ 0,50 |
+| Cuenta | Cupo |
+|---|---|
+| Sin compras de créditos | 20 llamadas por minuto, 50 al día |
+| Con al menos US$ 10 comprados alguna vez | 20 por minuto, 1.000 al día |
+
+Cada pregunta hace entre 2 y 5 llamadas al modelo, así que 50 llamadas alcanzan para unas 10 a 25
+preguntas al día **en todo el sitio**. Al agotarse, el chat avisa "alcanzó su límite de uso" hasta el
+día siguiente. Comprar US$ 10 de créditos una vez sube el cupo y los modelos gratuitos siguen sin cobrar.
+
+Para cambiar los modelos sin tocar código, usar la variable `CHAT_MODELOS` en Vercel, separados por
+coma (por ejemplo `google/gemma-4-31b-it:free,openrouter/free`). Los modelos gratuitos son menos
+cuidadosos que los pagados: pueden equivocarse al elegir herramienta o redactar peor. Con la misma clave
+se puede pasar a un modelo pagado (por ejemplo `anthropic/claude-haiku-5.5`; ver nombres y
+precios en openrouter.ai/models). **Ojo:** si la lista mezcla un modelo `:free` con uno pagado y el
+gratuito falla, la pregunta se cobra al precio del pagado.
 
 ## Protecciones
 
 - Hasta 15 preguntas cada 10 minutos por IP (en la memoria de cada instancia: es un freno básico; el
-  tope real es el límite de gasto de la consola).
+  tope real es el cupo de OpenRouter).
 - Preguntas de hasta 1.000 caracteres y solo los últimos 10 mensajes de la conversación.
 - Las herramientas solo leen gold, no escriben nada, y solo aceptan claves del catálogo.
-- Si el modelo rechaza una pregunta por seguridad, la API la reintenta con otro modelo (*fallbacks*);
-  si igual se rechaza, el chat responde con un aviso.
+- Si el modelo escribe mal los datos de una herramienta, recibe un error y puede corregirse; si el
+  proveedor filtra la pregunta, el chat responde con un aviso.
+- Cada pregunta tiene hasta 50 segundos; si se pasa, el chat avisa que tardó demasiado.
 - El texto del modelo se muestra como texto (párrafos, listas y negritas), nunca como HTML.

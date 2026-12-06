@@ -118,7 +118,7 @@ const ChatWidget = () => {
                 </button>
             </form>
             <p className="chat-disclaimer">
-                Respuestas generadas con IA a partir de los datos del sitio. Pueden tener errores: revisa las cifras en cada sección.
+                Respuestas generadas con IA a partir de los datos del sitio. Pueden tener errores: revisa las cifras en cada sección. No escribas datos personales.
             </p>
         </section>
     );
