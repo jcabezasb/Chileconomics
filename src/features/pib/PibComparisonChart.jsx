@@ -1,17 +1,19 @@
 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 
+// Color de cada componente (clave de los datos). La tabla de la sección usa los mismos colores.
+export const PIB_COMPONENT_COLORS = {
+    consumo: '#00E5FF',
+    inversion: '#7C4DFF',
+    gasto: '#00FF85',
+    export: '#FFD600',
+    import: '#FF3D71'
+};
+
 const PibComparisonChart = ({ data }) => {
     // data format: { name: 'PIB Structural', total: 51880, consumo: 31000, inversion: 11000, gasto: 7000, export: 16000, import: -13120 }
 
-    // Premium Color Palette
-    const colors = {
-        consumo: '#00E5FF',
-        inversion: '#7C4DFF',
-        gasto: '#00FF85',
-        export: '#FFD600',
-        import: '#FF3D71'
-    };
+    const colors = PIB_COMPONENT_COLORS;
 
     const normalizeEntry = (entry) => {
         const importValue = entry.import < 0 ? entry.import : -Math.abs(entry.import || 0);
@@ -46,7 +48,7 @@ const PibComparisonChart = ({ data }) => {
                     borderRadius: '8px',
                     padding: '0.75rem',
                     boxShadow: 'var(--shadow-lg)',
-                    minWidth: '240px'
+                    minWidth: '200px'
                 }}>
                     <p style={{ fontWeight: 700, margin: '0 0 0.5rem 0', color: 'var(--text-primary)' }}>
                         Composicion
@@ -74,7 +76,7 @@ const PibComparisonChart = ({ data }) => {
                 <BarChart
                     data={chartData}
                     margin={{ top: 20, right: 30, left: 10, bottom: 20 }}
-                    barSize={barSize}
+                    maxBarSize={barSize}
                     stackOffset="sign"
                 >
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" opacity={0.4} />

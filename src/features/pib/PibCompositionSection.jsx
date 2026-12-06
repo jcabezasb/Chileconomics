@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import DataReveal from '../../shared/components/DataReveal';
-import PibComparisonChart from './PibComparisonChart';
+import PibComparisonChart, { PIB_COMPONENT_COLORS } from './PibComparisonChart';
 import PibModal from './PibModal';
 import usePibComposition from './usePibComposition';
 import { buildSparklinePaths } from '../../shared/utils/sparkline';
@@ -29,7 +29,6 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
         <section
             className="pib-composition-section reveal reveal-delay-3"
             ref={sectionRef}
-            style={{ padding: '4rem 0' }}
         >
             <div className="overview-pib">
                 <div className="overview-pib-header">
@@ -103,7 +102,16 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
                             <div className="pib-table-rows">
                                 {tableRows.map((row) => (
                                     <div key={row.id} className="pib-table-row">
-                                        <span className="pib-col-name">{row.title}</span>
+                                        <span className="pib-col-name">
+                                            {PIB_COMPONENT_COLORS[row.key] ? (
+                                                <span
+                                                    className="pib-col-dot"
+                                                    style={{ background: PIB_COMPONENT_COLORS[row.key] }}
+                                                    aria-hidden="true"
+                                                />
+                                            ) : null}
+                                            {row.title}
+                                        </span>
                                         <span className="pib-col-value">{row.value.split(' ')[0]}</span>
                                         <span className="pib-col-share">{row.weight}%</span>
                                         <div className="pib-col-trend">

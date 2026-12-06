@@ -270,6 +270,12 @@
         gap: 0.9rem;
     }
 
+    /* El gráfico mide 100% del alto de su caja: en columna esa caja necesita un alto fijo */
+    .overview-pib-chart {
+        flex: none;
+        height: 340px;
+    }
+
     .overview-pib-table {
         overflow: visible;
     }

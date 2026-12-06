@@ -192,7 +192,7 @@ const PibModal = ({
                 <div className="pib-modal-chart">
                     <div
                         className="pib-modal-chart-inner"
-                        style={{ minWidth: `${Math.max(520, (rangeData.length || 1) * 110)}px` }}
+                        style={{ minWidth: `${(rangeData.length || 1) * 72}px` }}
                     >
                         <PibComparisonChart data={rangeData.length ? rangeData : data} />
                     </div>

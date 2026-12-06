@@ -103,6 +103,7 @@ const usePibComposition = (nominalSeries, availablePeriods) => {
             const variation = componentStats?.variation ?? null;
             return {
                 id,
+                key,
                 title,
                 value: `${formatNumber(value, 1)} MM CLP`,
                 weight: id === 'pib' ? 100 : Number(((Math.abs(value) / compositionData.total) * 100).toFixed(1)),
