@@ -353,7 +353,7 @@
 
     .macro-map-frame {
         max-width: 100%;
-        height: 360px;
+        height: 440px;
     }
 
     .regional-cards {
@@ -365,6 +365,7 @@
     .regional-highlight {
         font-size: 1.05rem;
         margin-bottom: 0.3rem;
+        scroll-margin-top: 76px;
     }
 
     .regional-pib-card {
@@ -394,7 +395,7 @@
 
     .regional-pib-chart {
         margin-top: 0.85rem;
-        height: 110px;
+        height: 140px;
     }
 
     .regional-metrics-grid {
@@ -402,13 +403,14 @@
         gap: 1.2rem;
     }
 
+    /* Total arriba a todo el ancho; hombres y mujeres lado a lado */
     .regional-pop-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.6rem;
     }
 
     .regional-pop-total {
-        grid-column: span 1;
+        grid-column: 1 / -1;
         padding: 0.9rem;
         flex-direction: column;
         align-items: flex-start;

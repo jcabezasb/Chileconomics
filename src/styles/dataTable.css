@@ -121,3 +121,29 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
+
+/* En celular: columnas más juntas; los nombres pueden ocupar dos líneas, los números no se cortan */
+@media (max-width: 768px) {
+    .data-table-head,
+    .data-table-row {
+        gap: 0 0.45rem;
+        padding-left: 0.6rem;
+        padding-right: 0.6rem;
+    }
+
+    .data-table-row {
+        min-height: 40px;
+        font-size: 0.72rem;
+    }
+
+    .data-table-cell {
+        height: auto;
+        min-height: 22px;
+        padding: 0.3rem 0;
+        line-height: 1.25;
+    }
+
+    .data-table-cell.is-right > span {
+        white-space: nowrap;
+    }
+}
