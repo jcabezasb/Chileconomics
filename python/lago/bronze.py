@@ -36,6 +36,15 @@ MAXIMO_DETALLE = 50  # elementos por lista en el registro de cambios
 ENCABEZADO_SDMX = re.compile(rb"<message:Header>.*?</message:Header>", re.DOTALL)
 
 
+def decodificar(contenido: bytes) -> str:
+    """Texto de una respuesta: UTF-8 si se puede; si no, Latin-1 (la API del Banco Central responde en
+    Latin-1, con tildes y eñes en los nombres de las series)."""
+    try:
+        return contenido.decode("utf-8")
+    except UnicodeDecodeError:
+        return contenido.decode("latin-1")
+
+
 def nombre_recurso(texto):
     """Nombre de archivo seguro: letras, números, guion y guion bajo."""
     return re.sub(r"[^A-Za-z0-9_-]+", "-", str(texto)).strip("-")
@@ -91,7 +100,7 @@ def _fecha_iso(texto):
 
 def _observaciones_bcch(contenido):
     try:
-        obs = json.loads(contenido)["Series"]["Obs"]
+        obs = json.loads(decodificar(contenido))["Series"]["Obs"]
     except (ValueError, KeyError, TypeError):
         return None
     if not isinstance(obs, list):

@@ -60,9 +60,11 @@ def test_frontend_keys_exist_in_config():
 
 
 def respuesta(observaciones, codigo=0):
+    # Como la API real: en Latin-1 y con tildes en el nombre de la serie.
     return json.dumps({"Codigo": codigo, "Descripcion": "Success" if codigo == 0 else "Error", "Series": {
-        "seriesId": "X", "Obs": [{"indexDateString": d, "value": v, "statusCode": "OK"} for d, v in observaciones],
-    }, "SeriesInfos": []}).encode()
+        "descripEsp": "Producción minería", "seriesId": "X",
+        "Obs": [{"indexDateString": d, "value": v, "statusCode": "OK"} for d, v in observaciones],
+    }, "SeriesInfos": []}, ensure_ascii=False).encode("latin-1")
 
 
 class FakeResponse:
@@ -73,7 +75,7 @@ class FakeResponse:
         pass
 
     def json(self):
-        return json.loads(self.content)
+        return json.loads(self.content.decode("latin-1"))
 
 
 class FakeSession:
@@ -87,6 +89,10 @@ class FakeSession:
         if isinstance(response, Exception):
             raise response
         return FakeResponse(response)
+
+
+def test_latin1_response_is_read():
+    assert sync_bcch_data.leer_respuesta(respuesta([("01-01-2024", "5")])) == [{"date": "2024-01-01", "value": 5.0}]
 
 
 @pytest.fixture

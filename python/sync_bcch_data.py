@@ -67,7 +67,7 @@ def _numero(texto):
 
 def leer_respuesta(contenido):
     """Respuesta de la API -> [{"date": "YYYY-MM-DD", "value": float | None}], desde el primer valor no nulo."""
-    observaciones = json.loads(contenido).get("Series", {}).get("Obs") or []
+    observaciones = json.loads(bronze.decodificar(contenido)).get("Series", {}).get("Obs") or []
     registros = []
     for obs in observaciones:
         try:

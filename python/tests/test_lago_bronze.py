@@ -23,10 +23,11 @@ def excel(valores, creado=datetime(2026, 1, 1)):
 
 
 def respuesta_bcch(observaciones):
+    # Como la API real: en Latin-1 y con tildes en el nombre de la serie.
     return json.dumps({"Codigo": 0, "Descripcion": "Success", "Series": {
-        "seriesId": "F073.TCO.PRE.Z.D",
+        "descripEsp": "Tipo de cambio nominal (dólar observado $CLP/USD)", "seriesId": "F073.TCO.PRE.Z.D",
         "Obs": [{"indexDateString": d, "value": v, "statusCode": "OK"} for d, v in observaciones],
-    }, "SeriesInfos": []}).encode()
+    }, "SeriesInfos": []}, ensure_ascii=False).encode("latin-1")
 
 
 def test_excel_with_same_cells_has_same_fingerprint():
