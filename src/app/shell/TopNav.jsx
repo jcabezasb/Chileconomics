@@ -1,14 +1,17 @@
+import { BarChart3, Construction, Home, Mail, Moon, Newspaper, PlayCircle, Sun } from 'lucide-react';
 
-
+// `shortLabel` se usa en celular, donde cada pestaña tiene poco ancho.
 const SECTIONS = [
-    { id: 'landing', label: 'Inicio' },
-    { id: 'datos', label: 'Datos' },
-    { id: 'blog', label: 'Blog' },
-    { id: 'videos', label: 'Videos' },
-    { id: 'contacto', label: 'Contacto' },
-    { id: 'desarrollo', label: 'En desarrollo' }
+    { id: 'landing', label: 'Inicio', icon: Home },
+    { id: 'datos', label: 'Datos', icon: BarChart3 },
+    { id: 'blog', label: 'Blog', icon: Newspaper },
+    { id: 'videos', label: 'Videos', icon: PlayCircle },
+    { id: 'contacto', label: 'Contacto', icon: Mail },
+    { id: 'desarrollo', label: 'En desarrollo', shortLabel: 'Próximo', icon: Construction }
 ];
 
+// Navegación del sitio. En escritorio: botones flotantes abajo y el interruptor de tema.
+// En celular (ver responsive.css): barra de pestañas fija abajo, con íconos, y el tema como una pestaña más.
 const TopNav = ({
     theme,
     onToggleTheme,
@@ -16,6 +19,8 @@ const TopNav = ({
     onSelectSection,
     isVisible
 }) => {
+    const isDark = theme === 'dark';
+    const ThemeIcon = isDark ? Moon : Sun;
 
     return (
         <div className={`top-nav ${isVisible ? 'is-visible' : ''}`}>
@@ -23,6 +28,7 @@ const TopNav = ({
                 <nav className="top-nav-links" aria-label="Secciones">
                     {SECTIONS.map((section) => {
                         const isActive = activeSection === section.id;
+                        const Icon = section.icon;
                         return (
                             <button
                                 key={section.id}
@@ -31,40 +37,32 @@ const TopNav = ({
                                 aria-current={isActive ? 'page' : undefined}
                                 onClick={() => onSelectSection(section.id)}
                             >
-                                {section.label}
+                                <Icon className="top-nav-icon" size={19} strokeWidth={1.9} aria-hidden="true" />
+                                <span className={`top-nav-label${section.shortLabel ? ' has-short' : ''}`}>{section.label}</span>
+                                {section.shortLabel ? (
+                                    <span className="top-nav-label-short" aria-hidden="true">{section.shortLabel}</span>
+                                ) : null}
                             </button>
                         );
                     })}
+                    <button
+                        type="button"
+                        className="top-nav-link top-nav-theme"
+                        onClick={onToggleTheme}
+                        aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+                    >
+                        <ThemeIcon className="top-nav-icon" size={19} strokeWidth={1.9} aria-hidden="true" />
+                        <span className="top-nav-label-short" aria-hidden="true">Tema</span>
+                    </button>
                 </nav>
                 <button
                     className="theme-toggle"
                     onClick={onToggleTheme}
                     aria-label="Alternar modo oscuro"
                 >
-                    <span style={{ fontWeight: 600 }}>{theme === 'dark' ? 'Modo oscuro' : 'Modo claro'}</span>
-                    <span
-                        style={{
-                            width: '30px',
-                            height: '16px',
-                            borderRadius: '999px',
-                            background: theme === 'dark' ? 'rgba(168, 85, 247, 0.5)' : 'rgba(31, 42, 90, 0.16)',
-                            border: '1px solid var(--border)',
-                            position: 'relative',
-                            display: 'inline-block'
-                        }}
-                    >
-                        <span
-                            style={{
-                                position: 'absolute',
-                                top: '1px',
-                                left: theme === 'dark' ? '14px' : '2px',
-                                width: '12px',
-                                height: '12px',
-                                borderRadius: '50%',
-                                background: theme === 'dark' ? '#a855f7' : 'var(--chart-neon)',
-                                transition: 'left 0.2s ease'
-                            }}
-                        />
+                    <span className="theme-toggle-label">{isDark ? 'Modo oscuro' : 'Modo claro'}</span>
+                    <span className={`theme-toggle-track${isDark ? ' is-dark' : ''}`}>
+                        <span className="theme-toggle-thumb" />
                     </span>
                 </button>
             </div>

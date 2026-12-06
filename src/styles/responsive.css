@@ -27,30 +27,85 @@
         padding-top: 0.9rem;
     }
 
-    .theme-toggle {
-        padding: 0.35rem 0.6rem;
-        font-size: 0.65rem;
+    /* Navegación: barra de pestañas fija abajo, a todo el ancho, con íconos y botones grandes */
+    .container:not(.is-landing) {
+        padding-bottom: calc(64px + env(safe-area-inset-bottom));
     }
 
     .top-nav {
-        bottom: 0.85rem;
-        width: calc(100% - 1.7rem);
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        transform: translateY(100%);
+        background: color-mix(in srgb, var(--bg-card) 92%, transparent);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -8px 24px -18px rgba(5, 10, 22, 0.45);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .top-nav.is-visible {
+        transform: translateY(0);
     }
 
     .top-nav-inner {
-        flex-wrap: wrap;
-        justify-content: center;
-        padding: 0.2rem 0;
+        display: block;
+        padding: 0;
+    }
+
+    .theme-toggle {
+        display: none;
     }
 
     .top-nav-links {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 0;
         width: 100%;
-        justify-content: center;
+        overflow: visible;
     }
 
-    .top-nav-link {
-        font-size: 0.65rem;
-        padding: 0.3rem 0.6rem;
+    .top-nav-link,
+    .top-nav-theme {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.2rem;
+        min-height: 56px;
+        padding: 0.4rem 0.1rem 0.35rem;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 0.66rem;
+        font-weight: 600;
+        line-height: 1.1;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .top-nav-link.is-active {
+        background: transparent;
+        color: var(--accent);
+    }
+
+    .top-nav-link.is-active .top-nav-icon {
+        stroke-width: 2.3;
+    }
+
+    .top-nav-icon {
+        display: block;
+        flex: none;
+    }
+
+    .top-nav-label-short {
+        display: inline;
+    }
+
+    /* Si hay etiqueta corta, se oculta la larga */
+    .top-nav-label.has-short {
+        display: none;
     }
 
     .placeholder-section {
