@@ -1,5 +1,11 @@
 """Descarga las proyecciones de crecimiento del PIB de Chile del Banco Central (IPoM) y del FMI
-(World Economic Outlook) y genera public/data/proyecciones.json, que usa la sección de proyecciones.
+(World Economic Outlook) y las pasa por el lago de datos:
+
+  bronze: data/bronze/proyecciones/ipom/<fecha>.xlsx            Excel del IPoM (versión nueva si cambió una celda)
+          data/bronze/proyecciones/fmi_<edición>_<versión>.xml   respuesta del FMI por edición del WEO
+  silver: data/silver/proyecciones/ipom.json y fmi.json          ediciones con sus proyecciones por año
+
+El JSON de la sección de proyecciones (public/data/gold/proyecciones.json) lo arma construir_gold.py.
 
 Uso: npm run import-proyecciones
 
@@ -11,16 +17,13 @@ y la descarga sync_bcch_data.py (claves eee_pib_<año>).
   las proyecciones desde 2010. El enlace cambia con cada informe, así que se busca en la página del
   IPoM. La fila "PIB" trae rangos ("1,5 / 2,5", "4,25-5,25") o un número (estimación puntual).
 - FMI: la API SDMX del FMI tiene la edición vigente del WEO y algunas anteriores
-  (WEO_2025_OCT_VINTAGE...). Como las ediciones viejas pueden dejar de estar, las que ya están en el
-  JSON se conservan: el historial crece con cada edición nueva.
+  (WEO_2025_OCT_VINTAGE...). Cada edición queda en bronze; si una deja de estar en la API, su archivo
+  sigue ahí y además silver conserva las ediciones que ya tenía: el historial crece con cada edición.
 
-Si una fuente falla se conserva su versión anterior; si fallan las dos, no se escribe nada y el
-script termina con error (el sitio sigue con los datos anteriores).
+Si una fuente falla se conserva lo anterior; si fallan las dos, el script termina con error.
 """
 
 import io
-import json
-import os
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -30,7 +33,11 @@ from urllib.parse import quote
 import requests
 from openpyxl import load_workbook
 
-OUTPUT_PATH = os.path.join("public", "data", "proyecciones.json")
+from lago import bronze, silver
+
+FUENTE = "proyecciones"
+NOTE = ("Crecimiento anual del PIB de Chile proyectado (%). IPoM: rango [mín, máx] del Banco Central; "
+        "WEO: proyección puntual del FMI.")
 IPOM_PAGE = "https://www.bcentral.cl/web/banco-central/areas/politica-monetaria/informe-de-politica-monetaria"
 BCCH_SITE = "https://www.bcentral.cl"
 IMF_API = "https://api.imf.org/external/sdmx/2.1"
@@ -128,7 +135,17 @@ def parse_ipom(rows):
     return sorted(by_date.values(), key=lambda vintage: vintage["date"])
 
 
-def load_ipom():
+def read_ipom_excel(content):
+    book = load_workbook(io.BytesIO(content), read_only=True, data_only=True)
+    sheet = book["Tabla"] if "Tabla" in book.sheetnames else book.worksheets[0]
+    vintages = parse_ipom([list(row) for row in sheet.iter_rows(values_only=True)])
+    if len(vintages) < 10:
+        raise ValueError(f"El Excel del IPoM trae solo {len(vintages)} informes: ¿cambió el formato?")
+    return vintages
+
+
+def download_ipom(today):
+    """Descarga el Excel del IPoM, lo valida y lo guarda en bronze. Devuelve el enlace."""
     page = requests.get(IPOM_PAGE, headers=HEADERS, timeout=TIMEOUT)
     page.raise_for_status()
     link = find_ipom_link(page.text)
@@ -136,12 +153,10 @@ def load_ipom():
         raise ValueError("No se encontró el Excel de proyecciones en la página del IPoM")
     response = requests.get(link, headers=HEADERS, timeout=TIMEOUT)
     response.raise_for_status()
-    book = load_workbook(io.BytesIO(response.content), read_only=True, data_only=True)
-    sheet = book["Tabla"] if "Tabla" in book.sheetnames else book.worksheets[0]
-    vintages = parse_ipom([list(row) for row in sheet.iter_rows(values_only=True)])
-    if len(vintages) < 10:
-        raise ValueError(f"El Excel del IPoM trae solo {len(vintages)} informes: ¿cambió el formato?")
-    return {"source": link, "vintages": vintages}
+    vintages = read_ipom_excel(response.content)
+    bronze.guardar_version(FUENTE, "ipom", response.content, "xlsx", "copias", hoy=today)
+    print(f"ipom: {len(vintages)} ediciones, la última {vintages[-1]['label']}")
+    return link
 
 
 def weo_flows(structure_xml):
@@ -179,7 +194,17 @@ def weo_vintage(flow, values, published):
     return {"date": f"{year}-{month:02d}-01", "label": month_label("WEO", year, month), "values": projected}
 
 
-def load_weo(previous):
+def weo_resource(flow, version):
+    return f"fmi_{flow}_{version}"
+
+
+def flow_of_resource(resource):
+    """fmi_WEO_2025_OCT_VINTAGE_1-0-0 -> WEO_2025_OCT_VINTAGE"""
+    return resource[len("fmi_"):].rsplit("_", 1)[0]
+
+
+def download_weo(today):
+    """Descarga cada edición del WEO y guarda en bronze las que traen proyecciones."""
     catalog = requests.get(f"{IMF_API}/dataflow/IMF.RES/all/all", headers=HEADERS, timeout=TIMEOUT)
     catalog.raise_for_status()
     flows = weo_flows(catalog.text)
@@ -189,7 +214,6 @@ def load_weo(previous):
     if latest:
         wanted.append(("WEO", latest))
 
-    vintages = {vintage["date"]: vintage for vintage in previous}
     found = 0
     for flow, version in wanted:
         response = requests.get(f"{IMF_API}/data/IMF.RES,{flow},{version}/{IMF_SERIES}", headers=HEADERS,
@@ -199,53 +223,50 @@ def load_weo(previous):
             continue
         vintage = weo_vintage(flow, *parse_weo(response.text))
         if vintage:
-            vintages[vintage["date"]] = vintage
+            bronze.guardar_version(FUENTE, weo_resource(flow, version), response.content, "xml", "git", hoy=today)
             found += 1
             print(f"   FMI {flow} {version}: {vintage['label']}")
     if not found:
         raise ValueError("La API del FMI no entregó ninguna edición del WEO")
-    return {"source": f"{IMF_API}/data/IMF.RES,WEO/{IMF_SERIES}", "vintages": sorted(vintages.values(), key=lambda v: v["date"])}
 
 
-def load_previous():
-    if not os.path.exists(OUTPUT_PATH):
-        return {}
-    with open(OUTPUT_PATH, encoding="utf-8") as file:
-        return json.load(file)
+def construir_silver():
+    """ipom.json desde el último Excel de bronze; fmi.json = ediciones que ya tenía silver + las de bronze."""
+    ipom_path = bronze.ultima_version(FUENTE, "ipom", "xlsx", "copias")
+    if ipom_path is not None:
+        silver.escribir(FUENTE, "ipom.json", {"vintages": read_ipom_excel(ipom_path.read_bytes())}, compacto=False)
+
+    vintages = {v["date"]: v for v in (silver.leer(FUENTE, "fmi.json") or {}).get("vintages", [])}
+    for resource in bronze.recursos(FUENTE, "xml", "git"):
+        content = bronze.ultima_version(FUENTE, resource, "xml", "git").read_bytes()
+        vintage = weo_vintage(flow_of_resource(resource), *parse_weo(content))
+        if vintage:
+            vintages[vintage["date"]] = vintage
+    if vintages:
+        silver.escribir(FUENTE, "fmi.json", {"vintages": sorted(vintages.values(), key=lambda v: v["date"])},
+                        compacto=False)
 
 
-def write_atomic(payload):
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    temporary = f"{OUTPUT_PATH}.tmp"
-    with open(temporary, "w", encoding="utf-8") as file:
-        json.dump(payload, file, ensure_ascii=False, indent=1)
-        file.write("\n")
-    os.replace(temporary, OUTPUT_PATH)
-
-
-def main():
-    previous = load_previous()
-    payload = {
-        "note": "Crecimiento anual del PIB de Chile proyectado (%). IPoM: rango [mín, máx] del Banco Central; "
-                "WEO: proyección puntual del FMI.",
-    }
+def main(today=None):
+    today = today or date.today()
+    estado = silver.estado(FUENTE)
+    estado["nota"] = NOTE
     failures = 0
-    for key, loader in (("ipom", load_ipom), ("weo", lambda: load_weo(previous.get("weo", {}).get("vintages", [])))):
+    for key, download in (("ipom", download_ipom), ("weo", download_weo)):
         try:
+            link = download(today)
             # checked_at: día en que se revisó la fuente. Si falla, queda el de la versión anterior.
-            payload[key] = {**loader(), "checked_at": date.today().isoformat()}
-            print(f"{key}: {len(payload[key]['vintages'])} ediciones, la última {payload[key]['vintages'][-1]['label']}")
+            source = link if key == "ipom" else f"{IMF_API}/data/IMF.RES,WEO/{IMF_SERIES}"
+            estado[key] = {"source": source, "checked_at": today.isoformat()}
         except Exception as error:  # red, formato o API: se conserva lo anterior
             failures += 1
-            print(f"{key}: ERROR {error}")
-            if previous.get(key):
-                payload[key] = previous[key]
-                print(f"{key}: se conserva la versión anterior")
+            print(f"{key}: ERROR {error} (se conserva lo anterior)")
+    construir_silver()
+    silver.guardar_estado(FUENTE, estado)
     if failures == 2:
-        print("Fallaron las dos fuentes: no se escribe el archivo.")
+        print("Fallaron las dos fuentes.")
         return 1
-    write_atomic(payload)
-    print(f"Datos guardados en {OUTPUT_PATH}")
+    print("Silver actualizado en data/silver/proyecciones/")
     return 1 if failures else 0
 
 

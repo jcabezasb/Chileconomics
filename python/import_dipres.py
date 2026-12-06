@@ -1,7 +1,14 @@
-"""Importa el informe trimestral de ejecución presupuestaria de la DIPRES y actualiza
-public/data/finanzas_publicas.json, el archivo que lee la sección de finanzas públicas.
+"""Importa los informes de ejecución presupuestaria de la DIPRES y los pasa por el lago de datos:
+
+  bronze: data/bronze/dipres/<recurso>/<fecha>.xlsx   copia exacta de cada Excel anual; una versión
+          nueva solo si cambió alguna celda (la anterior se conserva al lado)
+  silver: data/silver/dipres/partidas.json            partidas y meses de todos los años
+
+El JSON que lee la sección de finanzas públicas (public/data/gold/finanzas_publicas.json) lo arma
+construir_gold.py.
 
 Uso: npm run import-dipres                          (descarga el informe más reciente)
+     npm run import-dipres -- --todos               (descarga los Excel de todos los años de la página)
      npm run import-dipres -- ruta/al/archivo.xlsx   (usa archivos ya descargados; se pueden pasar varios)
 
 Corre solo en la sincronización diaria de GitHub: busca en la página de la DIPRES
@@ -9,8 +16,9 @@ Corre solo en la sincronización diaria de GitHub: busca en la página de la DIP
 Presupuestaria" más reciente, que es el primero de la lista, y lo importa. Si la DIPRES aún no publica
 un trimestre nuevo, el resultado es el mismo de antes.
 
-Cada archivo trae los meses publicados de un año. Esos meses reemplazan a los que había para ese
-año (la DIPRES revisa cifras anteriores), y los demás años quedan como estaban.
+Cada archivo trae los meses publicados de un año. Silver se arma con la última versión de cada Excel
+de bronze: los años se ordenan y cada archivo aporta los meses de su año (la DIPRES revisa cifras
+anteriores, así que manda la versión más nueva).
 
 Se leen dos hojas:
   - "Total": estado de operaciones del Gobierno Central Total (cuadro 1.a).
@@ -20,19 +28,20 @@ formato del Excel cambió y el script termina con error sin tocar el JSON.
 """
 
 import io
-import json
 import os
 import re
 import sys
 import unicodedata
 import zipfile
 from datetime import date
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 import requests
 from openpyxl import load_workbook
 
-OUTPUT_PATH = os.path.join("public", "data", "finanzas_publicas.json")
+from lago import bronze, silver
+
+FUENTE = "dipres"
 SOURCE_URL = "https://www.dipres.gob.cl/598/w3-propertyvalue-15492.html"
 MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio",
           "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
@@ -281,56 +290,91 @@ def merge(existing, parsed_files):
     }
 
 
-def find_latest_excel(html):
-    """Enlace (URL absoluta) al Excel "Informes de Ejecución Presupuestaria" más reciente.
+def find_excels(html):
+    """Enlaces (URL absolutas) a los Excel "Informes de Ejecución Presupuestaria", del más nuevo al más antiguo.
 
-    La página lista los informes por año, del más nuevo al más antiguo, y cada archivo se llama
-    articles-<número>_doc_xls_informes.xlsx: el primero es el último trimestre publicado.
+    La página lista los informes por año y cada archivo se llama articles-<número>_doc_xls_informes.xlsx.
     """
-    match = re.search(r'href="([^"]*_doc_xls_informes\.xlsx[^"]*)"', html)
-    return urljoin(SOURCE_URL, match.group(1)) if match else None
+    links = re.findall(r'href="([^"]*_doc_xls_informes\.xlsx[^"]*)"', html)
+    return list(dict.fromkeys(urljoin(SOURCE_URL, link) for link in links))
 
 
-def download():
-    """Descarga el informe más reciente: (archivo en memoria, URL)."""
+def find_latest_excel(html):
+    """El primero de la lista es el último trimestre publicado."""
+    links = find_excels(html)
+    return links[0] if links else None
+
+
+def resource_name(link_or_path):
+    """articles-410030_doc_xls_informes.xlsx?ts=1 -> articles-410030_doc_xls_informes"""
+    name = os.path.basename(urlparse(str(link_or_path)).path)
+    return os.path.splitext(name)[0]
+
+
+def download(all_years=False):
+    """Descarga el informe más reciente (o todos): [(contenido, URL)]."""
     page = requests.get(SOURCE_URL, headers=HEADERS, timeout=TIMEOUT)
     page.raise_for_status()
-    link = find_latest_excel(page.text)
-    if not link:
+    links = find_excels(page.text)
+    if not links:
         raise ValueError("No se encontró el Excel de informes en la página de la DIPRES")
-    response = requests.get(link, headers=HEADERS, timeout=TIMEOUT)
-    response.raise_for_status()
-    return io.BytesIO(response.content), link
+    files = []
+    for link in links if all_years else links[:1]:
+        response = requests.get(link, headers=HEADERS, timeout=TIMEOUT)
+        response.raise_for_status()
+        files.append((response.content, link))
+    return files
 
 
-def main(paths):
+def save_bronze(files, today=None):
+    """Valida cada Excel y lo guarda en bronze (solo si cambió). Un archivo inválido no se guarda."""
+    saved = []
+    for content, name in files:
+        parsed = parse_workbook(io.BytesIO(content), name=name)
+        entry = bronze.guardar_version(FUENTE, resource_name(name), content, "xlsx", "copias", hoy=today)
+        print(f"{parsed['year']}: {len(parsed['months'])} meses ({name})"
+              + (" -> versión nueva en bronze" if entry else " -> sin cambios"))
+        saved.append(entry)
+    return saved
+
+
+def construir_silver():
+    """Silver desde la última versión de cada Excel en bronze. Sin bronze, queda el silver anterior."""
+    parsed = []
+    for resource in bronze.recursos(FUENTE, "xlsx", "copias"):
+        path = bronze.ultima_version(FUENTE, resource, "xlsx", "copias")
+        item = parse_workbook(io.BytesIO(path.read_bytes()), name=f"{resource}/{path.name}")
+        parsed.append({**item, "version": path.stem})
+    if not parsed:
+        return None
+    # Si dos archivos traen el mismo año, manda la versión más nueva (merge aplica en orden).
+    parsed.sort(key=lambda item: (item["year"], item["version"]))
+    data = merge(None, parsed)
+    silver.escribir(FUENTE, "partidas.json", data)
+    return data
+
+
+def main(args):
+    today = date.today()
     try:
-        if paths:
-            parsed = [parse_workbook(path) for path in paths]
+        if "--todos" in args or not args:
+            files = download(all_years="--todos" in args)
         else:
-            excel, link = download()
-            print(f"Informe más reciente: {link}")
-            parsed = [parse_workbook(excel, name=link)]
+            files = []
+            for path in args:
+                with open(path, "rb") as handle:
+                    files.append((handle.read(), path))
+        save_bronze(files, today)
+        data = construir_silver()
     except (requests.RequestException, ValueError, zipfile.BadZipFile) as error:
         # BadZipFile: lo descargado no es un Excel (por ejemplo, una página de error).
-        print(f"No se actualizó {OUTPUT_PATH}: {error}")
+        print(f"No se actualizó la DIPRES: {error}")
         return 1
 
-    existing = None
-    if os.path.exists(OUTPUT_PATH):
-        with open(OUTPUT_PATH, encoding="utf-8") as handle:
-            existing = json.load(handle)
     # checked_at: día en que se revisó la fuente (lo muestra la sección Fuentes).
-    output = {"checked_at": date.today().isoformat(), **merge(existing, parsed)}
-
-    temp_path = OUTPUT_PATH + ".tmp"
-    with open(temp_path, "w", encoding="utf-8") as handle:
-        json.dump(output, handle, ensure_ascii=False, separators=(",", ":"))
-    os.replace(temp_path, OUTPUT_PATH)
-
-    for item in parsed:
-        print(f"{item['year']}: {len(item['months'])} meses (hasta {MONTHS[item['months'][-1] - 1]})")
-    print(f"Datos guardados en {OUTPUT_PATH}: {output['start']} -> {output['last_period']}")
+    silver.guardar_estado(FUENTE, {"checked_at": today.isoformat(), "source_url": SOURCE_URL,
+                                   "informe": files[0][1]})
+    print(f"Silver actualizado: {data['start']} -> {data['last_period']}")
     return 0
 
 

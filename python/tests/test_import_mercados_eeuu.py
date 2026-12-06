@@ -41,5 +41,55 @@ def test_fred_ignora_los_dias_sin_dato():
 
 def test_con_historia_solo_baja_los_dos_ultimos_anos():
     today = date(2026, 10, 23)
-    assert list(im.years_to_fetch(False, today)) == list(range(2015, 2027))
-    assert list(im.years_to_fetch(True, today)) == [2025, 2026]
+    assert list(im.years_to_fetch(False, 2015, today)) == list(range(2015, 2027))
+    assert list(im.years_to_fetch(True, 2015, today)) == [2025, 2026]
+
+
+class FakeResponse:
+    def __init__(self, content):
+        self.content = content.encode()
+
+    def raise_for_status(self):
+        pass
+
+
+def fake_get(responses):
+    def get(url):
+        for fragment, content in responses.items():
+            if fragment in url:
+                if isinstance(content, Exception):
+                    raise content
+                return FakeResponse(content)
+        raise im.requests.HTTPError(f"sin respuesta para {url}")
+    return get
+
+
+def test_main_guarda_bronze_por_ano_y_arma_silver(lago, monkeypatch):
+    effr = '{"refRates": [{"effectiveDate": "2026-10-16", "percentRate": 3.88, "targetRateFrom": 3.75, "targetRateTo": 4.0}]}'
+    monkeypatch.setattr(im, "get", fake_get({
+        "type=daily_treasury_yield_curve": TREASURY_CSV,
+        "type=daily_treasury_real_yield_curve": 'Date,"5 YR","10 YR"\n10/16/2026,1.5,1.9\n',
+        "newyorkfed": effr,
+        "fred": "observation_date,X\n2026-10-15,19.5\n",
+    }))
+    monkeypatch.setattr(im, "START", "2025-01-01")
+    monkeypatch.setattr(im, "NYFED_START", 2025)
+    assert im.main(date(2026, 10, 23)) == 0
+    recursos = im.bronze.recursos("mercados_eeuu", "csv", "git")
+    assert "tesoro_nominal_2025" in recursos and "tesoro_real_2026" in recursos and "fred_VIXCLS" in recursos
+    assert im.silver.leer("mercados_eeuu", "ust_10.json")["datos"] == [
+        {"date": "2026-10-15", "value": 5.1}, {"date": "2026-10-16", "value": 5.09}]
+    assert im.silver.leer("mercados_eeuu", "effr.json")["datos"] == [{"date": "2026-10-16", "value": 3.88}]
+    estado = im.silver.estado("mercados_eeuu")["fuentes"]
+    assert estado["treasury"]["checked_at"] == "2026-10-23"
+    assert estado["fred"]["series"] == ["dolar_global", "vix"]
+
+
+def test_fuente_que_falla_conserva_su_fecha_de_revision(lago, monkeypatch):
+    test_main_guarda_bronze_por_ano_y_arma_silver(lago, monkeypatch)
+    monkeypatch.setattr(im, "get", fake_get({"fred": "observation_date,X\n2026-10-15,19.5\n"}))
+    assert im.main(date(2026, 10, 24)) == 1
+    estado = im.silver.estado("mercados_eeuu")["fuentes"]
+    assert estado["treasury"]["checked_at"] == "2026-10-23"
+    assert estado["fred"]["checked_at"] == "2026-10-24"
+    assert im.silver.leer("mercados_eeuu", "ust_10.json")["datos"][-1] == {"date": "2026-10-16", "value": 5.09}

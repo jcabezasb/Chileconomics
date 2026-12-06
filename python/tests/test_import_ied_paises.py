@@ -3,6 +3,7 @@
 import io
 import os
 import sys
+from datetime import date
 
 import pytest
 from openpyxl import Workbook
@@ -10,6 +11,7 @@ from openpyxl import Workbook
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import import_ied_paises  # noqa: E402
+import import_ied_paises as ied  # noqa: E402
 
 YEARS = [2024, 2025]
 
@@ -126,3 +128,22 @@ def test_lee_el_stock_por_sector_en_ambos_sentidos():
 def test_si_los_sectores_no_suman_el_total_falla():
     with pytest.raises(ValueError, match="sectores"):
         import_ied_paises.parse_workbook(workbook(break_sectors=True))
+
+
+def test_main_guarda_bronze_una_vez_y_arma_silver(lago, tmp_path):
+    path = tmp_path / "ied.xlsx"
+    path.write_bytes(workbook().getvalue())
+    assert ied.main([str(path)], today=date(2026, 12, 6)) == 0
+    assert ied.main([str(path)], today=date(2026, 12, 7)) == 0
+    assert [p.name for p in ied.bronze.versiones("ied_paises", ied.RECURSO, "xlsx")] == ["2026-12-06.xlsx"]
+    data = ied.silver.leer("ied_paises", "ied.json")
+    assert data["unit"] == ied.UNIT and data["years"]
+    assert ied.silver.estado("ied_paises")["checked_at"] == "2026-12-07"
+
+
+def test_excel_invalido_no_llega_a_bronze(lago, tmp_path):
+    path = tmp_path / "ied.xlsx"
+    path.write_bytes(workbook(break_total=True).getvalue())
+    with pytest.raises(ValueError):
+        ied.main([str(path)])
+    assert ied.bronze.recursos("ied_paises", "xlsx", "copias") == []

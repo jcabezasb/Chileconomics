@@ -1,5 +1,11 @@
-"""Descarga el Excel de inversión extranjera directa por país y sector del Banco Central y genera
-public/data/ied_paises.json, que usa la sección de IED (globo, barra por país y lista de sectores).
+"""Descarga el Excel de inversión extranjera directa por país y sector del Banco Central y lo pasa por
+el lago de datos:
+
+  bronze: data/bronze/ied_paises/ied_pais_sector_region/<fecha>.xlsx   copia exacta; una versión nueva
+          solo si cambió alguna celda (la anterior se conserva al lado)
+  silver: data/silver/ied_paises/ied.json   años y bloques por sentido, medida, continente, país y sector
+
+El JSON que usa la sección de IED (public/data/gold/ied_paises.json) lo arma construir_gold.py.
 
 Uso: npm run import-ied-paises            (descarga el Excel)
      npm run import-ied-paises -- archivo.xlsx   (usa un archivo ya descargado)
@@ -19,8 +25,6 @@ El Banco Central no cruza sector con país: son dos desgloses del mismo total.
 """
 
 import io
-import json
-import os
 import re
 import sys
 import unicodedata
@@ -29,10 +33,15 @@ from datetime import date
 import requests
 from openpyxl import load_workbook
 
+from lago import bronze, silver
+
 SOURCE_URL = (
     "https://si3.bcentral.cl/estadisticas/Principal1/excel/SE/BDP/Excel/Anual/IED_pais_sector_region.xlsx"
 )
-OUTPUT_PATH = os.path.join("public", "data", "ied_paises.json")
+FUENTE = "ied_paises"
+RECURSO = "ied_pais_sector_region"
+UNIT = "Millones de dólares"
+NOTE = "País del inversionista inmediato (puede diferir del país del controlador final)."
 TOLERANCE = 1  # millones de US$: las sumas del Excel pueden diferir por redondeo
 
 # Título de cada bloque (normalizado) -> (sentido, medida).
@@ -212,24 +221,33 @@ def parse_workbook(source):
 def download():
     response = requests.get(SOURCE_URL, timeout=120, headers={"User-Agent": "Chileconomics (datos publicos)"})
     response.raise_for_status()
-    return io.BytesIO(response.content)
+    return response.content
 
 
-def main(args):
-    source = args[0] if args else download()
-    years, data = parse_workbook(source)
-    payload = {
-        "checked_at": date.today().isoformat(),  # día en que se revisó la fuente
-        "source": SOURCE_URL,
-        "unit": "Millones de dólares",
-        "note": "País del inversionista inmediato (puede diferir del país del controlador final).",
-        "years": years,
-        **data,
-    }
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as file:
-        json.dump(payload, file, ensure_ascii=False, separators=(",", ":"))
-    stock = data["inward"]["stock"]["total"]
+def construir_silver():
+    """Silver desde la última versión del Excel en bronze. Sin bronze, queda el silver anterior."""
+    path = bronze.ultima_version(FUENTE, RECURSO, "xlsx", "copias")
+    if path is None:
+        return None
+    years, data = parse_workbook(io.BytesIO(path.read_bytes()))
+    payload = {"unit": UNIT, "note": NOTE, "years": years, **data}
+    silver.escribir(FUENTE, "ied.json", payload)
+    return payload
+
+
+def main(args, today=None):
+    if args:
+        with open(args[0], "rb") as file:
+            content = file.read()
+    else:
+        content = download()
+    parse_workbook(io.BytesIO(content))  # si el formato cambió, falla antes de guardar nada
+    entry = bronze.guardar_version(FUENTE, RECURSO, content, "xlsx", "copias", hoy=today)
+    print("Bronze: versión nueva" if entry else "Bronze: sin cambios")
+    payload = construir_silver()
+    silver.guardar_estado(FUENTE, {"checked_at": (today or date.today()).isoformat(), "source": SOURCE_URL})
+    years = payload["years"]
+    stock = payload["inward"]["stock"]["total"]
     print(f"IED por país: {years[0]}-{years[-1]}, stock en Chile {years[-1]}: {stock[-1]:,.0f} millones de US$")
     return 0
 
@@ -238,5 +256,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main(sys.argv[1:]))
     except (requests.RequestException, ValueError) as error:
-        print(f"No se actualizó {OUTPUT_PATH}: {error}", file=sys.stderr)
+        print(f"No se actualizó la IED por país: {error}", file=sys.stderr)
         sys.exit(1)

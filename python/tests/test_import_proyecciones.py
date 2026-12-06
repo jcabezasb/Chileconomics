@@ -102,3 +102,35 @@ def test_weo_flows():
     xml = ('<str:Dataflow id="WEO" version="9.0.0"/><str:Dataflow id="WEO" version="6.0.0"/>'
            '<str:Dataflow id="WEO_2026_APR_VINTAGE" version="1.0.0"/><str:Dataflow id="PCPS" version="9.0.0"/>')
     assert ip.weo_flows(xml) == [("WEO", "6.0.0"), ("WEO", "9.0.0"), ("WEO_2026_APR_VINTAGE", "1.0.0")]
+
+
+def test_flow_of_resource_reverses_the_bronze_name():
+    resource = ip.bronze.nombre_recurso(ip.weo_resource("WEO_2025_OCT_VINTAGE", "1.0.0"))
+    assert resource == "fmi_WEO_2025_OCT_VINTAGE_1-0-0"
+    assert ip.flow_of_resource(resource) == "WEO_2025_OCT_VINTAGE"
+    assert ip.flow_of_resource("fmi_WEO_9-0-0") == "WEO"
+
+
+def test_silver_keeps_old_editions_and_adds_bronze(lago):
+    old = {"date": "2024-04-01", "label": "WEO abril 2024", "values": {"2024": 2.0}}
+    ip.silver.escribir("proyecciones", "fmi.json", {"vintages": [old]})
+    ip.bronze.guardar_version("proyecciones", "fmi_WEO_9-0-0", WEO_XML.encode(), "xml", "git")
+    ip.construir_silver()
+    vintages = ip.silver.leer("proyecciones", "fmi.json")["vintages"]
+    assert [v["date"] for v in vintages] == ["2024-04-01", "2026-10-01"]
+    assert vintages[1]["values"] == {"2026": 0.61, "2027": 2.61}
+
+
+def test_main_keeps_check_dates_of_failing_sources(lago, monkeypatch):
+    ip.silver.guardar_estado("proyecciones", {"ipom": {"source": "x", "checked_at": "2026-01-01"}})
+
+    def fail(today):
+        raise ValueError("bloqueado")
+
+    monkeypatch.setattr(ip, "download_ipom", fail)
+    monkeypatch.setattr(ip, "download_weo", lambda today: None)
+    assert ip.main(datetime(2026, 12, 6).date()) == 1
+    estado = ip.silver.estado("proyecciones")
+    assert estado["ipom"]["checked_at"] == "2026-01-01"
+    assert estado["weo"]["checked_at"] == "2026-12-06"
+    assert estado["nota"] == ip.NOTE

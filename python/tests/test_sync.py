@@ -4,13 +4,13 @@ import json
 import os
 import sys
 
-import pandas as pd
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import bcch_shared  # noqa: E402
 import sync_bcch_data  # noqa: E402
+from lago import bronze, silver  # noqa: E402
 
 
 def test_config_keys_and_ids_are_unique():
@@ -59,26 +59,38 @@ def test_frontend_keys_exist_in_config():
     assert not missing
 
 
-def frame(values):
-    index = pd.to_datetime([date for date, _ in values])
-    return pd.DataFrame({"value": [value for _, value in values]}, index=index)
+def respuesta(observaciones, codigo=0):
+    return json.dumps({"Codigo": codigo, "Descripcion": "Success" if codigo == 0 else "Error", "Series": {
+        "seriesId": "X", "Obs": [{"indexDateString": d, "value": v, "statusCode": "OK"} for d, v in observaciones],
+    }, "SeriesInfos": []}).encode()
 
 
-class FakeSiete:
+class FakeResponse:
+    def __init__(self, content):
+        self.content = content
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return json.loads(self.content)
+
+
+class FakeSession:
     def __init__(self, responses):
         self.responses = responses
+        self.params = []
 
-    def cuadro(self, series, nombres):
-        response = self.responses.get(series[0])
+    def get(self, url, params, timeout):
+        self.params.append(params)
+        response = self.responses.get(params["timeseries"])
         if isinstance(response, Exception):
             raise response
-        return response
+        return FakeResponse(response)
 
 
 @pytest.fixture
-def run_sync(tmp_path, monkeypatch):
-    output = tmp_path / "bcch_series.json"
-    monkeypatch.setattr(sync_bcch_data, "OUTPUT_PATH", str(output))
+def run_sync(lago, monkeypatch):
     monkeypatch.setattr(sync_bcch_data, "RETRIES", 0)
     monkeypatch.setattr(sync_bcch_data, "load_dotenv", lambda: None)
     monkeypatch.setenv("BCCH_USER", "usuario")
@@ -89,41 +101,60 @@ def run_sync(tmp_path, monkeypatch):
     })
 
     def run(responses, previous=None):
-        if previous is not None:
-            output.write_text(json.dumps({"series": previous}))
-        monkeypatch.setattr(sync_bcch_data.bcchapi, "Siete", lambda user, password: FakeSiete(responses))
+        for key, data in (previous or {}).items():
+            silver.escribir("bcch", f"{key}.json", {"clave": key, "datos": data})
+        session = FakeSession(responses)
+        monkeypatch.setattr(sync_bcch_data.requests, "Session", lambda: session)
         code = sync_bcch_data.sync_data()
-        data = json.loads(output.read_text()) if output.exists() else None
-        return code, data
+        data = {key: (silver.leer("bcch", f"{key}.json") or {}).get("datos") for key in ("a", "b")}
+        return code, data, session
 
     return run
 
 
-def test_sync_writes_all_series(run_sync):
-    code, data = run_sync({
-        "ID.A": frame([("2024-01-01", None), ("2024-02-01", 1.123456789)]),
-        "ID.B": frame([("2024-01-01", 5)]),
+def test_sync_writes_bronze_and_silver(run_sync, lago):
+    code, data, session = run_sync({
+        "ID.A": respuesta([("01-01-2024", "NaN"), ("01-02-2024", "1.123456789"), ("01-03-2024", "NaN")]),
+        "ID.B": respuesta([("01-01-2024", "5")]),
     })
     assert code == 0
-    assert data["series"]["a"]["data"] == [{"date": "2024-02-01", "value": 1.123457}]
-    assert data["series"]["b"]["data"] == [{"date": "2024-01-01", "value": 5.0}]
+    assert data["a"] == [{"date": "2024-02-01", "value": 1.123457}, {"date": "2024-03-01", "value": None}]
+    assert data["b"] == [{"date": "2024-01-01", "value": 5.0}]
+    assert (lago / "bronze" / "bcch" / "a.json").read_bytes() == respuesta(
+        [("01-01-2024", "NaN"), ("01-02-2024", "1.123456789"), ("01-03-2024", "NaN")])
+    assert session.params[0] == {"user": "usuario", "pass": "clave", "firstdate": "", "lastdate": "",
+                                 "timeseries": "ID.A", "function": "GetSeries"}
+    assert silver.estado("bcch")["actualizado"]
 
 
-def test_failed_series_keeps_previous_data(run_sync):
-    previous = {"a": {"data": [{"date": "2023-01-01", "value": 1}]}, "b": {"data": [{"date": "2023-01-01", "value": 2}]}}
+def test_unchanged_response_does_not_create_a_new_version(run_sync):
+    responses = {"ID.A": respuesta([("01-01-2024", "1")]), "ID.B": respuesta([("01-01-2024", "2")])}
+    run_sync(responses)
+    run_sync(responses)
+    assert len(bronze.leer_registro("bcch")) == 2
+
+
+def test_failed_series_above_threshold_writes_nothing(run_sync, lago):
+    previous = {"a": [{"date": "2023-01-01", "value": 1}], "b": [{"date": "2023-01-01", "value": 2}]}
     # 1 de 2 falla = 50% > umbral: no se escribe
-    code, data = run_sync({"ID.A": RuntimeError("caída"), "ID.B": frame([("2024-01-01", 3)])}, previous)
+    code, data, _ = run_sync({"ID.A": RuntimeError("caída"), "ID.B": respuesta([("01-01-2024", "3")])}, previous)
     assert code == 1
-    assert data["series"] == previous
+    assert data == previous
+    assert not (lago / "bronze").exists()
 
 
 def test_failed_series_below_threshold_is_preserved(run_sync, monkeypatch):
     monkeypatch.setattr(sync_bcch_data, "MAX_FAILURE_SHARE", 0.6)
-    previous = {"a": {"data": [{"date": "2023-01-01", "value": 1}]}, "b": {"data": [{"date": "2023-01-01", "value": 2}]}}
-    code, data = run_sync({"ID.A": RuntimeError("caída"), "ID.B": frame([("2024-01-01", 3)])}, previous)
+    previous = {"a": [{"date": "2023-01-01", "value": 1}], "b": [{"date": "2023-01-01", "value": 2}]}
+    code, data, _ = run_sync({"ID.A": respuesta([], codigo=-50), "ID.B": respuesta([("01-01-2024", "3")])}, previous)
     assert code == 0
-    assert data["series"]["a"]["data"] == [{"date": "2023-01-01", "value": 1}]
-    assert data["series"]["b"]["data"] == [{"date": "2024-01-01", "value": 3.0}]
+    assert data["a"] == [{"date": "2023-01-01", "value": 1}]
+    assert data["b"] == [{"date": "2024-01-01", "value": 3.0}]
+
+
+def test_api_error_codes_raise():
+    with pytest.raises(sync_bcch_data.ErrorApi):
+        sync_bcch_data.descargar_serie(FakeSession({"ID": respuesta([], codigo=-5)}), "u", "c", "ID")
 
 
 def test_missing_credentials_fails(run_sync, monkeypatch):

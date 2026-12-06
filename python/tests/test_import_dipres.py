@@ -130,21 +130,33 @@ def test_find_latest_excel_takes_the_first_report():
     assert import_dipres.find_latest_excel('<a href="otro.pdf">x</a>') is None
 
 
-def test_main_writes_the_check_date(tmp_path, monkeypatch):
-    path = tmp_path / "informe.xlsx"
+def test_main_saves_bronze_silver_and_check_date(lago, tmp_path):
+    path = tmp_path / "articles-1_doc_xls_informes.xlsx"
     write_workbook(path, year=2026, months=3)
-    output = tmp_path / "finanzas_publicas.json"
-    monkeypatch.setattr(import_dipres, "OUTPUT_PATH", str(output))
     assert import_dipres.main([str(path)]) == 0
-    payload = json.loads(output.read_text(encoding="utf-8"))
-    assert payload["checked_at"] == date.today().isoformat()
-    assert payload["last_period"] == "2026-03"
+    data = import_dipres.silver.leer("dipres", "partidas.json")
+    assert data["last_period"] == "2026-03"
+    assert import_dipres.silver.estado("dipres")["checked_at"] == date.today().isoformat()
+    assert import_dipres.bronze.recursos("dipres", "xlsx", "copias") == ["articles-1_doc_xls_informes"]
 
 
-def test_main_does_not_touch_the_data_if_the_download_is_not_an_excel(tmp_path, monkeypatch):
-    output = tmp_path / "finanzas_publicas.json"
-    output.write_text("{}", encoding="utf-8")
-    monkeypatch.setattr(import_dipres, "OUTPUT_PATH", str(output))
-    monkeypatch.setattr(import_dipres, "download", lambda: (io.BytesIO(b"<html>bloqueado</html>"), "https://x"))
+def test_silver_joins_every_year_in_bronze(lago, tmp_path):
+    for year, number in ((2025, 1), (2026, 2)):
+        path = tmp_path / f"articles-{number}_doc_xls_informes.xlsx"
+        write_workbook(path, year=year, months=12 if year == 2025 else 2)
+        assert import_dipres.main([str(path)]) == 0
+    data = import_dipres.silver.leer("dipres", "partidas.json")
+    assert (data["start"], data["last_period"]) == ("2025-01", "2026-02")
+
+
+def test_main_does_not_touch_the_data_if_the_download_is_not_an_excel(lago, monkeypatch):
+    import_dipres.silver.escribir("dipres", "partidas.json", {"antes": True})
+    monkeypatch.setattr(import_dipres, "download", lambda all_years=False: [(b"<html>bloqueado</html>", "https://x/a.xlsx")])
     assert import_dipres.main([]) == 1
-    assert output.read_text(encoding="utf-8") == "{}"
+    assert import_dipres.silver.leer("dipres", "partidas.json") == {"antes": True}
+    assert import_dipres.bronze.recursos("dipres", "xlsx", "copias") == []
+
+
+def test_resource_name_drops_query_and_extension():
+    assert import_dipres.resource_name("https://www.dipres.gob.cl/598/articles-410030_doc_xls_informes.xlsx?ts=17") == (
+        "articles-410030_doc_xls_informes")

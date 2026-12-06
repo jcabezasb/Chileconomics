@@ -1,5 +1,9 @@
-"""Descarga tasas y precios de mercado de EE.UU. y genera public/data/mercados_eeuu.json, que usa la
-sección Mercados (junto con las series de Chile de bcch_series.json).
+"""Descarga tasas y precios de mercado de EE.UU. y los pasa por el lago de datos:
+
+  bronze: data/bronze/mercados_eeuu/   CSV y JSON exactos de cada fuente (uno por año en Tesoro y NY Fed)
+  silver: data/silver/mercados_eeuu/<clave>.json   {"clave", "datos": [{"date", "value"}]}
+
+El JSON que lee la sección Mercados (public/data/gold/mercados_eeuu.json) lo arma construir_gold.py.
 
 Uso: npm run import-mercados-eeuu
 
@@ -11,21 +15,22 @@ Fuentes (todas diarias, porcentaje anual salvo los índices):
   - Fed de Nueva York: tasa efectiva de fondos federales (EFFR) y rango meta de la Fed.
   - FRED (Fed de St. Louis): índice amplio del dólar (Reserva Federal) y VIX (Cboe).
 
-Con historia ya guardada solo se vuelven a bajar los dos últimos años (el Tesoro corrige días
-recientes); lo anterior se conserva. Si una fuente falla se conserva su versión anterior; si fallan
-todas, no se escribe nada y el script termina con error.
+Si bronze ya tiene la historia de una fuente, solo se vuelven a bajar los dos últimos años (el Tesoro
+corrige días recientes); los años anteriores quedan en bronze. Silver se arma con todos los archivos de
+bronze. Si una fuente falla se conserva lo anterior; si fallan todas, el script termina con error.
 """
 
 import csv
 import io
 import json
-import os
 import sys
 from datetime import date, datetime
 
 import requests
 
-OUTPUT_PATH = os.path.join("public", "data", "mercados_eeuu.json")
+from lago import bronze, silver
+
+FUENTE = "mercados_eeuu"
 START = "2015-01-01"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; Chileconomics/1.0; +https://chileconomics.cl)"}
 TIMEOUT = 120
@@ -33,11 +38,17 @@ TIMEOUT = 120
 TREASURY_URL = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
                 "{year}/all?type={kind}&field_tdr_date_value={year}&page&_format=csv")
 NYFED_URL = "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate={start}&endDate={end}"
+NYFED_START = 2016
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={start}"
 
 # Fuente -> (clave en el JSON, columna o código en la fuente).
 TREASURY_NOMINAL = {"ust_1": "1 Yr", "ust_2": "2 Yr", "ust_3": "3 Yr", "ust_5": "5 Yr", "ust_10": "10 Yr"}
 TREASURY_REAL = {"tips_5": "5 YR", "tips_10": "10 YR"}
+# Curvas del Tesoro: nombre corto del recurso en bronze -> (tipo en la URL, columnas).
+TREASURY = {
+    "nominal": ("daily_treasury_yield_curve", TREASURY_NOMINAL),
+    "real": ("daily_treasury_real_yield_curve", TREASURY_REAL),
+}
 FRED = {"dolar_global": "DTWEXBGS", "vix": "VIXCLS"}
 
 SOURCES = {
@@ -91,94 +102,98 @@ def get(url):
     return response
 
 
-def years_to_fetch(previous_series, today):
-    """Todos los años desde START si no hay historia; si la hay, solo el año pasado y el actual."""
-    first = int(START[:4]) if not previous_series else today.year - 1
+def years_to_fetch(has_history, first_year, today):
+    """Todos los años desde first_year si bronze no tiene historia; si la tiene, el año pasado y el actual."""
+    first = first_year if not has_history else today.year - 1
     return range(first, today.year + 1)
 
 
-def load_treasury(kind, columns, previous, today):
-    known = {key: dict(previous.get(key, {})) for key in columns}
-    for year in years_to_fetch(any(known.values()), today):
-        text = get(TREASURY_URL.format(year=year, kind=kind)).text
-        for key, values in parse_treasury_csv(text, columns).items():
-            known[key].update(values)
-    if not all(known.values()):
-        raise ValueError(f"El Tesoro no entregó datos de {kind}")
-    return known
+def _guardar(recurso, contenido, extension):
+    return bronze.guardar_version(FUENTE, recurso, contenido, extension, "git")
 
 
-def load_nyfed(previous, today):
-    known = {key: dict(previous.get(key, {})) for key in ("effr", "fed_low", "fed_high")}
-    start = "2016-03-01" if not known["effr"] else f"{today.year - 1}-01-01"
-    for key, values in parse_effr(get(NYFED_URL.format(start=start, end=today.isoformat())).json()).items():
-        known[key].update(values)
-    if not known["effr"]:
-        raise ValueError("La API del NY Fed no entregó la tasa efectiva")
-    return known
+def download_treasury(today):
+    nuevos = 0
+    for short, (kind, _) in TREASURY.items():
+        has_history = any(r.startswith(f"tesoro_{short}_") for r in bronze.recursos(FUENTE, "csv", "git"))
+        for year in years_to_fetch(has_history, int(START[:4]), today):
+            nuevos += bool(_guardar(f"tesoro_{short}_{year}", get(TREASURY_URL.format(year=year, kind=kind)).content, "csv"))
+    return nuevos
 
 
-def load_fred(previous, today):
-    out = {}
+def download_nyfed(today):
+    has_history = any(r.startswith("nyfed_effr_") for r in bronze.recursos(FUENTE, "json", "git"))
+    nuevos = 0
+    for year in years_to_fetch(has_history, NYFED_START, today):
+        url = NYFED_URL.format(start=f"{year}-01-01", end=min(today, date(year, 12, 31)).isoformat())
+        nuevos += bool(_guardar(f"nyfed_effr_{year}", get(url).content, "json"))
+    return nuevos
+
+
+def download_fred(today):
+    return sum(bool(_guardar(f"fred_{code}", get(FRED_URL.format(id=code, start=START)).content, "csv"))
+               for code in FRED.values())
+
+
+def _contenidos(prefijo, extension):
+    """Contenido de los recursos de bronze que empiezan con prefijo, en orden (los años en orden)."""
+    for recurso in bronze.recursos(FUENTE, extension, "git"):
+        if recurso.startswith(prefijo):
+            yield recurso, bronze.ultima_version(FUENTE, recurso, extension, "git").read_bytes()
+
+
+def read_bronze():
+    """{fuente: {clave: {fecha: valor}}} con todo lo que hay en bronze."""
+    out = {"treasury": {}, "nyfed": {}, "fred": {}}
+    for short, (_, columns) in TREASURY.items():
+        for _, content in _contenidos(f"tesoro_{short}_", "csv"):
+            for key, values in parse_treasury_csv(content.decode("utf-8-sig"), columns).items():
+                out["treasury"].setdefault(key, {}).update(values)
+    for _, content in _contenidos("nyfed_effr_", "json"):
+        for key, values in parse_effr(json.loads(content)).items():
+            out["nyfed"].setdefault(key, {}).update(values)
     for key, code in FRED.items():
-        values = parse_fred_csv(get(FRED_URL.format(id=code, start=START)).text)
-        if not values:
-            raise ValueError(f"FRED no entregó {code}")
-        out[key] = values
+        for _, content in _contenidos(f"fred_{code}", "csv"):
+            out["fred"][key] = parse_fred_csv(content.decode("utf-8-sig"))
     return out
 
 
-def load_previous():
-    if not os.path.exists(OUTPUT_PATH):
-        return {"series": {}, "sources": {}}
-    with open(OUTPUT_PATH, encoding="utf-8") as file:
-        payload = json.load(file)
-    series = {key: {p["date"]: p["value"] for p in entry["data"]} for key, entry in payload.get("series", {}).items()}
-    return {"series": series, "sources": payload.get("sources", {})}
+def construir_silver(checked, today):
+    """Silver de cada serie desde bronze y estado de cada fuente. `checked`: fuentes revisadas hoy."""
+    estado = silver.estado(FUENTE).get("fuentes", {})
+    for source, series in read_bronze().items():
+        series = {key: values for key, values in series.items() if values}
+        if not series:
+            continue
+        for key, values in series.items():
+            datos = [{"date": day, "value": round(value, 4)} for day, value in sorted(values.items()) if day >= START]
+            silver.escribir(FUENTE, f"{key}.json", {"clave": key, "datos": datos})
+        anterior = estado.get(source, {})
+        estado[source] = {**SOURCES[source],
+                          "checked_at": today.isoformat() if source in checked else anterior.get("checked_at"),
+                          "series": sorted(series)}
+    silver.guardar_estado(FUENTE, {"fuentes": {key: estado[key] for key in SOURCES if key in estado}})
+    return estado
 
 
-def main():
-    today = date.today()
-    previous = load_previous()
-    series, sources, failures = {}, {}, 0
-    loaders = {
-        "treasury": lambda: {
-            **load_treasury("daily_treasury_yield_curve", TREASURY_NOMINAL, previous["series"], today),
-            **load_treasury("daily_treasury_real_yield_curve", TREASURY_REAL, previous["series"], today),
-        },
-        "nyfed": lambda: load_nyfed(previous["series"], today),
-        "fred": lambda: load_fred(previous["series"], today),
-    }
-    for source, loader in loaders.items():
+def main(today=None):
+    today = today or date.today()
+    checked, failures = [], 0
+    for source, download in (("treasury", download_treasury), ("nyfed", download_nyfed), ("fred", download_fred)):
         try:
-            loaded = loader()
-            series.update(loaded)
-            sources[source] = {**SOURCES[source], "checked_at": today.isoformat(), "series": sorted(loaded)}
-            print(f"{source}: {', '.join(f'{k} hasta {max(v)}' for k, v in loaded.items())}")
+            nuevos = download(today)
+            checked.append(source)
+            print(f"{source}: {nuevos} archivos con versión nueva en bronze")
         except (requests.RequestException, ValueError, KeyError) as error:
             failures += 1
-            print(f"{source}: ERROR {error}")
-            kept = previous["sources"].get(source)
-            if kept:
-                sources[source] = kept
-                series.update({key: previous["series"][key] for key in kept["series"] if key in previous["series"]})
-                print(f"{source}: se conserva la versión anterior")
-    if failures == len(loaders):
-        print("Fallaron todas las fuentes: no se escribe el archivo.")
+            print(f"{source}: ERROR {error} (se conserva lo anterior)")
+    estado = construir_silver(checked, today)
+    for source, info in estado.items():
+        print(f"{source}: {', '.join(info['series'])} (revisado {info['checked_at']})")
+    if failures == len(SOURCES):
+        print("Fallaron todas las fuentes.")
         return 1
-    payload = {
-        "sources": sources,
-        "series": {
-            key: {"data": [{"date": day, "value": round(value, 4)} for day, value in sorted(values.items()) if day >= START]}
-            for key, values in sorted(series.items())
-        },
-    }
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    temporary = f"{OUTPUT_PATH}.tmp"
-    with open(temporary, "w", encoding="utf-8") as file:
-        json.dump(payload, file, ensure_ascii=False, separators=(",", ":"))
-    os.replace(temporary, OUTPUT_PATH)
-    print(f"Datos guardados en {OUTPUT_PATH}")
+    print("Silver actualizado en data/silver/mercados_eeuu/")
     return 1 if failures else 0
 
 
