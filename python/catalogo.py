@@ -8,7 +8,12 @@ de IED regional, las de expectativas (EEE) y las partidas de la DIPRES, con plan
 
 tipo_variacion dice cómo se compara un dato con otro:
   - "porcentual": niveles e índices (el dólar subió 3%).
-  - "puntos": tasas y porcentajes (el desempleo subió 0,5 puntos, no "5%").
+  - "diferencia": se resta. Para tasas y porcentajes (el desempleo subió 0,5 puntos, no "5%") y para
+    saldos que pueden cambiar de signo (un balance fiscal que pasa de déficit a superávit no tiene
+    variación porcentual).
+
+desde/hasta son la primera y la última fecha con dato en silver; null en ambas significa que la serie
+está configurada pero la fuente no entrega datos (por ejemplo, minería en regiones sin minería).
 
 Uso: python python/catalogo.py
 """
@@ -21,7 +26,7 @@ from lago import rutas, silver
 from lago.archivos import escribir_json
 
 FRECUENCIAS = {"D", "M", "T", "A"}
-TIPOS_VARIACION = {"porcentual", "puntos"}
+TIPOS_VARIACION = {"porcentual", "diferencia"}
 CAMPOS = ("clave", "fuente", "tipo", "nombre", "descripcion", "categoria", "unidad", "frecuencia",
           "tipo_variacion", "sinonimos", "region", "codigo_fuente", "archivo", "desde", "hasta")
 
@@ -41,7 +46,7 @@ NACIONALES = {
     "inversion": ("Inversión (formación bruta de capital fijo)", "Gasto en máquinas, equipos, construcción y obras durante el trimestre, a precios corrientes.",
                   "cuentas_nacionales", "miles de millones de pesos", "porcentual", ["fbkf", "inversión fija", "formación de capital"], BCCH),
     "existencias": ("Variación de existencias", "Cambio en los inventarios de las empresas durante el trimestre (puede ser negativo), a precios corrientes.",
-                    "cuentas_nacionales", "miles de millones de pesos", "porcentual", ["inventarios", "stocks"], BCCH),
+                    "cuentas_nacionales", "miles de millones de pesos", "diferencia", ["inventarios", "stocks"], BCCH),
     "exportaciones": ("Exportaciones", "Ventas de bienes y servicios chilenos al exterior durante el trimestre, a precios corrientes.",
                       "cuentas_nacionales", "miles de millones de pesos", "porcentual", ["ventas al exterior", "comercio exterior"], BCCH),
     "importaciones": ("Importaciones", "Compras de bienes y servicios al exterior durante el trimestre, a precios corrientes.",
@@ -55,9 +60,9 @@ NACIONALES = {
     "dolar": ("Dólar observado", "Cuántos pesos chilenos cuesta un dólar de EE.UU. (tipo de cambio oficial del Banco Central, diario).",
               "tipo_de_cambio", "pesos por dólar", "porcentual", ["tipo de cambio", "dólar", "usd", "divisa", "peso chileno"], BCCH),
     "tcr": ("Tipo de cambio real", "Índice que compara los precios de Chile con los de sus socios comerciales, en una misma moneda. Si sube, Chile se vuelve relativamente más barato para el mundo.",
-            "tipo_de_cambio", "índice", "porcentual", ["tcr", "competitividad", "tipo de cambio real multilateral"], BCCH),
-    "tcr_5": ("Tipo de cambio real TCR-5", "Tipo de cambio real calculado solo con cinco grandes economías.",
-              "tipo_de_cambio", "índice", "porcentual", ["tcr-5", "tipo de cambio real"], BCCH),
+            "tipo_de_cambio", "índice (1986 = 100)", "porcentual", ["tcr", "competitividad", "tipo de cambio real multilateral"], BCCH),
+    "tcr_5": ("Tipo de cambio real TCR-5", "Tipo de cambio real calculado solo con cinco grandes economías: EE.UU., Japón, Reino Unido, Canadá y la zona euro.",
+              "tipo_de_cambio", "índice (1986 = 100)", "porcentual", ["tcr-5", "tipo de cambio real"], BCCH),
     "tc_cny": ("Tipo de cambio yuan", "Cuántos pesos chilenos cuesta un yuan chino.",
                "tipo_de_cambio", "pesos por yuan", "porcentual", ["yuan", "renminbi", "china"], BCCH),
     "tc_eur": ("Tipo de cambio euro", "Cuántos pesos chilenos cuesta un euro.",
@@ -71,19 +76,19 @@ NACIONALES = {
     "petroleo_wti": ("Precio del petróleo WTI", "Precio internacional del barril de petróleo WTI. Afecta el precio de los combustibles en Chile.",
                      "materias_primas", "dólares por barril", "porcentual", ["petróleo", "crudo", "wti", "combustibles"], BCCH),
     "tpm": ("Tasa de política monetaria", "Tasa de interés que fija el Banco Central para controlar la inflación. Si sube, los créditos se encarecen y la economía se enfría.",
-            "tasas_de_interes", "% anual", "puntos", ["tpm", "tasa del banco central", "tasa de interés", "política monetaria"], BCCH),
+            "tasas_de_interes", "% anual", "diferencia", ["tpm", "tasa del banco central", "tasa de interés", "política monetaria"], BCCH),
     "bcp_2": ("Tasa bonos en pesos a 2 años (BCP)", "Rentabilidad anual de los bonos del Banco Central en pesos a 2 años, en el mercado secundario.",
-              "tasas_de_interes", "% anual", "puntos", ["bcp", "bonos en pesos", "tasa nominal"], BCCH),
+              "tasas_de_interes", "% anual", "diferencia", ["bcp", "bonos en pesos", "tasa nominal"], BCCH),
     "bcp_5": ("Tasa bonos en pesos a 5 años (BCP)", "Rentabilidad anual de los bonos del Banco Central en pesos a 5 años, en el mercado secundario.",
-              "tasas_de_interes", "% anual", "puntos", ["bcp", "bonos en pesos", "tasa nominal"], BCCH),
+              "tasas_de_interes", "% anual", "diferencia", ["bcp", "bonos en pesos", "tasa nominal"], BCCH),
     "bcp_10": ("Tasa bonos en pesos a 10 años (BCP)", "Rentabilidad anual de los bonos del Banco Central en pesos a 10 años, en el mercado secundario. Referencia de las tasas de largo plazo.",
-               "tasas_de_interes", "% anual", "puntos", ["bcp", "bonos en pesos", "tasa de largo plazo"], BCCH),
+               "tasas_de_interes", "% anual", "diferencia", ["bcp", "bonos en pesos", "tasa de largo plazo"], BCCH),
     "bcu_5": ("Tasa bonos en UF a 5 años (BCU)", "Rentabilidad anual sobre la inflación de los bonos en UF a 5 años, en el mercado secundario (tasa real).",
-              "tasas_de_interes", "% anual sobre la UF", "puntos", ["bcu", "btu", "bonos en uf", "tasa real"], BCCH),
+              "tasas_de_interes", "% anual sobre la UF", "diferencia", ["bcu", "btu", "bonos en uf", "tasa real"], BCCH),
     "bcu_10": ("Tasa bonos en UF a 10 años (BCU)", "Rentabilidad anual sobre la inflación de los bonos en UF a 10 años, en el mercado secundario (tasa real). Referencia de las tasas hipotecarias.",
-               "tasas_de_interes", "% anual sobre la UF", "puntos", ["bcu", "btu", "bonos en uf", "tasa real", "hipotecario"], BCCH),
+               "tasas_de_interes", "% anual sobre la UF", "diferencia", ["bcu", "btu", "bonos en uf", "tasa real", "hipotecario"], BCCH),
     "desempleo": ("Tasa de desempleo", "Porcentaje de la fuerza de trabajo que busca empleo y no lo encuentra (trimestre móvil terminado en el mes).",
-                  "mercado_laboral", "% de la fuerza de trabajo", "puntos", ["desocupación", "cesantía", "paro", "empleo"], BCCH_INE),
+                  "mercado_laboral", "% de la fuerza de trabajo", "diferencia", ["desocupación", "cesantía", "paro", "empleo"], BCCH_INE),
     "imacec": ("IMACEC", "Indicador mensual de actividad económica: aproxima el PIB mes a mes. Su variación en 12 meses dice cuánto creció la economía.",
                "actividad", "índice (2018 = 100)", "porcentual", ["actividad económica", "crecimiento mensual", "pib mensual"], BCCH),
     "imacec_bienes": ("IMACEC producción de bienes", "Actividad mensual de los sectores que producen bienes (minería, industria y resto de bienes).",
@@ -153,7 +158,7 @@ def _regionales():
                                        "sinonimos": ["empleo", "ocupación", nombre.lower()]}
         out[f"labor_des_reg_{rid}"] = {**base, "fuente": BCCH_INE, "nombre": f"Tasa de desempleo, {nombre}",
                                        "descripcion": f"Porcentaje de la fuerza de trabajo de la región de {nombre} que busca empleo y no lo encuentra (trimestre móvil).",
-                                       "categoria": "regional", "unidad": "% de la fuerza de trabajo", "tipo_variacion": "puntos",
+                                       "categoria": "regional", "unidad": "% de la fuerza de trabajo", "tipo_variacion": "diferencia",
                                        "sinonimos": ["desocupación", "cesantía", nombre.lower()]}
         for actividad in PIB_ACTIVITIES:
             out[f"pib_reg_{rid}_{actividad}"] = {**base, "nombre": f"PIB de {ACTIVIDADES[actividad]}, {nombre}",
@@ -183,7 +188,7 @@ def _entrada_bcch(clave, config, regionales):
         anio = clave.rsplit("_", 1)[1]
         meta = {"nombre": f"Expectativa de crecimiento del PIB {anio} (EEE)", "region": None, "fuente": BCCH,
                 "descripcion": f"Cuánto esperan los economistas que crezca el PIB de Chile en {anio}: mediana de la Encuesta de Expectativas Económicas del Banco Central (una respuesta por encuesta mensual).",
-                "categoria": "expectativas", "unidad": "% de crecimiento anual", "tipo_variacion": "puntos",
+                "categoria": "expectativas", "unidad": "% de crecimiento anual", "tipo_variacion": "diferencia",
                 "sinonimos": ["expectativas", "proyección de crecimiento", "eee", "encuesta"]}
     else:
         raise KeyError(f"La serie {clave!r} no tiene descripción en el catálogo")
@@ -203,7 +208,7 @@ EEUU = {
     "effr": ("Tasa efectiva de fondos federales", "Tasa a la que se prestan los bancos de EE.UU. de un día para otro; la Fed la mantiene dentro de su rango meta.", "% anual", ["fed", "tasa de la fed", "fed funds", "effr"], "Fed de Nueva York"),
     "fed_low": ("Rango meta de la Fed (piso)", "Límite inferior del rango que fija la Reserva Federal para su tasa de política.", "% anual", ["fed", "tasa de la fed", "rango meta"], "Fed de Nueva York"),
     "fed_high": ("Rango meta de la Fed (techo)", "Límite superior del rango que fija la Reserva Federal para su tasa de política.", "% anual", ["fed", "tasa de la fed", "rango meta"], "Fed de Nueva York"),
-    "dolar_global": ("Índice amplio del dólar", "Valor del dólar frente a una canasta amplia de monedas (Reserva Federal). Si sube, el dólar se fortalece en el mundo.", "índice", ["dxy", "dólar global", "fortaleza del dólar"], "FRED, Fed de St. Louis"),
+    "dolar_global": ("Índice amplio del dólar", "Valor del dólar frente a una canasta amplia de monedas de los socios comerciales de EE.UU. (Reserva Federal). Si sube, el dólar se fortalece en el mundo. Parecido al DXY, que usa solo seis monedas.", "índice (enero 2006 = 100)", ["dxy", "dólar global", "fortaleza del dólar"], "FRED, Fed de St. Louis"),
     "vix": ("VIX", "Índice de volatilidad esperada de la bolsa de EE.UU.: mide el nerviosismo de los mercados.", "índice", ["volatilidad", "miedo", "riesgo"], "FRED, Fed de St. Louis (Cboe)"),
 }
 
@@ -215,9 +220,13 @@ def _entradas_eeuu(claves):
         es_tasa = unidad.startswith("%")
         out.append({"clave": clave, "tipo": "serie", "fuente": fuente, "nombre": nombre, "descripcion": descripcion,
                     "categoria": "mercados_eeuu", "unidad": unidad, "frecuencia": "D",
-                    "tipo_variacion": "puntos" if es_tasa else "porcentual", "sinonimos": sinonimos, "region": None,
+                    "tipo_variacion": "diferencia" if es_tasa else "porcentual", "sinonimos": sinonimos, "region": None,
                     "codigo_fuente": clave, "archivo": f"mercados_eeuu/{clave}.json"})
     return out
+
+
+# Partidas de la DIPRES que son saldos (ingresos − gastos) y pueden cambiar de signo.
+DIPRES_SALDOS = {"balance", "resultado_operativo"}
 
 
 def _entradas_dipres(partidas):
@@ -232,7 +241,8 @@ def _entradas_dipres(partidas):
                     "nombre": partida["nombre"],
                     "descripcion": f"{partida['nombre']}{dentro}: monto mensual del Gobierno Central Total.",
                     "categoria": "finanzas_publicas", "unidad": partidas.get("unidad", "millones de pesos"),
-                    "frecuencia": "M", "tipo_variacion": "porcentual",
+                    "frecuencia": "M",
+                    "tipo_variacion": "diferencia" if partida["id"] in DIPRES_SALDOS else "porcentual",
                     "sinonimos": ["finanzas públicas", "presupuesto", "fisco"], "region": None,
                     "codigo_fuente": partida["id"], "archivo": f"dipres/dipres_{partida['id']}.json"})
     return out
@@ -247,13 +257,13 @@ TABLAS = [
     {"clave": "proyecciones_ipom", "tipo": "tabla", "fuente": "Banco Central de Chile (Informe de Política Monetaria)",
      "nombre": "Proyecciones de crecimiento del PIB del Banco Central (IPoM)",
      "descripcion": "Rango de crecimiento del PIB que proyecta el Banco Central para cada año, en cada Informe de Política Monetaria.",
-     "categoria": "expectativas", "unidad": "% de crecimiento anual [mínimo, máximo]", "frecuencia": "T", "tipo_variacion": "puntos",
+     "categoria": "expectativas", "unidad": "% de crecimiento anual [mínimo, máximo]", "frecuencia": "T", "tipo_variacion": "diferencia",
      "sinonimos": ["ipom", "proyección", "crecimiento esperado"], "region": None,
      "codigo_fuente": "Proyecciones IPoM (Excel)", "archivo": "proyecciones/ipom.json"},
     {"clave": "proyecciones_fmi", "tipo": "tabla", "fuente": "FMI (World Economic Outlook)",
      "nombre": "Proyecciones de crecimiento del PIB de Chile del FMI",
      "descripcion": "Crecimiento del PIB de Chile que proyecta el FMI para cada año, en cada edición del World Economic Outlook.",
-     "categoria": "expectativas", "unidad": "% de crecimiento anual", "frecuencia": "T", "tipo_variacion": "puntos",
+     "categoria": "expectativas", "unidad": "% de crecimiento anual", "frecuencia": "T", "tipo_variacion": "diferencia",
      "sinonimos": ["fmi", "weo", "proyección", "crecimiento esperado"], "region": None,
      "codigo_fuente": "IMF.RES WEO CHL.NGDP_RPCH.A", "archivo": "proyecciones/fmi.json"},
 ]

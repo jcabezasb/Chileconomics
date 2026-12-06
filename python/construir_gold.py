@@ -135,8 +135,10 @@ def construir_indicadores():
         if any(datos is None for datos in series.values()):
             print(f"   {ident}: falta silver de {', '.join(k for k, v in series.items() if v is None)}")
             continue
+        variacion = "diferencia" if unidad in ("%", "puntos porcentuales") else "porcentual"
         meta = {"id": ident, "nombre": nombre, "descripcion": descripcion, "formula": formula, "unidad": unidad,
-                "frecuencia": frecuencia, "series_origen": origen, "archivo": f"indicadores/{ident}.json"}
+                "frecuencia": frecuencia, "tipo_variacion": variacion, "series_origen": origen,
+                "archivo": f"indicadores/{ident}.json"}
         escribir_json(_gold(f"indicadores/{ident}.json"),
                       {k: v for k, v in meta.items() if k != "archivo"} | {"datos": calculo(series)})
         metadatos.append(meta)

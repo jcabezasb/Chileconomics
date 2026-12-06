@@ -29,9 +29,9 @@ def test_every_series_has_a_complete_entry(lago):
 
 def test_rates_change_in_points_and_levels_in_percent(lago):
     por_clave = {e["clave"]: e for e in catalogo.construir_catalogo()}
-    assert por_clave["desempleo"]["tipo_variacion"] == "puntos"
-    assert por_clave["labor_des_reg_RM"]["tipo_variacion"] == "puntos"
-    assert por_clave["ust_10"]["tipo_variacion"] == "puntos"
+    assert por_clave["desempleo"]["tipo_variacion"] == "diferencia"
+    assert por_clave["labor_des_reg_RM"]["tipo_variacion"] == "diferencia"
+    assert por_clave["ust_10"]["tipo_variacion"] == "diferencia"
     assert por_clave["dolar"]["tipo_variacion"] == "porcentual"
     assert por_clave["vix"]["tipo_variacion"] == "porcentual"
 
@@ -53,3 +53,31 @@ def test_dates_come_from_silver(lago):
     assert por_clave["dipres_ingresos"]["archivo"] == "dipres/dipres_ingresos.json"
     assert (por_clave["proyecciones_fmi"]["desde"], por_clave["proyecciones_fmi"]["hasta"]) == ("2026-04-01", "2026-10-01")
     assert por_clave["pib_real"]["desde"] is None
+
+
+def _frecuencia_de(datos):
+    """Frecuencia según la distancia típica (mediana) entre fechas con dato."""
+    from datetime import date
+    from statistics import median
+    fechas = [date.fromisoformat(p["date"]) for p in datos if p["value"] is not None]
+    dias = median((b - a).days for a, b in zip(fechas, fechas[1:]))
+    return "D" if dias < 7 else "M" if dias < 45 else "T" if dias < 120 else "A"
+
+
+def test_declared_frequency_matches_the_real_data():
+    """Contra el silver real del repositorio: la frecuencia del catálogo es la que tienen los datos."""
+    distintas = []
+    for entrada in catalogo.construir_catalogo():
+        if entrada["tipo"] != "serie" or not entrada["desde"]:
+            continue
+        fuente, nombre = entrada["archivo"].split("/", 1)
+        datos = silver.leer(fuente, nombre)["datos"]
+        if len([p for p in datos if p["value"] is not None]) > 3 and _frecuencia_de(datos) != entrada["frecuencia"]:
+            distintas.append(entrada["clave"])
+    assert distintas == []
+
+
+def test_documento_del_catalogo_al_dia():
+    import documentar_catalogo
+    actual = documentar_catalogo.DOCUMENTO.read_text(encoding="utf-8")
+    assert actual == documentar_catalogo.documento(), "Corre: npm run catalogo:documento"

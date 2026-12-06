@@ -2,7 +2,7 @@
 # proyecciones del IPoM y del FMI, mercados de EE.UU. e informe de la DIPRES) y las pasa por el lago:
 #   bronze (data/bronze): copia exacta de cada fuente, una versión nueva solo si cambió algo;
 #   silver (data/silver): datos limpios y catálogo;
-#   gold (public/data/gold): lo que lee el sitio, armado al final por construir_gold.py.
+#   gold (public/data/gold): lo que lee el sitio, armado al final por construir_gold.py (y docs/catalogo.md).
 # Si algo cambió, hace commit en main, lo que dispara la publicación en Vercel (producción).
 # Corre todos los días, al hacer merge a main y a mano desde la pestaña Actions.
 name: Data Sync
@@ -73,13 +73,15 @@ jobs:
       # Gold se arma desde silver. Si falla, el job falla y no se hace commit: el sitio sigue con los
       # datos anteriores y el error queda a la vista en la pestaña Actions.
       - name: Construir gold (lo que lee el sitio)
-        run: python python/construir_gold.py
+        run: |
+          python python/construir_gold.py
+          python python/documentar_catalogo.py
 
       - name: Commit de los datos (si cambiaron)
         run: |
           git config user.name "GitHub Action"
           git config user.email "action@github.com"
-          git add data public/data/gold
+          git add data public/data/gold docs/catalogo.md
           if git diff --staged --quiet; then
             echo "Sin cambios en los datos."
           else

@@ -15,6 +15,7 @@
     "import-proyecciones": "python python/import_proyecciones.py",
     "import-mercados-eeuu": "python python/import_mercados_eeuu.py",
     "construir-gold": "python python/construir_gold.py",
+    "catalogo:documento": "python python/documentar_catalogo.py",
     "lago:cambios": "python python/lago_cambios.py",
     "build": "vite build",
     "lint": "eslint . --ext .js,.jsx --max-warnings 0",
