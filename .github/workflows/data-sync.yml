@@ -87,3 +87,9 @@ jobs:
             git pull --rebase origin main
             git push
           fi
+
+      # Aviso de fuentes atrasadas: si una fuente lleva más de 3 días sin revisarse con éxito (su paso
+      # falló varios días seguidos), este paso falla, la corrida queda en rojo y GitHub manda un correo.
+      # Va después del commit, así lo que sí se actualizó igual se publica.
+      - name: Revisar que las fuentes estén al día
+        run: python python/revisar_fuentes.py

@@ -67,6 +67,9 @@ def test_site_files_keep_their_format(lago):
     catalogo = _leer(lago, "catalogo.json")
     assert [i["id"] for i in catalogo["indicadores"]] == ["inflacion"]
     assert any(s["clave"] == "dolar" for s in catalogo["series"])
+    fuentes = {f["fuente"]: f["revisada"] for f in _leer(lago, "fuentes.json")["fuentes"]}
+    assert fuentes["bcch"] == "2026-12-06" and fuentes["ied_paises"] == "2026-12-05"
+    assert fuentes["mercados_eeuu_treasury"] is None
 
 
 def test_missing_silver_keeps_previous_gold(lago):

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSourceGroups, formatDay, formatPeriod, latestDate } from './sourcesView';
+import { buildSourceGroups, daysSince, formatDay, formatPeriod, latestDate } from './sourcesView';
 
 const point = (date) => [{ date, value: 1 }];
 
@@ -87,5 +87,20 @@ describe('buildSourceGroups', () => {
         const empty = rowsById(buildSourceGroups(null, new Date(2026, 9, 19)));
         expect(empty.imacec).toMatchObject({ lastData: null, checked: null });
         expect(empty.ejecucion).toMatchObject({ lastData: null, checked: null });
+    });
+
+    it('marca como atrasada una fuente con más de 3 días sin revisarse', () => {
+        const late = rowsById(buildSourceGroups(DATA, new Date(2026, 9, 22)));
+        expect(late['ied-pais'].stale).toBe(true); // revisada el 18 oct: 4 días
+        expect(late.imacec.stale).toBe(false); // revisada el 19 oct: 3 días
+        expect(late.ipom.stale).toBe(false); // sin fecha: no se marca
+    });
+});
+
+describe('daysSince', () => {
+    it('cuenta días completos, con o sin hora', () => {
+        expect(daysSince('2026-10-19 04:22:24', new Date(2026, 9, 22, 23, 0))).toBe(3);
+        expect(daysSince('2026-12-31', new Date(2027, 0, 1))).toBe(1);
+        expect(daysSince(null)).toBeNull();
     });
 });

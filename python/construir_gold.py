@@ -6,6 +6,8 @@
       indicadores calculados con los criterios del sitio (inflación, variaciones, per cápita)
   catalogo.json
       qué es cada serie (silver/catalogo.json) y cada indicador
+  fuentes.json
+      último día en que se revisó con éxito cada fuente (para saber si los datos están al día)
 
 Si a una fuente le falta silver, su archivo de gold no se toca (queda el anterior).
 
@@ -17,6 +19,7 @@ import sys
 from pathlib import Path
 
 import catalogo
+import revisar_fuentes
 from bcch_shared import REGIONS, SERIES_CONFIG
 from lago import rutas, silver
 from lago.archivos import escribir_json
@@ -192,6 +195,13 @@ def gold_proyecciones():
     return payload if len(payload) > 1 else None
 
 
+def gold_fuentes():
+    fechas = revisar_fuentes.fechas_revision()
+    return {"maximo_dias_sin_revisar": revisar_fuentes.MAXIMO_DIAS,
+            "fuentes": [{"fuente": fuente, "nombre": revisar_fuentes.NOMBRES[fuente], "revisada": fecha}
+                        for fuente, fecha in fechas.items()]}
+
+
 ARCHIVOS_SITIO = {
     "bcch_series.json": (gold_bcch, True),
     "mercados_eeuu.json": (gold_mercados, True),
@@ -214,6 +224,7 @@ def construir_gold():
     series = catalogo.escribir_catalogo()
     escribir_json(_gold("catalogo.json"), {"series": series, "indicadores": indicadores}, compacto=False)
     print(f"Catálogo: {len(series)} series y {len(indicadores)} indicadores")
+    escribir_json(_gold("fuentes.json"), gold_fuentes(), compacto=False)
     return 0
 
 

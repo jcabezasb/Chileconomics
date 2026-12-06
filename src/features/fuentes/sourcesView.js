@@ -29,39 +29,58 @@ export const latestDate = (series, keys) => keys.reduce((latest, key) => {
     return last && (!latest || last > latest) ? last : latest;
 }, null);
 
+// Igual que python/revisar_fuentes.py: todas las fuentes se revisan a diario, así que más de 3 días
+// sin una revisión exitosa significa que algo falla en esa fuente.
+export const STALE_DAYS = 3;
+
+// Días entre la fecha de revisión ('YYYY-MM-DD' o con hora) y hoy. null si no hay fecha.
+export const daysSince = (value, today = new Date()) => {
+    const parts = parseDateParts(String(value || '').slice(0, 10));
+    if (!parts?.day) return null;
+    const checked = Date.UTC(parts.year, parts.month - 1, parts.day);
+    const now = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+    return Math.round((now - checked) / 86400000);
+};
+
 const lastVintage = (product) => product?.vintages?.[product.vintages.length - 1] || null;
 
-// Último dato y fecha de revisión de una fila, según el archivo del que sale. null si falta.
+// Último dato y fecha de revisión (sin formato) de una fila, según el archivo del que sale. null si falta.
 const rowDates = (row, data, year) => {
     const { bcch, fiscal, iedPaises, projections, us } = data;
     switch (row.dataset) {
         case 'bcch': {
             const date = latestDate(bcch?.series, row.keys(year));
             const lastData = row.projection && date ? `Proyección hasta ${date.slice(0, 4)}` : formatPeriod(date, row.period);
-            return { lastData, checked: formatDay(bcch?.lastUpdate) };
+            return { lastData, checkedAt: bcch?.lastUpdate };
         }
         case 'us':
             return {
                 lastData: formatPeriod(latestDate(us?.series, row.keys(year)), 'D'),
-                checked: formatDay(us?.sources?.[row.source]?.checked_at)
+                checkedAt: us?.sources?.[row.source]?.checked_at
             };
         case 'dipres':
             return {
                 lastData: fiscal?.last_period ? formatMonthLabelSpace(`${fiscal.last_period}-01`) : null,
-                checked: formatDay(fiscal?.checked_at)
+                checkedAt: fiscal?.checked_at
             };
         case 'iedPaises': {
             const years = iedPaises?.years || [];
-            return { lastData: years.length ? String(years[years.length - 1]) : null, checked: formatDay(iedPaises?.checked_at) };
+            return { lastData: years.length ? String(years[years.length - 1]) : null, checkedAt: iedPaises?.checked_at };
         }
         case 'ipom':
         case 'weo': {
             const product = projections?.[row.dataset];
-            return { lastData: formatPeriod(lastVintage(product)?.date, 'M'), checked: formatDay(product?.checked_at) };
+            return { lastData: formatPeriod(lastVintage(product)?.date, 'M'), checkedAt: product?.checked_at };
         }
         default:
-            return { lastData: null, checked: null };
+            return { lastData: null, checkedAt: null };
     }
+};
+
+// Fecha de revisión con formato y marca de atraso. Sin datos cargados no se marca nada.
+const withChecked = ({ lastData, checkedAt }, today) => {
+    const days = daysSince(checkedAt, today);
+    return { lastData, checked: formatDay(checkedAt), stale: days !== null && days > STALE_DAYS };
 };
 
 // Grupos de SOURCE_GROUPS con las fechas de cada fila. data: { bcch: { lastUpdate, series }, fiscal,
@@ -78,7 +97,7 @@ export const buildSourceGroups = (data, today = new Date()) => {
             sectionLabel: SECTION_LABELS[row.section] || row.section,
             frequency: row.frequency,
             url: row.url,
-            ...rowDates(row, data || {}, year)
+            ...withChecked(rowDates(row, data || {}, year), today)
         }))
     }));
 };

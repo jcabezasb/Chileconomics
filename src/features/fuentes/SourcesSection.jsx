@@ -61,7 +61,14 @@ const SourcesSection = ({ sectionRef, onSelectSection }) => {
                                         </td>
                                         <td data-label="Frecuencia">{row.frequency}</td>
                                         <td data-label="Último dato">{loading ? '…' : row.lastData || EMPTY}</td>
-                                        <td data-label="Revisado">{loading ? '…' : row.checked || EMPTY}</td>
+                                        <td data-label="Revisado">
+                                            {loading ? '…' : row.checked || EMPTY}
+                                            {!loading && row.stale ? (
+                                                <span className="sources-stale" title="Lleva más de 3 días sin poder revisarse: los datos de esta fuente pueden estar atrasados.">
+                                                    atrasada
+                                                </span>
+                                            ) : null}
+                                        </td>
                                         <td className="sources-link-cell">
                                             <a href={row.url} target="_blank" rel="noreferrer" className="sources-link">
                                                 Ver fuente
@@ -77,7 +84,8 @@ const SourcesSection = ({ sectionRef, onSelectSection }) => {
                     <p className="sources-footnote">
                         <b>Último dato:</b> el período más reciente que ha publicado la fuente.{' '}
                         <b>Revisado:</b> el último día en que el sitio consultó la fuente con éxito. Un dato puede tener
-                        meses y estar al día: algunas fuentes publican cada trimestre o cada año.
+                        meses y estar al día: algunas fuentes publican cada trimestre o cada año. Si una fuente lleva más de
+                        3 días sin poder revisarse, se marca como <b>atrasada</b>.
                     </p>
                 </DataReveal>
             </div>
