@@ -11,7 +11,7 @@ const PLAY_STEP_MS = 1400;
 // En pantallas angostas el globo y el mapa quedan muy chicos: se parte por el gráfico de líneas.
 const NARROW = '(max-width: 640px)';
 const initialView = () => (typeof window !== 'undefined' && window.matchMedia?.(NARROW).matches ? 'lineas' : 'mapa');
-const COUNTRIES_URL = '/data/ied_paises.json';
+const COUNTRIES_URL = '/data/gold/ied_paises.json';
 
 const NOTES = {
     groupedRegion: 'El Banco Central publica estas regiones juntas.',

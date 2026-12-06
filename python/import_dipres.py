@@ -151,14 +151,16 @@ def read_sheet(workbook, name):
                 if found:
                     year = int(found.group(1))
         if month_columns is None:
-            if "enero" in texts and "diciembre" in texts:
+            # Desde el informe 2026 la fila de meses llega solo hasta el último mes publicado.
+            if "enero" in texts and "febrero" in texts:
                 month_columns = {
                     MONTHS.index(normalize(cell)) + 1: index
                     for index, cell in enumerate(cells)
                     if isinstance(cell, str) and normalize(cell) in MONTHS
                 }
             continue
-        label = next((cell for cell in cells[:3] if isinstance(cell, str) and cell.strip()), None)
+        # La etiqueta es la primera celda con letras: algunas filas traen antes una marca de nota (" */").
+        label = next((cell for cell in cells[:3] if isinstance(cell, str) and re.search(r"[A-Za-z]", cell)), None)
         if label is None:
             continue
         values = {
@@ -169,7 +171,7 @@ def read_sheet(workbook, name):
         rows.append((normalize(label), values))
 
     if month_columns is None:
-        raise ValueError(f"La hoja '{name}' no tiene la fila de meses (Enero ... Diciembre)")
+        raise ValueError(f"La hoja '{name}' no tiene la fila de meses (Enero, Febrero, ...)")
     return year, rows
 
 
@@ -327,29 +329,46 @@ def download(all_years=False):
 
 
 def save_bronze(files, today=None):
-    """Valida cada Excel y lo guarda en bronze (solo si cambió). Un archivo inválido no se guarda."""
-    saved = []
+    """Guarda cada Excel en bronze (solo si cambió) y lo valida.
+
+    Un archivo que no es Excel (por ejemplo, una página de error) no se guarda. Un Excel que no se
+    puede leer (cambió el formato) sí se guarda, para poder corregir el lector con el archivo real,
+    pero el error se informa y silver no lo usa.
+    """
+    errors = []
     for content, name in files:
-        parsed = parse_workbook(io.BytesIO(content), name=name)
+        if bronze.celdas_excel(content) is None:
+            raise ValueError(f"{name}: lo descargado no es un Excel")
         entry = bronze.guardar_version(FUENTE, resource_name(name), content, "xlsx", "copias", hoy=today)
+        try:
+            parsed = parse_workbook(io.BytesIO(content), name=name)
+        except ValueError as error:
+            errors.append(str(error))
+            continue
         print(f"{parsed['year']}: {len(parsed['months'])} meses ({name})"
               + (" -> versión nueva en bronze" if entry else " -> sin cambios"))
-        saved.append(entry)
-    return saved
+    if errors:
+        raise ValueError("\n".join(errors))
 
 
 def construir_silver():
-    """Silver desde la última versión de cada Excel en bronze. Sin bronze, queda el silver anterior."""
+    """Silver desde la última versión de cada Excel en bronze, sobre el silver anterior: los años que
+    trae bronze reemplazan a los que había y los demás se conservan. Los Excel que no se pueden leer
+    se saltan (queda lo anterior de ese año)."""
     parsed = []
     for resource in bronze.recursos(FUENTE, "xlsx", "copias"):
         path = bronze.ultima_version(FUENTE, resource, "xlsx", "copias")
-        item = parse_workbook(io.BytesIO(path.read_bytes()), name=f"{resource}/{path.name}")
+        try:
+            item = parse_workbook(io.BytesIO(path.read_bytes()), name=f"{resource}/{path.name}")
+        except (ValueError, zipfile.BadZipFile) as error:
+            print(f"Se omite {resource}/{path.name}: {error}")
+            continue
         parsed.append({**item, "version": path.stem})
     if not parsed:
         return None
     # Si dos archivos traen el mismo año, manda la versión más nueva (merge aplica en orden).
     parsed.sort(key=lambda item: (item["year"], item["version"]))
-    data = merge(None, parsed)
+    data = merge(silver.leer(FUENTE, "partidas.json"), parsed)
     silver.escribir(FUENTE, "partidas.json", data)
     return data
 
@@ -364,8 +383,10 @@ def main(args):
             for path in args:
                 with open(path, "rb") as handle:
                     files.append((handle.read(), path))
-        save_bronze(files, today)
-        data = construir_silver()
+        try:
+            save_bronze(files, today)
+        finally:
+            data = construir_silver()  # con lo que haya en bronze, aunque un archivo haya fallado
     except (requests.RequestException, ValueError, zipfile.BadZipFile) as error:
         # BadZipFile: lo descargado no es un Excel (por ejemplo, una página de error).
         print(f"No se actualizó la DIPRES: {error}")
@@ -374,7 +395,8 @@ def main(args):
     # checked_at: día en que se revisó la fuente (lo muestra la sección Fuentes).
     silver.guardar_estado(FUENTE, {"checked_at": today.isoformat(), "source_url": SOURCE_URL,
                                    "informe": files[0][1]})
-    print(f"Silver actualizado: {data['start']} -> {data['last_period']}")
+    if data:
+        print(f"Silver actualizado: {data['start']} -> {data['last_period']}")
     return 0
 
 

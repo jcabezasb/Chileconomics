@@ -1,10 +1,12 @@
 """Registro de series del Banco Central de Chile (BDE) que usa el sitio.
 
-Cada entrada de SERIES_CONFIG queda como una clave en public/data/bcch_series.json; el frontend
-las referencia por esa clave (ver src/data/bcch/seriesKeys.js). Para agregar una serie:
+Cada entrada de SERIES_CONFIG queda como una clave en el lago de datos (data/bronze/bcch/,
+data/silver/bcch/ y public/data/gold/bcch_series.json); el frontend las referencia por esa clave (ver
+src/data/bcch/seriesKeys.js). Para agregar una serie:
 1. Sumarla a NATIONAL_SERIES (o a la tabla de regiones si es regional).
-2. Correr `npm run sync-data` (o esperar la sincronización diaria de GitHub Actions).
-3. Usar la clave en el frontend.
+2. Describirla en python/catalogo.py (NACIONALES); una prueba falla si falta.
+3. Correr `npm run sync-data` y `npm run construir-gold` (o esperar la sincronización diaria).
+4. Usar la clave en el frontend.
 """
 
 from datetime import date

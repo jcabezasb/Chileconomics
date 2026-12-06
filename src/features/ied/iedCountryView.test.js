@@ -94,9 +94,9 @@ describe('IED por sector', () => {
     });
 });
 
-// Contrato con public/data/ied_paises.json: cada país del Excel tiene su lugar en el globo.
+// Contrato con public/data/gold/ied_paises.json: cada país del Excel tiene su lugar en el globo.
 describe('ied_paises.json', () => {
-    const json = JSON.parse(fs.readFileSync(new URL('../../../public/data/ied_paises.json', import.meta.url), 'utf8'));
+    const json = JSON.parse(fs.readFileSync(new URL('../../../public/data/gold/ied_paises.json', import.meta.url), 'utf8'));
 
     it('todos los países tienen ubicación (salvo los "Resto")', () => {
         const names = ['inward', 'outward'].flatMap((direction) => json[direction].stock.continents

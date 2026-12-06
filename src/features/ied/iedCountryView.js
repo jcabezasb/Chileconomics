@@ -38,7 +38,7 @@ export const countryItems = (block) => {
     return items;
 };
 
-// JSON de public/data/ied_paises.json -> stock por país en ambos sentidos y, si vienen, por sector
+// JSON de public/data/gold/ied_paises.json -> stock por país en ambos sentidos y, si vienen, por sector
 // (sectors es null si el archivo es anterior a los sectores).
 export const buildCountryData = (payload) => {
     if (!payload?.years?.length || !payload.inward?.stock || !payload.outward?.stock) return null;

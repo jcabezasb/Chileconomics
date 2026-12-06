@@ -7,7 +7,7 @@ import { REGION_IDS } from '../../shared/constants/regions';
 import { IED_ITEMS } from '../../features/ied/iedGroups';
 import { SERIES, iedKey, regionalKey } from './seriesKeys';
 
-const payload = JSON.parse(fs.readFileSync(new URL('../../../public/data/bcch_series.json', import.meta.url), 'utf8'));
+const payload = JSON.parse(fs.readFileSync(new URL('../../../public/data/gold/bcch_series.json', import.meta.url), 'utf8'));
 const available = new Set(Object.keys(payload.series));
 
 describe('bcch_series.json', () => {
@@ -45,8 +45,8 @@ describe('bcch_series.json', () => {
     });
 });
 
-// public/data/proyecciones.json (python/import_proyecciones.py): ediciones del IPoM y del FMI.
-const projections = JSON.parse(fs.readFileSync(new URL('../../../public/data/proyecciones.json', import.meta.url), 'utf8'));
+// public/data/gold/proyecciones.json (python/import_proyecciones.py): ediciones del IPoM y del FMI.
+const projections = JSON.parse(fs.readFileSync(new URL('../../../public/data/gold/proyecciones.json', import.meta.url), 'utf8'));
 
 describe('proyecciones.json', () => {
     it.each(['ipom', 'weo'])('%s trae ediciones ordenadas con fecha, nombre y valores por año', (key) => {

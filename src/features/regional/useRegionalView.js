@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { INDICATORS, loadIndicator } from '../../data/gold/indicators';
 import { REGION_ID_BY_NAME } from '../../shared/constants/regions';
 import { formatNumber, formatQuarterLabel, formatShortDate } from '../../shared/utils/format';
 import { getTrendFromHistory } from '../../shared/utils/series';
-import { buildAnnualPerCapita, buildLatestPerCapita, buildRegionalPerCapitaRanking } from '../../shared/utils/perCapita';
+import { buildLatestPerCapita, buildRegionalPerCapitaRanking } from '../../shared/utils/perCapita';
 
 // Cuántos puntos muestra cada rango: trimestres para el PIB, meses para el empleo.
 const PIB_POINTS = { '1a': 4, '2a': 8, '5a': 20, all: null };
@@ -112,11 +113,14 @@ const useRegionalView = ({ regionalData, realPibData, populationData }) => {
         () => buildLatestPerCapita(realPibData, populationData?.total),
         [realPibData, populationData]
     );
-    const perCapitaHistory = useMemo(() => (
-        region
-            ? buildAnnualPerCapita(region.pib?.history, region.pob?.total)
-            : buildAnnualPerCapita(realPibData, populationData?.total)
-    ), [region, realPibData, populationData]);
+    // Serie anual de la vista actual: indicador ya calculado en gold (nacional o de la región).
+    const [perCapitaHistory, setPerCapitaHistory] = useState([]);
+    useEffect(() => {
+        let active = true;
+        loadIndicator(regionId ? INDICATORS.pibPerCapitaRegion(regionId) : INDICATORS.pibPerCapita)
+            .then((series) => { if (active) setPerCapitaHistory(series); });
+        return () => { active = false; };
+    }, [regionId]);
     const choropleth = useMemo(() => {
         if (mapMode !== 'percapita' || !perCapitaRanking.rows.length) return null;
         return {

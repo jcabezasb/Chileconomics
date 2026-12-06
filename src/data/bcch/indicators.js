@@ -1,6 +1,7 @@
-// Indicadores que muestra la sección Datos, derivados de las series del Banco Central.
+// Indicadores que muestra la sección Datos: series del Banco Central y, para los cálculos (inflación,
+// variación del IMACEC), los indicadores ya calculados de la capa gold.
 import { formatDayLabel, formatMonthLabelSpace, formatNumber } from '../../shared/utils/format';
-import { yoyByLag } from '../../shared/utils/series';
+import { INDICATORS, loadIndicator } from '../gold/indicators';
 import { getSeries, getSeriesMap, loadBcchData } from './client';
 import { SERIES } from './seriesKeys';
 
@@ -23,20 +24,23 @@ const cached = (key, compute) => {
 
 // Tarjetas principales: valor más reciente y cambio respecto al dato anterior.
 export const getKeyIndicators = () => cached('keyIndicators', async () => {
-    const s = await getSeriesMap({
-        ipc: SERIES.ipcGeneral,
-        dolar: SERIES.dolar,
-        cobre: SERIES.cobre,
-        desempleo: SERIES.desempleo,
-        imacec: SERIES.imacec
-    });
+    const [s, inflacion, imacecVar12m] = await Promise.all([
+        getSeriesMap({
+            dolar: SERIES.dolar,
+            cobre: SERIES.cobre,
+            desempleo: SERIES.desempleo,
+            imacec: SERIES.imacec
+        }),
+        loadIndicator(INDICATORS.inflacion),
+        loadIndicator(INDICATORS.imacecVar12m)
+    ]);
 
-    const [ipcLatest, ipcPrev] = lastTwo(yoyByLag(s.ipc, 12));
+    const [ipcLatest, ipcPrev] = lastTwo(inflacion);
     const [dolarLatest, dolarPrev] = lastTwo(s.dolar);
     const [cobreLatest, cobrePrev] = lastTwo(s.cobre);
     const [desempleoLatest, desempleoPrev] = lastTwo(s.desempleo);
     const [imacecLatest] = lastTwo(s.imacec);
-    const [imacecYoY] = lastTwo(yoyByLag(s.imacec, 12));
+    const [imacecYoY] = lastTwo(imacecVar12m);
     if (!ipcLatest || !dolarLatest || !cobreLatest || !desempleoLatest) return [];
 
     const ipcDelta = ipcPrev ? ipcLatest.value - ipcPrev.value : null;
@@ -98,10 +102,10 @@ export const getKeyIndicators = () => cached('keyIndicators', async () => {
     ];
 });
 
-// Serie principal de cada tarjeta. El IPC se muestra como variación en 12 meses.
+// Serie principal de cada tarjeta. El IPC se muestra como inflación (variación en 12 meses, de gold).
 export const getChartData = (indicatorId) => cached(`chart:${indicatorId}`, async () => {
     switch (indicatorId) {
-        case 'ipc': return yoyByLag(await getSeries(SERIES.ipcGeneral), 12);
+        case 'ipc': return loadIndicator(INDICATORS.inflacion);
         case 'imacec': return getSeries(SERIES.imacec);
         case 'dolar': return getSeries(SERIES.dolar);
         case 'cobre': return getSeries(SERIES.cobre);
@@ -111,9 +115,12 @@ export const getChartData = (indicatorId) => cached(`chart:${indicatorId}`, asyn
 });
 
 export const getIpcDetailSeries = () => cached('ipcDetail', async () => {
-    const s = await getSeriesMap({ core: SERIES.ipcCore, volatile: SERIES.ipcVolatile });
-    if (!s.core.length || !s.volatile.length) return null;
-    return { core: yoyByLag(s.core, 12), volatile: yoyByLag(s.volatile, 12) };
+    const [core, volatile] = await Promise.all([
+        loadIndicator(INDICATORS.inflacionSubyacente),
+        loadIndicator(INDICATORS.inflacionVolatil)
+    ]);
+    if (!core.length || !volatile.length) return null;
+    return { core, volatile };
 });
 
 export const getImacecDetailSeries = () => cached('imacecDetail', () => getSeriesMap({

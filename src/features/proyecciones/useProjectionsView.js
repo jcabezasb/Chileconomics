@@ -12,7 +12,7 @@ import {
     yearRows
 } from './projectionsView';
 
-const PROJECTIONS_URL = '/data/proyecciones.json';
+const PROJECTIONS_URL = '/data/gold/proyecciones.json';
 
 const loadProjections = () => fetch(PROJECTIONS_URL)
     .then((response) => (response.ok ? response.json() : null))

@@ -1,7 +1,7 @@
 // Carga única del archivo de datos generado por python/sync_bcch_data.py.
 // En producción no hay llamadas a la API del Banco Central: todo sale de este JSON estático.
 
-const DATA_URL = '/data/bcch_series.json';
+const DATA_URL = '/data/gold/bcch_series.json';
 
 let cache = null;
 let pending = null;

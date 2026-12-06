@@ -39,6 +39,7 @@ TREASURY_URL = ("https://home.treasury.gov/resource-center/data-chart-center/int
                 "{year}/all?type={kind}&field_tdr_date_value={year}&page&_format=csv")
 NYFED_URL = "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate={start}&endDate={end}"
 NYFED_START = 2016
+NYFED_FIRST_DAY = "2016-03-01"  # la Fed cambió la metodología de la tasa efectiva el 1 de marzo de 2016
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={start}"
 
 # Fuente -> (clave en el JSON, columna o código en la fuente).
@@ -151,7 +152,7 @@ def read_bronze():
                 out["treasury"].setdefault(key, {}).update(values)
     for _, content in _contenidos("nyfed_effr_", "json"):
         for key, values in parse_effr(json.loads(content)).items():
-            out["nyfed"].setdefault(key, {}).update(values)
+            out["nyfed"].setdefault(key, {}).update({day: v for day, v in values.items() if day >= NYFED_FIRST_DAY})
     for key, code in FRED.items():
         for _, content in _contenidos(f"fred_{code}", "csv"):
             out["fred"][key] = parse_fred_csv(content.decode("utf-8-sig"))

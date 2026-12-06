@@ -1,8 +1,8 @@
-// Carga única de public/data/mercados_eeuu.json (lo genera python/import_mercados_eeuu.py): tasas y
+// Carga única de public/data/gold/mercados_eeuu.json (lo genera python/import_mercados_eeuu.py): tasas y
 // precios de mercado de EE.UU., con el mismo formato de series que bcch_series.json.
 import { cleanSeries } from '../bcch/client';
 
-const DATA_URL = '/data/mercados_eeuu.json';
+const DATA_URL = '/data/gold/mercados_eeuu.json';
 
 // Claves de las series dentro del JSON (las mismas que escribe el importador).
 export const US_SERIES = {

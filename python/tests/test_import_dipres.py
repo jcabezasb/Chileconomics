@@ -57,7 +57,9 @@ def month_row(label, value, months, offset):
     return cells + numbers
 
 
-def write_workbook(path, year=2025, months=12, break_sum=False):
+def write_workbook(path, year=2025, months=12, break_sum=False, format_2026=False):
+    """format_2026: como el informe 2026 (fila de meses solo hasta el último publicado y marca " */"
+    antes de algunas etiquetas)."""
     values = node_values()
     if break_sum:
         values["personal"] += 1000
@@ -65,7 +67,8 @@ def write_workbook(path, year=2025, months=12, break_sum=False):
     total = workbook.active
     total.title = "Total"
     total.append([None, f"ESTADO DE OPERACIONES DE GOBIERNO  {year}"])
-    total.append([None, None] + MONTH_HEADER)
+    header = MONTH_HEADER[:MONTH_POSITIONS[months - 1] + 1] + ["Acumulado"] if format_2026 else MONTH_HEADER
+    total.append([None, None] + header)
     tax = workbook.create_sheet("IngTrib")
     tax.append([f"EJECUCION INGRESOS TRIBUTARIOS {year} 1/"])
     tax.append([None, "Ley de Presupuestos Aprobada"] + MONTH_HEADER)
@@ -75,7 +78,10 @@ def write_workbook(path, year=2025, months=12, break_sum=False):
         source = item["source"]
         if source["sheet"] == "Total":
             label = source["label"] + (" 1/" if item["id"] == "prestaciones" else "")
-            total.append(month_row(label, values[item["id"]], months, offset=1))
+            row = month_row(label, values[item["id"]], months, offset=1)
+            if format_2026 and item["id"] == "tributarios":
+                row[0] = " */"
+            total.append(row)
         else:
             # La hoja tributaria tiene una columna extra (ley aprobada) antes de los meses.
             tax.append(["    " + source["label"], 999] + month_row(None, values[item["id"]], months, offset=0)[1:])
@@ -160,3 +166,11 @@ def test_main_does_not_touch_the_data_if_the_download_is_not_an_excel(lago, monk
 def test_resource_name_drops_query_and_extension():
     assert import_dipres.resource_name("https://www.dipres.gob.cl/598/articles-410030_doc_xls_informes.xlsx?ts=17") == (
         "articles-410030_doc_xls_informes")
+
+
+def test_parses_the_2026_format(tmp_path):
+    path = tmp_path / "informe.xlsx"
+    write_workbook(path, year=2026, months=9, format_2026=True)
+    parsed = import_dipres.parse_workbook(str(path))
+    assert parsed["months"] == list(range(1, 10))
+    assert parsed["series"]["tributarios"][9] == node_values()["tributarios"]
