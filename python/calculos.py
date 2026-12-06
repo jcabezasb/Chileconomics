@@ -211,3 +211,106 @@ def porcentaje_del_pib_anual(serie_mensual, pib_nominal):
         if total is not None and pib_anio:
             out.append({"date": f"{anio}-01-01", "value": total / pib_anio * 100})
     return _redondear(out)
+
+
+# --- PIB per cápita en 12 meses móviles (sección Regiones) -----------------------------------------
+
+def _meses_entre(desde, hasta):
+    return (int(hasta[:4]) - int(desde[:4])) * 12 + int(hasta[5:7]) - int(desde[5:7])
+
+
+def per_capita_movil(pib_trimestral, poblacion):
+    """PIB por habitante del año móvil terminado en cada trimestre.
+
+    Suma de los últimos 4 trimestres (tienen que ser consecutivos) × 10⁹ / población del año del último
+    trimestre. [{"date", "value", "pib_12m", "poblacion"}]; pib_12m en miles de millones de pesos.
+    """
+    personas = {p["date"][:4]: p["value"] for p in validos(poblacion) if p["value"] > 0}
+    puntos = validos(pib_trimestral)
+    out = []
+    for i in range(3, len(puntos)):
+        ventana = puntos[i - 3:i + 1]
+        poblacion_anio = personas.get(ventana[-1]["date"][:4])
+        if not poblacion_anio or _meses_entre(ventana[0]["date"], ventana[-1]["date"]) != 9:
+            continue
+        suma = sum(p["value"] for p in ventana)
+        out.append({"date": ventana[-1]["date"], "value": suma * 1e9 / poblacion_anio, "pib_12m": suma,
+                    "poblacion": poblacion_anio})
+    return out
+
+
+def ultimo_per_capita_movil(pib_trimestral, poblacion):
+    """Último año móvil y su variación real contra el año móvil terminado un año antes (None si no hay)."""
+    serie = per_capita_movil(pib_trimestral, poblacion)
+    if not serie:
+        return None
+    ultimo = serie[-1]
+    un_anio_antes = f"{int(ultimo['date'][:4]) - 1}{ultimo['date'][4:]}"
+    anterior = next((p for p in serie if p["date"] == un_anio_antes), None)
+    crecimiento = (ultimo["value"] / anterior["value"] - 1) * 100 if anterior else None
+    return {"fecha": ultimo["date"], "valor": round(ultimo["value"], DECIMALES),
+            "crecimiento": None if crecimiento is None else round(crecimiento, DECIMALES),
+            "pib_12m": round(ultimo["pib_12m"], DECIMALES), "poblacion": ultimo["poblacion"]}
+
+
+def ranking_per_capita(por_region):
+    """Ordena las regiones de mayor a menor PIB per cápita.
+
+    por_region: {id: resultado de ultimo_per_capita_movil (o None)}. El promedio regional es el PIB
+    sumado de las regiones / la población sumada (no es igual al nacional: el PIB regionalizado no
+    incluye partidas que no se asignan a una región). Devuelve (filas con "region", "puesto" y
+    "veces_promedio", promedio).
+    """
+    filas = sorted(({"region": rid, **dato} for rid, dato in por_region.items() if dato),
+                   key=lambda fila: fila["valor"], reverse=True)
+    poblacion = sum(fila["poblacion"] for fila in filas)
+    promedio = sum(fila["pib_12m"] for fila in filas) * 1e9 / poblacion if poblacion else None
+    for puesto, fila in enumerate(filas, start=1):
+        fila["puesto"] = puesto
+        fila["veces_promedio"] = round(fila["valor"] / promedio, DECIMALES) if promedio else None
+    return filas, None if promedio is None else round(promedio, DECIMALES)
+
+
+# --- Sumas entre series ----------------------------------------------------------------------------
+
+def suma_por_fecha(*series):
+    """Suma de varias series en las fechas que tienen todas (por ejemplo, el empleo de las 16 regiones)."""
+    mapas = [{p["date"]: p["value"] for p in validos(s)} for s in series]
+    if not mapas:
+        return []
+    fechas = sorted(set.intersection(*(set(m) for m in mapas)))
+    return _redondear([{"date": f, "value": sum(m[f] for m in mapas)} for f in fechas])
+
+
+def tasa_desocupacion(fuerza_de_trabajo, ocupados):
+    """Desocupados / fuerza de trabajo × 100 = (1 − ocupados / fuerza de trabajo) × 100, por fecha."""
+    ocupados_por_fecha = {p["date"]: p["value"] for p in validos(ocupados)}
+    return _redondear([{"date": p["date"], "value": (1 - ocupados_por_fecha[p["date"]] / p["value"]) * 100}
+                       for p in validos(fuerza_de_trabajo) if p["value"] and p["date"] in ocupados_por_fecha])
+
+
+# --- Composición del PIB por el lado del gasto -----------------------------------------------------
+# PIB = consumo privado + gasto de gobierno + inversión + exportaciones − importaciones (nominales,
+# miles de millones de pesos).
+
+def gasto_de_gobierno(oficial, pib, consumo, inversion, exportaciones, importaciones):
+    """Gasto de gobierno oficial; en los trimestres en que falta, se completa como residuo de la
+    identidad del PIB (PIB − consumo − inversión − exportaciones + importaciones)."""
+    oficial_por_fecha = {p["date"]: p["value"] for p in validos(oficial)}
+    otros = [{p["date"]: p["value"] for p in validos(s)} for s in (consumo, inversion, exportaciones, importaciones)]
+    out = []
+    for p in validos(pib):
+        fecha = p["date"]
+        if fecha in oficial_por_fecha:
+            out.append({"date": fecha, "value": oficial_por_fecha[fecha]})
+        elif all(fecha in m for m in otros):
+            c, i, x, m = (mapa[fecha] for mapa in otros)
+            out.append({"date": fecha, "value": p["value"] - c - i - x + m})
+    return _redondear(out)
+
+
+def porcentaje_de(serie, total):
+    """serie / total × 100 en las fechas con ambos datos (por ejemplo, el peso del consumo en el PIB)."""
+    totales = {p["date"]: p["value"] for p in validos(total)}
+    return _redondear([{"date": p["date"], "value": p["value"] / totales[p["date"]] * 100}
+                       for p in validos(serie) if totales.get(p["date"])])

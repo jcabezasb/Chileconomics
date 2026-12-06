@@ -1,44 +1,49 @@
 import { useEffect, useMemo, useState } from 'react';
+import { INDICATORS, loadIndicators } from '../../data/gold/indicators';
+import { SERIES } from '../../data/bcch/seriesKeys';
 import { formatNumber } from '../../shared/utils/format';
-import {
-    buildGovernmentResidualSeries,
-    computeSeriesStatsAtDate,
-    getTrendFromHistory,
-    mergeInvestmentSeries
-} from '../../shared/utils/series';
+import { getTrendFromHistory } from '../../shared/utils/series';
 
 const QUARTER_ORDER = ['Q1', 'Q2', 'Q3', 'Q4'];
-const STATS_OPTIONS = { lag: 4, historyPoints: 4 };
+const HISTORY_POINTS = 4;
 
+// Componentes del gasto. `gold` es la clave de la serie en gold (variación y peso en el PIB); la
+// inversión total (FBKF + existencias) y el gasto de gobierno también toman su nivel de gold.
 const COMPONENTS = [
-    { id: 'pib', key: 'total', title: 'PIB Total' },
-    { id: 'consumo', key: 'consumo', title: 'Consumo Privado' },
-    { id: 'inversion', key: 'inversion', title: 'Inversión (FBKF)' },
-    { id: 'gasto', key: 'gasto', title: 'Gasto Gobierno' },
-    { id: 'exportaciones', key: 'export', title: 'Exportaciones' },
-    { id: 'importaciones', key: 'import', title: 'Importaciones' }
+    { id: 'pib', key: 'total', title: 'PIB Total', gold: SERIES.pibNominal },
+    { id: 'consumo', key: 'consumo', title: 'Consumo Privado', gold: SERIES.consumo },
+    { id: 'inversion', key: 'inversion', title: 'Inversión (FBKF)', gold: INDICATORS.inversionTotal },
+    { id: 'gasto', key: 'gasto', title: 'Gasto Gobierno', gold: INDICATORS.gastoGobierno },
+    { id: 'exportaciones', key: 'export', title: 'Exportaciones', gold: SERIES.exportaciones },
+    { id: 'importaciones', key: 'import', title: 'Importaciones', gold: SERIES.importaciones }
 ];
 
-// Estadísticas de cada componente del gasto (C, I, G, X, M) en el trimestre elegido.
-// La inversión suma FBKF y variación de existencias; el gasto de gobierno se completa como residuo
-// cuando falta en la serie oficial.
-const buildCompositionStats = (nominalSeries, selectedDate) => {
-    const investment = mergeInvestmentSeries(nominalSeries.fbkfSeries, nominalSeries.existenciasSeries);
-    const governmentResidual = buildGovernmentResidualSeries(
-        nominalSeries.pibSeries,
-        nominalSeries.consumoSeries,
-        investment,
-        nominalSeries.exportSeries,
-        nominalSeries.importSeries
-    );
-    const at = (series) => computeSeriesStatsAtDate(series, selectedDate, STATS_OPTIONS);
+const GOLD_IDS = Object.fromEntries(COMPONENTS.flatMap(({ key, gold }) => [
+    [`var:${key}`, INDICATORS.var12m(gold)],
+    ...(key === 'total' ? [] : [[`peso:${key}`, INDICATORS.pesoPib(gold)]])
+]).concat([['inversion', INDICATORS.inversionTotal], ['gasto', INDICATORS.gastoGobierno]]));
+
+// Niveles de cada componente (miles de millones de pesos): del Banco Central o, si se calculan, de gold.
+const buildLevels = (nominalSeries, gold) => ({
+    total: nominalSeries?.pibSeries || [],
+    consumo: nominalSeries?.consumoSeries || [],
+    inversion: gold?.inversion || [],
+    gasto: gold?.gasto || [],
+    export: nominalSeries?.exportSeries || [],
+    import: nominalSeries?.importSeries || []
+});
+
+// Valor, peso en el PIB, variación en 12 meses (de gold) y últimos 4 trimestres de un componente.
+const componentAt = (levels, gold, key, date) => {
+    const series = levels[key];
+    const index = series.findIndex((entry) => entry.date === date);
+    if (index < 0) return null;
+    const find = (values) => (values || []).find((entry) => entry.date === date)?.value ?? null;
     return {
-        total: at(nominalSeries.pibSeries),
-        consumo: at(nominalSeries.consumoSeries),
-        inversion: at(investment),
-        gasto: at(nominalSeries.gastoSeries) || at(governmentResidual),
-        export: at(nominalSeries.exportSeries),
-        import: at(nominalSeries.importSeries)
+        value: series[index].value,
+        variation: find(gold[`var:${key}`]),
+        weight: key === 'total' ? 100 : find(gold[`peso:${key}`]),
+        history: series.slice(Math.max(0, index - HISTORY_POINTS + 1), index + 1).map((entry) => entry.value)
     };
 };
 
@@ -75,10 +80,19 @@ const usePibComposition = (nominalSeries, availablePeriods) => {
         || null
     ), [availablePeriods, selectedYear, selectedQuarter]);
 
-    const stats = useMemo(
-        () => (nominalSeries ? buildCompositionStats(nominalSeries, selectedDate) : null),
-        [nominalSeries, selectedDate]
-    );
+    // Inversión total, gasto de gobierno, variaciones y pesos en el PIB: calculados en gold.
+    const [gold, setGold] = useState(null);
+    useEffect(() => {
+        let active = true;
+        loadIndicators(GOLD_IDS).then((series) => { if (active) setGold(series); });
+        return () => { active = false; };
+    }, []);
+    const levels = useMemo(() => buildLevels(nominalSeries, gold), [nominalSeries, gold]);
+
+    const stats = useMemo(() => {
+        if (!nominalSeries || !gold || !selectedDate) return null;
+        return Object.fromEntries(COMPONENTS.map(({ key }) => [key, componentAt(levels, gold, key, selectedDate)]));
+    }, [nominalSeries, gold, levels, selectedDate]);
 
     // Valores para el gráfico de barras apiladas (importaciones en negativo).
     const compositionData = useMemo(() => {
@@ -107,7 +121,7 @@ const usePibComposition = (nominalSeries, availablePeriods) => {
                 key,
                 title,
                 value: `${formatNumber(value, 1)} MM CLP`,
-                weight: id === 'pib' ? 100 : Number(((Math.abs(value) / compositionData.total) * 100).toFixed(1)),
+                weight: Number.isFinite(componentStats?.weight) ? Number(componentStats.weight.toFixed(1)) : null,
                 history,
                 variation,
                 trend: getTrendFromHistory(history, variation === null || variation >= 0 ? 'up' : 'down')
@@ -123,7 +137,8 @@ const usePibComposition = (nominalSeries, availablePeriods) => {
         selectedQuarter,
         setSelectedQuarter,
         compositionData,
-        tableRows
+        tableRows,
+        levels
     };
 };
 

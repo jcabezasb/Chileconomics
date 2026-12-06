@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import PibComparisonChart from './PibComparisonChart';
 import { downloadCsv } from '../../shared/utils/download';
 import { formatNumber, formatQuarterLabel } from '../../shared/utils/format';
-import { buildGovernmentResidualSeries, mergeInvestmentSeries, normalizeSeries } from '../../shared/utils/series';
 import '../../styles/pibModal.css';
 
 const buildCsv = (rows) => {
@@ -19,7 +18,7 @@ const PibModal = ({
     data,
     onClose,
     availablePeriods,
-    nominalSeries
+    levels
 }) => {
     const [rangeStart, setRangeStart] = useState('');
     const [rangeEnd, setRangeEnd] = useState('');
@@ -62,7 +61,7 @@ const PibModal = ({
     }, [periodOptions, rangeStart, rangeEnd]);
 
     const rangeData = useMemo(() => {
-        if (!nominalSeries || !periodOptions.length || !rangeStart || !rangeEnd) return [];
+        if (!levels || !periodOptions.length || !rangeStart || !rangeEnd) return [];
         const startIndex = periodOptions.findIndex((period) => period.date === rangeStart);
         const endIndex = periodOptions.findIndex((period) => period.date === rangeEnd);
         if (startIndex < 0 || endIndex < 0) return [];
@@ -70,45 +69,25 @@ const PibModal = ({
         const to = Math.max(startIndex, endIndex);
         const slice = periodOptions.slice(from, to + 1);
 
-        const consumoMap = new Map(normalizeSeries(nominalSeries.consumoSeries).map((entry) => [entry.date, entry.value]));
-        const exportMap = new Map(normalizeSeries(nominalSeries.exportSeries).map((entry) => [entry.date, entry.value]));
-        const importMap = new Map(normalizeSeries(nominalSeries.importSeries).map((entry) => [entry.date, entry.value]));
-        const pibMap = new Map(normalizeSeries(nominalSeries.pibSeries).map((entry) => [entry.date, entry.value]));
-        const investmentSeries = mergeInvestmentSeries(nominalSeries.fbkfSeries, nominalSeries.existenciasSeries);
-        const inversionMap = new Map(investmentSeries.map((entry) => [entry.date, entry.value]));
-        const gastoSeries = normalizeSeries(nominalSeries.gastoSeries);
-        const gastoMap = new Map(gastoSeries.map((entry) => [entry.date, entry.value]));
-        const gastoResidual = buildGovernmentResidualSeries(
-            nominalSeries.pibSeries,
-            nominalSeries.consumoSeries,
-            investmentSeries,
-            nominalSeries.exportSeries,
-            nominalSeries.importSeries
-        );
-        const gastoResidualMap = new Map(gastoResidual.map((entry) => [entry.date, entry.value]));
+        // Niveles de cada componente (inversión total y gasto de gobierno vienen de gold).
+        const maps = Object.fromEntries(Object.entries(levels)
+            .map(([key, series]) => [key, new Map(series.map((entry) => [entry.date, entry.value]))]));
 
         return slice
+            .filter((period) => maps.total.has(period.date))
             .map((period) => {
-                const date = period.date;
-                const consumo = consumoMap.get(date) ?? 0;
-                const inversion = inversionMap.get(date) ?? 0;
-                const exportValue = exportMap.get(date) ?? 0;
-                const importRaw = importMap.get(date) ?? 0;
-                const gastoValue = gastoMap.get(date) ?? gastoResidualMap.get(date) ?? 0;
-                const importValue = -Math.abs(importRaw || 0);
-                const total = pibMap.get(date) ?? (consumo + inversion + gastoValue + exportValue + importValue);
+                const at = (key) => maps[key].get(period.date) ?? 0;
                 return {
                     name: period.label,
-                    consumo,
-                    inversion,
-                    gasto: gastoValue,
-                    export: exportValue,
-                    import: importValue,
-                    total
+                    consumo: at('consumo'),
+                    inversion: at('inversion'),
+                    gasto: at('gasto'),
+                    export: at('export'),
+                    import: -Math.abs(at('import')),
+                    total: at('total')
                 };
-            })
-            .filter((entry) => Number.isFinite(entry.total));
-    }, [nominalSeries, periodOptions, rangeStart, rangeEnd]);
+            });
+    }, [levels, periodOptions, rangeStart, rangeEnd]);
 
     const csvContent = useMemo(() => buildCsv(rangeData.length ? rangeData : (data ? [{
         name: 'Actual',

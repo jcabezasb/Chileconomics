@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { formatNumber, formatQuarterLabel, formatShortDate } from './format';
-import { buildAnnualPerCapita, buildLatestPerCapita, buildRegionalPerCapitaRanking } from './perCapita';
 import { buildJoinedReturns, buildRollingCorrelation, correlationBetween, toWeekly } from './correlation';
 import { downsampleLTTB, downsampleStride } from './downsample';
 import { computeSeriesStats, formatPeriodChange, formatShortDate as formatDetailDate } from './detailStats';
@@ -38,31 +37,6 @@ describe('detailStats', () => {
         expect(formatDetailDate('2026-10-01')).toBe('oct 2026');
         expect(formatDetailDate('2026-10-01', true)).toBe('1 oct 2026');
         expect(formatDetailDate('2026-10-05')).toBe('5 oct 2026');
-    });
-});
-
-describe('perCapita', () => {
-    const pib = ['2024-01-01', '2024-04-01', '2024-07-01', '2024-10-01', '2025-01-01', '2025-04-01', '2025-07-01', '2025-10-01']
-        .map((date) => ({ date, value: 25 }));
-    const population = [{ date: '2024-01-01', value: 100_000_000 }, { date: '2025-01-01', value: 100_000_000 }];
-
-    it('suma 4 trimestres (miles de millones) y divide por la población', () => {
-        expect(buildAnnualPerCapita(pib, population)).toEqual([
-            { date: '2024-01-01', value: 1000 },
-            { date: '2025-01-01', value: 1000 }
-        ]);
-        const latest = buildLatestPerCapita(pib, population);
-        expect(latest.value).toBe(1000);
-        expect(latest.growth).toBe(0);
-    });
-
-    it('ordena regiones y calcula el promedio ponderado', () => {
-        const ranking = buildRegionalPerCapitaRanking({
-            A: { pib: { history: pib }, pob: { total: population } },
-            B: { pib: { history: pib.map((p) => ({ ...p, value: 50 })) }, pob: { total: population } }
-        });
-        expect(ranking.rows.map((r) => r.regionId)).toEqual(['B', 'A']);
-        expect(ranking.average).toBe(1500);
     });
 });
 

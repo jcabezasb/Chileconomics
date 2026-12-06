@@ -6,6 +6,9 @@
       indicadores calculados con los criterios del sitio (inflación, variaciones, per cápita, diferenciales
       de tasas); las fórmulas están en calculos.py
   finanzas_publicas.json trae además, por partida y período, el % del PIB y la variación real
+  pib_per_capita.json
+      PIB per cápita del último año móvil (4 trimestres), nacional y por región, con su variación real,
+      el ranking de regiones y el promedio regional
   catalogo.json
       qué es cada serie (silver/catalogo.json) y cada indicador
   fuentes.json
@@ -23,9 +26,10 @@ import sys
 from pathlib import Path
 
 import catalogo
-from calculos import (diferencia_12_meses, diferencia_por_fecha, estadisticas_fiscales, ipc_mensual,
-                      per_capita_anual, periodos_fiscales, pib_trimestral_millones, porcentaje_del_pib_anual,
-                      var_12_meses, var_por_rezago)
+from calculos import (diferencia_12_meses, diferencia_por_fecha, estadisticas_fiscales, gasto_de_gobierno,
+                      ipc_mensual, per_capita_anual, periodos_fiscales, pib_trimestral_millones, porcentaje_de,
+                      porcentaje_del_pib_anual, ranking_per_capita, suma_por_fecha, tasa_desocupacion,
+                      ultimo_per_capita_movil, var_12_meses, var_por_rezago)
 import import_dipres
 import import_ied_paises
 import import_proyecciones
@@ -132,15 +136,96 @@ def _definiciones():
                      f"ust_{plazo} − tips_{plazo}, en los días con dato en ambos", "puntos porcentuales", "D",
                      [f"ust_{plazo}", f"tips_{plazo}"],
                      lambda s, plazo=plazo: diferencia_por_fecha(s[f"ust_{plazo}"], s[f"tips_{plazo}"])))
+    defs += _composicion_pib()
+    defs += _empleo_regiones()
     for region in REGIONS:
         rid = region[0]
         nombre = catalogo.REGION_NOMBRES[rid]
+        defs.append((f"pib_reg_{rid}_var12m", f"Crecimiento del PIB regional, {nombre}",
+                     f"Cuánto creció la economía de la región de {nombre} respecto del mismo trimestre del año anterior.",
+                     f"Variación % de pib_reg_{rid} respecto del mismo trimestre del año anterior", "%", "T",
+                     [f"pib_reg_{rid}"], lambda s, rid=rid: var_12_meses(s[f"pib_reg_{rid}"])))
         defs.append((f"pib_per_capita_{rid}", f"PIB per cápita, {nombre}",
                      f"Lo que produce la región de {nombre} por habitante en un año (precios encadenados, referencia 2018).",
                      "Suma de los 4 trimestres del PIB regional real × 10⁹ / población regional del año",
                      "pesos por habitante", "A", [f"pib_reg_{rid}", f"pob_reg_{rid}"],
                      lambda s, rid=rid: per_capita_anual(s[f"pib_reg_{rid}"], s[f"pob_reg_{rid}"])))
     return defs
+
+
+# Componentes del PIB por el lado del gasto (nominales, miles de millones de pesos).
+COMPONENTES_PIB = ["consumo_privado", "gasto_gob_nominal", "inversion", "existencias", "exportaciones", "importaciones"]
+MILES_DE_MILLONES = "miles de millones de pesos"
+
+
+def _inversion_total(s):
+    return suma_por_fecha(s["inversion"], s["existencias"])
+
+
+def _gasto_gobierno(s):
+    return gasto_de_gobierno(s["gasto_gob_nominal"], s["pib_total"], s["consumo_privado"], _inversion_total(s),
+                             s["exportaciones"], s["importaciones"])
+
+
+def _composicion_pib():
+    """Inversión total, gasto de gobierno, peso de cada componente en el PIB y su variación en 12 meses."""
+    origen = ["pib_total"] + COMPONENTES_PIB
+    niveles = {
+        "pib_total": ("PIB nominal", None),
+        "consumo_privado": ("Consumo privado", None),
+        "inversion_total": ("Inversión total (formación bruta de capital fijo + variación de existencias)",
+                            _inversion_total),
+        "gasto_gobierno": ("Gasto de gobierno", _gasto_gobierno),
+        "exportaciones": ("Exportaciones", None),
+        "importaciones": ("Importaciones", None),
+    }
+    defs = [
+        ("inversion_total", niveles["inversion_total"][0],
+         "Lo que se gasta en construcción, maquinaria y equipos, más el cambio en los inventarios de las empresas.",
+         "inversion (FBKF) + existencias, en los trimestres con ambos datos", MILES_DE_MILLONES, "T",
+         ["inversion", "existencias"], _inversion_total),
+        ("gasto_gobierno", "Gasto de gobierno (composición del PIB)",
+         "Consumo del gobierno. Es la serie oficial; si falta un trimestre, se completa con lo que queda del "
+         "PIB después de restar los otros componentes.",
+         "gasto_gob_nominal; si falta: pib_total − consumo_privado − inversión total − exportaciones + importaciones",
+         MILES_DE_MILLONES, "T", origen, _gasto_gobierno),
+    ]
+    for clave, (nombre, calcular) in niveles.items():
+        serie = calcular or (lambda s, clave=clave: s[clave])
+        defs.append((f"{clave}_var12m", f"{nombre}: variación nominal en 12 meses",
+                     f"Cuánto cambió ({nombre.lower()}) respecto del mismo trimestre del año anterior, en pesos "
+                     "corrientes (incluye el alza de precios).",
+                     f"Variación % de {clave} respecto del mismo trimestre del año anterior", "%", "T", origen,
+                     lambda s, serie=serie: var_12_meses(serie(s))))
+        if clave != "pib_total":
+            defs.append((f"peso_pib_{clave}", f"{nombre}: % del PIB",
+                         f"Qué parte del PIB nominal del trimestre corresponde a {nombre.lower()}.",
+                         f"{clave} / pib_total × 100, mismo trimestre", "%", "T", origen,
+                         lambda s, serie=serie: porcentaje_de(serie(s), s["pib_total"])))
+    return defs
+
+
+def _empleo_regiones():
+    """Empleo del país como suma de las 16 regiones (la sección Regiones usa estos totales)."""
+    def total(prefijo):
+        return lambda s: suma_por_fecha(*(s[f"{prefijo}_{region[0]}"] for region in REGIONS))
+    ftr = [f"labor_ftr_reg_{region[0]}" for region in REGIONS]
+    ocu = [f"labor_ocu_reg_{region[0]}" for region in REGIONS]
+    return [
+        ("fuerza_de_trabajo_regiones", "Fuerza de trabajo, suma de las regiones",
+         "Personas que trabajan o buscan trabajo en todo el país, sumando las 16 regiones (trimestre móvil).",
+         "Suma de labor_ftr_reg de las 16 regiones, en los meses con dato en todas", "miles de personas", "M", ftr,
+         total("labor_ftr_reg")),
+        ("ocupados_regiones", "Ocupados, suma de las regiones",
+         "Personas con empleo en todo el país, sumando las 16 regiones (trimestre móvil).",
+         "Suma de labor_ocu_reg de las 16 regiones, en los meses con dato en todas", "miles de personas", "M", ocu,
+         total("labor_ocu_reg")),
+        ("desempleo_regiones", "Tasa de desempleo, suma de las regiones",
+         "Porcentaje de la fuerza de trabajo del país que busca empleo y no lo encuentra, calculado con la suma "
+         "de las 16 regiones (trimestre móvil).",
+         "(1 − ocupados_regiones / fuerza_de_trabajo_regiones) × 100", "%", "M", ftr + ocu,
+         lambda s: tasa_desocupacion(total("labor_ftr_reg")(s), total("labor_ocu_reg")(s))),
+    ]
 
 
 def _serie_silver(clave):
@@ -238,12 +323,35 @@ def gold_fuentes():
                         for fuente, fecha in fechas.items()]}
 
 
+def gold_per_capita():
+    """PIB per cápita del último año móvil: nacional y ranking de regiones."""
+    nacional = _serie_silver("pib_real"), _serie_silver("pob_total")
+    regiones = {region[0]: (_serie_silver(f"pib_reg_{region[0]}"), _serie_silver(f"pob_reg_{region[0]}"))
+                for region in REGIONS}
+    if nacional[0] is None:
+        return None
+    filas, promedio = ranking_per_capita({rid: ultimo_per_capita_movil(*datos) for rid, datos in regiones.items()
+                                          if datos[0] is not None})
+    for fila in filas:
+        fila["nombre"] = catalogo.REGION_NOMBRES[fila["region"]]
+    return {
+        "nota": "Año móvil: suma de los últimos 4 trimestres del PIB real (miles de millones de pesos encadenados, "
+                "referencia 2018) × 10⁹ / población del año del último trimestre. Crecimiento: variación real contra "
+                "el año móvil terminado un año antes. Promedio regional: PIB sumado de las regiones / población "
+                "sumada.",
+        "unidad": "pesos por habitante",
+        "nacional": ultimo_per_capita_movil(*nacional),
+        "regiones": {"promedio": promedio, "filas": filas},
+    }
+
+
 ARCHIVOS_SITIO = {
     "bcch_series.json": (gold_bcch, True),
     "mercados_eeuu.json": (gold_mercados, True),
     "finanzas_publicas.json": (gold_dipres, True),
     "ied_paises.json": (gold_ied, True),
     "proyecciones.json": (gold_proyecciones, False),
+    "pib_per_capita.json": (gold_per_capita, False),
 }
 
 
