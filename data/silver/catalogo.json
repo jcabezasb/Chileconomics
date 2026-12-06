@@ -5952,7 +5952,7 @@
    ],
    "region": null,
    "codigo_fuente": "ingresos",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_ingresos.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -5973,7 +5973,7 @@
    ],
    "region": null,
    "codigo_fuente": "tributarios",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_tributarios.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -5994,7 +5994,7 @@
    ],
    "region": null,
    "codigo_fuente": "renta",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_renta.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6015,7 +6015,7 @@
    ],
    "region": null,
    "codigo_fuente": "renta_anual",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_renta_anual.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6036,7 +6036,7 @@
    ],
    "region": null,
    "codigo_fuente": "renta_anual_impuesto",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_renta_anual_impuesto.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6057,7 +6057,7 @@
    ],
    "region": null,
    "codigo_fuente": "renta_anual_pagos",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_renta_anual_pagos.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6078,7 +6078,7 @@
    ],
    "region": null,
    "codigo_fuente": "renta_mensual",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_renta_mensual.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6099,7 +6099,7 @@
    ],
    "region": null,
    "codigo_fuente": "ppm",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_ppm.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6120,7 +6120,7 @@
    ],
    "region": null,
    "codigo_fuente": "iva",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_iva.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6141,7 +6141,7 @@
    ],
    "region": null,
    "codigo_fuente": "iva_declarado",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_iva_declarado.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6162,7 +6162,7 @@
    ],
    "region": null,
    "codigo_fuente": "iva_constructoras",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_iva_constructoras.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6183,7 +6183,7 @@
    ],
    "region": null,
    "codigo_fuente": "iva_devoluciones",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_iva_devoluciones.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6204,7 +6204,7 @@
    ],
    "region": null,
    "codigo_fuente": "especificos",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_especificos.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6225,7 +6225,7 @@
    ],
    "region": null,
    "codigo_fuente": "tabacos",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_tabacos.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6246,7 +6246,7 @@
    ],
    "region": null,
    "codigo_fuente": "combustibles",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_combustibles.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6267,7 +6267,7 @@
    ],
    "region": null,
    "codigo_fuente": "pesca",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_pesca.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6288,7 +6288,7 @@
    ],
    "region": null,
    "codigo_fuente": "actos_juridicos",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_actos_juridicos.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6309,7 +6309,7 @@
    ],
    "region": null,
    "codigo_fuente": "comercio_exterior",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_comercio_exterior.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6330,7 +6330,7 @@
    ],
    "region": null,
    "codigo_fuente": "otros_tributarios",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_otros_tributarios.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6351,7 +6351,7 @@
    ],
    "region": null,
    "codigo_fuente": "otros_tributarios_fluctuacion",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_otros_tributarios_fluctuacion.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6372,7 +6372,7 @@
    ],
    "region": null,
    "codigo_fuente": "otros_tributarios_resto",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_otros_tributarios_resto.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6393,7 +6393,7 @@
    ],
    "region": null,
    "codigo_fuente": "cobre",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_cobre.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6414,7 +6414,7 @@
    ],
    "region": null,
    "codigo_fuente": "imposiciones",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_imposiciones.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6435,7 +6435,7 @@
    ],
    "region": null,
    "codigo_fuente": "donaciones",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_donaciones.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6456,7 +6456,7 @@
    ],
    "region": null,
    "codigo_fuente": "rentas_propiedad",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_rentas_propiedad.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6477,7 +6477,7 @@
    ],
    "region": null,
    "codigo_fuente": "ingresos_operacion",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_ingresos_operacion.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6498,7 +6498,7 @@
    ],
    "region": null,
    "codigo_fuente": "otros_ingresos",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_otros_ingresos.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6519,7 +6519,7 @@
    ],
    "region": null,
    "codigo_fuente": "venta_activos",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_venta_activos.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6540,7 +6540,7 @@
    ],
    "region": null,
    "codigo_fuente": "gastos",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_gastos.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6561,7 +6561,7 @@
    ],
    "region": null,
    "codigo_fuente": "gasto_corriente",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_gasto_corriente.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6582,7 +6582,7 @@
    ],
    "region": null,
    "codigo_fuente": "personal",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_personal.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6603,7 +6603,7 @@
    ],
    "region": null,
    "codigo_fuente": "bienes_servicios",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_bienes_servicios.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6624,7 +6624,7 @@
    ],
    "region": null,
    "codigo_fuente": "intereses",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_intereses.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6645,7 +6645,7 @@
    ],
    "region": null,
    "codigo_fuente": "subsidios",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_subsidios.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6666,7 +6666,7 @@
    ],
    "region": null,
    "codigo_fuente": "prestaciones",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_prestaciones.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6687,7 +6687,7 @@
    ],
    "region": null,
    "codigo_fuente": "otros_gastos",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_otros_gastos.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6708,7 +6708,7 @@
    ],
    "region": null,
    "codigo_fuente": "gasto_capital",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_gasto_capital.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6729,7 +6729,7 @@
    ],
    "region": null,
    "codigo_fuente": "inversion",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_inversion.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6750,7 +6750,7 @@
    ],
    "region": null,
    "codigo_fuente": "transferencias_capital",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_transferencias_capital.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6771,7 +6771,7 @@
    ],
    "region": null,
    "codigo_fuente": "balance",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_balance.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6792,7 +6792,7 @@
    ],
    "region": null,
    "codigo_fuente": "resultado_operativo",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_resultado_operativo.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6813,7 +6813,7 @@
    ],
    "region": null,
    "codigo_fuente": "mineria_privada",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_mineria_privada.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },
@@ -6834,7 +6834,7 @@
    ],
    "region": null,
    "codigo_fuente": "resto_contribuyentes",
-   "archivo": "dipres/partidas.json",
+   "archivo": "dipres/dipres_resto_contribuyentes.json",
    "desde": "2015-01-01",
    "hasta": "2026-09-01"
   },

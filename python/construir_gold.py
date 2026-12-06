@@ -19,6 +19,9 @@ import sys
 from pathlib import Path
 
 import catalogo
+import import_dipres
+import import_ied_paises
+import import_proyecciones
 import revisar_fuentes
 from bcch_shared import REGIONS, SERIES_CONFIG
 from lago import rutas, silver
@@ -170,27 +173,28 @@ def gold_mercados():
 
 
 def gold_dipres():
-    partidas = silver.leer("dipres", "partidas.json")
+    partidas = import_dipres.formato_sitio()
     return {"checked_at": silver.estado("dipres").get("checked_at"), **partidas} if partidas else None
 
 
 def gold_ied():
-    ied = silver.leer("ied_paises", "ied.json")
-    if not ied:
+    tabla = silver.leer("ied_paises", "ied.json")
+    if not tabla:
         return None
+    years, data = import_ied_paises.formato_sitio(tabla["registros"])
     estado = silver.estado("ied_paises")
-    return {"checked_at": estado.get("checked_at"), "source": estado.get("source"), "unit": ied["unit"],
-            "note": ied["note"], "years": ied["years"], "inward": ied["inward"], "outward": ied["outward"]}
+    return {"checked_at": estado.get("checked_at"), "source": estado.get("source"), "unit": tabla.get("unidad"),
+            "note": tabla.get("nota"), "years": years, **data}
 
 
 def gold_proyecciones():
     estado = silver.estado("proyecciones")
     payload = {"note": estado.get("nota")}
     for clave, archivo in (("ipom", "ipom.json"), ("weo", "fmi.json")):
-        contenido = silver.leer("proyecciones", archivo)
-        if contenido:
+        registros = silver.leer_registros("proyecciones", archivo)
+        if registros:
             info = estado.get(clave, {})
-            payload[clave] = {"source": info.get("source"), "vintages": contenido["vintages"],
+            payload[clave] = {"source": info.get("source"), "vintages": import_proyecciones.a_vintages(registros),
                               "checked_at": info.get("checked_at")}
     return payload if len(payload) > 1 else None
 

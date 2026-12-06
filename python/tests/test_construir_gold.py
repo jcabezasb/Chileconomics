@@ -43,11 +43,21 @@ def test_site_files_keep_their_format(lago):
     silver.escribir("mercados_eeuu", "vix.json", {"clave": "vix", "datos": [{"date": "2026-01-02", "value": 15.0}]})
     silver.guardar_estado("mercados_eeuu", {"fuentes": {"fred": {"name": "FRED", "url": "u", "checked_at": "2026-12-06",
                                                                  "series": ["vix"]}}})
-    silver.escribir("dipres", "partidas.json", {"source": "DIPRES", "start": "2026-01", "series": {}})
+    silver.escribir_tabla("dipres", "partidas.json", "dipres_partidas", ["id", "nombre", "padre", "grupo"],
+                          [{"id": "ingresos", "nombre": "Ingresos", "padre": None, "grupo": "arbol"},
+                           {"id": "iva", "nombre": "IVA", "padre": "ingresos", "grupo": "arbol"},
+                           {"id": "balance", "nombre": "Balance", "padre": None, "grupo": "extra"}],
+                          {"fuente": "DIPRES", "unidad": "millones de pesos"})
+    silver.escribir_serie("dipres", "dipres_ingresos", [{"date": "2026-01-01", "value": 10}, {"date": "2026-03-01", "value": 12}])
+    silver.escribir_serie("dipres", "dipres_iva", [{"date": "2026-02-01", "value": 4}])
+    silver.escribir_serie("dipres", "dipres_balance", [])
     silver.guardar_estado("dipres", {"checked_at": "2026-12-06"})
-    silver.escribir("ied_paises", "ied.json", {"unit": "U", "note": "N", "years": [2025], "inward": {}, "outward": {}})
+    ied_fila = {"direccion": "hacia_chile", "medida": "flujo", "desglose": "pais", "nivel": "total", "grupo": None,
+                "nombre": "Total", "anio": 2025, "valor": 1.0}
+    silver.escribir_tabla("ied_paises", "ied.json", "ied_paises", list(ied_fila), [ied_fila], {"unidad": "U", "nota": "N"})
     silver.guardar_estado("ied_paises", {"checked_at": "2026-12-05", "source": "S"})
-    silver.escribir("proyecciones", "fmi.json", {"vintages": [{"date": "2026-10-01"}]})
+    silver.escribir_tabla("proyecciones", "fmi.json", "proyecciones_fmi", ["edicion", "fecha_edicion", "anio", "valor"],
+                          [{"edicion": "WEO octubre 2026", "fecha_edicion": "2026-10-01", "anio": 2026, "valor": 0.6}])
     silver.guardar_estado("proyecciones", {"nota": "nota", "weo": {"source": "W", "checked_at": "2026-12-06"}})
     assert gold.construir_gold() == 0
 
@@ -56,11 +66,18 @@ def test_site_files_keep_their_format(lago):
     assert list(bcch["series"]) == ["ipc_general", "dolar"]  # orden del registro de series
     assert bcch["series"]["dolar"] == {"data": [{"date": "2026-01-02", "value": 900.0}]}
     assert _leer(lago, "mercados_eeuu.json")["series"] == {"vix": {"data": [{"date": "2026-01-02", "value": 15.0}]}}
-    assert _leer(lago, "finanzas_publicas.json") == {"checked_at": "2026-12-06", "source": "DIPRES", "start": "2026-01",
-                                                     "series": {}}
-    assert list(_leer(lago, "ied_paises.json")) == ["checked_at", "source", "unit", "note", "years", "inward", "outward"]
-    assert _leer(lago, "proyecciones.json") == {"note": "nota", "weo": {"source": "W", "vintages": [{"date": "2026-10-01"}],
-                                                                       "checked_at": "2026-12-06"}}
+    assert _leer(lago, "finanzas_publicas.json") == {
+        "checked_at": "2026-12-06", "source": "DIPRES", "source_url": gold.import_dipres.SOURCE_URL,
+        "unit": "millones de pesos", "start": "2026-01", "last_period": "2026-03",
+        "tree": [{"id": "ingresos", "label": "Ingresos", "children": [{"id": "iva", "label": "IVA"}]}],
+        "extra": [{"id": "balance", "label": "Balance"}],
+        "series": {"ingresos": [10, None, 12], "iva": [None, 4, None], "balance": [None, None, None]}}
+    ied = _leer(lago, "ied_paises.json")
+    assert list(ied) == ["checked_at", "source", "unit", "note", "years", "inward", "outward"]
+    assert ied["years"] == [2025] and ied["inward"]["flows"]["total"] == [1.0]
+    assert _leer(lago, "proyecciones.json") == {"note": "nota", "weo": {
+        "source": "W", "vintages": [{"date": "2026-10-01", "label": "WEO octubre 2026", "values": {"2026": 0.6}}],
+        "checked_at": "2026-12-06"}}
     inflacion = _leer(lago, "indicadores/inflacion.json")
     assert inflacion["series_origen"] == ["ipc_general"]
     assert inflacion["datos"][0] == {"date": "2021-02-01", "value": 12.2}

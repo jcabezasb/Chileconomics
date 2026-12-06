@@ -113,10 +113,12 @@ def test_flow_of_resource_reverses_the_bronze_name():
 
 def test_silver_keeps_old_editions_and_adds_bronze(lago):
     old = {"date": "2024-04-01", "label": "WEO abril 2024", "values": {"2024": 2.0}}
-    ip.silver.escribir("proyecciones", "fmi.json", {"vintages": [old]})
+    ip.escribir_tabla("fmi.json", "proyecciones_fmi", [old], "FMI")
     ip.bronze.guardar_version("proyecciones", "fmi_WEO_9-0-0", WEO_XML.encode(), "xml", "git")
     ip.construir_silver()
-    vintages = ip.silver.leer("proyecciones", "fmi.json")["vintages"]
+    registros = ip.silver.leer_registros("proyecciones", "fmi.json")
+    assert registros[0] == {"edicion": "WEO abril 2024", "fecha_edicion": "2024-04-01", "anio": 2024, "valor": 2.0}
+    vintages = ip.a_vintages(registros)
     assert [v["date"] for v in vintages] == ["2024-04-01", "2026-10-01"]
     assert vintages[1]["values"] == {"2026": 0.61, "2027": 2.61}
 
@@ -134,3 +136,11 @@ def test_main_keeps_check_dates_of_failing_sources(lago, monkeypatch):
     assert estado["ipom"]["checked_at"] == "2026-01-01"
     assert estado["weo"]["checked_at"] == "2026-12-06"
     assert estado["nota"] == ip.NOTE
+
+
+def test_ipom_table_keeps_the_range():
+    vintages = [{"date": "2026-09-01", "label": "IPoM septiembre 2026", "values": {"2026": [0.25, 0.75]}}]
+    registros = ip.a_registros(vintages, rango=True)
+    assert registros == [{"edicion": "IPoM septiembre 2026", "fecha_edicion": "2026-09-01", "anio": 2026,
+                          "minimo": 0.25, "maximo": 0.75}]
+    assert ip.a_vintages(registros) == vintages

@@ -40,10 +40,16 @@ def test_dates_come_from_silver(lago):
     silver.escribir("bcch", "dolar.json", {"clave": "dolar", "datos": [
         {"date": "2020-01-01", "value": None}, {"date": "2020-01-02", "value": 1}, {"date": "2020-01-03", "value": 2},
         {"date": "2020-01-04", "value": None}]})
-    silver.escribir("dipres", "partidas.json", {"start": "2025-11", "unit": "millones de pesos", "extra": [],
-                                                "tree": [{"id": "ingresos", "label": "Ingresos totales"}],
-                                                "series": {"ingresos": [None, 5, 6]}})
+    silver.escribir_tabla("dipres", "partidas.json", "dipres_partidas", ["id", "nombre", "padre", "grupo"],
+                          [{"id": "ingresos", "nombre": "Ingresos totales", "padre": None, "grupo": "arbol"}],
+                          {"unidad": "millones de pesos"})
+    silver.escribir_serie("dipres", "dipres_ingresos", [{"date": "2025-12-01", "value": 5}, {"date": "2026-01-01", "value": 6}])
+    silver.escribir_tabla("proyecciones", "fmi.json", "proyecciones_fmi", ["edicion", "fecha_edicion", "anio", "valor"],
+                          [{"edicion": "WEO abril 2026", "fecha_edicion": "2026-04-01", "anio": 2026, "valor": 2.0},
+                           {"edicion": "WEO octubre 2026", "fecha_edicion": "2026-10-01", "anio": 2026, "valor": 2.1}])
     por_clave = {e["clave"]: e for e in catalogo.construir_catalogo()}
     assert (por_clave["dolar"]["desde"], por_clave["dolar"]["hasta"]) == ("2020-01-02", "2020-01-03")
     assert (por_clave["dipres_ingresos"]["desde"], por_clave["dipres_ingresos"]["hasta"]) == ("2025-12-01", "2026-01-01")
+    assert por_clave["dipres_ingresos"]["archivo"] == "dipres/dipres_ingresos.json"
+    assert (por_clave["proyecciones_fmi"]["desde"], por_clave["proyecciones_fmi"]["hasta"]) == ("2026-04-01", "2026-10-01")
     assert por_clave["pib_real"]["desde"] is None

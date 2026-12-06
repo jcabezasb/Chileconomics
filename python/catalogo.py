@@ -220,27 +220,21 @@ def _entradas_eeuu(claves):
     return out
 
 
-def _caminar(nodos, padre=None):
-    for nodo in nodos:
-        yield nodo, padre
-        yield from _caminar(nodo.get("children", []), nodo)
-
-
 def _entradas_dipres(partidas):
+    """Una serie por partida, desde la tabla de partidas de silver (dipres/partidas.json)."""
     if not partidas:
         return []
-    filas = list(_caminar(partidas.get("tree", []))) + [(extra, None) for extra in partidas.get("extra", [])]
+    nombres = {p["id"]: p["nombre"] for p in partidas["registros"]}
     out = []
-    for nodo, padre in filas:
-        dentro = f", parte de «{padre['label']}»" if padre else ""
-        out.append({"clave": f"dipres_{nodo['id']}", "tipo": "serie",
-                    "fuente": "Dirección de Presupuestos (DIPRES), Estado de Operaciones del Gobierno Central Total",
-                    "nombre": nodo["label"],
-                    "descripcion": f"{nodo['label']}{dentro}: monto mensual del Gobierno Central Total.",
-                    "categoria": "finanzas_publicas", "unidad": partidas.get("unit", "millones de pesos"),
+    for partida in partidas["registros"]:
+        dentro = f", parte de «{nombres[partida['padre']]}»" if partida["padre"] else ""
+        out.append({"clave": f"dipres_{partida['id']}", "tipo": "serie", "fuente": partidas.get("fuente"),
+                    "nombre": partida["nombre"],
+                    "descripcion": f"{partida['nombre']}{dentro}: monto mensual del Gobierno Central Total.",
+                    "categoria": "finanzas_publicas", "unidad": partidas.get("unidad", "millones de pesos"),
                     "frecuencia": "M", "tipo_variacion": "porcentual",
                     "sinonimos": ["finanzas públicas", "presupuesto", "fisco"], "region": None,
-                    "codigo_fuente": nodo["id"], "archivo": "dipres/partidas.json"})
+                    "codigo_fuente": partida["id"], "archivo": f"dipres/dipres_{partida['id']}.json"})
     return out
 
 
@@ -270,28 +264,16 @@ def _rango(datos):
     return (fechas[0], fechas[-1]) if fechas else (None, None)
 
 
-def _rango_de_archivo(archivo, codigo):
+def _rango_de_archivo(archivo):
+    """(desde, hasta) del archivo de silver: fechas con dato de una serie, o años/ediciones de una tabla."""
     fuente, nombre = archivo.split("/", 1)
     contenido = silver.leer(fuente, nombre)
     if contenido is None:
         return None, None
-    if fuente == "dipres":
-        start = contenido["start"]
-        valores = contenido["series"].get(codigo, [])
-        usados = [i for i, valor in enumerate(valores) if valor is not None]
-        if not usados:
-            return None, None
-        anio, mes = map(int, start.split("-"))
-
-        def fecha(offset):
-            total = anio * 12 + mes - 1 + offset
-            return f"{total // 12}-{total % 12 + 1:02d}-01"
-        return fecha(usados[0]), fecha(usados[-1])
-    if fuente == "ied_paises":
-        return f"{contenido['years'][0]}-01-01", f"{contenido['years'][-1]}-01-01"
-    if fuente == "proyecciones":
-        vintages = contenido.get("vintages", [])
-        return (vintages[0]["date"], vintages[-1]["date"]) if vintages else (None, None)
+    if "registros" in contenido:
+        fechas = sorted(r["fecha_edicion"] if "fecha_edicion" in r else f"{r['anio']}-01-01"
+                        for r in contenido["registros"])
+        return (fechas[0], fechas[-1]) if fechas else (None, None)
     return _rango(contenido.get("datos"))
 
 
@@ -303,7 +285,7 @@ def construir_catalogo():
     entradas += _entradas_dipres(silver.leer("dipres", "partidas.json"))
     entradas += [dict(tabla) for tabla in TABLAS]
     for entrada in entradas:
-        entrada["desde"], entrada["hasta"] = _rango_de_archivo(entrada["archivo"], entrada["codigo_fuente"])
+        entrada["desde"], entrada["hasta"] = _rango_de_archivo(entrada["archivo"])
     return [{campo: entrada.get(campo) for campo in CAMPOS} for entrada in entradas]
 
 

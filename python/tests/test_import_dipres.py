@@ -113,14 +113,29 @@ def test_merge_replaces_only_the_years_in_the_new_files(tmp_path):
     write_workbook(old_path, year=2025, months=12)
     write_workbook(new_path, year=2026, months=3)
     first = import_dipres.merge(None, [import_dipres.parse_workbook(str(old_path))])
-    assert (first["start"], first["last_period"]) == ("2025-01", "2025-12")
+    assert sorted(first["ingresos"]) == [f"2025-{m:02d}" for m in range(1, 13)]
 
+    first["ingresos"]["2026-01"] = 999  # un dato viejo de 2026: el archivo de 2026 lo reemplaza
     second = import_dipres.merge(first, [import_dipres.parse_workbook(str(new_path))])
-    assert (second["start"], second["last_period"]) == ("2025-01", "2026-03")
-    assert len(second["series"]["ingresos"]) == 15
-    assert second["series"]["ingresos"][0] == first["series"]["ingresos"][0]
-    assert second["tree"][0]["id"] == "ingresos"
-    assert "source" not in second["tree"][0]
+    assert len(second["ingresos"]) == 15
+    assert second["ingresos"]["2025-01"] == first["ingresos"]["2025-01"]
+    assert second["ingresos"]["2026-01"] != 999
+
+
+def test_silver_has_a_table_of_partidas_and_one_series_each(lago, tmp_path):
+    path = tmp_path / "articles-1_doc_xls_informes.xlsx"
+    write_workbook(path, year=2026, months=3)
+    assert import_dipres.main([str(path)]) == 0
+    tabla = import_dipres.silver.leer("dipres", "partidas.json")
+    assert tabla["columnas"] == ["id", "nombre", "padre", "grupo"]
+    por_id = {fila["id"]: fila for fila in tabla["registros"]}
+    assert por_id["ingresos"]["padre"] is None and por_id["tributarios"]["padre"] == "ingresos"
+    assert por_id["balance"]["grupo"] == "extra"
+    serie = import_dipres.silver.leer("dipres", "dipres_ingresos.json")
+    assert [p["date"] for p in serie["datos"]] == ["2026-01-01", "2026-02-01", "2026-03-01"]
+    sitio = import_dipres.formato_sitio()
+    assert sitio["tree"][0]["id"] == "ingresos" and "source" not in sitio["tree"][0]
+    assert len(sitio["series"]["ingresos"]) == 3
 
 
 def test_find_latest_excel_takes_the_first_report():
@@ -140,8 +155,7 @@ def test_main_saves_bronze_silver_and_check_date(lago, tmp_path):
     path = tmp_path / "articles-1_doc_xls_informes.xlsx"
     write_workbook(path, year=2026, months=3)
     assert import_dipres.main([str(path)]) == 0
-    data = import_dipres.silver.leer("dipres", "partidas.json")
-    assert data["last_period"] == "2026-03"
+    assert import_dipres.formato_sitio()["last_period"] == "2026-03"
     assert import_dipres.silver.estado("dipres")["checked_at"] == date.today().isoformat()
     assert import_dipres.bronze.recursos("dipres", "xlsx", "copias") == ["articles-1_doc_xls_informes"]
 
@@ -151,7 +165,7 @@ def test_silver_joins_every_year_in_bronze(lago, tmp_path):
         path = tmp_path / f"articles-{number}_doc_xls_informes.xlsx"
         write_workbook(path, year=year, months=12 if year == 2025 else 2)
         assert import_dipres.main([str(path)]) == 0
-    data = import_dipres.silver.leer("dipres", "partidas.json")
+    data = import_dipres.formato_sitio()
     assert (data["start"], data["last_period"]) == ("2025-01", "2026-02")
 
 

@@ -2,7 +2,8 @@
 
   bronze: data/bronze/dipres/<recurso>/<fecha>.xlsx   copia exacta de cada Excel anual; una versión
           nueva solo si cambió alguna celda (la anterior se conserva al lado)
-  silver: data/silver/dipres/partidas.json            partidas y meses de todos los años
+  silver: data/silver/dipres/partidas.json            tabla con el listado de partidas (id, nombre, padre)
+          data/silver/dipres/dipres_<id>.json          serie mensual de cada partida (todos los años)
 
 El JSON que lee la sección de finanzas públicas (public/data/gold/finanzas_publicas.json) lo arma
 construir_gold.py.
@@ -246,25 +247,16 @@ def month_key(year, month):
     return f"{year}-{month:02d}"
 
 
-def public_tree(nodes):
-    return [
-        {"id": item["id"], "label": item["label"], **({"children": public_tree(item["children"])} if item["children"] else {})}
-        for item in nodes
-    ]
+FUENTE_NOMBRE = "Dirección de Presupuestos (DIPRES), Estado de Operaciones del Gobierno Central Total"
+UNIDAD = "millones de pesos"
+PARTIDAS = "partidas.json"
+COLUMNAS_PARTIDAS = ["id", "nombre", "padre", "grupo"]
 
 
-def merge(existing, parsed_files):
-    """Junta los meses del JSON anterior con los de los archivos nuevos (los nuevos mandan)."""
-    by_month = {}
-    if existing:
-        start_year, start_month = map(int, existing["start"].split("-"))
-        for series_id, values in existing["series"].items():
-            for offset, value in enumerate(values):
-                year = start_year + (start_month - 1 + offset) // 12
-                month = (start_month - 1 + offset) % 12 + 1
-                if value is not None:
-                    by_month.setdefault(series_id, {})[month_key(year, month)] = value
-
+def merge(by_month, parsed_files):
+    """Junta los meses anteriores ({partida: {'YYYY-MM': valor}}) con los de los archivos nuevos: cada
+    archivo reemplaza todos los meses de su año (los nuevos mandan). Devuelve un diccionario nuevo."""
+    by_month = {series_id: dict(values) for series_id, values in (by_month or {}).items()}
     for parsed in sorted(parsed_files, key=lambda item: item["year"]):
         for series_id, values in parsed["series"].items():
             target = by_month.setdefault(series_id, {})
@@ -272,23 +264,76 @@ def merge(existing, parsed_files):
                 del target[key]
             for month, value in values.items():
                 target[month_key(parsed["year"], month)] = round(value)
+    return by_month
 
-    all_keys = sorted({key for values in by_month.values() for key in values})
+
+def tabla_partidas():
+    """Listado de partidas: id, nombre, padre (id de la partida que la contiene) y grupo ("arbol" para
+    ingresos y gastos, "extra" para los balances, que no son parte del árbol)."""
+    registros = []
+
+    def visitar(nodes, padre):
+        for item in nodes:
+            registros.append({"id": item["id"], "nombre": item["label"], "padre": padre, "grupo": "arbol"})
+            visitar(item["children"], item["id"])
+
+    visitar(TREE, None)
+    registros += [{"id": item["id"], "nombre": item["label"], "padre": None, "grupo": "extra"} for item in EXTRA]
+    return registros
+
+
+def escribir_silver(by_month):
+    """Silver: la tabla de partidas y una serie mensual por partida (dipres_<id>.json)."""
+    partidas = tabla_partidas()
+    silver.escribir_tabla(FUENTE, PARTIDAS, "dipres_partidas", COLUMNAS_PARTIDAS, partidas,
+                          {"fuente": FUENTE_NOMBRE, "unidad": UNIDAD}, compacto=False)
+    for partida in partidas:
+        meses = by_month.get(partida["id"], {})
+        silver.escribir_serie(FUENTE, f"dipres_{partida['id']}",
+                              [{"date": f"{key}-01", "value": meses[key]} for key in sorted(meses)], {"unidad": UNIDAD})
+
+
+def leer_silver():
+    """(partidas, {partida: {'YYYY-MM': valor}}) desde silver, o (None, None) si no hay."""
+    partidas = silver.leer_registros(FUENTE, PARTIDAS)
+    if partidas is None:
+        return None, None
+    by_month = {}
+    for partida in partidas:
+        serie = silver.leer(FUENTE, f"dipres_{partida['id']}.json") or {"datos": []}
+        by_month[partida["id"]] = {p["date"][:7]: p["value"] for p in serie["datos"] if p["value"] is not None}
+    return partidas, by_month
+
+
+def formato_sitio():
+    """El JSON de la sección de finanzas públicas, desde silver: árbol de partidas y, por partida, los
+    montos de cada mes desde `start` hasta `last_period` (null si falta el mes). None si no hay silver."""
+    partidas, by_month = leer_silver()
+    all_keys = sorted({key for values in (by_month or {}).values() for key in values})
+    if not all_keys:
+        return None
     first_year, first_month = map(int, all_keys[0].split("-"))
     last_year, last_month = map(int, all_keys[-1].split("-"))
     count = (last_year - first_year) * 12 + (last_month - first_month) + 1
     keys = [month_key(first_year + (first_month - 1 + i) // 12, (first_month - 1 + i) % 12 + 1) for i in range(count)]
 
-    ids = [item["id"] for item in list(walk(TREE)) + EXTRA]
+    nodos = {p["id"]: {"id": p["id"], "label": p["nombre"]} for p in partidas}
+    tree = []
+    for partida in partidas:
+        if partida["grupo"] != "arbol":
+            continue
+        padre = nodos.get(partida["padre"])
+        (padre.setdefault("children", []) if padre else tree).append(nodos[partida["id"]])
+    tabla = silver.leer(FUENTE, PARTIDAS)
     return {
-        "source": "Dirección de Presupuestos (DIPRES), Estado de Operaciones del Gobierno Central Total",
+        "source": tabla.get("fuente"),
         "source_url": SOURCE_URL,
-        "unit": "millones de pesos",
+        "unit": tabla.get("unidad"),
         "start": keys[0],
         "last_period": keys[-1],
-        "tree": public_tree(TREE),
-        "extra": [{"id": item["id"], "label": item["label"]} for item in EXTRA],
-        "series": {series_id: [by_month.get(series_id, {}).get(key) for key in keys] for series_id in ids},
+        "tree": tree,
+        "extra": [{"id": p["id"], "label": p["nombre"]} for p in partidas if p["grupo"] == "extra"],
+        "series": {p["id"]: [by_month[p["id"]].get(key) for key in keys] for p in partidas},
     }
 
 
@@ -368,9 +413,9 @@ def construir_silver():
         return None
     # Si dos archivos traen el mismo año, manda la versión más nueva (merge aplica en orden).
     parsed.sort(key=lambda item: (item["year"], item["version"]))
-    data = merge(silver.leer(FUENTE, "partidas.json"), parsed)
-    silver.escribir(FUENTE, "partidas.json", data)
-    return data
+    by_month = merge(leer_silver()[1], parsed)
+    escribir_silver(by_month)
+    return by_month
 
 
 def main(args):
@@ -396,7 +441,8 @@ def main(args):
     silver.guardar_estado(FUENTE, {"checked_at": today.isoformat(), "source_url": SOURCE_URL,
                                    "informe": files[0][1]})
     if data:
-        print(f"Silver actualizado: {data['start']} -> {data['last_period']}")
+        meses = sorted({key for values in data.values() for key in values})
+        print(f"Silver actualizado: {meses[0]} -> {meses[-1]}")
     return 0
 
 

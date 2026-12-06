@@ -3,7 +3,7 @@
 
   bronze: data/bronze/proyecciones/ipom/<fecha>.xlsx            Excel del IPoM (versión nueva si cambió una celda)
           data/bronze/proyecciones/fmi_<edición>_<versión>.xml   respuesta del FMI por edición del WEO
-  silver: data/silver/proyecciones/ipom.json y fmi.json          ediciones con sus proyecciones por año
+  silver: data/silver/proyecciones/ipom.json y fmi.json          tablas largas: una fila por edición y año
 
 El JSON de la sección de proyecciones (public/data/gold/proyecciones.json) lo arma construir_gold.py.
 
@@ -230,21 +230,55 @@ def download_weo(today):
         raise ValueError("La API del FMI no entregó ninguna edición del WEO")
 
 
+# Silver: dos tablas largas, una fila por edición y año proyectado.
+COLUMNAS_IPOM = ["edicion", "fecha_edicion", "anio", "minimo", "maximo"]
+COLUMNAS_FMI = ["edicion", "fecha_edicion", "anio", "valor"]
+UNIDAD = "% de crecimiento anual del PIB"
+
+
+def a_registros(vintages, rango):
+    """Ediciones [{date, label, values: {año: valor o [mín, máx]}}] -> registros de la tabla larga."""
+    registros = []
+    for vintage in vintages:
+        for anio, valor in vintage["values"].items():
+            fila = {"edicion": vintage["label"], "fecha_edicion": vintage["date"], "anio": int(anio)}
+            fila.update({"minimo": valor[0], "maximo": valor[1]} if rango else {"valor": valor})
+            registros.append(fila)
+    return registros
+
+
+def a_vintages(registros):
+    """Registros de la tabla larga -> ediciones con la forma que lee el sitio (al revés de a_registros)."""
+    vintages = {}
+    for fila in registros or []:
+        vintage = vintages.setdefault(fila["fecha_edicion"], {"date": fila["fecha_edicion"], "label": fila["edicion"],
+                                                              "values": {}})
+        vintage["values"][str(fila["anio"])] = [fila["minimo"], fila["maximo"]] if "minimo" in fila else fila["valor"]
+    return list(vintages.values())
+
+
+def escribir_tabla(nombre, clave, vintages, fuente):
+    rango = nombre == "ipom.json"
+    silver.escribir_tabla(FUENTE, nombre, clave, COLUMNAS_IPOM if rango else COLUMNAS_FMI, a_registros(vintages, rango),
+                          {"unidad": UNIDAD, "fuente": fuente}, compacto=False)
+
+
 def construir_silver():
     """ipom.json desde el último Excel de bronze; fmi.json = ediciones que ya tenía silver + las de bronze."""
     ipom_path = bronze.ultima_version(FUENTE, "ipom", "xlsx", "copias")
     if ipom_path is not None:
-        silver.escribir(FUENTE, "ipom.json", {"vintages": read_ipom_excel(ipom_path.read_bytes())}, compacto=False)
+        escribir_tabla("ipom.json", "proyecciones_ipom", read_ipom_excel(ipom_path.read_bytes()),
+                       "Banco Central de Chile, Informe de Política Monetaria (rango: mínimo y máximo)")
 
-    vintages = {v["date"]: v for v in (silver.leer(FUENTE, "fmi.json") or {}).get("vintages", [])}
+    vintages = {v["date"]: v for v in a_vintages(silver.leer_registros(FUENTE, "fmi.json"))}
     for resource in bronze.recursos(FUENTE, "xml", "git"):
         content = bronze.ultima_version(FUENTE, resource, "xml", "git").read_bytes()
         vintage = weo_vintage(flow_of_resource(resource), *parse_weo(content))
         if vintage:
             vintages[vintage["date"]] = vintage
     if vintages:
-        silver.escribir(FUENTE, "fmi.json", {"vintages": sorted(vintages.values(), key=lambda v: v["date"])},
-                        compacto=False)
+        escribir_tabla("fmi.json", "proyecciones_fmi", sorted(vintages.values(), key=lambda v: v["date"]),
+                       "FMI, World Economic Outlook")
 
 
 def main(today=None):

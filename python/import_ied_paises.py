@@ -3,7 +3,8 @@ el lago de datos:
 
   bronze: data/bronze/ied_paises/ied_pais_sector_region/<fecha>.xlsx   copia exacta; una versión nueva
           solo si cambió alguna celda (la anterior se conserva al lado)
-  silver: data/silver/ied_paises/ied.json   años y bloques por sentido, medida, continente, país y sector
+  silver: data/silver/ied_paises/ied.json   tabla larga: una fila por sentido, medida (flujo o stock),
+          desglose (país o sector), fila (continente, país, sector, no asignado, total) y año
 
 El JSON que usa la sección de IED (public/data/gold/ied_paises.json) lo arma construir_gold.py.
 
@@ -224,15 +225,79 @@ def download():
     return response.content
 
 
+# Silver es una tabla larga: una fila por (sentido, medida, desglose, fila del Excel, año).
+DIRECCIONES = {"inward": "hacia_chile", "outward": "desde_chile"}
+# Bloque del JSON del sitio -> (medida, desglose).
+BLOQUES_SITIO = {"flows": ("flujo", "pais"), "stock": ("stock", "pais"), "sectors": ("stock", "sector")}
+COLUMNAS = ["direccion", "medida", "desglose", "nivel", "grupo", "nombre", "anio", "valor"]
+NO_ASIGNADO, TOTAL = "No asignado", "Total"
+
+
+def a_registros(years, data):
+    """Bloques del Excel -> registros de la tabla larga.
+
+    nivel: "continente", "pais" (grupo = su continente), "sector", "no_asignado" o "total".
+    """
+    registros = []
+    for sentido, direccion in DIRECCIONES.items():
+        for bloque, (medida, desglose) in BLOQUES_SITIO.items():
+            datos = data[sentido][bloque]
+            filas = []  # (nivel, grupo, nombre, valores por año)
+            if desglose == "pais":
+                for continente in datos["continents"]:
+                    filas.append(("continente", None, continente["name"], continente["total"]))
+                    filas += [("pais", continente["name"], pais["name"], pais["values"]) for pais in continente["countries"]]
+            else:
+                filas += [("sector", None, sector["name"], sector["values"]) for sector in datos["items"]]
+            filas += [("no_asignado", None, NO_ASIGNADO, datos["unassigned"]), ("total", None, TOTAL, datos["total"])]
+            for nivel, grupo, nombre, valores in filas:
+                registros += [{"direccion": direccion, "medida": medida, "desglose": desglose, "nivel": nivel,
+                               "grupo": grupo, "nombre": nombre, "anio": anio, "valor": valor}
+                              for anio, valor in zip(years, valores)]
+    return registros
+
+
+def formato_sitio(registros):
+    """Tabla larga de silver -> (años, {"inward": {...}, "outward": {...}}) con la forma que lee el sitio."""
+    years = sorted({r["anio"] for r in registros})
+    posicion = {anio: i for i, anio in enumerate(years)}
+    filas = {}  # (direccion, medida, desglose, nivel, grupo, nombre) -> valores por año, en el orden de silver
+    for r in registros:
+        clave = (r["direccion"], r["medida"], r["desglose"], r["nivel"], r["grupo"], r["nombre"])
+        filas.setdefault(clave, [None] * len(years))[posicion[r["anio"]]] = r["valor"]
+
+    def bloque_del_sitio(direccion, medida, desglose):
+        del_bloque = [(nivel, grupo, nombre, valores)
+                      for (d, m, g, nivel, grupo, nombre), valores in filas.items() if (d, m, g) == (direccion, medida, desglose)]
+        de_nivel = [fila for fila in del_bloque if fila[0] in ("no_asignado", "total")]
+        resto = {nivel: valores for nivel, _, _, valores in de_nivel}
+        if desglose == "sector":
+            items = [{"name": nombre, "values": valores} for nivel, _, nombre, valores in del_bloque if nivel == "sector"]
+            return {"items": items, "unassigned": resto.get("no_asignado"), "total": resto.get("total")}
+        continentes = []
+        for nivel, _, nombre, valores in del_bloque:
+            if nivel == "continente":
+                continentes.append({"name": nombre, "total": valores, "countries": []})
+            elif nivel == "pais":
+                continentes[-1]["countries"].append({"name": nombre, "values": valores})
+        return {"continents": continentes, "unassigned": resto.get("no_asignado"), "total": resto.get("total")}
+
+    data = {sentido: {bloque: bloque_del_sitio(direccion, medida, desglose)
+                      for bloque, (medida, desglose) in BLOQUES_SITIO.items()}
+            for sentido, direccion in DIRECCIONES.items()}
+    return years, data
+
+
 def construir_silver():
     """Silver desde la última versión del Excel en bronze. Sin bronze, queda el silver anterior."""
     path = bronze.ultima_version(FUENTE, RECURSO, "xlsx", "copias")
     if path is None:
         return None
     years, data = parse_workbook(io.BytesIO(path.read_bytes()))
-    payload = {"unit": UNIT, "note": NOTE, "years": years, **data}
-    silver.escribir(FUENTE, "ied.json", payload)
-    return payload
+    registros = a_registros(years, data)
+    silver.escribir_tabla(FUENTE, "ied.json", "ied_paises", COLUMNAS, registros,
+                          {"unidad": UNIT, "fuente": "Banco Central de Chile", "nota": NOTE})
+    return registros
 
 
 def main(args, today=None):
@@ -244,10 +309,9 @@ def main(args, today=None):
     parse_workbook(io.BytesIO(content))  # si el formato cambió, falla antes de guardar nada
     entry = bronze.guardar_version(FUENTE, RECURSO, content, "xlsx", "copias", hoy=today)
     print("Bronze: versión nueva" if entry else "Bronze: sin cambios")
-    payload = construir_silver()
+    years, data = formato_sitio(construir_silver())
     silver.guardar_estado(FUENTE, {"checked_at": (today or date.today()).isoformat(), "source": SOURCE_URL})
-    years = payload["years"]
-    stock = payload["inward"]["stock"]["total"]
+    stock = data["inward"]["stock"]["total"]
     print(f"IED por país: {years[0]}-{years[-1]}, stock en Chile {years[-1]}: {stock[-1]:,.0f} millones de US$")
     return 0
 

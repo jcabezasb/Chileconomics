@@ -1,40 +1,121 @@
 {
- "vintages": [
+ "clave": "proyecciones_fmi",
+ "unidad": "% de crecimiento anual del PIB",
+ "fuente": "FMI, World Economic Outlook",
+ "columnas": [
+  "edicion",
+  "fecha_edicion",
+  "anio",
+  "valor"
+ ],
+ "registros": [
   {
-   "date": "2025-10-01",
-   "label": "WEO octubre 2025",
-   "values": {
-    "2025": 2.52,
-    "2026": 2.0,
-    "2027": 2.28,
-    "2028": 2.33,
-    "2029": 2.32,
-    "2030": 2.21
-   }
+   "edicion": "WEO octubre 2025",
+   "fecha_edicion": "2025-10-01",
+   "anio": 2025,
+   "valor": 2.52
   },
   {
-   "date": "2026-04-01",
-   "label": "WEO abril 2026",
-   "values": {
-    "2026": 2.4,
-    "2027": 2.57,
-    "2028": 2.33,
-    "2029": 2.31,
-    "2030": 2.27,
-    "2031": 2.26
-   }
+   "edicion": "WEO octubre 2025",
+   "fecha_edicion": "2025-10-01",
+   "anio": 2026,
+   "valor": 2.0
   },
   {
-   "date": "2026-10-01",
-   "label": "WEO octubre 2026",
-   "values": {
-    "2026": 0.61,
-    "2027": 2.61,
-    "2028": 2.42,
-    "2029": 2.34,
-    "2030": 2.31,
-    "2031": 2.31
-   }
+   "edicion": "WEO octubre 2025",
+   "fecha_edicion": "2025-10-01",
+   "anio": 2027,
+   "valor": 2.28
+  },
+  {
+   "edicion": "WEO octubre 2025",
+   "fecha_edicion": "2025-10-01",
+   "anio": 2028,
+   "valor": 2.33
+  },
+  {
+   "edicion": "WEO octubre 2025",
+   "fecha_edicion": "2025-10-01",
+   "anio": 2029,
+   "valor": 2.32
+  },
+  {
+   "edicion": "WEO octubre 2025",
+   "fecha_edicion": "2025-10-01",
+   "anio": 2030,
+   "valor": 2.21
+  },
+  {
+   "edicion": "WEO abril 2026",
+   "fecha_edicion": "2026-04-01",
+   "anio": 2026,
+   "valor": 2.4
+  },
+  {
+   "edicion": "WEO abril 2026",
+   "fecha_edicion": "2026-04-01",
+   "anio": 2027,
+   "valor": 2.57
+  },
+  {
+   "edicion": "WEO abril 2026",
+   "fecha_edicion": "2026-04-01",
+   "anio": 2028,
+   "valor": 2.33
+  },
+  {
+   "edicion": "WEO abril 2026",
+   "fecha_edicion": "2026-04-01",
+   "anio": 2029,
+   "valor": 2.31
+  },
+  {
+   "edicion": "WEO abril 2026",
+   "fecha_edicion": "2026-04-01",
+   "anio": 2030,
+   "valor": 2.27
+  },
+  {
+   "edicion": "WEO abril 2026",
+   "fecha_edicion": "2026-04-01",
+   "anio": 2031,
+   "valor": 2.26
+  },
+  {
+   "edicion": "WEO octubre 2026",
+   "fecha_edicion": "2026-10-01",
+   "anio": 2026,
+   "valor": 0.61
+  },
+  {
+   "edicion": "WEO octubre 2026",
+   "fecha_edicion": "2026-10-01",
+   "anio": 2027,
+   "valor": 2.61
+  },
+  {
+   "edicion": "WEO octubre 2026",
+   "fecha_edicion": "2026-10-01",
+   "anio": 2028,
+   "valor": 2.42
+  },
+  {
+   "edicion": "WEO octubre 2026",
+   "fecha_edicion": "2026-10-01",
+   "anio": 2029,
+   "valor": 2.34
+  },
+  {
+   "edicion": "WEO octubre 2026",
+   "fecha_edicion": "2026-10-01",
+   "anio": 2030,
+   "valor": 2.31
+  },
+  {
+   "edicion": "WEO octubre 2026",
+   "fecha_edicion": "2026-10-01",
+   "anio": 2031,
+   "valor": 2.31
   }
  ]
 }

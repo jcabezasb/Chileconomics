@@ -136,8 +136,10 @@ def test_main_guarda_bronze_una_vez_y_arma_silver(lago, tmp_path):
     assert ied.main([str(path)], today=date(2026, 12, 6)) == 0
     assert ied.main([str(path)], today=date(2026, 12, 7)) == 0
     assert [p.name for p in ied.bronze.versiones("ied_paises", ied.RECURSO, "xlsx")] == ["2026-12-06.xlsx"]
-    data = ied.silver.leer("ied_paises", "ied.json")
-    assert data["unit"] == ied.UNIT and data["years"]
+    tabla = ied.silver.leer("ied_paises", "ied.json")
+    assert tabla["unidad"] == ied.UNIT and tabla["columnas"] == ied.COLUMNAS
+    years, data = ied.formato_sitio(tabla["registros"])
+    assert (years, data) == ied.parse_workbook(io.BytesIO(path.read_bytes()))  # ida y vuelta sin pérdida
     assert ied.silver.estado("ied_paises")["checked_at"] == "2026-12-07"
 
 
