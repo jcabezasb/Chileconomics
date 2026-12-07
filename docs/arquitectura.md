@@ -47,8 +47,12 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     además, por partida y período, el monto, el % del PIB y la variación real.
   - `indicadores/<id>.json`: inflación (anual y mensual), crecimiento del PIB, variaciones en 12 meses
     (IMACEC, dólar, cobre, monedas, TCR, petróleo, dólar global, VIX), cambio del desempleo en 12
-    meses, PIB per cápita nacional y regional, diferenciales de tasas Chile − EE.UU., compensación
-    inflacionaria y balance, ingresos y gasto fiscal como % del PIB.
+    meses, PIB per cápita nacional y regional, crecimiento del PIB de cada región, composición del PIB
+    (inversión total, gasto de gobierno, peso de cada componente y su variación), empleo del país como
+    suma de las regiones, diferenciales de tasas Chile − EE.UU., compensación inflacionaria y balance,
+    ingresos y gasto fiscal como % del PIB.
+  - `pib_per_capita.json`: PIB per cápita del último año móvil, nacional y por región, con su
+    variación real, el puesto de cada región y cuántas veces el promedio regional.
   - `semaforo.json`: verde, amarillo o rojo para inflación, actividad, desempleo, dólar y balance
     fiscal. El color sale de reglas fijas de `python/semaforo.py` (umbrales propuestos, para revisar),
     con la regla y su fundamento en palabras simples.
@@ -109,7 +113,7 @@ Las fechas son texto `YYYY-MM-DD`. Las series mensuales y trimestrales vienen co
 | `features/fuentes/` | Fuentes: un botón por institución y una tabla con cada dato, la sección donde se usa, su frecuencia, el último dato y la fecha de revisión. `sourcesCatalog.js` es la lista fija; `sourcesView.js` (funciones puras) lee las fechas de los cuatro JSON |
 | `features/blog*`, `contact/`, `development/` | Secciones de contenido |
 | `shared/components/` | `TrendChart` (todos los gráficos de línea), `SeriesTable` (tablas de series de tiempo: agrupar por período, variaciones, ordenar, copiar), `DataTable` (tablas simples), `DataTableModal`, `controls`, `DataReveal` (efecto de carga `ascii-reveal`, estilo dither, de todas las secciones de Datos: decodifica el contenido al llegar los datos y al cambiar de pestaña, período o región) |
-| `shared/utils/` | Funciones puras con pruebas: fechas, formato, estadísticas, per cápita, correlación, reducción de puntos |
+| `shared/utils/` | Funciones puras con pruebas: fechas, formato, estadísticas, correlación, reducción de puntos |
 
 Datos y gráficos se cargan solo al entrar a /datos (`React.lazy`), y las librerías grandes
 (React, Recharts, el mapa) van en archivos separados para que el navegador las guarde en caché.
@@ -125,12 +129,24 @@ Datos y gráficos se cargan solo al entrar a /datos (`React.lazy`), y las librer
   completos, no hay %); la variación real deflacta cada mes por su IPC y no se informa si el monto
   cambia de signo.
 - **Rangos 1A/2A/5A** (`filterByRange`): se cuentan hacia atrás desde el último dato de cada serie.
-- **Composición del PIB**: la inversión suma FBKF y variación de existencias; el gasto de gobierno
-  se completa como residuo (PIB − C − I − X + M) cuando falta en la serie oficial.
-- **PIB per cápita regional** (gold `indicadores/pib_per_capita*.json`, `calculos.per_capita_anual`): suma de los últimos 4 trimestres de PIB
-  regional (miles de millones, encadenado 2018) dividida por la población proyectada del INE para
-  ese año. El promedio regional es la suma de las regiones (no el PIB nacional, porque parte del
-  PIB no se asigna a ninguna región).
+- **Composición del PIB** (gold `inversion_total`, `gasto_gobierno`, `peso_pib_*`, `*_var12m`): la
+  inversión suma FBKF y variación de existencias; el gasto de gobierno se completa como residuo
+  (PIB − C − I − X + M) cuando falta en la serie oficial (`calculos.gasto_de_gobierno`). La
+  inversión total exige FBKF **y** existencias del mismo trimestre (antes el navegador tomaba como cero
+  la que faltara). Es una regla más estricta a propósito: un trimestre sin todos los componentes no
+  muestra la composición (estado vacío "Faltan datos de este trimestre") en vez de un cero inventado.
+- **Indicadores que no se pueden recalcular** (`construir_gold.construir_indicadores`): si falta una
+  serie obligatoria en silver, se conserva el archivo anterior del indicador y su entrada del catálogo
+  queda marcada con `"conservado": true` y `"faltan": [...]`. Así quien lo lea (el sitio o el chat)
+  sabe que ese indicador puede estar atrasado respecto de los demás. Si nunca existió, no se publica.
+  `gasto_gob_nominal` es opcional: sin ella, el gasto de gobierno se calcula como residuo.
+- **PIB per cápita regional**: la serie anual (gold `indicadores/pib_per_capita*.json`,
+  `calculos.per_capita_anual`) suma los 4 trimestres de cada año; la ficha de Regiones usa el año
+  móvil (gold `pib_per_capita.json`, `calculos.per_capita_movil`): los últimos 4 trimestres
+  consecutivos de PIB regional (miles de millones, encadenado 2018) divididos por la población
+  proyectada del INE para el año del último trimestre. El promedio regional es una razón: el PIB sumado de las
+  regiones dividido por su población sumada. No es la suma de los per cápita regionales ni el PIB
+  nacional (parte del PIB no se asigna a ninguna región).
 - **IED por país** (`python/import_ied_paises.py`): sale del Excel público "IED por país, sector y
   región" del Banco Central, hoja *País (Activo y Pasivo)*. Se usa el principio activo/pasivo porque
   su total coincide exacto con el de la serie por región (el direccional da otro total). El país es
@@ -169,6 +185,12 @@ Datos y gráficos se cargan solo al entrar a /datos (`React.lazy`), y las librer
   el monto cambia de signo (por ejemplo, un balance que pasa de déficit a superávit).
 - **Gráficos largos** (`shared/utils/downsample.js`): con más de 600 puntos se dibujan con LTTB, que
   conserva peaks y caídas. Tablas, CSV y estadísticas usan siempre la serie completa.
+
+## Chatbot
+
+`api/chat.js` es una función de Vercel que responde preguntas con un modelo de Claude y un menú de
+herramientas que leen gold (`api/_lib/`). El modelo elige la herramienta; los números los calcula el
+código. Cómo activarlo, costos y protecciones en `docs/chatbot.md`.
 
 ## Estilos
 

@@ -11,8 +11,10 @@ Scripts de Python descargan todos los días las series del Banco Central, el inf
 (finanzas públicas), la IED por país, las proyecciones del IPoM y del FMI y los mercados de EE.UU., y
 los pasan por un lago de datos de tres capas: **bronze** (copia exacta de cada fuente, con versiones),
 **silver** (datos limpios y catálogo) y **gold** (`public/data/gold/`, lo que lee el sitio). El sitio
-(React) lee gold y dibuja todo en el navegador. No hay servidor ni base de datos. La sección
-*Fuentes* de la página Datos dice de dónde viene cada dato y cuándo se revisó.
+(React) lee gold y dibuja todo en el navegador. No hay base de datos; lo único que corre en un
+servidor es el asistente de datos (`api/chat.js`, una función de Vercel que responde preguntas con
+los datos de gold; ver `docs/chatbot.md`). La sección *Fuentes* de la página Datos dice de dónde viene
+cada dato y cuándo se revisó.
 
 ## Instalación
 

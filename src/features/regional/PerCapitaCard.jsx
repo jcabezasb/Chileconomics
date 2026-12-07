@@ -38,7 +38,7 @@ const PerCapitaCard = ({ view, theme, onOpenRanking }) => {
                         {regionId && selected?.rank ? (
                             <>
                                 <strong>#{selected.rank}</strong> de {ranking.rows.length} regiones
-                                {ranking.average ? ` · ${formatNumber(selected.value / ranking.average, 2)}× el promedio regional` : ''}
+                                {Number.isFinite(selected.ratio) ? ` · ${formatNumber(selected.ratio, 2)}× el promedio regional` : ''}
                             </>
                         ) : extremes ? (
                             <>

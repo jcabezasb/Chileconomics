@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { INDICATORS, loadIndicator } from '../../data/gold/indicators';
+import { INDICATORS, loadGoldFile, loadIndicators } from '../../data/gold/indicators';
+import { regionalKey } from '../../data/bcch/seriesKeys';
 import { REGION_ID_BY_NAME } from '../../shared/constants/regions';
 import { formatNumber, formatQuarterLabel, formatShortDate } from '../../shared/utils/format';
 import { getTrendFromHistory } from '../../shared/utils/series';
-import { buildLatestPerCapita, buildRegionalPerCapitaRanking } from '../../shared/utils/perCapita';
+import { EMPTY_PER_CAPITA, perCapitaFromGold, valueAt } from './perCapitaView';
 
 // Cuántos puntos muestra cada rango: trimestres para el PIB, meses para el empleo.
 const PIB_POINTS = { '1a': 4, '2a': 8, '5a': 20, all: null };
@@ -16,35 +17,15 @@ export const formatGrowth = (value) => (
 );
 // Igual que formatGrowth pero con '+' también para 0 (formato histórico de la tarjeta regional).
 const percentLabel = (value) => `${value >= 0 ? '+' : ''}${formatNumber(value, 1)}%`;
-const yoyQuarterly = (series) => {
-    if (series.length < 5) return null;
-    const previous = series[series.length - 5].value;
-    return previous ? ((series[series.length - 1].value - previous) / previous) * 100 : null;
-};
 const edgeLabel = (entry) => formatQuarterLabel(entry?.date) || formatShortDate(entry?.date);
 
-// Empleo nacional = suma de las regiones (fuerza de trabajo y ocupados, en miles de personas).
-const buildNationalLabor = (regionalData) => {
-    const sumByDate = (field) => {
-        const totals = new Map();
-        Object.values(regionalData).forEach((region) => {
-            (region?.labor?.[field] || []).forEach(({ date, value }) => {
-                totals.set(date, (totals.get(date) || 0) + value);
-            });
-        });
-        return Array.from(totals, ([date, value]) => ({ date, value })).sort((a, b) => a.date.localeCompare(b.date));
-    };
-    const ftr = sumByDate('ftr');
-    const ocu = sumByDate('ocu');
-    const ocuByDate = new Map(ocu.map((entry) => [entry.date, entry.value]));
-    const des = ftr
-        .map(({ date, value }) => {
-            const employed = ocuByDate.get(date);
-            return employed && value ? { date, value: (1 - employed / value) * 100 } : null;
-        })
-        .filter(Boolean);
-    return { ftr, ocu, des };
+// Empleo del país (suma de las 16 regiones), ya calculado en gold.
+const NATIONAL_LABOR = {
+    ftr: INDICATORS.fuerzaDeTrabajoRegiones,
+    ocu: INDICATORS.ocupadosRegiones,
+    des: INDICATORS.desempleoRegiones
 };
+const EMPTY_LABOR = { ftr: [], ocu: [], des: [] };
 
 const LABOR_CARDS = [
     { id: 'labor-ftr', field: 'ftr', title: 'Fuerza de trabajo', color: '#38bdf8', unit: 'personas', thousands: true },
@@ -61,24 +42,37 @@ const useRegionalView = ({ regionalData, realPibData, populationData }) => {
     const region = regionId ? regionalData[regionId] : null;
     const toggleRegion = (name) => setSelectedRegion((current) => (current === name ? null : name));
 
+    // Series de gold que dependen de la región: crecimiento del PIB (contra el mismo trimestre del año
+    // anterior) y PIB per cápita anual. Sin región, las nacionales.
+    const [regionSeries, setRegionSeries] = useState({ regionId: undefined, growth: [], perCapita: [] });
+    useEffect(() => {
+        let active = true;
+        loadIndicators({
+            growth: regionId ? INDICATORS.var12m(regionalKey.pib(regionId)) : INDICATORS.pibCrecimiento,
+            perCapita: regionId ? INDICATORS.pibPerCapitaRegion(regionId) : INDICATORS.pibPerCapita
+        }).then((series) => { if (active) setRegionSeries({ regionId, ...series }); });
+        return () => { active = false; };
+    }, [regionId]);
+    const current = regionSeries.regionId === regionId ? regionSeries : { growth: [], perCapita: [] };
+
     // PIB real: región elegida o nacional.
     const pib = useMemo(() => {
         const raw = region ? region.pib?.history || [] : realPibData;
         const chartData = takeLast(raw, PIB_POINTS[timeRange]);
+        const latest = raw[raw.length - 1];
+        const growth = latest ? valueAt(current.growth, latest.date) : null;
         let headline;
         if (region?.pib) {
-            const { value, variation, history } = region.pib;
             headline = {
-                value: `${formatNumber(value, 1)} MM CLP`,
-                variation: variation === null ? '' : percentLabel(variation),
-                trend: getTrendFromHistory(history.map((entry) => entry.value), variation === null || variation >= 0 ? 'up' : 'down')
+                value: `${formatNumber(region.pib.value, 1)} MM CLP`,
+                variation: growth === null ? '' : percentLabel(growth),
+                trend: getTrendFromHistory(raw.map((entry) => entry.value), growth === null || growth >= 0 ? 'up' : 'down')
             };
         } else {
-            const yoy = yoyQuarterly(realPibData);
             headline = {
-                value: realPibData.length ? `${formatNumber(realPibData[realPibData.length - 1].value, 1)} MM` : '...',
-                variation: formatGrowth(yoy),
-                trend: (yoy ?? 0) >= 0 ? 'up' : 'down'
+                value: latest ? `${formatNumber(latest.value, 1)} MM` : '...',
+                variation: formatGrowth(growth),
+                trend: (growth ?? 0) >= 0 ? 'up' : 'down'
             };
         }
         return {
@@ -88,11 +82,18 @@ const useRegionalView = ({ regionalData, realPibData, populationData }) => {
             startLabel: edgeLabel(chartData[0]),
             endLabel: edgeLabel(chartData[chartData.length - 1])
         };
-    }, [region, realPibData, timeRange]);
+    }, [region, realPibData, timeRange, current.growth]);
 
     const population = region ? region.pob : populationData || { total: [], hombres: [], mujeres: [] };
 
-    const nationalLabor = useMemo(() => buildNationalLabor(regionalData), [regionalData]);
+    const [nationalLabor, setNationalLabor] = useState(EMPTY_LABOR);
+    const [perCapitaData, setPerCapitaData] = useState(EMPTY_PER_CAPITA);
+    useEffect(() => {
+        let active = true;
+        loadIndicators(NATIONAL_LABOR).then((series) => { if (active) setNationalLabor(series); });
+        loadGoldFile('pib_per_capita.json').then((payload) => { if (active) setPerCapitaData(perCapitaFromGold(payload)); });
+        return () => { active = false; };
+    }, []);
     const laborCards = useMemo(() => LABOR_CARDS.map((card) => {
         const raw = (region ? region.labor?.[card.field] : nationalLabor[card.field]) || [];
         const series = card.thousands ? scale(raw, 1000) : raw;
@@ -107,20 +108,8 @@ const useRegionalView = ({ regionalData, realPibData, populationData }) => {
         };
     }), [region, nationalLabor, timeRange]);
 
-    // PIB per cápita: ranking de regiones, valor nacional y serie anual de la vista actual.
-    const perCapitaRanking = useMemo(() => buildRegionalPerCapitaRanking(regionalData), [regionalData]);
-    const nationalPerCapita = useMemo(
-        () => buildLatestPerCapita(realPibData, populationData?.total),
-        [realPibData, populationData]
-    );
-    // Serie anual de la vista actual: indicador ya calculado en gold (nacional o de la región).
-    const [perCapitaHistory, setPerCapitaHistory] = useState([]);
-    useEffect(() => {
-        let active = true;
-        loadIndicator(regionId ? INDICATORS.pibPerCapitaRegion(regionId) : INDICATORS.pibPerCapita)
-            .then((series) => { if (active) setPerCapitaHistory(series); });
-        return () => { active = false; };
-    }, [regionId]);
+    // PIB per cápita del último año móvil (nacional y ranking de regiones), calculado en gold.
+    const perCapitaRanking = perCapitaData.ranking;
     const choropleth = useMemo(() => {
         if (mapMode !== 'percapita' || !perCapitaRanking.rows.length) return null;
         return {
@@ -142,8 +131,8 @@ const useRegionalView = ({ regionalData, realPibData, populationData }) => {
         laborCards,
         perCapita: {
             ranking: perCapitaRanking,
-            selected: regionId ? perCapitaRanking.byId[regionId] : nationalPerCapita,
-            history: perCapitaHistory,
+            selected: regionId ? perCapitaRanking.byId[regionId] : perCapitaData.national,
+            history: current.perCapita,
             extremes: perCapitaRanking.rows.length
                 ? { max: perCapitaRanking.rows[0], min: perCapitaRanking.rows[perCapitaRanking.rows.length - 1] }
                 : null

@@ -1,0 +1,192 @@
+{
+ "nota": "Año móvil: suma de los últimos 4 trimestres del PIB real (miles de millones de pesos encadenados, referencia 2018) × 10⁹ / población del año del último trimestre. Crecimiento: variación real contra el año móvil terminado un año antes. Promedio regional: PIB sumado de las regiones / población sumada.",
+ "unidad": "pesos por habitante",
+ "nacional": {
+  "fecha": "2026-07-01",
+  "valor": 10664131.55922,
+  "crecimiento": -0.511175,
+  "pib_12m": 214892.360515,
+  "poblacion": 20150948.0
+ },
+ "regiones": {
+  "promedio": 9560108.119513,
+  "filas": [
+   {
+    "region": "II",
+    "fecha": "2026-04-01",
+    "valor": 23960577.35626,
+    "crecimiento": -4.233963,
+    "pib_12m": 17391.61735,
+    "poblacion": 725843.0,
+    "puesto": 1,
+    "veces_promedio": 2.506308,
+    "nombre": "Antofagasta"
+   },
+   {
+    "region": "III",
+    "fecha": "2026-04-01",
+    "valor": 15520075.695489,
+    "crecimiento": 12.260248,
+    "pib_12m": 4991.939227,
+    "poblacion": 321644.0,
+    "puesto": 2,
+    "veces_promedio": 1.623421,
+    "nombre": "Atacama"
+   },
+   {
+    "region": "XI",
+    "fecha": "2026-04-01",
+    "valor": 12938495.556372,
+    "crecimiento": 1.352801,
+    "pib_12m": 1409.260936,
+    "poblacion": 108920.0,
+    "puesto": 3,
+    "veces_promedio": 1.353384,
+    "nombre": "Aysén"
+   },
+   {
+    "region": "I",
+    "fecha": "2026-04-01",
+    "valor": 11459033.147429,
+    "crecimiento": -4.571951,
+    "pib_12m": 4760.620944,
+    "poblacion": 415447.0,
+    "puesto": 4,
+    "veces_promedio": 1.19863,
+    "nombre": "Tarapacá"
+   },
+   {
+    "region": "XII",
+    "fecha": "2026-04-01",
+    "valor": 11390130.684856,
+    "crecimiento": -0.745744,
+    "pib_12m": 2109.030768,
+    "poblacion": 185163.0,
+    "puesto": 5,
+    "veces_promedio": 1.191423,
+    "nombre": "Magallanes"
+   },
+   {
+    "region": "RM",
+    "fecha": "2026-04-01",
+    "valor": 10454588.397454,
+    "crecimiento": 1.705308,
+    "pib_12m": 89068.148126,
+    "poblacion": 8519527.0,
+    "puesto": 6,
+    "veces_promedio": 1.093564,
+    "nombre": "Metropolitana"
+   },
+   {
+    "region": "X",
+    "fecha": "2026-04-01",
+    "valor": 8261233.183039,
+    "crecimiento": 2.887356,
+    "pib_12m": 7609.248399,
+    "poblacion": 921079.0,
+    "puesto": 7,
+    "veces_promedio": 0.864136,
+    "nombre": "Los Lagos"
+   },
+   {
+    "region": "VI",
+    "fecha": "2026-04-01",
+    "valor": 8088171.299806,
+    "crecimiento": -6.451321,
+    "pib_12m": 8416.995904,
+    "poblacion": 1040655.0,
+    "puesto": 8,
+    "veces_promedio": 0.846033,
+    "nombre": "O'Higgins"
+   },
+   {
+    "region": "V",
+    "fecha": "2026-04-01",
+    "valor": 7811779.744977,
+    "crecimiento": 1.268083,
+    "pib_12m": 16047.317294,
+    "poblacion": 2054246.0,
+    "puesto": 9,
+    "veces_promedio": 0.817123,
+    "nombre": "Valparaíso"
+   },
+   {
+    "region": "VIII",
+    "fecha": "2026-04-01",
+    "valor": 7684353.517227,
+    "crecimiento": -3.081246,
+    "pib_12m": 13021.920839,
+    "poblacion": 1694602.0,
+    "puesto": 10,
+    "veces_promedio": 0.803794,
+    "nombre": "Biobío"
+   },
+   {
+    "region": "IV",
+    "fecha": "2026-04-01",
+    "valor": 7273836.756279,
+    "crecimiento": -0.208287,
+    "pib_12m": 6540.110295,
+    "poblacion": 899128.0,
+    "puesto": 11,
+    "veces_promedio": 0.760853,
+    "nombre": "Coquimbo"
+   },
+   {
+    "region": "VII",
+    "fecha": "2026-04-01",
+    "valor": 7173533.557665,
+    "crecimiento": -2.656778,
+    "pib_12m": 8535.837795,
+    "poblacion": 1189907.0,
+    "puesto": 12,
+    "veces_promedio": 0.750361,
+    "nombre": "Maule"
+   },
+   {
+    "region": "XIV",
+    "fecha": "2026-04-01",
+    "valor": 7036589.086404,
+    "crecimiento": 1.502494,
+    "pib_12m": 2925.250815,
+    "poblacion": 415720.0,
+    "puesto": 13,
+    "veces_promedio": 0.736037,
+    "nombre": "Los Ríos"
+   },
+   {
+    "region": "XV",
+    "fecha": "2026-04-01",
+    "valor": 6885377.636678,
+    "crecimiento": 0.594908,
+    "pib_12m": 1828.29498,
+    "poblacion": 265533.0,
+    "puesto": 14,
+    "veces_promedio": 0.72022,
+    "nombre": "Arica y Parinacota"
+   },
+   {
+    "region": "XVI",
+    "fecha": "2026-04-01",
+    "valor": 6185655.969958,
+    "crecimiento": -0.532108,
+    "pib_12m": 3253.191116,
+    "poblacion": 525925.0,
+    "puesto": 15,
+    "veces_promedio": 0.647028,
+    "nombre": "Ñuble"
+   },
+   {
+    "region": "IX",
+    "fecha": "2026-04-01",
+    "valor": 6137223.487399,
+    "crecimiento": -0.413088,
+    "pib_12m": 6379.447424,
+    "poblacion": 1039468.0,
+    "puesto": 16,
+    "veces_promedio": 0.641962,
+    "nombre": "La Araucanía"
+   }
+  ]
+ }
+}

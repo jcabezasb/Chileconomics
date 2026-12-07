@@ -7,12 +7,13 @@ import pytest
 import construir_gold as gold
 from lago import silver
 
-# Serie mensual con un dato faltante y un cero, y los resultados que da yoyByLag (src/shared/utils/series.js).
+# Serie mensual con un dato faltante y un cero, y los resultados que daba el sitio en JavaScript (yoyByLag,
+# antes de que el cálculo pasara a gold).
 MENSUAL = [{"date": f"20{20 + i // 12}-{i % 12 + 1:02d}-01", "value": v} for i, v in enumerate(
     [100, 101, None, 102.5, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112.2, 113, 0, 115, 116])]
 JS_YOY_12 = [("2021-02-01", 12.200000000000003), ("2021-03-01", 11.881188118811881), ("2021-04-01", -100),
              ("2021-05-01", 11.650485436893204), ("2021-06-01", 11.538461538461538)]
-# buildAnnualPerCapita (src/shared/utils/perCapita.js): 2022 tiene un solo trimestre y no se calcula.
+# Resultados del cálculo anterior del sitio (buildAnnualPerCapita): 2022 tiene un solo trimestre y no se calcula.
 PIB = [{"date": f"{2020 + i // 4}-{(i % 4) * 3 + 1:02d}-01", "value": v} for i, v in enumerate(range(10, 19))]
 POB = [{"date": "2020-01-01", "value": 19000000}, {"date": "2021-01-01", "value": 19100000},
        {"date": "2022-01-01", "value": 19200000}]
@@ -107,3 +108,51 @@ def test_missing_silver_keeps_previous_gold(lago):
 @pytest.mark.parametrize("ident", ["inflacion", "pib_crecimiento", "imacec_var12m", "pib_per_capita", "pib_per_capita_RM"])
 def test_every_indicator_is_defined(ident):
     assert ident in [d[0] for d in gold._definiciones()]
+
+
+def test_pib_per_capita_nacional_y_ranking(lago):
+    trimestres = [f"{anio}-{mes:02d}-01" for anio in (2024, 2025) for mes in (1, 4, 7, 10)]
+    poblacion = [{"date": "2024-01-01", "value": 1e8}, {"date": "2025-01-01", "value": 1e8}]
+    _sembrar_bcch({"pib_real": [{"date": f, "value": 25} for f in trimestres], "pob_total": poblacion,
+                   "pib_reg_RM": [{"date": f, "value": 10} for f in trimestres], "pob_reg_RM": poblacion,
+                   "pib_reg_II": [{"date": f, "value": 20} for f in trimestres], "pob_reg_II": poblacion})
+    datos = gold.gold_per_capita()
+    assert datos["nacional"] == {"fecha": "2025-10-01", "valor": 1000.0, "crecimiento": 0.0, "pib_12m": 100.0,
+                                 "poblacion": 1e8}
+    assert [(f["region"], f["puesto"], f["nombre"]) for f in datos["regiones"]["filas"]] == [
+        ("II", 1, "Antofagasta"), ("RM", 2, "Metropolitana")]
+    assert datos["regiones"]["promedio"] == 600
+
+
+def test_composicion_del_pib_completa_el_gasto_de_gobierno(lago):
+    fecha = "2024-01-01"
+    valores = {"pib_total": 100, "consumo_privado": 60, "inversion": 18, "existencias": 2, "exportaciones": 30,
+               "importaciones": 25, "gasto_gob_nominal": None}
+    _sembrar_bcch({clave: [{"date": fecha, "value": v}] for clave, v in valores.items()})
+    gold.construir_indicadores()
+    assert _leer(lago, "indicadores/inversion_total.json")["datos"] == [{"date": fecha, "value": 20.0}]
+    assert _leer(lago, "indicadores/gasto_gobierno.json")["datos"] == [{"date": fecha, "value": 15.0}]
+    assert _leer(lago, "indicadores/peso_pib_consumo_privado.json")["datos"] == [{"date": fecha, "value": 60.0}]
+
+
+def test_series_faltantes_opcionales_y_obligatorias(lago):
+    fecha = "2024-01-01"
+    valores = {"pib_total": 100, "consumo_privado": 60, "inversion": 18, "existencias": 2, "exportaciones": 30,
+               "importaciones": 25, "gasto_gob_nominal": 15}
+    _sembrar_bcch({clave: [{"date": fecha, "value": v}] for clave, v in valores.items()})
+    gold.construir_indicadores()
+    # Sin la serie oficial, el gasto de gobierno se recalcula como residuo: con consumo 61 da
+    # 100 − 61 − 20 − 30 + 25 = 14 (si se conservara el archivo anterior, seguiría en 15).
+    _sembrar_bcch({"consumo_privado": [{"date": fecha, "value": 61}]})
+    (lago / "silver" / "bcch" / "gasto_gob_nominal.json").unlink()
+    metas = {meta["id"]: meta for meta in gold.construir_indicadores()}
+    assert _leer(lago, "indicadores/gasto_gobierno.json")["datos"] == [{"date": fecha, "value": 14.0}]
+    assert "conservado" not in metas["gasto_gobierno"] and "peso_pib_consumo_privado" in metas
+    # Si falta una serie obligatoria, se mantienen juntos el archivo anterior y su entrada en el catálogo.
+    anterior = _leer(lago, "indicadores/consumo_privado_var12m.json")
+    (lago / "silver" / "bcch" / "consumo_privado.json").unlink()
+    metas = {meta["id"]: meta for meta in gold.construir_indicadores()}
+    assert _leer(lago, "indicadores/consumo_privado_var12m.json") == anterior
+    # El catálogo avisa que no se actualizó y por qué.
+    assert metas["consumo_privado_var12m"]["conservado"] is True
+    assert metas["consumo_privado_var12m"]["faltan"] == ["consumo_privado"]

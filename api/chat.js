@@ -1,0 +1,73 @@
+// Función de Vercel en /api/chat: recibe la conversación del sitio, la responde con el modelo y las
+// herramientas de api/_lib/ y devuelve el texto.
+//
+//   GET  /api/chat  -> { activo }  (el sitio muestra el chat solo si hay clave configurada)
+//   POST /api/chat  { mensajes: [{ rol: 'usuario' | 'asistente', texto }] }
+//                   -> { respuesta, consultas: [{ herramienta, entrada, ok }] }
+//
+// Variables de entorno (en Vercel: Settings > Environment Variables; nunca en el repositorio):
+//   OPENROUTER_API_KEY  clave de OpenRouter (obligatoria)
+//   CHAT_MODELOS        modelos a usar, separados por coma (opcional; por defecto, modelos gratuitos)
+import { conversar } from './_lib/conversar.js';
+import { crearFuente, leerDelDisco } from './_lib/datos.js';
+import { limitar } from './_lib/limites.js';
+import { validarMensajes } from './_lib/mensajes.js';
+import { crearLlamada, ErrorDelModelo, modelosDesde } from './_lib/openrouter.js';
+
+const fuente = crearFuente(leerDelDisco);
+
+const responder = (res, estado, cuerpo) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(estado).json(cuerpo);
+};
+
+const fechaDeChile = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date());
+
+// Qué decirle a la persona según lo que falló.
+const mensajeDeError = (err) => {
+    if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
+        return [504, 'El chat tardó demasiado en responder. Intenta de nuevo o con una pregunta más corta.'];
+    }
+    if (err instanceof ErrorDelModelo && (err.estado === 429 || err.estado === 402)) {
+        // 429: se acabó el cupo diario de los modelos gratuitos o están saturados; 402: sin saldo.
+        return [503, 'El chat alcanzó su límite de uso por ahora. Intenta más tarde.'];
+    }
+    if (err instanceof ErrorDelModelo) return [502, 'El chat no pudo responder. Intenta de nuevo.'];
+    return [500, 'El chat no pudo responder. Intenta de nuevo.'];
+};
+
+export default async function handler(req, res) {
+    const clave = process.env.OPENROUTER_API_KEY;
+    if (req.method === 'GET') {
+        // El estado cambia solo al configurar la clave: la CDN de Vercel lo guarda 1 hora, así cada visita
+        // no invoca la función.
+        res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+        return res.status(200).json({ activo: Boolean(clave) });
+    }
+    if (req.method !== 'POST') return responder(res, 405, { error: 'Método no permitido.' });
+    if (!clave) return responder(res, 503, { error: 'El chat no está disponible por ahora.' });
+
+    const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'desconocida';
+    if (!limitar(ip)) {
+        return responder(res, 429, { error: 'Hiciste muchas preguntas seguidas. Espera unos minutos y vuelve a intentarlo.' });
+    }
+
+    const { mensajes, error } = validarMensajes(req.body?.mensajes);
+    if (error) return responder(res, 400, { error });
+
+    try {
+        const { respuesta, consultas, modelo } = await conversar({
+            llamar: crearLlamada({ clave, modelos: modelosDesde(process.env.CHAT_MODELOS) }),
+            fuente,
+            mensajes,
+            hoy: fechaDeChile()
+        });
+        // Queda en los registros de Vercel qué modelo respondió (útil si la calidad cambia).
+        console.log('Chat: respondió', modelo || '(sin modelo)', 'con', consultas.length, 'consultas');
+        return responder(res, 200, { respuesta, consultas });
+    } catch (err) {
+        console.error('Chat: error', err?.estado || err?.name, err?.message);
+        const [estado, texto] = mensajeDeError(err);
+        return responder(res, estado, { error: texto });
+    }
+}
