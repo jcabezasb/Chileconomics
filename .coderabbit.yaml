@@ -27,6 +27,9 @@ reviews:
   auto_review:
     enabled: true
     drafts: false
+    # Por defecto CodeRabbit pausa un PR después de 5 commits revisados, y una revisión pausada deja el
+    # check en verde. 0 = nunca pausar: cada commit se revisa.
+    auto_pause_after_reviewed_commits: 0
 
   # Archivos que no se revisan: el lago de datos (bronze, silver y gold, generados por los scripts de
   # Python) y el lockfile de npm.
