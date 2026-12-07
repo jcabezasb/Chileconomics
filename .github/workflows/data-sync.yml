@@ -28,9 +28,13 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
+      # Se usa la deploy key (secreto SYNC_DEPLOY_KEY) para subir los datos: es la única excepción del
+      # ruleset de main, que exige PR y checks a todo lo demás. Con ella, el commit diario también
+      # dispara el CI.
       - uses: actions/checkout@v4
         with:
           ref: main
+          ssh-key: ${{ secrets.SYNC_DEPLOY_KEY }}
 
       - uses: actions/setup-python@v5
         with:
