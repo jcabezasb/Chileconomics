@@ -249,7 +249,7 @@
    "codigo_fuente": "F073.TCO.PRE.Z.D",
    "archivo": "bcch/dolar.json",
    "desde": "1982-08-09",
-   "hasta": "2026-12-07"
+   "hasta": "2026-12-09"
   },
   {
    "clave": "tcr",
@@ -479,7 +479,7 @@
    "codigo_fuente": "F022.BCLP.TIS.AN05.NO.Z.D",
    "archivo": "bcch/bcp_5.json",
    "desde": "2002-09-12",
-   "hasta": "2026-12-03"
+   "hasta": "2026-12-04"
   },
   {
    "clave": "bcp_10",
@@ -500,7 +500,7 @@
    "codigo_fuente": "F022.BCLP.TIS.AN10.NO.Z.D",
    "archivo": "bcch/bcp_10.json",
    "desde": "2004-07-15",
-   "hasta": "2026-12-03"
+   "hasta": "2026-12-04"
   },
   {
    "clave": "bcu_5",
@@ -522,7 +522,7 @@
    "codigo_fuente": "F022.BUF.TIS.AN05.UF.Z.D",
    "archivo": "bcch/bcu_5.json",
    "desde": "2002-09-10",
-   "hasta": "2026-12-03"
+   "hasta": "2026-12-04"
   },
   {
    "clave": "bcu_10",
@@ -545,7 +545,7 @@
    "codigo_fuente": "F022.BUF.TIS.AN10.UF.Z.D",
    "archivo": "bcch/bcu_10.json",
    "desde": "2002-09-10",
-   "hasta": "2026-12-02"
+   "hasta": "2026-12-04"
   },
   {
    "clave": "desempleo",
@@ -5912,7 +5912,7 @@
    "codigo_fuente": "dolar_global",
    "archivo": "mercados_eeuu/dolar_global.json",
    "desde": "2015-01-02",
-   "hasta": "2026-11-27"
+   "hasta": "2026-12-04"
   },
   {
    "clave": "vix",
