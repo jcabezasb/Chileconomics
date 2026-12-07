@@ -41,6 +41,18 @@ reviews:
 
   # Reglas del proyecto (ver CLAUDE.md y docs/).
   path_instructions:
+    # Criterio general: comentar problemas reales, no casos teóricos.
+    - path: "**/*"
+      instructions: |
+        - Prioriza errores que pueden ocurrir con el uso normal del sitio o de la sincronización diaria:
+          datos incorrectos o inventados, fallas visibles, seguridad y privacidad.
+        - No reportes escenarios que requieren varias fallas a la vez o estados que el sistema no produce
+          (por ejemplo, que un archivo de silver desaparezca: si una descarga falla, silver conserva la
+          versión anterior).
+        - No repitas en revisiones nuevas una observación ya respondida en el PR, salvo que el código nuevo
+          la empeore.
+        - Si una decisión está documentada en docs/arquitectura.md ("Decisiones de cálculo"), no la
+          cuestiones salvo que el código la contradiga.
     - path: "src/**/*.{js,jsx}"
       instructions: |
         - Las series del Banco Central se referencian por clave (por ejemplo `dolar`, `pib_reg_RM`),
