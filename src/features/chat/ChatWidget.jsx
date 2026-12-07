@@ -29,7 +29,7 @@ const ChatWidget = () => {
 
     useEffect(() => {
         finRef.current?.scrollIntoView({ block: 'end' });
-    }, [mensajes, cargando, error]);
+    }, [abierto, mensajes, cargando, error]);
 
     if (!activo) return null;
 

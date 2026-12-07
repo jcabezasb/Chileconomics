@@ -38,7 +38,12 @@ const mensajeDeError = (err) => {
 
 export default async function handler(req, res) {
     const clave = process.env.OPENROUTER_API_KEY;
-    if (req.method === 'GET') return responder(res, 200, { activo: Boolean(clave) });
+    if (req.method === 'GET') {
+        // El estado cambia solo al configurar la clave: la CDN de Vercel lo guarda 1 hora, así cada visita
+        // no invoca la función.
+        res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+        return res.status(200).json({ activo: Boolean(clave) });
+    }
     if (req.method !== 'POST') return responder(res, 405, { error: 'Método no permitido.' });
     if (!clave) return responder(res, 503, { error: 'El chat no está disponible por ahora.' });
 

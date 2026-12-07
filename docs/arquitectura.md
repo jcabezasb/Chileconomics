@@ -136,8 +136,9 @@ Datos y gráficos se cargan solo al entrar a /datos (`React.lazy`), y las librer
   `calculos.per_capita_anual`) suma los 4 trimestres de cada año; la ficha de Regiones usa el año
   móvil (gold `pib_per_capita.json`, `calculos.per_capita_movil`): los últimos 4 trimestres
   consecutivos de PIB regional (miles de millones, encadenado 2018) divididos por la población
-  proyectada del INE para el año del último trimestre. El promedio regional es la suma de las regiones
-  (no el PIB nacional, porque parte del PIB no se asigna a ninguna región).
+  proyectada del INE para el año del último trimestre. El promedio regional es una razón: el PIB sumado de las
+  regiones dividido por su población sumada. No es la suma de los per cápita regionales ni el PIB
+  nacional (parte del PIB no se asigna a ninguna región).
 - **IED por país** (`python/import_ied_paises.py`): sale del Excel público "IED por país, sector y
   región" del Banco Central, hoja *País (Activo y Pasivo)*. Se usa el principio activo/pasivo porque
   su total coincide exacto con el de la serie por región (el direccional da otro total). El país es

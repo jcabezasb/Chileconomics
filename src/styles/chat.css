@@ -138,6 +138,7 @@
 
 .chat-message {
   max-width: 90%;
+  overflow-wrap: anywhere;
   padding: 0.6rem 0.8rem;
   border-radius: 12px;
   font-size: 0.92rem;
@@ -248,10 +249,16 @@
   color: var(--text-secondary);
 }
 
+/* En celular, la navegación es una barra fija abajo (responsive.css): el botón va sobre ella. */
+@media (max-width: 768px) {
+  .chat-launcher {
+    bottom: calc(64px + env(safe-area-inset-bottom) + 0.75rem);
+  }
+}
+
 @media (max-width: 520px) {
   .chat-launcher {
     right: 0.75rem;
-    bottom: 0.75rem;
   }
 
   .chat-panel {

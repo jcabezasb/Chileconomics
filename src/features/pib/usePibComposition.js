@@ -124,7 +124,7 @@ const usePibComposition = (nominalSeries, availablePeriods) => {
                 key,
                 title,
                 value: `${formatNumber(value, 1)} MM CLP`,
-                weight: Number.isFinite(componentStats?.weight) ? Number(componentStats.weight.toFixed(1)) : null,
+                weight: Number.isFinite(componentStats?.weight) ? formatNumber(componentStats.weight, 1) : null,
                 history,
                 variation,
                 trend: getTrendFromHistory(history, variation === null || variation >= 0 ? 'up' : 'down')

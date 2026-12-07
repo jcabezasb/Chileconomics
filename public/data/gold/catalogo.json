@@ -7425,13 +7425,7 @@
    "frecuencia": "T",
    "tipo_variacion": "diferencia",
    "series_origen": [
-    "pib_total",
-    "consumo_privado",
-    "gasto_gob_nominal",
-    "inversion",
-    "existencias",
-    "exportaciones",
-    "importaciones"
+    "pib_total"
    ],
    "archivo": "indicadores/pib_total_var12m.json"
   },
@@ -7444,13 +7438,7 @@
    "frecuencia": "T",
    "tipo_variacion": "diferencia",
    "series_origen": [
-    "pib_total",
-    "consumo_privado",
-    "gasto_gob_nominal",
-    "inversion",
-    "existencias",
-    "exportaciones",
-    "importaciones"
+    "consumo_privado"
    ],
    "archivo": "indicadores/consumo_privado_var12m.json"
   },
@@ -7464,12 +7452,7 @@
    "tipo_variacion": "diferencia",
    "series_origen": [
     "pib_total",
-    "consumo_privado",
-    "gasto_gob_nominal",
-    "inversion",
-    "existencias",
-    "exportaciones",
-    "importaciones"
+    "consumo_privado"
    ],
    "archivo": "indicadores/peso_pib_consumo_privado.json"
   },
@@ -7482,13 +7465,8 @@
    "frecuencia": "T",
    "tipo_variacion": "diferencia",
    "series_origen": [
-    "pib_total",
-    "consumo_privado",
-    "gasto_gob_nominal",
     "inversion",
-    "existencias",
-    "exportaciones",
-    "importaciones"
+    "existencias"
    ],
    "archivo": "indicadores/inversion_total_var12m.json"
   },
@@ -7502,12 +7480,8 @@
    "tipo_variacion": "diferencia",
    "series_origen": [
     "pib_total",
-    "consumo_privado",
-    "gasto_gob_nominal",
     "inversion",
-    "existencias",
-    "exportaciones",
-    "importaciones"
+    "existencias"
    ],
    "archivo": "indicadores/peso_pib_inversion_total.json"
   },
@@ -7558,13 +7532,7 @@
    "frecuencia": "T",
    "tipo_variacion": "diferencia",
    "series_origen": [
-    "pib_total",
-    "consumo_privado",
-    "gasto_gob_nominal",
-    "inversion",
-    "existencias",
-    "exportaciones",
-    "importaciones"
+    "exportaciones"
    ],
    "archivo": "indicadores/exportaciones_var12m.json"
   },
@@ -7578,12 +7546,7 @@
    "tipo_variacion": "diferencia",
    "series_origen": [
     "pib_total",
-    "consumo_privado",
-    "gasto_gob_nominal",
-    "inversion",
-    "existencias",
-    "exportaciones",
-    "importaciones"
+    "exportaciones"
    ],
    "archivo": "indicadores/peso_pib_exportaciones.json"
   },
@@ -7596,12 +7559,6 @@
    "frecuencia": "T",
    "tipo_variacion": "diferencia",
    "series_origen": [
-    "pib_total",
-    "consumo_privado",
-    "gasto_gob_nominal",
-    "inversion",
-    "existencias",
-    "exportaciones",
     "importaciones"
    ],
    "archivo": "indicadores/importaciones_var12m.json"
@@ -7616,11 +7573,6 @@
    "tipo_variacion": "diferencia",
    "series_origen": [
     "pib_total",
-    "consumo_privado",
-    "gasto_gob_nominal",
-    "inversion",
-    "existencias",
-    "exportaciones",
     "importaciones"
    ],
    "archivo": "indicadores/peso_pib_importaciones.json"

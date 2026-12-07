@@ -170,14 +170,15 @@ def _gasto_gobierno(s):
 def _composicion_pib():
     """Inversión total, gasto de gobierno, peso de cada componente en el PIB y su variación en 12 meses."""
     origen = ["pib_total"] + COMPONENTES_PIB
+    # Nombre, cálculo (None: la serie tal cual) y las series de silver que necesita cada nivel.
     niveles = {
-        "pib_total": ("PIB nominal", None),
-        "consumo_privado": ("Consumo privado", None),
+        "pib_total": ("PIB nominal", None, ["pib_total"]),
+        "consumo_privado": ("Consumo privado", None, ["consumo_privado"]),
         "inversion_total": ("Inversión total (formación bruta de capital fijo + variación de existencias)",
-                            _inversion_total),
-        "gasto_gobierno": ("Gasto de gobierno", _gasto_gobierno),
-        "exportaciones": ("Exportaciones", None),
-        "importaciones": ("Importaciones", None),
+                            _inversion_total, ["inversion", "existencias"]),
+        "gasto_gobierno": ("Gasto de gobierno", _gasto_gobierno, origen),
+        "exportaciones": ("Exportaciones", None, ["exportaciones"]),
+        "importaciones": ("Importaciones", None, ["importaciones"]),
     }
     defs = [
         ("inversion_total", niveles["inversion_total"][0],
@@ -190,17 +191,18 @@ def _composicion_pib():
          "gasto_gob_nominal; si falta: pib_total − consumo_privado − inversión total − exportaciones + importaciones",
          MILES_DE_MILLONES, "T", origen, _gasto_gobierno),
     ]
-    for clave, (nombre, calcular) in niveles.items():
+    for clave, (nombre, calcular, necesita) in niveles.items():
         serie = calcular or (lambda s, clave=clave: s[clave])
         defs.append((f"{clave}_var12m", f"{nombre}: variación nominal en 12 meses",
                      f"Cuánto cambió ({nombre.lower()}) respecto del mismo trimestre del año anterior, en pesos "
                      "corrientes (incluye el alza de precios).",
-                     f"Variación % de {clave} respecto del mismo trimestre del año anterior", "%", "T", origen,
+                     f"Variación % de {clave} respecto del mismo trimestre del año anterior", "%", "T", necesita,
                      lambda s, serie=serie: var_12_meses(serie(s))))
         if clave != "pib_total":
             defs.append((f"peso_pib_{clave}", f"{nombre}: % del PIB",
                          f"Qué parte del PIB nominal del trimestre corresponde a {nombre.lower()}.",
-                         f"{clave} / pib_total × 100, mismo trimestre", "%", "T", origen,
+                         f"{clave} / pib_total × 100, mismo trimestre", "%", "T",
+                         sorted(set(necesita) | {"pib_total"}, key=origen.index),
                          lambda s, serie=serie: porcentaje_de(serie(s), s["pib_total"])))
     return defs
 
