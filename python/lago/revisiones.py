@@ -1,0 +1,143 @@
+"""Registro de revisiones: cada dato publicado que cambia, con su valor anterior y el nuevo.
+
+Es una "máquina del tiempo" de los datos públicos. Cada vez que silver se reescribe, se compara el
+archivo nuevo con el anterior, dato por dato, y cada diferencia se anota en
+data/revisiones/<fuente>/<archivo>.jsonl (una línea JSON por cambio, solo se agregan líneas):
+
+  {"detectado": "2026-12-07", "periodo": "2026-07-01", "tipo": "revision", "antes": 43305, "despues": 43307}
+
+  tipo "nuevo"      dato que no existía (antes no se anota)
+  tipo "revision"   la fuente cambió un dato ya publicado
+  tipo "eliminado"  dato que la fuente dejó de publicar (despues no se anota)
+
+En una serie, el dato se identifica por su fecha ("periodo"). En una tabla, por sus columnas que no son
+valores ("fila", por ejemplo {"pais": "Chile", "anio": 2025}); los valores son VALORES.
+
+Como el archivo de silver de hoy y el registro alcanzan para saber qué había antes, `reconstruir`
+rehace cualquier versión pasada: parte de hoy y deshace, del más nuevo al más antiguo, los cambios
+detectados después de la fecha pedida. Solo sirve desde el día en que empezó el registro de cada archivo
+(la primera vez que se escribe un archivo no se anota nada: no hay con qué comparar).
+"""
+
+import json
+from datetime import date
+from pathlib import Path
+
+from lago import rutas
+
+VALORES = ("valor", "minimo", "maximo")
+
+
+def hoy():
+    return date.today().isoformat()
+
+
+def ruta(fuente, nombre):
+    """data/revisiones/<fuente>/<nombre sin .json>.jsonl"""
+    return Path(rutas.REVISIONES) / fuente / f"{Path(nombre).stem}.jsonl"
+
+
+def _indice(contenido):
+    """{identificador: valor} de un archivo de silver, o None si no es serie ni tabla con valores, o si
+    hay identificadores repetidos (no se sabría qué dato cambió)."""
+    if not isinstance(contenido, dict):
+        return None
+    if "datos" in contenido:
+        filas = [(fila["date"], fila["value"]) for fila in contenido["datos"]]
+    elif "registros" in contenido and "columnas" in contenido:
+        valores = [c for c in contenido["columnas"] if c in VALORES]
+        dimensiones = [c for c in contenido["columnas"] if c not in VALORES]
+        if not valores:
+            return None
+        filas = []
+        for registro in contenido["registros"]:
+            identificador = json.dumps({c: registro[c] for c in dimensiones}, ensure_ascii=False)
+            valor = registro[valores[0]] if len(valores) == 1 else {c: registro[c] for c in valores}
+            filas.append((identificador, valor))
+    else:
+        return None
+    indice = dict(filas)
+    return indice if len(indice) == len(filas) else None
+
+
+def diferencias(anterior, nuevo, detectado=None):
+    """Lista de cambios (dicts) entre dos versiones de un archivo de silver. Vacía si no se pueden
+    comparar (primera versión, forma distinta o identificadores repetidos)."""
+    if not isinstance(anterior, dict) or ("datos" in anterior) != ("datos" in nuevo) \
+            or anterior.get("columnas") != nuevo.get("columnas"):
+        return []
+    antes, despues = _indice(anterior), _indice(nuevo)
+    if antes is None or despues is None:
+        return []
+    detectado = detectado or hoy()
+    campo = "periodo" if "datos" in nuevo else "fila"
+
+    def cambio(identificador, tipo, **valores):
+        donde = identificador if campo == "periodo" else json.loads(identificador)
+        return {"detectado": detectado, campo: donde, "tipo": tipo, **valores}
+
+    cambios = []
+    for identificador, valor in despues.items():
+        if identificador not in antes:
+            cambios.append(cambio(identificador, "nuevo", despues=valor))
+        elif antes[identificador] != valor:
+            cambios.append(cambio(identificador, "revision", antes=antes[identificador], despues=valor))
+    for identificador, valor in antes.items():
+        if identificador not in despues:
+            cambios.append(cambio(identificador, "eliminado", antes=valor))
+    return cambios
+
+
+def anotar(fuente, nombre, anterior, nuevo):
+    """Agrega al registro las diferencias entre `anterior` y `nuevo`. Devuelve cuántas anotó."""
+    cambios = diferencias(anterior, nuevo)
+    if cambios:
+        destino = ruta(fuente, nombre)
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        with open(destino, "a", encoding="utf-8") as archivo:
+            for c in cambios:
+                archivo.write(json.dumps(c, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
+    return len(cambios)
+
+
+def leer(fuente, nombre):
+    destino = ruta(fuente, nombre)
+    if not destino.exists():
+        return []
+    with open(destino, encoding="utf-8") as archivo:
+        return [json.loads(linea) for linea in archivo if linea.strip()]
+
+
+def reconstruir(actual, cambios, fecha):
+    """El archivo de silver tal como estaba al terminar el día `fecha` (YYYY-MM-DD).
+
+    `actual` es el archivo de hoy y `cambios` su registro. Se deshacen, del último al primero, los
+    cambios detectados después de `fecha`."""
+    es_serie = "datos" in actual
+    campo = "periodo" if es_serie else "fila"
+    if es_serie:
+        datos = {fila["date"]: fila["value"] for fila in actual["datos"]}
+    else:
+        valores = [c for c in actual["columnas"] if c in VALORES]
+        dimensiones = [c for c in actual["columnas"] if c not in VALORES]
+        datos = {json.dumps({c: r[c] for c in dimensiones}, ensure_ascii=False):
+                 r[valores[0]] if len(valores) == 1 else {c: r[c] for c in valores}
+                 for r in actual["registros"]}
+
+    for c in reversed(cambios):
+        if c["detectado"] <= fecha:
+            break
+        identificador = c[campo] if es_serie else json.dumps(c[campo], ensure_ascii=False)
+        if c["tipo"] == "nuevo":
+            datos.pop(identificador, None)
+        else:
+            datos[identificador] = c["antes"]
+
+    if es_serie:
+        return {**actual, "datos": [{"date": d, "value": v} for d, v in sorted(datos.items())]}
+    registros = []
+    for identificador, valor in datos.items():
+        fila = json.loads(identificador)
+        fila.update(valor if isinstance(valor, dict) else {valores[0]: valor})
+        registros.append({c: fila[c] for c in actual["columnas"]})
+    return {**actual, "registros": registros}

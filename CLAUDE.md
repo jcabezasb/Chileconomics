@@ -45,6 +45,7 @@ npm run import-mercados-eeuu            # tasas y mercados de EE.UU. (también c
 npm run construir-gold                  # arma public/data/gold desde silver (también corre solo)
 npm run catalogo:documento              # regenera docs/catalogo.md (también corre solo)
 npm run lago:cambios -- dipres          # qué cambió en cada versión guardada de una fuente
+npm run lago:revisiones -- bcch pib     # cada dato revisado; con --al YYYY-MM-DD, la serie como estaba ese día
 python -m pytest python/tests
 ```
 
@@ -79,11 +80,12 @@ python -m pytest python/tests
   al cambiar, vuelve a decodificar el contenido); `data-ascii="skip"` deja quietas las barras de botones.
 - `src/shared/utils/`: funciones puras con pruebas (`*.test.js`).
 - `src/styles/`: `global.css` importa las partes en orden; variables de tema en `variables.css`.
-- `python/lago/`: núcleo del lago (`bronze.py`: versiones y registro de cambios; `silver.py`; rutas).
+- `python/lago/`: núcleo del lago (`bronze.py`: versiones y registro de cambios; `silver.py`; `revisiones.py`: registro de cada dato
+  revisado en `data/revisiones/` y reconstrucción de versiones pasadas; rutas).
   `python/catalogo.py` (catálogo de series), `python/construir_gold.py`, `python/calculos.py` (todas
   las fórmulas de gold), `python/semaforo.py` (criterios del semáforo, umbrales propuestos),
   `python/revisar_fuentes.py` (aviso de fuentes atrasadas), `python/documentar_catalogo.py`,
-  `python/lago_cambios.py`.
+  `python/lago_cambios.py`, `python/lago_revisiones.py`.
 - `python/`: `bcch_shared.py` (registro de series), `sync_bcch_data.py`, `import_dipres.py`,
   `import_ied_paises.py` (Excel de IED por país y sector), `import_proyecciones.py` (IPoM y FMI), `import_mercados_eeuu.py` (Tesoro, NY Fed y FRED), `buscar_series.py` (busca códigos en el catálogo
   de la API), pruebas en `python/tests/`.

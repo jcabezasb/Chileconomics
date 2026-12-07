@@ -16,7 +16,7 @@ con las mismas dos funciones:
 
 from pathlib import Path
 
-from lago import rutas
+from lago import revisiones, rutas
 from lago.archivos import escribir_json, leer_json
 
 ESTADO = "_estado.json"
@@ -27,6 +27,13 @@ def ruta(fuente, nombre):
 
 
 def escribir(fuente, nombre, datos, compacto=True):
+    """Escribe un archivo de silver. Si ya existía, anota antes cada dato que cambió en el registro de
+    revisiones (lago/revisiones.py)."""
+    if nombre != ESTADO:
+        try:
+            revisiones.anotar(fuente, nombre, leer(fuente, nombre), datos)
+        except Exception as error:  # el registro nunca debe detener la actualización de los datos
+            print(f"Aviso: no se pudo anotar revisiones de {fuente}/{nombre}: {error}")
     return escribir_json(ruta(fuente, nombre), datos, compacto)
 
 
