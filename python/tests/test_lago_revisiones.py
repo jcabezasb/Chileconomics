@@ -155,4 +155,21 @@ def test_recupera_un_inicio_que_fallo_a_medias(lago, monkeypatch):
     destino.write_text('{"detectado": "2026-12-0')  # quedó escrito a medias
     monkeypatch.setattr(revisiones, "hoy", lambda: "2026-12-09")
     silver.escribir_serie("bcch", "pib", serie(("2026-01-01", 100)))
-    assert revisiones.leer("bcch", "pib") == [{"detectado": "2026-12-09", "tipo": "inicio"}]
+    registro = revisiones.leer("bcch", "pib")
+    assert registro[-1] == {"detectado": "2026-12-09", "tipo": "inicio"}
+    assert registro[0]["tipo"] == "sin_registro"
+
+
+def test_una_linea_cortada_es_un_hueco_que_reconstruir_no_cruza(lago, monkeypatch):
+    monkeypatch.setattr(revisiones, "hoy", lambda: "2026-12-01")
+    silver.escribir_serie("bcch", "pib", serie(("2026-01-01", 100)))
+    destino = revisiones.ruta("bcch", "pib")
+    # Interrupción a medias, cortando dentro de una "é" (2 bytes en UTF-8).
+    destino.write_bytes(destino.read_bytes() + '{"detectado":"2026-12-05","motivo":"é'.encode()[:-1])
+    monkeypatch.setattr(revisiones, "hoy", lambda: "2026-12-07")
+    silver.escribir_serie("bcch", "pib", serie(("2026-01-01", 101)))
+    actual, registro = silver.leer("bcch", "pib.json"), revisiones.leer("bcch", "pib")
+    assert [c["tipo"] for c in registro] == ["inicio", "sin_registro", "revision"]
+    assert revisiones.reconstruir(actual, registro, "2026-12-07")["datos"] == serie(("2026-01-01", 101))
+    with pytest.raises(ValueError):
+        revisiones.reconstruir(actual, registro, "2026-12-03")

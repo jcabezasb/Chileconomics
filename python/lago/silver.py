@@ -43,8 +43,8 @@ def escribir(fuente, nombre, datos, compacto=True):
             print(f"Aviso: no se pudo anotar revisiones de {fuente}/{nombre}: {error}")
             try:
                 revisiones.anotar_brecha(fuente, nombre, f"falló el registro ({error})")
-            except Exception:
-                pass
+            except Exception as error_brecha:
+                print(f"Aviso: tampoco se pudo marcar el hueco en {fuente}/{nombre}: {error_brecha}")
     return escrito
 
 

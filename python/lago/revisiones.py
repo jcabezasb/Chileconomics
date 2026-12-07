@@ -105,8 +105,10 @@ def _agregar(fuente, nombre, lineas):
     with open(destino, "a", encoding="utf-8") as archivo:
         if cortado:
             archivo.write("\n")
-        for linea in lineas:
-            archivo.write(json.dumps(linea, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
+        # Todo en una sola escritura: si algo se corta, queda a lo más una línea incompleta (que leer
+        # detecta como hueco).
+        archivo.write("".join(json.dumps(linea, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n"
+                              for linea in lineas))
 
 
 def iniciar(fuente, nombre):
@@ -139,18 +141,30 @@ def anotar_brecha(fuente, nombre, motivo):
 
 
 def leer(fuente, nombre):
+    """Líneas del registro. Una línea que no se puede leer (quedó cortada por una interrupción) se trata
+    como un hueco "sin_registro", para que `reconstruir` no cruce ese punto."""
     destino = ruta(fuente, nombre)
     if not destino.exists():
         return []
-    with open(destino, encoding="utf-8") as archivo:
-        lineas = []
+    lineas = []
+    # errors="replace": un corte dentro de un carácter con tilde no impide leer el resto.
+    with open(destino, encoding="utf-8", errors="replace") as archivo:
         for linea in archivo:
+            if not linea.strip():
+                continue
             try:
                 lineas.append(json.loads(linea))
             except ValueError:
-                continue  # línea vacía o escrita a medias por una falla: se ignora
-        return lineas
-
+                lineas.append({"detectado": None, "tipo": "sin_registro", "motivo": "una línea quedó cortada"})
+    # No se sabe cuándo ocurrió el corte: se le pone la fecha de la siguiente línea válida (o "9999-12-31"
+    # si no hay), así reconstruir no da versiones anteriores a ese punto.
+    siguiente = "9999-12-31"
+    for c in reversed(lineas):
+        if c["detectado"] is None:
+            c["detectado"] = siguiente
+        else:
+            siguiente = c["detectado"]
+    return lineas
 
 def reconstruir(actual, cambios, fecha):
     """El archivo de silver tal como estaba al terminar el día `fecha` (YYYY-MM-DD).
