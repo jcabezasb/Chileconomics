@@ -147,3 +147,12 @@ def test_no_anota_si_silver_no_cambio(lago, monkeypatch):
     monkeypatch.setattr(revisiones, "anotar", lambda *a: llamadas.append(a))
     silver.escribir_serie("bcch", "pib", serie(("2026-01-01", 100)))
     assert llamadas == []
+
+
+def test_recupera_un_inicio_que_fallo_a_medias(lago, monkeypatch):
+    destino = revisiones.ruta("bcch", "pib")
+    destino.parent.mkdir(parents=True)
+    destino.write_text('{"detectado": "2026-12-0')  # quedó escrito a medias
+    monkeypatch.setattr(revisiones, "hoy", lambda: "2026-12-09")
+    silver.escribir_serie("bcch", "pib", serie(("2026-01-01", 100)))
+    assert revisiones.leer("bcch", "pib") == [{"detectado": "2026-12-09", "tipo": "inicio"}]

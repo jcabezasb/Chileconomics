@@ -100,14 +100,19 @@ def diferencias(anterior, nuevo, detectado=None):
 def _agregar(fuente, nombre, lineas):
     destino = ruta(fuente, nombre)
     destino.parent.mkdir(parents=True, exist_ok=True)
+    # Si una escritura anterior quedó a medias (sin salto de línea), se empieza en una línea nueva.
+    cortado = destino.exists() and destino.stat().st_size and not destino.read_bytes().endswith(b"\n")
     with open(destino, "a", encoding="utf-8") as archivo:
+        if cortado:
+            archivo.write("\n")
         for linea in lineas:
             archivo.write(json.dumps(linea, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
 
 
 def iniciar(fuente, nombre):
-    """Si el archivo aún no tiene registro, lo empieza con la línea "inicio" (fecha de cobertura)."""
-    if ruta(fuente, nombre).exists():
+    """Si el registro no tiene línea "inicio", la agrega con la fecha de hoy (desde ahí hay cobertura).
+    Se revisa la línea y no solo el archivo: si un inicio anterior falló a medias, se recupera hoy."""
+    if any(c.get("tipo") == "inicio" for c in leer(fuente, nombre)):
         return 0
     _agregar(fuente, nombre, [{"detectado": hoy(), "tipo": "inicio"}])
     return 1
@@ -138,7 +143,13 @@ def leer(fuente, nombre):
     if not destino.exists():
         return []
     with open(destino, encoding="utf-8") as archivo:
-        return [json.loads(linea) for linea in archivo if linea.strip()]
+        lineas = []
+        for linea in archivo:
+            try:
+                lineas.append(json.loads(linea))
+            except ValueError:
+                continue  # línea vacía o escrita a medias por una falla: se ignora
+        return lineas
 
 
 def reconstruir(actual, cambios, fecha):
