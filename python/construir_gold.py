@@ -255,8 +255,10 @@ def construir_indicadores():
             # y su entrada en el catálogo (el sitio y el chat siguen viendo lo mismo); si no, no se publica.
             anterior = leer_json(_gold(f"indicadores/{ident}.json"))
             if anterior:
+                # "conservado" avisa en el catálogo que este indicador no se actualizó en esta corrida.
                 metadatos.append({k: v for k, v in anterior.items() if k != "datos"}
-                                 | {"archivo": f"indicadores/{ident}.json"})
+                                 | {"archivo": f"indicadores/{ident}.json", "conservado": True,
+                                    "faltan": faltan.split(", ")})
                 print(f"   {ident}: falta silver de {faltan}; se mantiene la versión anterior")
             else:
                 print(f"   {ident}: falta silver de {faltan}")

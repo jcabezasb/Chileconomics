@@ -131,7 +131,15 @@ Datos y gráficos se cargan solo al entrar a /datos (`React.lazy`), y las librer
 - **Rangos 1A/2A/5A** (`filterByRange`): se cuentan hacia atrás desde el último dato de cada serie.
 - **Composición del PIB** (gold `inversion_total`, `gasto_gobierno`, `peso_pib_*`, `*_var12m`): la
   inversión suma FBKF y variación de existencias; el gasto de gobierno se completa como residuo
-  (PIB − C − I − X + M) cuando falta en la serie oficial (`calculos.gasto_de_gobierno`).
+  (PIB − C − I − X + M) cuando falta en la serie oficial (`calculos.gasto_de_gobierno`). La
+  inversión total exige FBKF **y** existencias del mismo trimestre (antes el navegador tomaba como cero
+  la que faltara). Es una regla más estricta a propósito: un trimestre sin todos los componentes no
+  muestra la composición (estado vacío "Faltan datos de este trimestre") en vez de un cero inventado.
+- **Indicadores que no se pueden recalcular** (`construir_gold.construir_indicadores`): si falta una
+  serie obligatoria en silver, se conserva el archivo anterior del indicador y su entrada del catálogo
+  queda marcada con `"conservado": true` y `"faltan": [...]`. Así quien lo lea (el sitio o el chat)
+  sabe que ese indicador puede estar atrasado respecto de los demás. Si nunca existió, no se publica.
+  `gasto_gob_nominal` es opcional: sin ella, el gasto de gobierno se calcula como residuo.
 - **PIB per cápita regional**: la serie anual (gold `indicadores/pib_per_capita*.json`,
   `calculos.per_capita_anual`) suma los 4 trimestres de cada año; la ficha de Regiones usa el año
   móvil (gold `pib_per_capita.json`, `calculos.per_capita_movil`): los últimos 4 trimestres

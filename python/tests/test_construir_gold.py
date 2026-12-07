@@ -141,14 +141,18 @@ def test_series_faltantes_opcionales_y_obligatorias(lago):
                "importaciones": 25, "gasto_gob_nominal": 15}
     _sembrar_bcch({clave: [{"date": fecha, "value": v}] for clave, v in valores.items()})
     gold.construir_indicadores()
-    anterior = _leer(lago, "indicadores/gasto_gobierno.json")
+    # Sin la serie oficial, el gasto de gobierno se recalcula como residuo: con consumo 61 da
+    # 100 − 61 − 20 − 30 + 25 = 14 (si se conservara el archivo anterior, seguiría en 15).
+    _sembrar_bcch({"consumo_privado": [{"date": fecha, "value": 61}]})
     (lago / "silver" / "bcch" / "gasto_gob_nominal.json").unlink()
-    ids = [meta["id"] for meta in gold.construir_indicadores()]
-    # Sin la serie oficial, el gasto de gobierno se completa como residuo (100 − 60 − 20 − 30 + 25 = 15).
-    assert "gasto_gobierno" in ids and _leer(lago, "indicadores/gasto_gobierno.json") == anterior
-    assert "peso_pib_consumo_privado" in ids
+    metas = {meta["id"]: meta for meta in gold.construir_indicadores()}
+    assert _leer(lago, "indicadores/gasto_gobierno.json")["datos"] == [{"date": fecha, "value": 14.0}]
+    assert "conservado" not in metas["gasto_gobierno"] and "peso_pib_consumo_privado" in metas
     # Si falta una serie obligatoria, se mantienen juntos el archivo anterior y su entrada en el catálogo.
     anterior = _leer(lago, "indicadores/consumo_privado_var12m.json")
     (lago / "silver" / "bcch" / "consumo_privado.json").unlink()
-    ids = [meta["id"] for meta in gold.construir_indicadores()]
-    assert "consumo_privado_var12m" in ids and _leer(lago, "indicadores/consumo_privado_var12m.json") == anterior
+    metas = {meta["id"]: meta for meta in gold.construir_indicadores()}
+    assert _leer(lago, "indicadores/consumo_privado_var12m.json") == anterior
+    # El catálogo avisa que no se actualizó y por qué.
+    assert metas["consumo_privado_var12m"]["conservado"] is True
+    assert metas["consumo_privado_var12m"]["faltan"] == ["consumo_privado"]
