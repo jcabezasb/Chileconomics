@@ -31,6 +31,11 @@ def escribir(fuente, nombre, datos, compacto=True):
     registro de revisiones (lago/revisiones.py)."""
     anterior = leer(fuente, nombre) if nombre != ESTADO else None
     escrito = escribir_json(ruta(fuente, nombre), datos, compacto)
+    if nombre != ESTADO and not escrito:
+        try:
+            revisiones.iniciar(fuente, nombre)  # empieza la cobertura aunque el archivo no haya cambiado
+        except Exception as error:
+            print(f"Aviso: no se pudo iniciar el registro de {fuente}/{nombre}: {error}")
     if escrito and nombre != ESTADO:  # se anota solo lo que de verdad quedó publicado en silver
         try:
             revisiones.anotar(fuente, nombre, anterior, datos)

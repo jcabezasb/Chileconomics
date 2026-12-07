@@ -21,7 +21,8 @@ def test_argumentos_invalidos_terminan_con_mensaje(lago, argumentos):
         lago_revisiones.main(argumentos)
 
 
-def test_al_acepta_cualquier_orden(lago, capsys):
+def test_al_acepta_cualquier_orden(lago, capsys, monkeypatch):
+    monkeypatch.setattr(revisiones, "hoy", lambda: "2026-12-01")
     silver.escribir_serie("bcch", "pib", [{"date": "2026-01-01", "value": 1}])
     lago_revisiones.main(["--al", "2026-12-01", "bcch", "pib"])
     assert '"clave": "pib"' in capsys.readouterr().out

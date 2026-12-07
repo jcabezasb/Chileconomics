@@ -33,7 +33,9 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
   el Banco Central revisó el PIB de 2026-T3 de 43.305 a 43.307. Solo se agregan líneas, nunca se borran.
   Con el silver de hoy y el registro se reconstruye cualquier versión pasada (`reconstruir`): se
   deshacen los cambios detectados después de la fecha pedida. Sirve desde el día en que empezó el
-  registro de cada archivo (la primera escritura no se anota). Si un día el archivo cambió sin poder
+  registro de cada archivo: su primera línea es `"tipo": "inicio"` (la primera escritura no anota los
+  datos como nuevos) y `reconstruir` rechaza las fechas anteriores, en vez de presentar los datos
+  actuales como históricos. Si un día el archivo cambió sin poder
   compararse (cambió de forma o falló el registro), se anota una línea `"tipo": "sin_registro"` y
   `reconstruir` no cruza esa fecha (avisa en vez de entregar una versión equivocada). Se anota solo
   después de escribir silver, y si el registro falla la actualización de datos sigue igual.

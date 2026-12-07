@@ -22,14 +22,15 @@ def resumen():
     archivos = sorted(carpeta.glob("*/*.jsonl")) if carpeta.exists() else []
     lineas = 0
     for archivo in archivos:
-        cambios = revisiones.leer(archivo.parent.name, archivo.stem)
+        registro = revisiones.leer(archivo.parent.name, archivo.stem)
+        cambios = [c for c in registro if c["tipo"] != "inicio"]
         if not cambios:
-            continue
+            continue  # solo la línea de inicio: todavía no cambió nada
         lineas += 1
         tipos = {t: sum(c["tipo"] == t for c in cambios) for t in ("revision", "nuevo", "eliminado", "sin_registro")}
         brechas = f", {tipos['sin_registro']} sin registro" if tipos["sin_registro"] else ""
         print(f"{archivo.parent.name}/{archivo.stem}: {tipos['revision']} revisiones, {tipos['nuevo']} nuevos, "
-              f"{tipos['eliminado']} eliminados{brechas} (desde {cambios[0]['detectado']})")
+              f"{tipos['eliminado']} eliminados{brechas} (registro desde {registro[0]['detectado']})")
     if not lineas:
         print("Todavía no hay revisiones registradas.")
 
@@ -73,6 +74,9 @@ def main(argumentos):
         return
 
     for c in revisiones.leer(args.fuente, args.archivo):
+        if c["tipo"] == "inicio":
+            print(f"{c['detectado']}  inicio del registro")
+            continue
         if c["tipo"] == "sin_registro":
             print(f"{c['detectado']}  sin registro: {c['motivo']}")
             continue

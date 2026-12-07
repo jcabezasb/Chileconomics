@@ -9,6 +9,8 @@ data/revisiones/<fuente>/<archivo>.jsonl (una línea JSON por cambio, solo se ag
   tipo "nuevo"      dato que no existía (antes no se anota)
   tipo "revision"   la fuente cambió un dato ya publicado
   tipo "eliminado"  dato que la fuente dejó de publicar (despues no se anota)
+  tipo "inicio"     primera línea de cada registro: desde ese día hay cobertura (antes, no se sabe qué
+                    contenía el archivo y no se reconstruye)
   tipo "sin_registro"  ese día el archivo cambió sin poder compararse (cambió de forma o falló el
                     registro): no se puede reconstruir hacia atrás de esa fecha
 
@@ -103,9 +105,18 @@ def _agregar(fuente, nombre, lineas):
             archivo.write(json.dumps(linea, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
 
 
+def iniciar(fuente, nombre):
+    """Si el archivo aún no tiene registro, lo empieza con la línea "inicio" (fecha de cobertura)."""
+    if ruta(fuente, nombre).exists():
+        return 0
+    _agregar(fuente, nombre, [{"detectado": hoy(), "tipo": "inicio"}])
+    return 1
+
+
 def anotar(fuente, nombre, anterior, nuevo):
     """Agrega al registro las diferencias entre `anterior` y `nuevo`. Devuelve cuántas líneas anotó.
     Si el archivo ya existía pero no se puede comparar (cambió de forma), anota una brecha."""
+    iniciar(fuente, nombre)
     if anterior is None:
         return 0  # primera versión: no hay con qué comparar
     if not comparables(anterior, nuevo):
@@ -148,7 +159,12 @@ def reconstruir(actual, cambios, fecha):
 
     # Se deshacen, del más nuevo al más antiguo, los cambios detectados después de `fecha`. Se ordena por
     # fecha (sin alterar el orden de un mismo día) por si el archivo quedó desordenado.
-    posteriores = [c for c in sorted(cambios, key=lambda c: c["detectado"]) if c["detectado"] > fecha]
+    inicio = next((c["detectado"] for c in cambios if c["tipo"] == "inicio"), None)
+    if inicio is None or fecha < inicio:
+        desde = f"desde el {inicio}" if inicio else "todavía"
+        raise ValueError(f"No hay registro de este archivo para el {fecha}: la cobertura empieza {desde}.")
+    posteriores = [c for c in sorted(cambios, key=lambda c: c["detectado"])
+                   if c["detectado"] > fecha and c["tipo"] != "inicio"]
     for c in reversed(posteriores):
         if c["tipo"] == "sin_registro":
             raise ValueError(f"No se puede reconstruir antes del {c['detectado']}: ese día {c['motivo']} "
