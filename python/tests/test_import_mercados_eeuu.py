@@ -39,10 +39,16 @@ def test_fred_ignora_los_dias_sin_dato():
     assert im.parse_fred_csv(text) == {"2026-10-15": 19.5}
 
 
-def test_con_historia_solo_baja_los_dos_ultimos_anos():
+def test_anos_a_descargar_se_corrigen_solos_tras_una_caida():
     today = date(2026, 10, 23)
-    assert list(im.years_to_fetch(False, 2015, today)) == list(range(2015, 2027))
-    assert list(im.years_to_fetch(True, 2015, today)) == [2025, 2026]
+    # Primera vez: todos los años.
+    assert im.years_to_fetch(set(), 2015, today) == list(range(2015, 2027))
+    # Al día: el año pasado y el actual.
+    assert im.years_to_fetch(set(range(2015, 2027)), 2015, today) == [2025, 2026]
+    # Caída larga: el último año guardado (2023, quizás incompleto) y todo lo que sigue.
+    assert im.years_to_fetch(set(range(2015, 2024)), 2015, today) == [2023, 2024, 2025, 2026]
+    # Un año perdido en el medio también se recupera.
+    assert im.years_to_fetch(set(range(2015, 2027)) - {2019}, 2015, today) == [2019, 2025, 2026]
 
 
 class FakeResponse:

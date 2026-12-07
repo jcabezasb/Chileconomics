@@ -103,10 +103,22 @@ def get(url):
     return response
 
 
-def years_to_fetch(has_history, first_year, today):
-    """Todos los años desde first_year si bronze no tiene historia; si la tiene, el año pasado y el actual."""
-    first = first_year if not has_history else today.year - 1
-    return range(first, today.year + 1)
+def years_to_fetch(years_saved, first_year, today):
+    """Años a descargar, según los años que ya hay en bronze (un archivo por año):
+    - los que faltan entre first_year y hoy (la primera vez, todos);
+    - desde el último año guardado (o el año pasado, si es más antiguo) hasta hoy, porque el último año
+      guardado pudo quedar incompleto si la sincronización estuvo caída un tiempo.
+    Así un corte largo se corrige solo en la siguiente corrida exitosa."""
+    todos = range(first_year, today.year + 1)
+    guardados = {anio for anio in years_saved if first_year <= anio <= today.year}
+    desde = min(max(guardados, default=first_year), today.year - 1)
+    return [anio for anio in todos if anio not in guardados or anio >= desde]
+
+
+def _years_saved(prefijo, extension):
+    """Años que ya tienen archivo en bronze, por ejemplo tesoro_nominal_2024 -> 2024."""
+    return {int(r.rsplit("_", 1)[1]) for r in bronze.recursos(FUENTE, extension, "git")
+            if r.startswith(prefijo) and r.rsplit("_", 1)[1].isdigit()}
 
 
 def _guardar(recurso, contenido, extension):
@@ -116,16 +128,14 @@ def _guardar(recurso, contenido, extension):
 def download_treasury(today):
     nuevos = 0
     for short, (kind, _) in TREASURY.items():
-        has_history = any(r.startswith(f"tesoro_{short}_") for r in bronze.recursos(FUENTE, "csv", "git"))
-        for year in years_to_fetch(has_history, int(START[:4]), today):
+        for year in years_to_fetch(_years_saved(f"tesoro_{short}_", "csv"), int(START[:4]), today):
             nuevos += bool(_guardar(f"tesoro_{short}_{year}", get(TREASURY_URL.format(year=year, kind=kind)).content, "csv"))
     return nuevos
 
 
 def download_nyfed(today):
-    has_history = any(r.startswith("nyfed_effr_") for r in bronze.recursos(FUENTE, "json", "git"))
     nuevos = 0
-    for year in years_to_fetch(has_history, NYFED_START, today):
+    for year in years_to_fetch(_years_saved("nyfed_effr_", "json"), NYFED_START, today):
         url = NYFED_URL.format(start=f"{year}-01-01", end=min(today, date(year, 12, 31)).isoformat())
         nuevos += bool(_guardar(f"nyfed_effr_{year}", get(url).content, "json"))
     return nuevos
