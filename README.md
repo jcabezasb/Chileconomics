@@ -62,3 +62,16 @@ docs/           Arquitectura y flujo de trabajo
 
 - [docs/arquitectura.md](docs/arquitectura.md): cómo está armado el código y por qué.
 - [docs/flujo-de-trabajo.md](docs/flujo-de-trabajo.md): ramas, CI/CD, vistas previas y cómo publicar.
+
+## Licencia
+
+Chileconomics es libre y abierto:
+
+- **Código:** [GNU AGPL-3.0](LICENSE). Puedes usarlo, modificarlo y redistribuirlo. Si publicas una versión
+  modificada (incluso como sitio web), debes liberar su código con la misma licencia.
+- **Contenido** (indicadores calculados, registro de revisiones, textos y documentación):
+  [CC BY 4.0](LICENSE-CONTENIDO.md). Puedes reutilizarlo citando a Chileconomics.
+- **Datos originales:** pertenecen a sus fuentes (Banco Central de Chile, DIPRES, FMI y otras) y se rigen por sus
+  propios términos.
+- **El nombre "Chileconomics"** no se licencia: un proyecto derivado debe usar otro nombre.
+
