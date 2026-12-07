@@ -26,6 +26,22 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     cambian todos los días haría crecer el repositorio en gigabytes al año.
 
   `npm run lago:cambios [fuente] [recurso]` muestra el registro de forma legible.
+- **Revisiones (`data/revisiones/<fuente>/<archivo>.jsonl`)**: la "máquina del tiempo" de los datos
+  (`python/lago/revisiones.py`). Cada vez que se reescribe un archivo de silver se compara dato por dato
+  con el anterior y se agrega una línea por cada cambio: `{"detectado", "periodo" (o "fila" en una
+  tabla), "tipo": "nuevo" | "revision" | "eliminado", "antes", "despues"}`. Ejemplo: el 7 de diciembre
+  el Banco Central revisó el PIB de 2026-T3 de 43.305 a 43.307. Solo se agregan líneas, nunca se borran.
+  Con el silver de hoy y el registro se reconstruye cualquier versión pasada (`reconstruir`): se
+  deshacen los cambios detectados después de la fecha pedida. Sirve desde el día en que empezó el
+  registro de cada archivo: su primera línea es `"tipo": "inicio"` (la primera escritura no anota los
+  datos como nuevos) y `reconstruir` rechaza las fechas anteriores, en vez de presentar los datos
+  actuales como históricos. Si un día el archivo cambió sin poder
+  compararse (cambió de forma o falló el registro), se anota una línea `"tipo": "sin_registro"` y
+  `reconstruir` no cruza esa fecha (avisa en vez de entregar una versión equivocada). Se anota solo
+  después de escribir silver, y si el registro falla la actualización de datos sigue igual.
+
+  `npm run lago:revisiones` (resumen), `npm run lago:revisiones -- bcch pib` (cada cambio) y
+  `npm run lago:revisiones -- bcch pib --al 2026-10-01` (la serie como estaba ese día).
 - **Silver (`data/silver/<fuente>/`)**: datos limpios armados desde bronze, con solo dos formas
   (`python/lago/silver.py`):
   - **serie** `{"clave", "unidad"?, "datos": [{"date", "value"}]}`, un archivo por serie: Banco Central,

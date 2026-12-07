@@ -16,7 +16,7 @@ con las mismas dos funciones:
 
 from pathlib import Path
 
-from lago import rutas
+from lago import revisiones, rutas
 from lago.archivos import escribir_json, leer_json
 
 ESTADO = "_estado.json"
@@ -27,7 +27,25 @@ def ruta(fuente, nombre):
 
 
 def escribir(fuente, nombre, datos, compacto=True):
-    return escribir_json(ruta(fuente, nombre), datos, compacto)
+    """Escribe un archivo de silver. Si ya existía y cambió, anota después cada dato que cambió en el
+    registro de revisiones (lago/revisiones.py)."""
+    anterior = leer(fuente, nombre) if nombre != ESTADO else None
+    escrito = escribir_json(ruta(fuente, nombre), datos, compacto)
+    if nombre != ESTADO and not escrito:
+        try:
+            revisiones.iniciar(fuente, nombre)  # empieza la cobertura aunque el archivo no haya cambiado
+        except Exception as error:
+            print(f"Aviso: no se pudo iniciar el registro de {fuente}/{nombre}: {error}")
+    if escrito and nombre != ESTADO:  # se anota solo lo que de verdad quedó publicado en silver
+        try:
+            revisiones.anotar(fuente, nombre, anterior, datos)
+        except Exception as error:  # el registro nunca debe detener la actualización de los datos
+            print(f"Aviso: no se pudo anotar revisiones de {fuente}/{nombre}: {error}")
+            try:
+                revisiones.anotar_brecha(fuente, nombre, f"falló el registro ({error})")
+            except Exception as error_brecha:
+                print(f"Aviso: tampoco se pudo marcar el hueco en {fuente}/{nombre}: {error_brecha}")
+    return escrito
 
 
 def leer(fuente, nombre, defecto=None):

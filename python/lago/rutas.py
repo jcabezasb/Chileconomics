@@ -6,4 +6,5 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 BRONZE = RAIZ / "data" / "bronze"
 SILVER = RAIZ / "data" / "silver"
+REVISIONES = RAIZ / "data" / "revisiones"
 GOLD = RAIZ / "public" / "data" / "gold"
