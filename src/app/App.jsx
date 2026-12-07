@@ -11,6 +11,7 @@ import PlaceholderSection from '../shared/components/PlaceholderSection';
 import ContactSection from '../features/contact/ContactSection';
 import DevelopmentSection from '../features/development/DevelopmentSection';
 import BlogSection from '../features/blog/BlogSection';
+import ChatWidget from '../features/chat/ChatWidget';
 
 // Las vistas pesadas (gráficos, mapa, artículos) se descargan solo cuando se visitan.
 const DatosPage = lazy(() => import('../features/datos/DatosPage'));
@@ -112,6 +113,7 @@ function App() {
 
             {section === 'desarrollo' ? <DevelopmentSection items={DEVELOPMENT_ITEMS} /> : null}
 
+            <ChatWidget />
             <Tracking />
         </div>
     );

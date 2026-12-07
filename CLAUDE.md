@@ -57,7 +57,8 @@ python -m pytest python/tests
 - `src/features/overview/`: `IndicatorCard` y la vista de detalle en `detail/` (desgloses por
   indicador en `detail/breakdowns/`). Rango de fechas y variación en 12 meses (leída de gold) en
   `useIndicatorSeries`.
-- `src/features/regional/`: `useRegionalView` (cálculos) + componentes de cada ficha.
+- `src/features/regional/`: `useRegionalView` (arma la vista con datos de gold: crecimiento, per cápita
+  y ranking en `pib_per_capita.json`, empleo del país) + componentes de cada ficha.
 - `src/features/datos/`: `DatosPage` con el menú de secciones (solo se muestra la elegida, que va en
   la URL: `/datos#ied`).
 - `src/features/mercados/`: tasas y mercados de Chile y EE.UU. (tasas, tasas reales e inflación,
@@ -68,12 +69,17 @@ python -m pytest python/tests
 - `src/features/ied/`: inversión extranjera directa: globo, barra y mapa de Chile o lista de sectores
   (`IedFlowChart`), hacia Chile o desde Chile. Datos y estado en `useIedView`; geometría pura en
   `iedLayout.js`; sectores (nombre corto e ícono) en `iedSectors.js`.
-- `src/features/pib/`: composición del PIB (`usePibComposition`).
+- `src/features/pib/`: composición del PIB (`usePibComposition`; inversión total, gasto de gobierno,
+  pesos y variaciones vienen de gold).
 - `src/features/fiscal/`: finanzas públicas (DIPRES). Monto, % del PIB y variación real vienen de
   gold; `fiscalView.js` arma árbol e historia; textos de cada partida en `fiscalNotes.js`.
 - `src/features/fuentes/`: sección Fuentes. Qué es cada fuente en `sourcesCatalog.js`; las fechas
   (último dato y `checked_at`, día en que se revisó la fuente) se leen de los JSON en `sourcesView.js`,
   que marca como atrasada una fuente con más de 3 días sin revisarse.
+- `src/features/chat/`: botón y ventana del asistente de datos (aparece solo si `/api/chat` está activo).
+- `api/chat.js`: función de Vercel del chatbot; herramientas, instrucciones y ciclo con el modelo en
+  `api/_lib/` (detalle en `docs/chatbot.md`). Usa OpenRouter (modelos gratuitos); la clave `OPENROUTER_API_KEY` va solo en Vercel. Las
+  herramientas leen gold y no calculan nada que el sitio muestre: eso va en gold.
 - `src/shared/components/TrendChart.jsx`: todos los gráficos de línea (`detailed` agrega ejes).
 - `src/shared/components/DataReveal.jsx`: efecto de carga de todas las secciones de Datos (`ascii-reveal`,
   estilo dither, instalado desde GitHub fijado a un commit). Recibe `loading` y `replayOn` (lo que,

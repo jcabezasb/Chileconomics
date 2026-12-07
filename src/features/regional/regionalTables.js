@@ -57,7 +57,7 @@ export const formatMillions = (value) => (
     Number.isFinite(value) ? `$${formatNumber(value / 1e6, 1)} millones` : '...'
 );
 
-export const perCapitaRankingTable = ({ rows, average }) => {
+export const perCapitaRankingTable = ({ rows }) => {
     const regionName = (row) => REGION_SHORT_NAME_BY_ID[row.regionId] || row.regionId;
     return {
         title: 'PIB per cápita por región',
@@ -76,7 +76,7 @@ export const perCapitaRankingTable = ({ rows, average }) => {
                 region: regionName(row),
                 value: formatMillions(row.value),
                 share: rows.length ? row.value / rows[0].value : null,
-                ratio: average ? `${formatNumber(row.value / average, 2)}×` : '',
+                ratio: Number.isFinite(row.ratio) ? `${formatNumber(row.ratio, 2)}×` : '',
                 growth: formatGrowth(row.growth)
             })),
             csv: [
@@ -85,7 +85,7 @@ export const perCapitaRankingTable = ({ rows, average }) => {
                     row.rank,
                     regionName(row),
                     Math.round(row.value),
-                    average ? formatNumber(row.value / average, 2) : '',
+                    Number.isFinite(row.ratio) ? formatNumber(row.ratio, 2) : '',
                     Number.isFinite(row.growth) ? formatNumber(row.growth, 1) : ''
                 ].join(';'))
             ].join('\n'),

@@ -21,6 +21,8 @@
   --color-brand: #0f172a;
   /* Slate 900 */
   --color-accent: #2563eb;
+  /* Texto sobre fondos de acento (botones azules del chat): blanco en ambos temas. */
+  --text-on-accent: #ffffff;
   /* Blue 600 */
 
   /* Map Colors - Neon Style */

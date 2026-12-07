@@ -1,7 +1,13 @@
 {
+  "functions": {
+    "api/chat.js": {
+      "maxDuration": 60,
+      "includeFiles": "public/data/gold/**"
+    }
+  },
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ],

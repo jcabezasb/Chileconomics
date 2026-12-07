@@ -5,17 +5,11 @@ import { loadBcchData } from './client';
 import { getKeyIndicators } from './indicators';
 import { SERIES, regionalKey } from './seriesKeys';
 
-// PIB regional: último trimestre, variación contra el mismo trimestre del año anterior e historia.
+// PIB regional: último trimestre e historia (la variación se lee de gold en la sección Regiones).
 const buildRegionalPib = (series) => {
     if (!series.length) return null;
     const latest = series[series.length - 1];
-    const previous = series.length > 4 ? series[series.length - 5] : null;
-    return {
-        value: latest.value,
-        variation: previous?.value ? ((latest.value - previous.value) / previous.value) * 100 : null,
-        history: series,
-        date: latest.date
-    };
+    return { value: latest.value, history: series, date: latest.date };
 };
 
 const buildDashboardData = (series) => {

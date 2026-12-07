@@ -11,8 +11,10 @@ Scripts de Python descargan todos los días las series del Banco Central, el inf
 (finanzas públicas), la IED por país, las proyecciones del IPoM y del FMI y los mercados de EE.UU., y
 los pasan por un lago de datos de tres capas: **bronze** (copia exacta de cada fuente, con versiones),
 **silver** (datos limpios y catálogo) y **gold** (`public/data/gold/`, lo que lee el sitio). El sitio
-(React) lee gold y dibuja todo en el navegador. No hay servidor ni base de datos. La sección
-*Fuentes* de la página Datos dice de dónde viene cada dato y cuándo se revisó.
+(React) lee gold y dibuja todo en el navegador. No hay base de datos; lo único que corre en un
+servidor es el asistente de datos (`api/chat.js`, una función de Vercel que responde preguntas con
+los datos de gold; ver `docs/chatbot.md`). La sección *Fuentes* de la página Datos dice de dónde viene
+cada dato y cuándo se revisó.
 
 ## Instalación
 
@@ -62,3 +64,16 @@ docs/           Arquitectura y flujo de trabajo
 
 - [docs/arquitectura.md](docs/arquitectura.md): cómo está armado el código y por qué.
 - [docs/flujo-de-trabajo.md](docs/flujo-de-trabajo.md): ramas, CI/CD, vistas previas y cómo publicar.
+
+## Licencia
+
+Chileconomics es libre y abierto:
+
+- **Código:** [GNU AGPL-3.0](LICENSE). Puedes usarlo, modificarlo y redistribuirlo. Si publicas una versión
+  modificada (incluso como sitio web), debes liberar su código con la misma licencia.
+- **Contenido** (indicadores calculados, registro de revisiones, textos y documentación):
+  [CC BY 4.0](LICENSE-CONTENIDO.md). Puedes reutilizarlo citando a Chileconomics.
+- **Datos originales:** pertenecen a sus fuentes (Banco Central de Chile, DIPRES, FMI y otras) y se rigen por sus
+  propios términos.
+- **El nombre "Chileconomics"** no se licencia: un proyecto derivado debe usar otro nombre.
+

@@ -184,7 +184,7 @@
    "codigo_fuente": "G073.IPC.IND.2023.M",
    "archivo": "bcch/ipc_general.json",
    "desde": "1998-12-01",
-   "hasta": "2026-10-01"
+   "hasta": "2026-11-01"
   },
   {
    "clave": "ipc_core",
@@ -206,7 +206,7 @@
    "codigo_fuente": "G073.IPCSV.IND.2023.M",
    "archivo": "bcch/ipc_core.json",
    "desde": "1998-12-01",
-   "hasta": "2026-10-01"
+   "hasta": "2026-11-01"
   },
   {
    "clave": "ipc_volatile",
@@ -226,7 +226,7 @@
    "codigo_fuente": "G073.IPCV.IND.2023.M",
    "archivo": "bcch/ipc_volatile.json",
    "desde": "1998-12-01",
-   "hasta": "2026-10-01"
+   "hasta": "2026-11-01"
   },
   {
    "clave": "dolar",
@@ -5849,7 +5849,7 @@
    "codigo_fuente": "effr",
    "archivo": "mercados_eeuu/effr.json",
    "desde": "2016-03-01",
-   "hasta": "2026-12-03"
+   "hasta": "2026-12-04"
   },
   {
    "clave": "fed_low",
@@ -5870,7 +5870,7 @@
    "codigo_fuente": "fed_low",
    "archivo": "mercados_eeuu/fed_low.json",
    "desde": "2016-03-01",
-   "hasta": "2026-12-03"
+   "hasta": "2026-12-04"
   },
   {
    "clave": "fed_high",
@@ -5891,7 +5891,7 @@
    "codigo_fuente": "fed_high",
    "archivo": "mercados_eeuu/fed_high.json",
    "desde": "2016-03-01",
-   "hasta": "2026-12-03"
+   "hasta": "2026-12-04"
   },
   {
    "clave": "dolar_global",
@@ -5933,7 +5933,7 @@
    "codigo_fuente": "vix",
    "archivo": "mercados_eeuu/vix.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-03"
+   "hasta": "2026-12-04"
   },
   {
    "clave": "dipres_ingresos",
@@ -7384,6 +7384,313 @@
    "archivo": "indicadores/compensacion_inflacion_eeuu_10.json"
   },
   {
+   "id": "inversion_total",
+   "nombre": "Inversión total (formación bruta de capital fijo + variación de existencias)",
+   "descripcion": "Lo que se gasta en construcción, maquinaria y equipos, más el cambio en los inventarios de las empresas.",
+   "formula": "inversion (FBKF) + existencias, en los trimestres con ambos datos",
+   "unidad": "miles de millones de pesos",
+   "frecuencia": "T",
+   "tipo_variacion": "porcentual",
+   "series_origen": [
+    "inversion",
+    "existencias"
+   ],
+   "archivo": "indicadores/inversion_total.json"
+  },
+  {
+   "id": "gasto_gobierno",
+   "nombre": "Gasto de gobierno (composición del PIB)",
+   "descripcion": "Consumo del gobierno. Es la serie oficial; si falta un trimestre, se completa con lo que queda del PIB después de restar los otros componentes.",
+   "formula": "gasto_gob_nominal; si falta: pib_total − consumo_privado − inversión total − exportaciones + importaciones",
+   "unidad": "miles de millones de pesos",
+   "frecuencia": "T",
+   "tipo_variacion": "porcentual",
+   "series_origen": [
+    "pib_total",
+    "consumo_privado",
+    "gasto_gob_nominal",
+    "inversion",
+    "existencias",
+    "exportaciones",
+    "importaciones"
+   ],
+   "archivo": "indicadores/gasto_gobierno.json"
+  },
+  {
+   "id": "pib_total_var12m",
+   "nombre": "PIB nominal: variación nominal en 12 meses",
+   "descripcion": "Cuánto cambió (pib nominal) respecto del mismo trimestre del año anterior, en pesos corrientes (incluye el alza de precios).",
+   "formula": "Variación % de pib_total respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_total"
+   ],
+   "archivo": "indicadores/pib_total_var12m.json"
+  },
+  {
+   "id": "consumo_privado_var12m",
+   "nombre": "Consumo privado: variación nominal en 12 meses",
+   "descripcion": "Cuánto cambió (consumo privado) respecto del mismo trimestre del año anterior, en pesos corrientes (incluye el alza de precios).",
+   "formula": "Variación % de consumo_privado respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "consumo_privado"
+   ],
+   "archivo": "indicadores/consumo_privado_var12m.json"
+  },
+  {
+   "id": "peso_pib_consumo_privado",
+   "nombre": "Consumo privado: % del PIB",
+   "descripcion": "Qué parte del PIB nominal del trimestre corresponde a consumo privado.",
+   "formula": "consumo_privado / pib_total × 100, mismo trimestre",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_total",
+    "consumo_privado"
+   ],
+   "archivo": "indicadores/peso_pib_consumo_privado.json"
+  },
+  {
+   "id": "inversion_total_var12m",
+   "nombre": "Inversión total (formación bruta de capital fijo + variación de existencias): variación nominal en 12 meses",
+   "descripcion": "Cuánto cambió (inversión total (formación bruta de capital fijo + variación de existencias)) respecto del mismo trimestre del año anterior, en pesos corrientes (incluye el alza de precios).",
+   "formula": "Variación % de inversion_total respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "inversion",
+    "existencias"
+   ],
+   "archivo": "indicadores/inversion_total_var12m.json"
+  },
+  {
+   "id": "peso_pib_inversion_total",
+   "nombre": "Inversión total (formación bruta de capital fijo + variación de existencias): % del PIB",
+   "descripcion": "Qué parte del PIB nominal del trimestre corresponde a inversión total (formación bruta de capital fijo + variación de existencias).",
+   "formula": "inversion_total / pib_total × 100, mismo trimestre",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_total",
+    "inversion",
+    "existencias"
+   ],
+   "archivo": "indicadores/peso_pib_inversion_total.json"
+  },
+  {
+   "id": "gasto_gobierno_var12m",
+   "nombre": "Gasto de gobierno: variación nominal en 12 meses",
+   "descripcion": "Cuánto cambió (gasto de gobierno) respecto del mismo trimestre del año anterior, en pesos corrientes (incluye el alza de precios).",
+   "formula": "Variación % de gasto_gobierno respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_total",
+    "consumo_privado",
+    "gasto_gob_nominal",
+    "inversion",
+    "existencias",
+    "exportaciones",
+    "importaciones"
+   ],
+   "archivo": "indicadores/gasto_gobierno_var12m.json"
+  },
+  {
+   "id": "peso_pib_gasto_gobierno",
+   "nombre": "Gasto de gobierno: % del PIB",
+   "descripcion": "Qué parte del PIB nominal del trimestre corresponde a gasto de gobierno.",
+   "formula": "gasto_gobierno / pib_total × 100, mismo trimestre",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_total",
+    "consumo_privado",
+    "gasto_gob_nominal",
+    "inversion",
+    "existencias",
+    "exportaciones",
+    "importaciones"
+   ],
+   "archivo": "indicadores/peso_pib_gasto_gobierno.json"
+  },
+  {
+   "id": "exportaciones_var12m",
+   "nombre": "Exportaciones: variación nominal en 12 meses",
+   "descripcion": "Cuánto cambió (exportaciones) respecto del mismo trimestre del año anterior, en pesos corrientes (incluye el alza de precios).",
+   "formula": "Variación % de exportaciones respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "exportaciones"
+   ],
+   "archivo": "indicadores/exportaciones_var12m.json"
+  },
+  {
+   "id": "peso_pib_exportaciones",
+   "nombre": "Exportaciones: % del PIB",
+   "descripcion": "Qué parte del PIB nominal del trimestre corresponde a exportaciones.",
+   "formula": "exportaciones / pib_total × 100, mismo trimestre",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_total",
+    "exportaciones"
+   ],
+   "archivo": "indicadores/peso_pib_exportaciones.json"
+  },
+  {
+   "id": "importaciones_var12m",
+   "nombre": "Importaciones: variación nominal en 12 meses",
+   "descripcion": "Cuánto cambió (importaciones) respecto del mismo trimestre del año anterior, en pesos corrientes (incluye el alza de precios).",
+   "formula": "Variación % de importaciones respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "importaciones"
+   ],
+   "archivo": "indicadores/importaciones_var12m.json"
+  },
+  {
+   "id": "peso_pib_importaciones",
+   "nombre": "Importaciones: % del PIB",
+   "descripcion": "Qué parte del PIB nominal del trimestre corresponde a importaciones.",
+   "formula": "importaciones / pib_total × 100, mismo trimestre",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_total",
+    "importaciones"
+   ],
+   "archivo": "indicadores/peso_pib_importaciones.json"
+  },
+  {
+   "id": "fuerza_de_trabajo_regiones",
+   "nombre": "Fuerza de trabajo, suma de las regiones",
+   "descripcion": "Personas que trabajan o buscan trabajo en todo el país, sumando las 16 regiones (trimestre móvil).",
+   "formula": "Suma de labor_ftr_reg de las 16 regiones, en los meses con dato en todas",
+   "unidad": "miles de personas",
+   "frecuencia": "M",
+   "tipo_variacion": "porcentual",
+   "series_origen": [
+    "labor_ftr_reg_XV",
+    "labor_ftr_reg_I",
+    "labor_ftr_reg_II",
+    "labor_ftr_reg_III",
+    "labor_ftr_reg_IV",
+    "labor_ftr_reg_V",
+    "labor_ftr_reg_RM",
+    "labor_ftr_reg_VI",
+    "labor_ftr_reg_VII",
+    "labor_ftr_reg_XVI",
+    "labor_ftr_reg_VIII",
+    "labor_ftr_reg_IX",
+    "labor_ftr_reg_XIV",
+    "labor_ftr_reg_X",
+    "labor_ftr_reg_XI",
+    "labor_ftr_reg_XII"
+   ],
+   "archivo": "indicadores/fuerza_de_trabajo_regiones.json"
+  },
+  {
+   "id": "ocupados_regiones",
+   "nombre": "Ocupados, suma de las regiones",
+   "descripcion": "Personas con empleo en todo el país, sumando las 16 regiones (trimestre móvil).",
+   "formula": "Suma de labor_ocu_reg de las 16 regiones, en los meses con dato en todas",
+   "unidad": "miles de personas",
+   "frecuencia": "M",
+   "tipo_variacion": "porcentual",
+   "series_origen": [
+    "labor_ocu_reg_XV",
+    "labor_ocu_reg_I",
+    "labor_ocu_reg_II",
+    "labor_ocu_reg_III",
+    "labor_ocu_reg_IV",
+    "labor_ocu_reg_V",
+    "labor_ocu_reg_RM",
+    "labor_ocu_reg_VI",
+    "labor_ocu_reg_VII",
+    "labor_ocu_reg_XVI",
+    "labor_ocu_reg_VIII",
+    "labor_ocu_reg_IX",
+    "labor_ocu_reg_XIV",
+    "labor_ocu_reg_X",
+    "labor_ocu_reg_XI",
+    "labor_ocu_reg_XII"
+   ],
+   "archivo": "indicadores/ocupados_regiones.json"
+  },
+  {
+   "id": "desempleo_regiones",
+   "nombre": "Tasa de desempleo, suma de las regiones",
+   "descripcion": "Porcentaje de la fuerza de trabajo del país que busca empleo y no lo encuentra, calculado con la suma de las 16 regiones (trimestre móvil).",
+   "formula": "(1 − ocupados_regiones / fuerza_de_trabajo_regiones) × 100",
+   "unidad": "%",
+   "frecuencia": "M",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "labor_ftr_reg_XV",
+    "labor_ftr_reg_I",
+    "labor_ftr_reg_II",
+    "labor_ftr_reg_III",
+    "labor_ftr_reg_IV",
+    "labor_ftr_reg_V",
+    "labor_ftr_reg_RM",
+    "labor_ftr_reg_VI",
+    "labor_ftr_reg_VII",
+    "labor_ftr_reg_XVI",
+    "labor_ftr_reg_VIII",
+    "labor_ftr_reg_IX",
+    "labor_ftr_reg_XIV",
+    "labor_ftr_reg_X",
+    "labor_ftr_reg_XI",
+    "labor_ftr_reg_XII",
+    "labor_ocu_reg_XV",
+    "labor_ocu_reg_I",
+    "labor_ocu_reg_II",
+    "labor_ocu_reg_III",
+    "labor_ocu_reg_IV",
+    "labor_ocu_reg_V",
+    "labor_ocu_reg_RM",
+    "labor_ocu_reg_VI",
+    "labor_ocu_reg_VII",
+    "labor_ocu_reg_XVI",
+    "labor_ocu_reg_VIII",
+    "labor_ocu_reg_IX",
+    "labor_ocu_reg_XIV",
+    "labor_ocu_reg_X",
+    "labor_ocu_reg_XI",
+    "labor_ocu_reg_XII"
+   ],
+   "archivo": "indicadores/desempleo_regiones.json"
+  },
+  {
+   "id": "pib_reg_XV_var12m",
+   "nombre": "Crecimiento del PIB regional, Arica y Parinacota",
+   "descripcion": "Cuánto creció la economía de la región de Arica y Parinacota respecto del mismo trimestre del año anterior.",
+   "formula": "Variación % de pib_reg_XV respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_reg_XV"
+   ],
+   "archivo": "indicadores/pib_reg_XV_var12m.json"
+  },
+  {
    "id": "pib_per_capita_XV",
    "nombre": "PIB per cápita, Arica y Parinacota",
    "descripcion": "Lo que produce la región de Arica y Parinacota por habitante en un año (precios encadenados, referencia 2018).",
@@ -7396,6 +7703,19 @@
     "pob_reg_XV"
    ],
    "archivo": "indicadores/pib_per_capita_XV.json"
+  },
+  {
+   "id": "pib_reg_I_var12m",
+   "nombre": "Crecimiento del PIB regional, Tarapacá",
+   "descripcion": "Cuánto creció la economía de la región de Tarapacá respecto del mismo trimestre del año anterior.",
+   "formula": "Variación % de pib_reg_I respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_reg_I"
+   ],
+   "archivo": "indicadores/pib_reg_I_var12m.json"
   },
   {
    "id": "pib_per_capita_I",
@@ -7412,6 +7732,19 @@
    "archivo": "indicadores/pib_per_capita_I.json"
   },
   {
+   "id": "pib_reg_II_var12m",
+   "nombre": "Crecimiento del PIB regional, Antofagasta",
+   "descripcion": "Cuánto creció la economía de la región de Antofagasta respecto del mismo trimestre del año anterior.",
+   "formula": "Variación % de pib_reg_II respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_reg_II"
+   ],
+   "archivo": "indicadores/pib_reg_II_var12m.json"
+  },
+  {
    "id": "pib_per_capita_II",
    "nombre": "PIB per cápita, Antofagasta",
    "descripcion": "Lo que produce la región de Antofagasta por habitante en un año (precios encadenados, referencia 2018).",
@@ -7424,6 +7757,19 @@
     "pob_reg_II"
    ],
    "archivo": "indicadores/pib_per_capita_II.json"
+  },
+  {
+   "id": "pib_reg_III_var12m",
+   "nombre": "Crecimiento del PIB regional, Atacama",
+   "descripcion": "Cuánto creció la economía de la región de Atacama respecto del mismo trimestre del año anterior.",
+   "formula": "Variación % de pib_reg_III respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_reg_III"
+   ],
+   "archivo": "indicadores/pib_reg_III_var12m.json"
   },
   {
    "id": "pib_per_capita_III",
@@ -7440,6 +7786,19 @@
    "archivo": "indicadores/pib_per_capita_III.json"
   },
   {
+   "id": "pib_reg_IV_var12m",
+   "nombre": "Crecimiento del PIB regional, Coquimbo",
+   "descripcion": "Cuánto creció la economía de la región de Coquimbo respecto del mismo trimestre del año anterior.",
+   "formula": "Variación % de pib_reg_IV respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_reg_IV"
+   ],
+   "archivo": "indicadores/pib_reg_IV_var12m.json"
+  },
+  {
    "id": "pib_per_capita_IV",
    "nombre": "PIB per cápita, Coquimbo",
    "descripcion": "Lo que produce la región de Coquimbo por habitante en un año (precios encadenados, referencia 2018).",
@@ -7452,6 +7811,19 @@
     "pob_reg_IV"
    ],
    "archivo": "indicadores/pib_per_capita_IV.json"
+  },
+  {
+   "id": "pib_reg_V_var12m",
+   "nombre": "Crecimiento del PIB regional, Valparaíso",
+   "descripcion": "Cuánto creció la economía de la región de Valparaíso respecto del mismo trimestre del año anterior.",
+   "formula": "Variación % de pib_reg_V respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_reg_V"
+   ],
+   "archivo": "indicadores/pib_reg_V_var12m.json"
   },
   {
    "id": "pib_per_capita_V",
@@ -7468,6 +7840,19 @@
    "archivo": "indicadores/pib_per_capita_V.json"
   },
   {
+   "id": "pib_reg_RM_var12m",
+   "nombre": "Crecimiento del PIB regional, Metropolitana",
+   "descripcion": "Cuánto creció la economía de la región de Metropolitana respecto del mismo trimestre del año anterior.",
+   "formula": "Variación % de pib_reg_RM respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_reg_RM"
+   ],
+   "archivo": "indicadores/pib_reg_RM_var12m.json"
+  },
+  {
    "id": "pib_per_capita_RM",
    "nombre": "PIB per cápita, Metropolitana",
    "descripcion": "Lo que produce la región de Metropolitana por habitante en un año (precios encadenados, referencia 2018).",
@@ -7480,6 +7865,19 @@
     "pob_reg_RM"
    ],
    "archivo": "indicadores/pib_per_capita_RM.json"
+  },
+  {
+   "id": "pib_reg_VI_var12m",
+   "nombre": "Crecimiento del PIB regional, O'Higgins",
+   "descripcion": "Cuánto creció la economía de la región de O'Higgins respecto del mismo trimestre del año anterior.",
+   "formula": "Variación % de pib_reg_VI respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_reg_VI"
+   ],
+   "archivo": "indicadores/pib_reg_VI_var12m.json"
   },
   {
    "id": "pib_per_capita_VI",
@@ -7496,6 +7894,19 @@
    "archivo": "indicadores/pib_per_capita_VI.json"
   },
   {
+   "id": "pib_reg_VII_var12m",
+   "nombre": "Crecimiento del PIB regional, Maule",
+   "descripcion": "Cuánto creció la economía de la región de Maule respecto del mismo trimestre del año anterior.",
+   "formula": "Variación % de pib_reg_VII respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_reg_VII"
+   ],
+   "archivo": "indicadores/pib_reg_VII_var12m.json"
+  },
+  {
    "id": "pib_per_capita_VII",
    "nombre": "PIB per cápita, Maule",
    "descripcion": "Lo que produce la región de Maule por habitante en un año (precios encadenados, referencia 2018).",
@@ -7508,6 +7919,19 @@
     "pob_reg_VII"
    ],
    "archivo": "indicadores/pib_per_capita_VII.json"
+  },
+  {
+   "id": "pib_reg_XVI_var12m",
+   "nombre": "Crecimiento del PIB regional, Ñuble",
+   "descripcion": "Cuánto creció la economía de la región de Ñuble respecto del mismo trimestre del año anterior.",
+   "formula": "Variación % de pib_reg_XVI respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_reg_XVI"
+   ],
+   "archivo": "indicadores/pib_reg_XVI_var12m.json"
   },
   {
    "id": "pib_per_capita_XVI",
@@ -7524,6 +7948,19 @@
    "archivo": "indicadores/pib_per_capita_XVI.json"
   },
   {
+   "id": "pib_reg_VIII_var12m",
+   "nombre": "Crecimiento del PIB regional, Biobío",
+   "descripcion": "Cuánto creció la economía de la región de Biobío respecto del mismo trimestre del año anterior.",
+   "formula": "Variación % de pib_reg_VIII respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_reg_VIII"
+   ],
+   "archivo": "indicadores/pib_reg_VIII_var12m.json"
+  },
+  {
    "id": "pib_per_capita_VIII",
    "nombre": "PIB per cápita, Biobío",
    "descripcion": "Lo que produce la región de Biobío por habitante en un año (precios encadenados, referencia 2018).",
@@ -7536,6 +7973,19 @@
     "pob_reg_VIII"
    ],
    "archivo": "indicadores/pib_per_capita_VIII.json"
+  },
+  {
+   "id": "pib_reg_IX_var12m",
+   "nombre": "Crecimiento del PIB regional, La Araucanía",
+   "descripcion": "Cuánto creció la economía de la región de La Araucanía respecto del mismo trimestre del año anterior.",
+   "formula": "Variación % de pib_reg_IX respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_reg_IX"
+   ],
+   "archivo": "indicadores/pib_reg_IX_var12m.json"
   },
   {
    "id": "pib_per_capita_IX",
@@ -7552,6 +8002,19 @@
    "archivo": "indicadores/pib_per_capita_IX.json"
   },
   {
+   "id": "pib_reg_XIV_var12m",
+   "nombre": "Crecimiento del PIB regional, Los Ríos",
+   "descripcion": "Cuánto creció la economía de la región de Los Ríos respecto del mismo trimestre del año anterior.",
+   "formula": "Variación % de pib_reg_XIV respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_reg_XIV"
+   ],
+   "archivo": "indicadores/pib_reg_XIV_var12m.json"
+  },
+  {
    "id": "pib_per_capita_XIV",
    "nombre": "PIB per cápita, Los Ríos",
    "descripcion": "Lo que produce la región de Los Ríos por habitante en un año (precios encadenados, referencia 2018).",
@@ -7564,6 +8027,19 @@
     "pob_reg_XIV"
    ],
    "archivo": "indicadores/pib_per_capita_XIV.json"
+  },
+  {
+   "id": "pib_reg_X_var12m",
+   "nombre": "Crecimiento del PIB regional, Los Lagos",
+   "descripcion": "Cuánto creció la economía de la región de Los Lagos respecto del mismo trimestre del año anterior.",
+   "formula": "Variación % de pib_reg_X respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_reg_X"
+   ],
+   "archivo": "indicadores/pib_reg_X_var12m.json"
   },
   {
    "id": "pib_per_capita_X",
@@ -7580,6 +8056,19 @@
    "archivo": "indicadores/pib_per_capita_X.json"
   },
   {
+   "id": "pib_reg_XI_var12m",
+   "nombre": "Crecimiento del PIB regional, Aysén",
+   "descripcion": "Cuánto creció la economía de la región de Aysén respecto del mismo trimestre del año anterior.",
+   "formula": "Variación % de pib_reg_XI respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_reg_XI"
+   ],
+   "archivo": "indicadores/pib_reg_XI_var12m.json"
+  },
+  {
    "id": "pib_per_capita_XI",
    "nombre": "PIB per cápita, Aysén",
    "descripcion": "Lo que produce la región de Aysén por habitante en un año (precios encadenados, referencia 2018).",
@@ -7592,6 +8081,19 @@
     "pob_reg_XI"
    ],
    "archivo": "indicadores/pib_per_capita_XI.json"
+  },
+  {
+   "id": "pib_reg_XII_var12m",
+   "nombre": "Crecimiento del PIB regional, Magallanes",
+   "descripcion": "Cuánto creció la economía de la región de Magallanes respecto del mismo trimestre del año anterior.",
+   "formula": "Variación % de pib_reg_XII respecto del mismo trimestre del año anterior",
+   "unidad": "%",
+   "frecuencia": "T",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "pib_reg_XII"
+   ],
+   "archivo": "indicadores/pib_reg_XII_var12m.json"
   },
   {
    "id": "pib_per_capita_XII",

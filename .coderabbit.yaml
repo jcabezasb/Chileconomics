@@ -10,7 +10,16 @@ tone_instructions: >-
 reviews:
   # "chill": comenta lo importante, sin llenar el PR de detalles menores.
   profile: "chill"
-  request_changes_workflow: false
+  # Aprobación automática: CodeRabbit pide cambios si encuentra un problema "major" o "critical" y
+  # aprueba el PR cuando esos comentarios se resuelven y la revisión del último commit terminó.
+  # Aprobar no mergea: el merge sigue siendo decisión del dueño.
+  auto_approvals:
+    enabled: true
+    min_blocking_severity: "major"
+  # Check "CodeRabbit" en cada commit. Si la revisión falla por un error, el check queda en rojo
+  # (así, si se exige en la regla de la rama main, no se puede mergear sin revisión).
+  commit_status: true
+  fail_commit_status: true
   high_level_summary: true
   poem: false
   review_status: true
@@ -18,6 +27,9 @@ reviews:
   auto_review:
     enabled: true
     drafts: false
+    # Por defecto CodeRabbit pausa un PR después de 5 commits revisados, y una revisión pausada deja el
+    # check en verde. 0 = no pausar por cantidad de commits (puede saltarse por otras razones, como límites de uso).
+    auto_pause_after_reviewed_commits: 0
 
   # Archivos que no se revisan: el lago de datos (bronze, silver y gold, generados por los scripts de
   # Python) y el lockfile de npm.
@@ -29,6 +41,18 @@ reviews:
 
   # Reglas del proyecto (ver CLAUDE.md y docs/).
   path_instructions:
+    # Criterio general: comentar problemas reales, no casos teóricos.
+    - path: "**/*"
+      instructions: |
+        - Prioriza errores que pueden ocurrir con el uso normal del sitio o de la sincronización diaria:
+          datos incorrectos o inventados, fallas visibles, seguridad y privacidad.
+        - No reportes escenarios que requieren varias fallas a la vez o estados que el sistema no produce
+          (por ejemplo, que un archivo de silver desaparezca: si una descarga falla, silver conserva la
+          versión anterior).
+        - No repitas en revisiones nuevas una observación ya respondida en el PR, salvo que el código nuevo
+          la empeore.
+        - Si una decisión está documentada en docs/arquitectura.md ("Decisiones de cálculo"), no la
+          cuestiones salvo que el código la contradiga.
     - path: "src/**/*.{js,jsx}"
       instructions: |
         - Las series del Banco Central se referencian por clave (por ejemplo `dolar`, `pib_reg_RM`),

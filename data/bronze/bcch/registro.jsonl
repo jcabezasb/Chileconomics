@@ -269,3 +269,6 @@
 {"fecha": "2026-12-06", "recurso": "eee_pib_2026", "archivo": "bcch/eee_pib_2026.json", "huella": "sha256:4f4e92adb2e661df5bc5d02adb74ec8da02ba52a31b3fe3fa1621e058399107e", "bytes": 4188, "cambios": {"primera_version": true}}
 {"fecha": "2026-12-06", "recurso": "eee_pib_2027", "archivo": "bcch/eee_pib_2027.json", "huella": "sha256:071db95bc0409f674c6c9c8695852c77c61bb1414c86d9b155255e1f6f905915", "bytes": 2948, "cambios": {"primera_version": true}}
 {"fecha": "2026-12-06", "recurso": "eee_pib_2028", "archivo": "bcch/eee_pib_2028.json", "huella": "sha256:2df471a558351ad339fbc793b4bcba1ed0eac616aff7b0252f019814e0bc0d0e", "bytes": 1508, "cambios": {"primera_version": true}}
+{"fecha": "2026-12-07", "recurso": "ipc_general", "archivo": "bcch/ipc_general.json", "huella": "sha256:8a09ac8d2df0bf4fc82eb8694c625586083ce153b5c8799000d9956d9f593da5", "bytes": 41348, "cambios": {"fechas_nuevas": ["2026-11-01"]}}
+{"fecha": "2026-12-07", "recurso": "ipc_core", "archivo": "bcch/ipc_core.json", "huella": "sha256:b04975506910f00632c90c26852c4e19916bb2033920041996c319b93255aba0", "bytes": 41320, "cambios": {"fechas_nuevas": ["2026-11-01"]}}
+{"fecha": "2026-12-07", "recurso": "ipc_volatile", "archivo": "bcch/ipc_volatile.json", "huella": "sha256:f4734d2a52975f81d7806a771864903d83b7e2b18af1d384139d7654c2cf812d", "bytes": 41304, "cambios": {"fechas_nuevas": ["2026-11-01"]}}

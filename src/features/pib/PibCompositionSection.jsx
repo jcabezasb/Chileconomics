@@ -23,7 +23,9 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
         selectedQuarter,
         setSelectedQuarter,
         compositionData,
-        tableRows
+        ready,
+        tableRows,
+        levels
     } = usePibComposition(nominalSeries, availablePeriods);
 
     return (
@@ -65,6 +67,9 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
                     <div className="overview-pib-body">
                         <div className="overview-pib-chart">
                             {compositionData ? <PibComparisonChart data={compositionData} /> : null}
+                            {ready && !compositionData ? (
+                                <p className="pib-empty">Faltan datos de este trimestre para armar la composición del PIB.</p>
+                            ) : null}
                         </div>
 
                         <div className="overview-pib-table">
@@ -114,7 +119,7 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
                                             {row.title}
                                         </span>
                                         <span className="pib-col-value">{row.value.split(' ')[0]}</span>
-                                        <span className="pib-col-share">{row.weight}%</span>
+                                        <span className="pib-col-share">{row.weight === null ? '' : `${row.weight}%`}</span>
                                         <div className="pib-col-trend">
                                             <svg width="34" height="12" viewBox="0 0 40 16">
                                                 <path
@@ -140,7 +145,7 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
                 <PibModal
                     data={compositionData}
                     availablePeriods={availablePeriods}
-                    nominalSeries={nominalSeries}
+                    levels={levels}
                     onClose={() => setShowPibModal(false)}
                 />
             ) : null}

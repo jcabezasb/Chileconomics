@@ -120,12 +120,14 @@ def documento():
 
     filas = []
     for ident, nombre, descripcion, formula, unidad, frecuencia, origen, _ in construir_gold._definiciones():
-        if ident.startswith("pib_per_capita_") and ident != "pib_per_capita_RM":
+        regional = ident.startswith("pib_per_capita_") or (ident.startswith("pib_reg_") and ident.endswith("_var12m"))
+        if regional and "_RM" not in ident:
             continue
         filas.append([f"`{ident}`", nombre, unidad, FRECUENCIAS[frecuencia], formula, descripcion])
     partes.append("## Indicadores calculados (gold)\n\nLos calcula `python/construir_gold.py` con las fórmulas de "
-                  "`python/calculos.py`. El PIB per cápita regional se muestra solo para la Región Metropolitana "
-                  "(igual para las 16).\n\n" + _tabla(["Id", "Nombre", "Unidad", "Frecuencia", "Fórmula", "Descripción"], filas) + "\n")
+                  "`python/calculos.py`. Los indicadores regionales (crecimiento del PIB y PIB per cápita) se "
+                  "muestran solo para la Región Metropolitana (igual para las 16). Además, `pib_per_capita.json` trae "
+                  "el PIB per cápita del último año móvil (nacional y ranking de regiones).\n\n" + _tabla(["Id", "Nombre", "Unidad", "Frecuencia", "Fórmula", "Descripción"], filas) + "\n")
     unidades = {d[0]: d[4] for d in construir_gold._definiciones()}
     filas = [[c["nombre"], f"`{c['indicador']}`", semaforo.RESUMENES[c["resumen"]],
               semaforo.regla_en_texto(c, unidades[c["indicador"]]), c["fundamento"]] for c in semaforo.CRITERIOS]

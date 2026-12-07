@@ -89,3 +89,64 @@ def test_falta_un_mes_no_hay_monto():
     sin_marzo = {k: v for k, v in INGRESOS.items() if k != "2025-03"}
     assert c.suma_periodo(sin_marzo, 2025, 12) is None
     assert c.suma_periodo(sin_marzo, 2025, 2) == 20
+
+
+# --- PIB per cápita en 12 meses móviles (antes en src/shared/utils/perCapita.js) ------------------
+TRIMESTRES = ["2024-01-01", "2024-04-01", "2024-07-01", "2024-10-01", "2025-01-01", "2025-04-01", "2025-07-01",
+              "2025-10-01"]
+POBLACION = s(("2024-01-01", 100_000_000), ("2025-01-01", 100_000_000))
+
+
+def test_per_capita_movil_suma_4_trimestres_consecutivos():
+    pib = s(*[(fecha, 25) for fecha in TRIMESTRES])
+    serie = c.per_capita_movil(pib, POBLACION)
+    assert [p["date"] for p in serie] == TRIMESTRES[3:]
+    assert serie[0]["value"] == 1000 and serie[0]["pib_12m"] == 100
+    # Si falta un trimestre, la ventana que lo cruza no se calcula.
+    sin_uno = [p for p in pib if p["date"] != "2025-01-01"]
+    assert [p["date"] for p in c.per_capita_movil(sin_uno, POBLACION)] == ["2024-10-01"]
+
+
+def test_ultimo_per_capita_movil_y_crecimiento():
+    pib = s(*[(fecha, 25 if fecha < "2025" else 27.5) for fecha in TRIMESTRES])
+    ultimo = c.ultimo_per_capita_movil(pib, POBLACION)
+    assert ultimo["fecha"] == "2025-10-01" and ultimo["valor"] == 1100
+    assert ultimo["crecimiento"] == pytest.approx(10)
+    # Sin el año móvil de un año antes, no hay crecimiento.
+    assert c.ultimo_per_capita_movil(pib[:4], POBLACION)["crecimiento"] is None
+    assert c.ultimo_per_capita_movil(pib[:3], POBLACION) is None
+
+
+def test_ranking_per_capita_ordena_y_pondera_el_promedio():
+    pib = s(*[(fecha, 25) for fecha in TRIMESTRES])
+    doble = s(*[(fecha, 50) for fecha in TRIMESTRES])
+    filas, promedio = c.ranking_per_capita({"A": c.ultimo_per_capita_movil(pib, POBLACION),
+                                            "B": c.ultimo_per_capita_movil(doble, POBLACION), "C": None})
+    assert [(f["region"], f["puesto"]) for f in filas] == [("B", 1), ("A", 2)]
+    assert promedio == 1500
+    assert filas[0]["veces_promedio"] == pytest.approx(2000 / 1500, abs=1e-6)
+
+
+# --- Sumas, desempleo y composición del PIB (antes en src/shared/utils/series.js) ------------------
+
+def test_suma_por_fecha_solo_con_todas_las_series():
+    assert c.suma_por_fecha(s(("2024-01-01", 10), ("2024-04-01", 3)), s(("2024-01-01", -2))) == s(("2024-01-01", 8))
+
+
+def test_tasa_desocupacion():
+    assert c.tasa_desocupacion(s(("2026-01-01", 200)), s(("2026-01-01", 180))) == s(("2026-01-01", 10.0))
+
+
+def test_gasto_de_gobierno_oficial_o_residuo():
+    fecha = "2024-01-01"
+    # Con dato oficial se usa ese; sin él, G = PIB − C − I − X + M = 100 − 60 − 20 − 30 + 25.
+    assert c.gasto_de_gobierno(s((fecha, 14)), s((fecha, 100)), s((fecha, 60)), s((fecha, 20)), s((fecha, 30)),
+                               s((fecha, 25))) == s((fecha, 14))
+    assert c.gasto_de_gobierno([], s((fecha, 100)), s((fecha, 60)), s((fecha, 20)), s((fecha, 30)),
+                               s((fecha, 25))) == s((fecha, 15))
+    # Si además falta otro componente, no se inventa.
+    assert c.gasto_de_gobierno([], s((fecha, 100)), [], s((fecha, 20)), s((fecha, 30)), s((fecha, 25))) == []
+
+
+def test_porcentaje_de():
+    assert c.porcentaje_de(s(("2024-01-01", 60), ("2024-04-01", 1)), s(("2024-01-01", 200))) == s(("2024-01-01", 30.0))
