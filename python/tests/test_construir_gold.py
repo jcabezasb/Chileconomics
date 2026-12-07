@@ -135,7 +135,7 @@ def test_composicion_del_pib_completa_el_gasto_de_gobierno(lago):
     assert _leer(lago, "indicadores/peso_pib_consumo_privado.json")["datos"] == [{"date": fecha, "value": 60.0}]
 
 
-def test_si_falta_una_serie_se_mantienen_juntos_archivo_y_catalogo(lago):
+def test_series_faltantes_opcionales_y_obligatorias(lago):
     fecha = "2024-01-01"
     valores = {"pib_total": 100, "consumo_privado": 60, "inversion": 18, "existencias": 2, "exportaciones": 30,
                "importaciones": 25, "gasto_gob_nominal": 15}
@@ -144,7 +144,11 @@ def test_si_falta_una_serie_se_mantienen_juntos_archivo_y_catalogo(lago):
     anterior = _leer(lago, "indicadores/gasto_gobierno.json")
     (lago / "silver" / "bcch" / "gasto_gob_nominal.json").unlink()
     ids = [meta["id"] for meta in gold.construir_indicadores()]
-    # Sin la serie oficial, el gasto de gobierno no se recalcula: queda la versión anterior y sigue en el catálogo.
+    # Sin la serie oficial, el gasto de gobierno se completa como residuo (100 − 60 − 20 − 30 + 25 = 15).
     assert "gasto_gobierno" in ids and _leer(lago, "indicadores/gasto_gobierno.json") == anterior
-    # Lo que no depende de esa serie se sigue calculando.
     assert "peso_pib_consumo_privado" in ids
+    # Si falta una serie obligatoria, se mantienen juntos el archivo anterior y su entrada en el catálogo.
+    anterior = _leer(lago, "indicadores/consumo_privado_var12m.json")
+    (lago / "silver" / "bcch" / "consumo_privado.json").unlink()
+    ids = [meta["id"] for meta in gold.construir_indicadores()]
+    assert "consumo_privado_var12m" in ids and _leer(lago, "indicadores/consumo_privado_var12m.json") == anterior

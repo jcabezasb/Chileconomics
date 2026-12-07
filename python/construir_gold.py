@@ -156,6 +156,9 @@ def _definiciones():
 # Componentes del PIB por el lado del gasto (nominales, miles de millones de pesos).
 COMPONENTES_PIB = ["consumo_privado", "gasto_gob_nominal", "inversion", "existencias", "exportaciones", "importaciones"]
 MILES_DE_MILLONES = "miles de millones de pesos"
+# Series que pueden faltar sin impedir el cálculo: sin el gasto de gobierno oficial, se completa
+# como residuo de la identidad del PIB (calculos.gasto_de_gobierno), como hacía antes el sitio.
+OPCIONALES = {"gasto_gob_nominal"}
 
 
 def _inversion_total(s):
@@ -244,6 +247,8 @@ def construir_indicadores():
     metadatos = []
     for ident, nombre, descripcion, formula, unidad, frecuencia, origen, calculo in _definiciones():
         series = {clave: _serie_silver(clave) for clave in origen}
+        # Una serie opcional que falta cuenta como vacía (el cálculo tiene cómo completarla).
+        series |= {clave: [] for clave in OPCIONALES if clave in series and series[clave] is None}
         if any(datos is None for datos in series.values()):
             faltan = ", ".join(k for k, v in series.items() if v is None)
             # Sin todas sus series no se recalcula. Si ya existía, se mantienen juntos el archivo anterior
