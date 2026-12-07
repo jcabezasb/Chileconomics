@@ -245,7 +245,16 @@ def construir_indicadores():
     for ident, nombre, descripcion, formula, unidad, frecuencia, origen, calculo in _definiciones():
         series = {clave: _serie_silver(clave) for clave in origen}
         if any(datos is None for datos in series.values()):
-            print(f"   {ident}: falta silver de {', '.join(k for k, v in series.items() if v is None)}")
+            faltan = ", ".join(k for k, v in series.items() if v is None)
+            # Sin todas sus series no se recalcula. Si ya existía, se mantienen juntos el archivo anterior
+            # y su entrada en el catálogo (el sitio y el chat siguen viendo lo mismo); si no, no se publica.
+            anterior = leer_json(_gold(f"indicadores/{ident}.json"))
+            if anterior:
+                metadatos.append({k: v for k, v in anterior.items() if k != "datos"}
+                                 | {"archivo": f"indicadores/{ident}.json"})
+                print(f"   {ident}: falta silver de {faltan}; se mantiene la versión anterior")
+            else:
+                print(f"   {ident}: falta silver de {faltan}")
             continue
         variacion = "diferencia" if unidad in ("%", "puntos porcentuales") else "porcentual"
         meta = {"id": ident, "nombre": nombre, "descripcion": descripcion, "formula": formula, "unidad": unidad,
