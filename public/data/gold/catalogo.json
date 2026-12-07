@@ -184,7 +184,7 @@
    "codigo_fuente": "G073.IPC.IND.2023.M",
    "archivo": "bcch/ipc_general.json",
    "desde": "1998-12-01",
-   "hasta": "2026-10-01"
+   "hasta": "2026-11-01"
   },
   {
    "clave": "ipc_core",
@@ -206,7 +206,7 @@
    "codigo_fuente": "G073.IPCSV.IND.2023.M",
    "archivo": "bcch/ipc_core.json",
    "desde": "1998-12-01",
-   "hasta": "2026-10-01"
+   "hasta": "2026-11-01"
   },
   {
    "clave": "ipc_volatile",
@@ -226,7 +226,7 @@
    "codigo_fuente": "G073.IPCV.IND.2023.M",
    "archivo": "bcch/ipc_volatile.json",
    "desde": "1998-12-01",
-   "hasta": "2026-10-01"
+   "hasta": "2026-11-01"
   },
   {
    "clave": "dolar",
@@ -5849,7 +5849,7 @@
    "codigo_fuente": "effr",
    "archivo": "mercados_eeuu/effr.json",
    "desde": "2016-03-01",
-   "hasta": "2026-12-03"
+   "hasta": "2026-12-04"
   },
   {
    "clave": "fed_low",
@@ -5870,7 +5870,7 @@
    "codigo_fuente": "fed_low",
    "archivo": "mercados_eeuu/fed_low.json",
    "desde": "2016-03-01",
-   "hasta": "2026-12-03"
+   "hasta": "2026-12-04"
   },
   {
    "clave": "fed_high",
@@ -5891,7 +5891,7 @@
    "codigo_fuente": "fed_high",
    "archivo": "mercados_eeuu/fed_high.json",
    "desde": "2016-03-01",
-   "hasta": "2026-12-03"
+   "hasta": "2026-12-04"
   },
   {
    "clave": "dolar_global",
