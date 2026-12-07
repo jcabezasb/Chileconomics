@@ -13,7 +13,8 @@ export const validarMensajes = (mensajes) => {
     const ultimos = mensajes.slice(-MAX_MENSAJES);
     const convertidos = [];
     for (const m of ultimos) {
-        const role = ROLES[m?.rol];
+        // Object.hasOwn: solo "usuario" o "asistente" (no propiedades heredadas como "constructor").
+        const role = Object.hasOwn(ROLES, m?.rol ?? '') ? ROLES[m.rol] : null;
         const texto = typeof m?.texto === 'string' ? m.texto.trim() : '';
         if (!role || !texto) return { error: 'La conversación no tiene el formato esperado.' };
         if (role === 'user' && texto.length > MAX_CARACTERES) {

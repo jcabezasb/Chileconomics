@@ -91,16 +91,11 @@ const PibModal = ({
             });
     }, [levels, periodOptions, rangeStart, rangeEnd]);
 
-    // Sin trimestres completos en el rango, se exporta el trimestre elegido (que ya viene completo).
-    const csvContent = useMemo(() => buildCsv(rangeData.length ? rangeData : (data ? [{
-        name: 'Actual',
-        consumo: data.consumo,
-        inversion: data.inversion,
-        gasto: data.gasto,
-        export: data.export,
-        import: data.import,
-        total: data.total
-    }] : [])), [rangeData, data]);
+    // Con un rango elegido se muestra y exporta solo ese rango (vacío si no tiene trimestres completos).
+    // Sin rango (no hay períodos), el trimestre elegido en la sección, que ya viene completo.
+    const hasRange = Boolean(periodOptions.length && rangeStart && rangeEnd);
+    const chartData = hasRange ? rangeData : [{ ...data, name: 'Actual' }];
+    const csvContent = buildCsv(chartData);
 
     const handleDownload = () => downloadCsv(csvContent, 'pib-corriente-composicion.csv');
 
@@ -131,6 +126,7 @@ const PibModal = ({
                         type="button"
                         className="pib-modal-download"
                         onClick={handleDownload}
+                        disabled={!chartData.length}
                     >
                         Descargar datos
                     </button>
@@ -172,12 +168,16 @@ const PibModal = ({
                     </div>
                 </div>
                 <div className="pib-modal-chart">
-                    <div
-                        className="pib-modal-chart-inner"
-                        style={{ minWidth: `${(rangeData.length || 1) * 72}px` }}
-                    >
-                        <PibComparisonChart data={rangeData.length ? rangeData : data} />
-                    </div>
+                    {chartData.length ? (
+                        <div
+                            className="pib-modal-chart-inner"
+                            style={{ minWidth: `${chartData.length * 72}px` }}
+                        >
+                            <PibComparisonChart data={chartData} />
+                        </div>
+                    ) : (
+                        <p className="pib-empty">No hay trimestres con todos los componentes en este rango.</p>
+                    )}
                 </div>
                 <div className="pib-modal-scroll">
                     <section className="pib-modal-section">
