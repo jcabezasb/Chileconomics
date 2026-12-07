@@ -27,14 +27,20 @@ def ruta(fuente, nombre):
 
 
 def escribir(fuente, nombre, datos, compacto=True):
-    """Escribe un archivo de silver. Si ya existía, anota antes cada dato que cambió en el registro de
-    revisiones (lago/revisiones.py)."""
-    if nombre != ESTADO:
+    """Escribe un archivo de silver. Si ya existía y cambió, anota después cada dato que cambió en el
+    registro de revisiones (lago/revisiones.py)."""
+    anterior = leer(fuente, nombre) if nombre != ESTADO else None
+    escrito = escribir_json(ruta(fuente, nombre), datos, compacto)
+    if escrito and nombre != ESTADO:  # se anota solo lo que de verdad quedó publicado en silver
         try:
-            revisiones.anotar(fuente, nombre, leer(fuente, nombre), datos)
+            revisiones.anotar(fuente, nombre, anterior, datos)
         except Exception as error:  # el registro nunca debe detener la actualización de los datos
             print(f"Aviso: no se pudo anotar revisiones de {fuente}/{nombre}: {error}")
-    return escribir_json(ruta(fuente, nombre), datos, compacto)
+            try:
+                revisiones.anotar_brecha(fuente, nombre, f"falló el registro ({error})")
+            except Exception:
+                pass
+    return escrito
 
 
 def leer(fuente, nombre, defecto=None):

@@ -9,6 +9,8 @@ data/revisiones/<fuente>/<archivo>.jsonl (una línea JSON por cambio, solo se ag
   tipo "nuevo"      dato que no existía (antes no se anota)
   tipo "revision"   la fuente cambió un dato ya publicado
   tipo "eliminado"  dato que la fuente dejó de publicar (despues no se anota)
+  tipo "sin_registro"  ese día el archivo cambió sin poder compararse (cambió de forma o falló el
+                    registro): no se puede reconstruir hacia atrás de esa fecha
 
 En una serie, el dato se identifica por su fecha ("periodo"). En una tabla, por sus columnas que no son
 valores ("fila", por ejemplo {"pais": "Chile", "anio": 2025}); los valores son VALORES.
@@ -60,15 +62,20 @@ def _indice(contenido):
     return indice if len(indice) == len(filas) else None
 
 
+def comparables(anterior, nuevo):
+    """True si las dos versiones tienen la misma forma y se pueden comparar dato por dato."""
+    if not isinstance(anterior, dict) or not isinstance(nuevo, dict) or ("datos" in anterior) != ("datos" in nuevo) \
+            or anterior.get("columnas") != nuevo.get("columnas"):
+        return False
+    return _indice(anterior) is not None and _indice(nuevo) is not None
+
+
 def diferencias(anterior, nuevo, detectado=None):
     """Lista de cambios (dicts) entre dos versiones de un archivo de silver. Vacía si no se pueden
     comparar (primera versión, forma distinta o identificadores repetidos)."""
-    if not isinstance(anterior, dict) or ("datos" in anterior) != ("datos" in nuevo) \
-            or anterior.get("columnas") != nuevo.get("columnas"):
+    if not comparables(anterior, nuevo):
         return []
     antes, despues = _indice(anterior), _indice(nuevo)
-    if antes is None or despues is None:
-        return []
     detectado = detectado or hoy()
     campo = "periodo" if "datos" in nuevo else "fila"
 
@@ -88,16 +95,31 @@ def diferencias(anterior, nuevo, detectado=None):
     return cambios
 
 
+def _agregar(fuente, nombre, lineas):
+    destino = ruta(fuente, nombre)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    with open(destino, "a", encoding="utf-8") as archivo:
+        for linea in lineas:
+            archivo.write(json.dumps(linea, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
+
+
 def anotar(fuente, nombre, anterior, nuevo):
-    """Agrega al registro las diferencias entre `anterior` y `nuevo`. Devuelve cuántas anotó."""
+    """Agrega al registro las diferencias entre `anterior` y `nuevo`. Devuelve cuántas líneas anotó.
+    Si el archivo ya existía pero no se puede comparar (cambió de forma), anota una brecha."""
+    if anterior is None:
+        return 0  # primera versión: no hay con qué comparar
+    if not comparables(anterior, nuevo):
+        return anotar_brecha(fuente, nombre, "el archivo cambió de forma")
     cambios = diferencias(anterior, nuevo)
     if cambios:
-        destino = ruta(fuente, nombre)
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        with open(destino, "a", encoding="utf-8") as archivo:
-            for c in cambios:
-                archivo.write(json.dumps(c, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
+        _agregar(fuente, nombre, cambios)
     return len(cambios)
+
+
+def anotar_brecha(fuente, nombre, motivo):
+    """Marca que ese día el archivo cambió sin registro: reconstruir no puede cruzar esa fecha."""
+    _agregar(fuente, nombre, [{"detectado": hoy(), "tipo": "sin_registro", "motivo": motivo}])
+    return 1
 
 
 def leer(fuente, nombre):
@@ -124,9 +146,13 @@ def reconstruir(actual, cambios, fecha):
                  r[valores[0]] if len(valores) == 1 else {c: r[c] for c in valores}
                  for r in actual["registros"]}
 
-    for c in reversed(cambios):
-        if c["detectado"] <= fecha:
-            break
+    # Se deshacen, del más nuevo al más antiguo, los cambios detectados después de `fecha`. Se ordena por
+    # fecha (sin alterar el orden de un mismo día) por si el archivo quedó desordenado.
+    posteriores = [c for c in sorted(cambios, key=lambda c: c["detectado"]) if c["detectado"] > fecha]
+    for c in reversed(posteriores):
+        if c["tipo"] == "sin_registro":
+            raise ValueError(f"No se puede reconstruir antes del {c['detectado']}: ese día {c['motivo']} "
+                             "y el cambio no quedó registrado.")
         identificador = c[campo] if es_serie else json.dumps(c[campo], ensure_ascii=False)
         if c["tipo"] == "nuevo":
             datos.pop(identificador, None)

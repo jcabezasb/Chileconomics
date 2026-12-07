@@ -1,5 +1,7 @@
 """Pruebas del registro de revisiones y de la reconstrucción de versiones pasadas."""
 
+import pytest
+
 from lago import revisiones, silver
 
 
@@ -71,3 +73,47 @@ def test_no_compara_si_cambio_la_forma_del_archivo():
     nuevo = {"columnas": ["pais", "valor"], "registros": [{"pais": "Chile", "valor": 2}]}
     assert revisiones.diferencias(viejo, nuevo) == []
     assert revisiones.diferencias({**nuevo, "columnas": ["pais", "anio", "valor"]}, nuevo) == []
+
+
+def test_cambio_de_forma_deja_una_brecha_que_reconstruir_no_cruza(lago, monkeypatch):
+    columnas = ["pais", "valor"]
+    monkeypatch.setattr(revisiones, "hoy", lambda: "2026-12-01")
+    silver.escribir_tabla("fmi", "t.json", "t", columnas, [{"pais": "Chile", "valor": 1}])
+    monkeypatch.setattr(revisiones, "hoy", lambda: "2026-12-05")
+    silver.escribir_tabla("fmi", "t.json", "t", ["pais", "anio", "valor"], [{"pais": "Chile", "anio": 2025, "valor": 2}])
+    monkeypatch.setattr(revisiones, "hoy", lambda: "2026-12-07")
+    silver.escribir_tabla("fmi", "t.json", "t", ["pais", "anio", "valor"], [{"pais": "Chile", "anio": 2025, "valor": 3}])
+    actual, cambios = silver.leer("fmi", "t.json"), revisiones.leer("fmi", "t")
+    assert [c["tipo"] for c in cambios] == ["sin_registro", "revision"]
+    assert revisiones.reconstruir(actual, cambios, "2026-12-06")["registros"][0]["valor"] == 2
+    with pytest.raises(ValueError, match="2026-12-05"):
+        revisiones.reconstruir(actual, cambios, "2026-12-02")
+
+
+def test_si_falla_el_registro_queda_una_brecha_y_silver_igual_se_escribe(lago, monkeypatch):
+    silver.escribir_serie("bcch", "pib", serie(("2026-01-01", 100)))
+
+    def falla(*_):
+        raise OSError("disco lleno")
+    monkeypatch.setattr(revisiones, "diferencias", falla)
+    silver.escribir_serie("bcch", "pib", serie(("2026-01-01", 101)))
+    assert silver.leer("bcch", "pib.json")["datos"] == serie(("2026-01-01", 101))
+    assert revisiones.leer("bcch", "pib")[0]["tipo"] == "sin_registro"
+
+
+def test_reconstruye_bien_aunque_el_registro_este_desordenado():
+    actual = {"clave": "x", "datos": serie(("2026-01-01", 3))}
+    cambios = [  # orden del archivo distinto al de las fechas
+        {"detectado": "2026-12-07", "periodo": "2026-01-01", "tipo": "nuevo", "despues": 1},
+        {"detectado": "2026-12-10", "periodo": "2026-01-01", "tipo": "revision", "antes": 2, "despues": 3},
+        {"detectado": "2026-12-09", "periodo": "2026-01-01", "tipo": "revision", "antes": 1, "despues": 2},
+    ]
+    assert revisiones.reconstruir(actual, cambios, "2026-12-08")["datos"] == serie(("2026-01-01", 1))
+
+
+def test_no_anota_si_silver_no_cambio(lago, monkeypatch):
+    silver.escribir_serie("bcch", "pib", serie(("2026-01-01", 100)))
+    llamadas = []
+    monkeypatch.setattr(revisiones, "anotar", lambda *a: llamadas.append(a))
+    silver.escribir_serie("bcch", "pib", serie(("2026-01-01", 100)))
+    assert llamadas == []
