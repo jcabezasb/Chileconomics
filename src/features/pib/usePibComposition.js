@@ -97,14 +97,17 @@ const usePibComposition = (nominalSeries, availablePeriods) => {
     // Valores para el gráfico de barras apiladas (importaciones en negativo).
     const compositionData = useMemo(() => {
         if (!stats?.total) return null;
+        // Si falta algún componente (por ejemplo, no cargó gold), no se muestra la composición: un
+        // cero aparecería como dato real.
+        if (COMPONENTS.some(({ key }) => !Number.isFinite(stats[key]?.value))) return null;
         return {
             name: `${String(selectedQuarter).replace('Q', 'T')}-${selectedYear}`,
             total: stats.total.value,
-            consumo: stats.consumo?.value ?? 0,
-            inversion: stats.inversion?.value ?? 0,
-            gasto: stats.gasto?.value ?? 0,
-            export: stats.export?.value ?? 0,
-            import: -Math.abs(stats.import?.value ?? 0)
+            consumo: stats.consumo.value,
+            inversion: stats.inversion.value,
+            gasto: stats.gasto.value,
+            export: stats.export.value,
+            import: -Math.abs(stats.import.value)
         };
     }, [stats, selectedQuarter, selectedYear]);
 
@@ -130,6 +133,8 @@ const usePibComposition = (nominalSeries, availablePeriods) => {
     }, [compositionData, stats]);
 
     return {
+        // Ya cargó todo lo necesario (para distinguir "cargando" de "faltan datos").
+        ready: Boolean(nominalSeries && gold),
         periodYears,
         periodQuarters,
         selectedYear,

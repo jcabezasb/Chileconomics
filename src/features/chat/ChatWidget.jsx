@@ -57,7 +57,7 @@ const ChatWidget = () => {
                 </div>
                 <div className="chat-header-actions">
                     {mensajes.length ? (
-                        <button type="button" className="chat-link" onClick={reiniciar}>Nueva conversación</button>
+                        <button type="button" className="chat-link" onClick={reiniciar} disabled={cargando}>Nueva conversación</button>
                     ) : null}
                     <button type="button" className="chat-close" onClick={() => setAbierto(false)} aria-label="Cerrar chat">
                         <X size={18} aria-hidden="true" />
@@ -118,7 +118,7 @@ const ChatWidget = () => {
                 </button>
             </form>
             <p className="chat-disclaimer">
-                Respuestas generadas con IA a partir de los datos del sitio. Pueden tener errores: revisa las cifras en cada sección. No escribas datos personales.
+                Respuestas generadas con IA a partir de los datos del sitio. Pueden tener errores: revisa las cifras en cada sección. Tus preguntas y la conversación se envían a un proveedor externo de IA (vía OpenRouter), que puede guardarlas o usarlas para entrenar sus modelos: no escribas datos personales.
             </p>
         </section>
     );

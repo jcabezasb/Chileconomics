@@ -53,7 +53,8 @@ una sola clave, entre ellos modelos **gratuitos** (los que terminan en `:free`).
    modelos gratuitos puede quedar en 0).
 2. En OpenRouter: *Settings > Privacy*. Los proveedores de modelos gratuitos pueden guardar las
    preguntas o usarlas para entrenar; si la configuración no lo permite, OpenRouter no encuentra
-   modelos gratuitos y el chat responde con error. Revisar esa opción.
+   modelos gratuitos y el chat responde con error. Revisar esa opción. El chat avisa esto a los
+   visitantes bajo el cuadro de texto.
 3. En Vercel: *Settings > Environment Variables*, agregar `OPENROUTER_API_KEY` con esa clave para
    *Production* (y *Preview* si se quiere probar en las vistas previas). **Nunca** en el repositorio.
 4. Volver a publicar (*Redeploy*). El botón "Pregúntale a los datos" aparece solo.

@@ -73,10 +73,12 @@ const PibModal = ({
         const maps = Object.fromEntries(Object.entries(levels)
             .map(([key, series]) => [key, new Map(series.map((entry) => [entry.date, entry.value]))]));
 
+        // Solo los trimestres con todos los componentes: un dato faltante no se exporta como cero.
+        const keys = Object.keys(maps);
         return slice
-            .filter((period) => maps.total.has(period.date))
+            .filter((period) => keys.every((key) => Number.isFinite(maps[key].get(period.date))))
             .map((period) => {
-                const at = (key) => maps[key].get(period.date) ?? 0;
+                const at = (key) => maps[key].get(period.date);
                 return {
                     name: period.label,
                     consumo: at('consumo'),
@@ -89,14 +91,15 @@ const PibModal = ({
             });
     }, [levels, periodOptions, rangeStart, rangeEnd]);
 
+    // Sin trimestres completos en el rango, se exporta el trimestre elegido (que ya viene completo).
     const csvContent = useMemo(() => buildCsv(rangeData.length ? rangeData : (data ? [{
         name: 'Actual',
-        consumo: data.consumo ?? 0,
-        inversion: data.inversion ?? 0,
-        gasto: data.gasto ?? 0,
-        export: data.export ?? 0,
-        import: data.import ?? 0,
-        total: data.total ?? 0
+        consumo: data.consumo,
+        inversion: data.inversion,
+        gasto: data.gasto,
+        export: data.export,
+        import: data.import,
+        total: data.total
     }] : [])), [rangeData, data]);
 
     const handleDownload = () => downloadCsv(csvContent, 'pib-corriente-composicion.csv');

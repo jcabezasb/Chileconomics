@@ -222,6 +222,15 @@ describe('validarMensajes y limitar', () => {
         expect(validarMensajes('hola').error).toBeDefined();
     });
 
+    it('no rechaza respuestas largas del asistente, pero sí las gigantes', () => {
+        const conRespuestaLarga = [
+            { rol: 'usuario', texto: '¿PIB?' }, { rol: 'asistente', texto: 'x'.repeat(1500) }, { rol: 'usuario', texto: '¿Y?' }
+        ];
+        expect(validarMensajes(conRespuestaLarga).mensajes).toHaveLength(3);
+        conRespuestaLarga[1].texto = 'x'.repeat(8001);
+        expect(validarMensajes(conRespuestaLarga).error).toMatch(/nueva/);
+    });
+
     it('permite MAX_PREGUNTAS por ventana y luego frena', () => {
         for (let i = 0; i < MAX_PREGUNTAS; i += 1) expect(limitar('1.2.3.4', 1000 + i)).toBe(true);
         expect(limitar('1.2.3.4', 2000)).toBe(false);

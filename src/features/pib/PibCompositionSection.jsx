@@ -23,6 +23,7 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
         selectedQuarter,
         setSelectedQuarter,
         compositionData,
+        ready,
         tableRows,
         levels
     } = usePibComposition(nominalSeries, availablePeriods);
@@ -66,6 +67,9 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
                     <div className="overview-pib-body">
                         <div className="overview-pib-chart">
                             {compositionData ? <PibComparisonChart data={compositionData} /> : null}
+                            {ready && !compositionData ? (
+                                <p className="pib-empty">Faltan datos de este trimestre para armar la composición del PIB.</p>
+                            ) : null}
                         </div>
 
                         <div className="overview-pib-table">

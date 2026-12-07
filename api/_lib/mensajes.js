@@ -2,6 +2,9 @@
 // Solo texto: el sitio no guarda los pasos intermedios (herramientas) de turnos anteriores.
 export const MAX_MENSAJES = 10;
 export const MAX_CARACTERES = 1000;
+// Las respuestas del asistente que el sitio reenvía pueden ser más largas (hasta MAX_TOKENS), pero se
+// acotan igual para que nadie mande textos gigantes haciéndolos pasar por respuestas.
+export const MAX_CARACTERES_ASISTENTE = 8000;
 
 const ROLES = { usuario: 'user', asistente: 'assistant' };
 
@@ -13,7 +16,12 @@ export const validarMensajes = (mensajes) => {
         const role = ROLES[m?.rol];
         const texto = typeof m?.texto === 'string' ? m.texto.trim() : '';
         if (!role || !texto) return { error: 'La conversación no tiene el formato esperado.' };
-        if (texto.length > MAX_CARACTERES) return { error: `La pregunta es muy larga (máximo ${MAX_CARACTERES} caracteres).` };
+        if (role === 'user' && texto.length > MAX_CARACTERES) {
+            return { error: `La pregunta es muy larga (máximo ${MAX_CARACTERES} caracteres).` };
+        }
+        if (role === 'assistant' && texto.length > MAX_CARACTERES_ASISTENTE) {
+            return { error: 'La conversación es muy larga. Empieza una nueva.' };
+        }
         convertidos.push({ role, content: texto });
     }
     // La API necesita que la conversación empiece con el usuario y que el último mensaje sea suyo.

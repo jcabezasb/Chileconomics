@@ -13,6 +13,11 @@ describe('formatoRespuesta', () => {
     it('no interpreta HTML: queda como texto', () => {
         expect(formatoRespuesta('<b>hola</b>')[0].partes[0].texto).toBe('<b>hola</b>');
     });
+
+    it('sin texto no hay bloques', () => {
+        expect(formatoRespuesta('')).toEqual([]);
+        expect(formatoRespuesta(undefined)).toEqual([]);
+    });
 });
 
 describe('datosConsultados', () => {
@@ -24,5 +29,10 @@ describe('datosConsultados', () => {
             { herramienta: 'ultimo_dato', entrada: { clave: 'malo' }, ok: false },
             { herramienta: 'semaforo', entrada: {}, ok: true }
         ])).toEqual(['inflacion', 'semaforo']);
+    });
+
+    it('sin consultas devuelve una lista vacía', () => {
+        expect(datosConsultados([])).toEqual([]);
+        expect(datosConsultados(undefined)).toEqual([]);
     });
 });
