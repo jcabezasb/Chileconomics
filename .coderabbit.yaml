@@ -10,7 +10,16 @@ tone_instructions: >-
 reviews:
   # "chill": comenta lo importante, sin llenar el PR de detalles menores.
   profile: "chill"
-  request_changes_workflow: false
+  # Aprobación automática: CodeRabbit pide cambios si encuentra un problema "major" o "critical" y
+  # aprueba el PR cuando esos comentarios se resuelven y la revisión del último commit terminó.
+  # Aprobar no mergea: el merge sigue siendo decisión del dueño.
+  auto_approvals:
+    enabled: true
+    min_blocking_severity: "major"
+  # Check "CodeRabbit" en cada commit. Si la revisión falla por un error, el check queda en rojo
+  # (así, si se exige en la regla de la rama main, no se puede mergear sin revisión).
+  commit_status: true
+  fail_commit_status: true
   high_level_summary: true
   poem: false
   review_status: true
