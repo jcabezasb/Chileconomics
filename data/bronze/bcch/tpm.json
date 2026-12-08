@@ -2,8 +2,8 @@
   "Codigo": 0,
   "Descripcion": "Success",
   "Series": {
-    "descripEsp": "TPM, Tasa de política monetaria (porcentaje)",
-    "descripIng": "MPR, Monetary policy rate (percentage)",
+    "descripEsp": "Tasa de política monetaria (porcentaje) | Tasas y montos transado en el mercado interbancario",
+    "descripIng": "Monetary Policy Interest Rate (%) | Interest rates and amounts traded at interbank market",
     "seriesId": "F022.TPM.TIN.D001.NO.Z.D",
     "Obs": [
       {
@@ -54483,6 +54483,16 @@
       },
       {
         "indexDateString": "07-12-2026",
+        "value": "4.5",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "08-12-2026",
+        "value": "NaN",
+        "statusCode": "ND"
+      },
+      {
+        "indexDateString": "09-12-2026",
         "value": "4.5",
         "statusCode": "OK"
       }
