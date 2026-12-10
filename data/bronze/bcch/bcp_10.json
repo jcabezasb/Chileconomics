@@ -40895,6 +40895,21 @@
         "indexDateString": "04-12-2026",
         "value": "6.05",
         "statusCode": "OK"
+      },
+      {
+        "indexDateString": "05-12-2026",
+        "value": "NaN",
+        "statusCode": "ND"
+      },
+      {
+        "indexDateString": "06-12-2026",
+        "value": "NaN",
+        "statusCode": "ND"
+      },
+      {
+        "indexDateString": "07-12-2026",
+        "value": "6.07",
+        "statusCode": "OK"
       }
     ]
   },

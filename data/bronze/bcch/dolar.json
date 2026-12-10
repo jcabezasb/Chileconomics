@@ -2,8 +2,8 @@
   "Codigo": 0,
   "Descripcion": "Success",
   "Series": {
-    "descripEsp": "Tipo de cambio nominal (dólar observado $CLP/USD)\\ tipo de cambio \\ precio \\ diario \\ BCCh",
-    "descripIng": "Nominal exchange rate (Observed dollar $CLP/USD) \\ exchange rate \\ price \\ daily \\ CBC",
+    "descripEsp": "Dólar observado | Tipo de cambio nominal ($CLP/USD)",
+    "descripIng": "Observed dollar | Nominal Exchange rate ($CLP/USD)",
     "seriesId": "F073.TCO.PRE.Z.D",
     "Obs": [
       {
@@ -80974,6 +80974,11 @@
       {
         "indexDateString": "09-12-2026",
         "value": "1028.39",
+        "statusCode": "OK"
+      },
+      {
+        "indexDateString": "10-12-2026",
+        "value": "1024.18",
         "statusCode": "OK"
       }
     ]
