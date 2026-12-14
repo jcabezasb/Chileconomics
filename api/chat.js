@@ -3,7 +3,11 @@
 //
 //   GET  /api/chat  -> { activo }  (el sitio muestra el chat solo si hay clave configurada)
 //   POST /api/chat  { mensajes: [{ rol: 'usuario' | 'asistente', texto }] }
-//                   -> { respuesta, consultas: [{ herramienta, entrada, ok }] }
+//                   -> { respuesta, consultas: [{ herramienta, entrada, ok }], graficos }
+//   Con el encabezado "Accept: application/x-ndjson" responde en vivo, una línea JSON por evento:
+//     { tipo: 'paso', texto }                      lo que está haciendo ("Buscando datos: Dólar")
+//     { tipo: 'fin', respuesta, consultas, graficos }
+//     { tipo: 'error', error }
 //
 // Variables de entorno (en Vercel: Settings > Environment Variables; nunca en el repositorio):
 //   OPENROUTER_API_KEY  clave de OpenRouter (obligatoria)
@@ -69,20 +73,33 @@ export default async function handler(req, res) {
     }
 
     const inicio = Date.now();
+    const enVivo = String(req.headers.accept || '').includes('application/x-ndjson');
+    const enviar = (evento) => res.write(`${JSON.stringify(evento)}\n`);
+    if (enVivo) {
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('X-Accel-Buffering', 'no');
+    }
     try {
-        const { respuesta, consultas, modelo } = await conversar({
+        const { respuesta, consultas, graficos, modelo } = await conversar({
             llamar: crearLlamada({ clave, modelos: modelosDesde(process.env.CHAT_MODELOS) }),
             fuente,
             mensajes,
             hoy,
-            resumen: armarResumen(fuente)
+            resumen: armarResumen(fuente),
+            avisar: enVivo ? enviar : undefined
         });
         // Queda en los registros de Vercel qué modelo respondió (útil si la calidad cambia).
-        console.log('Chat: respondió', modelo || '(sin modelo)', 'con', consultas.length, 'consultas');
-        return responder(res, 200, { respuesta, consultas });
+        console.log('Chat: respondió', modelo || '(sin modelo)', 'con', consultas.length, 'consultas', `(${Date.now() - inicio} ms)`);
+        if (!enVivo) return responder(res, 200, { respuesta, consultas, graficos });
+        enviar({ tipo: 'fin', respuesta, consultas, graficos });
+        return res.end();
     } catch (err) {
         console.error('Chat: error', err?.estado || err?.name, err?.message, `(${Date.now() - inicio} ms)`);
         const [estado, texto] = mensajeDeError(err);
-        return responder(res, estado, { error: texto });
+        if (!enVivo) return responder(res, estado, { error: texto });
+        enviar({ tipo: 'error', error: texto });
+        return res.end();
     }
 }

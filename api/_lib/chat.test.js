@@ -6,6 +6,8 @@ import { ejecutarHerramienta } from './herramientas';
 import { limitar, MAX_PREGUNTAS, VENTANA_MS } from './limites';
 import { contadorDesdeEntorno, contadorEnMemoria, contadorRedis, contadorUpstash, PREGUNTAS_DIARIAS, quedaCupo, topeDesde } from './cupoDiario';
 import { armarResumen } from './resumen';
+import { armarGraficos, seccionDe } from './graficos';
+import { textoDePaso } from './pasos';
 import { validarMensajes } from './mensajes';
 
 // Gold de ejemplo: lo mínimo para cada herramienta.
@@ -296,5 +298,52 @@ describe('cupo diario y resumen', () => {
         const llamar = llamadaFalsa([respuestaDe({ role: 'assistant', content: 'Ok' })]);
         await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06', resumen });
         expect(llamar.mock.calls[0][0].messages[0].content).toMatch(/Últimos datos[\s\S]*Hoy es 2026-12-06\.$/);
+    });
+});
+
+describe('pasos en vivo y gráficos', () => {
+    it('avisa cada paso con el nombre del dato y entrega el gráfico de la serie consultada', async () => {
+        const llamar = llamadaFalsa([
+            respuestaDe({ role: 'assistant', content: null, tool_calls: [pedirHerramienta('t1', 'serie', '{"clave":"desempleo"}')] }, 'tool_calls'),
+            respuestaDe({ role: 'assistant', content: 'El desempleo subió.' })
+        ]);
+        const avisos = [];
+        const { graficos } = await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06', avisar: (e) => avisos.push(e.texto) });
+        expect(avisos).toEqual(['Leyendo tu pregunta', 'Revisando la historia: Tasa de desempleo', 'Analizando los datos']);
+        expect(graficos).toHaveLength(1);
+        expect(graficos[0]).toMatchObject({ clave: 'desempleo', titulo: 'Tasa de desempleo', unidad: '%', seccion: 'indicadores' });
+        expect(graficos[0].puntos.map((p) => p.value)).toEqual([8, 8.5, 9]);
+    });
+
+    it('sin consultas válidas no hay gráficos, y no repite la misma serie', () => {
+        expect(armarGraficos([{ herramienta: 'serie', entrada: { clave: 'desempleo' }, ok: false }], fuente)).toEqual([]);
+        expect(armarGraficos([{ herramienta: 'semaforo', entrada: {}, ok: true }], fuente)).toEqual([]);
+        const dos = armarGraficos([
+            { herramienta: 'serie', entrada: { clave: 'dolar' }, ok: true },
+            { herramienta: 'variacion', entrada: { clave: 'dolar', desde: '2025-06' }, ok: true }
+        ], fuente);
+        expect(dos).toHaveLength(1);
+    });
+
+    it('promedia por mes las series diarias largas y respeta las fechas pedidas', () => {
+        const [g] = armarGraficos([{ herramienta: 'serie', entrada: { clave: 'dolar' }, ok: true }], fuente);
+        expect(g.puntos.length).toBeLessThanOrEqual(260);
+        expect(g.puntos[0].date).toMatch(/^2025-01/);
+        const [corto] = armarGraficos([{ herramienta: 'variacion', entrada: { clave: 'dolar', desde: '2025-10-01' }, ok: true }], fuente);
+        expect(corto.puntos[0].date >= '2025-10-01').toBe(true);
+    });
+
+    it('elige la sección del sitio para "Ver en el sitio"', () => {
+        expect(seccionDe('tpm')).toBe('mercados');
+        expect(seccionDe('labor_des_reg_V')).toBe('regiones');
+        expect(seccionDe('dipres_balance')).toBe('fiscal');
+        expect(seccionDe('consumo_privado_var12m')).toBe('pib');
+        expect(seccionDe('inflacion')).toBe('indicadores');
+    });
+
+    it('describe cada herramienta en palabras', () => {
+        expect(textoDePaso('variacion', { clave: 'dolar' }, fuente)).toBe('Calculando la variación: Dólar observado');
+        expect(textoDePaso('buscar_datos', { texto: 'cobre' }, fuente)).toMatch(/cobre/);
+        expect(textoDePaso('otra', {}, fuente)).toBe('Consultando los datos');
     });
 });

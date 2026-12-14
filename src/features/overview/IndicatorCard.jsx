@@ -2,6 +2,7 @@ import { memo } from 'react';
 import TrendChart from '../../shared/components/TrendChart';
 import { formatShortDate } from '../../shared/utils/format';
 import useIndicatorSeries from './useIndicatorSeries';
+import BotonExplicame from '../chat/BotonExplicame';
 import { formatIndicatorValue } from './indicatorFormat';
 import '../../styles/indicatorCard.css';
 
@@ -11,6 +12,11 @@ const RANGE_OPTIONS = [
     { id: '5y', label: '5A' },
     { id: 'all', label: 'Todo' }
 ];
+
+// Pregunta de "Explícame esto": qué mide, cómo está y cómo ha cambiado (el asistente muestra el gráfico).
+const preguntaSobre = (indicator) => (
+    `Explícame ${indicator.title}${indicator.subtitle ? ` (${indicator.subtitle})` : ''}: qué mide, cómo está hoy y cómo ha cambiado en los últimos 5 años.`
+);
 
 // Tarjeta de un indicador en la grilla de Datos. `featured` es la tarjeta grande (IMACEC).
 // Al hacer clic abre la vista de detalle (onOpen).
@@ -65,6 +71,7 @@ const IndicatorCard = ({ indicator, theme, onOpen, featured = false }) => {
                             ({indicator.variation})
                         </span>
                     ) : null}
+                    <BotonExplicame className="indicator-card-explicame" pregunta={preguntaSobre(indicator)} />
                 </div>
             </div>
 

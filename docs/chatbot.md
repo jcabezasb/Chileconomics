@@ -25,7 +25,22 @@ navegador (src/features/chat)  ->  POST /api/chat  ->  modelo de IA (OpenRouter)
 - `api/_lib/cupoDiario.js`: el tope de preguntas al día para todo el sitio (contado en Redis).
 - `api/_lib/limites.js`: el límite por persona (5 preguntas por hora).
 - `api/_lib/datos.js`: lee gold. Solo acepta claves que están en el catálogo.
-- `src/features/chat/`: el botón y la ventana. Solo aparecen si `GET /api/chat` dice `activo: true`.
+- `api/_lib/pasos.js`: el texto de cada paso que se muestra en vivo ("Revisando la historia: Inflación").
+- `api/_lib/graficos.js`: los gráficos de la respuesta. Por cada serie consultada, los puntos de gold en
+  el mismo rango de fechas (sin pasar por el modelo: no gastan llamadas ni se pueden inventar).
+- `src/features/chat/`: la interfaz. Solo aparece si `GET /api/chat` dice `activo: true`.
+  - `ChatProvider.jsx`: un solo chat para todo el sitio, y el atajo Ctrl+K (⌘K en Mac) o "/".
+  - `PanelAsistente.jsx`: el panel al centro de la pantalla, con los pasos en vivo y los gráficos.
+  - `BarraPregunta.jsx`: el cuadro de preguntas de la portada.
+  - `BotonExplicame.jsx`: "Explícame esto" en las tarjetas de Indicadores.
+  - `leerEventos.js`: lee la respuesta en vivo (una línea JSON por evento).
+
+### Respuesta en vivo
+
+Con el encabezado `Accept: application/x-ndjson`, `/api/chat` envía una línea por evento mientras
+trabaja: `{ tipo: 'paso', texto }` por cada cosa que hace, y al final
+`{ tipo: 'fin', respuesta, consultas, graficos }` (o `{ tipo: 'error', error }`). Sin ese encabezado
+responde todo junto al final, como antes.
 
 Las pruebas (`api/_lib/chat.test.js`) usan datos de ejemplo y un modelo simulado: no gastan en la API.
 

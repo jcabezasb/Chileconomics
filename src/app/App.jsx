@@ -11,7 +11,9 @@ import PlaceholderSection from '../shared/components/PlaceholderSection';
 import ContactSection from '../features/contact/ContactSection';
 import DevelopmentSection from '../features/development/DevelopmentSection';
 import BlogSection from '../features/blog/BlogSection';
-import ChatWidget from '../features/chat/ChatWidget';
+import ChatProvider from '../features/chat/ChatProvider';
+import PanelAsistente from '../features/chat/PanelAsistente';
+import BarraPregunta from '../features/chat/BarraPregunta';
 
 // Las vistas pesadas (gráficos, mapa, artículos) se descargan solo cuando se visitan.
 const DatosPage = lazy(() => import('../features/datos/DatosPage'));
@@ -72,7 +74,16 @@ function App() {
         );
     }
 
+    // "Ver en el sitio" del asistente: abre la sección de Datos donde está la serie (/datos#mercados).
+    const verEnSitio = (seccion) => {
+        const hash = seccion && seccion !== 'indicadores' ? `#${seccion}` : '';
+        window.history.pushState({}, '', `/datos${hash}`);
+        navigate('datos');
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+    };
+
     return (
+        <ChatProvider>
         <div className={`container ${hasScrolled ? 'has-scrolled' : 'intro-only'} ${section === 'landing' ? 'is-landing' : ''}`}>
             <TopNav
                 theme={theme}
@@ -84,7 +95,9 @@ function App() {
 
             {section === 'landing' ? (
                 <>
-                    <HeroHeader />
+                    <HeroHeader>
+                        <BarraPregunta />
+                    </HeroHeader>
                     <LandingRibbons
                         activeSection={section}
                         onSelectSection={navigate}
@@ -113,9 +126,10 @@ function App() {
 
             {section === 'desarrollo' ? <DevelopmentSection items={DEVELOPMENT_ITEMS} /> : null}
 
-            <ChatWidget />
+            <PanelAsistente theme={theme} onVerEnSitio={verEnSitio} />
             <Tracking />
         </div>
+        </ChatProvider>
     );
 }
 

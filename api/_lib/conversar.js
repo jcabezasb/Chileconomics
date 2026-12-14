@@ -4,7 +4,9 @@
 //
 // Usa el formato "chat completions" (el de OpenAI), que es el que habla OpenRouter con todos sus modelos.
 import { DEFINICIONES, ejecutarHerramienta } from './herramientas.js';
+import { armarGraficos } from './graficos.js';
 import { INSTRUCCIONES } from './instrucciones.js';
+import { textoDePaso } from './pasos.js';
 
 // Cada vuelta es una llamada a OpenRouter. Con 3 alcanza: pedir datos, (si hace falta) pedir otra
 // serie y responder. Así una pregunta gasta como máximo 3 llamadas.
@@ -54,10 +56,12 @@ const resultadoHerramienta = (llamada, fuente) => {
  * @param {Array}    opciones.mensajes [{ role: 'user' | 'assistant', content: string }], el último del usuario
  * @param {string}   [opciones.hoy]    fecha AAAA-MM-DD
  * @param {string}   [opciones.resumen] últimos datos de gold (armarResumen), para ahorrar llamadas
+ * @param {Function} [opciones.avisar]  recibe cada paso ({ tipo: 'paso', texto }) para mostrarlo en vivo
  * @param {number}   [opciones.plazoMs] tiempo máximo total
- * @returns {Promise<{respuesta: string, consultas: Array, modelo?: string}>}
+ * @returns {Promise<{respuesta: string, consultas: Array, graficos: Array, modelo?: string}>}
  */
-export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', plazoMs = PLAZO_MS }) => {
+export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', avisar = () => {}, plazoMs = PLAZO_MS }) => {
+    const terminar = (respuesta, modelo) => ({ respuesta, consultas, graficos: armarGraficos(consultas, fuente), modelo });
     const historial = [
         { role: 'system', content: `${INSTRUCCIONES}${resumen ? `\n\n${resumen}` : ''}\n\nHoy es ${hoy}.` },
         ...mensajes
@@ -65,6 +69,7 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', p
     const consultas = [];
     const termina = Date.now() + plazoMs;
 
+    avisar({ tipo: 'paso', texto: 'Leyendo tu pregunta' });
     for (let vuelta = 1; vuelta <= MAX_VUELTAS; vuelta += 1) {
         const restante = termina - Date.now();
         if (restante <= 0) break;
@@ -82,19 +87,21 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', p
 
         const eleccion = datos.choices?.[0];
         const mensaje = eleccion?.message;
-        if (eleccion?.finish_reason === 'content_filter') return { respuesta: NO_PUEDO, consultas, modelo: datos.model };
+        if (eleccion?.finish_reason === 'content_filter') return terminar(NO_PUEDO, datos.model);
 
         const pedidas = mensaje?.tool_calls || [];
         if (!pedidas.length || ultima) {
             const texto = typeof mensaje?.content === 'string' ? mensaje.content.trim() : '';
-            return { respuesta: texto || SIN_RESPUESTA, consultas, modelo: datos.model };
+            return terminar(texto || SIN_RESPUESTA, datos.model);
         }
 
         // Se devuelve el turno del modelo (texto y herramientas pedidas) y un mensaje por resultado.
         historial.push({ role: 'assistant', content: mensaje.content || null, tool_calls: pedidas });
         const resultados = pedidas.map((llamada) => resultadoHerramienta(llamada, fuente));
+        resultados.forEach(({ consulta }) => avisar({ tipo: 'paso', texto: textoDePaso(consulta.herramienta, consulta.entrada, fuente) }));
         consultas.push(...resultados.map((r) => r.consulta));
         historial.push(...resultados.map((r) => r.mensaje));
+        avisar({ tipo: 'paso', texto: vuelta + 1 === MAX_VUELTAS ? 'Escribiendo la respuesta' : 'Analizando los datos' });
     }
-    return { respuesta: SIN_RESPUESTA, consultas };
+    return terminar(SIN_RESPUESTA);
 };
