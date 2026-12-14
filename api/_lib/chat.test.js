@@ -3,7 +3,11 @@ import { conversar, MAX_VUELTAS } from './conversar';
 import { crearLlamada, ErrorDelModelo, MODELOS_POR_DEFECTO, modelosDesde } from './openrouter';
 import { crearFuente } from './datos';
 import { ejecutarHerramienta } from './herramientas';
-import { limitar, MAX_PREGUNTAS } from './limites';
+import { limitar, MAX_PREGUNTAS, VENTANA_MS } from './limites';
+import { contadorDesdeEntorno, contadorEnMemoria, contadorRedis, contadorUpstash, PREGUNTAS_DIARIAS, quedaCupo, topeDesde } from './cupoDiario';
+import { armarResumen } from './resumen';
+import { armarGraficos, seccionDe } from './graficos';
+import { textoDePaso } from './pasos';
 import { validarMensajes } from './mensajes';
 
 // Gold de ejemplo: lo mínimo para cada herramienta.
@@ -188,7 +192,7 @@ describe('conversar', () => {
 });
 
 describe('openrouter', () => {
-    const fetchFalso = (estado, cuerpo) => vi.fn().mockResolvedValue({ ok: estado < 400, status: estado, json: async () => cuerpo });
+    const fetchFalso = (estado, cuerpo) => vi.fn().mockResolvedValue({ ok: estado < 400, status: estado, text: async () => (typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo)) });
 
     it('envía la clave y la lista de modelos de respaldo', async () => {
         const fetch = fetchFalso(200, { choices: [] });
@@ -204,6 +208,8 @@ describe('openrouter', () => {
         await expect(sinCupo({})).rejects.toMatchObject({ name: 'ErrorDelModelo', estado: 429 });
         const errorEscondido = crearLlamada({ clave: 'x', modelos: ['a'], fetch: fetchFalso(200, { error: { message: 'falló' } }) });
         await expect(errorEscondido({})).rejects.toBeInstanceOf(ErrorDelModelo);
+        const cortada = crearLlamada({ clave: 'x', modelos: ['a'], fetch: fetchFalso(200, '{"choices": [') });
+        await expect(cortada({})).rejects.toMatchObject({ estado: 502, message: expect.stringMatching(/sin JSON válido \(13 caracteres/) });
     });
 
     it('lee la lista de modelos de la variable de entorno', () => {
@@ -236,6 +242,139 @@ describe('validarMensajes y limitar', () => {
         for (let i = 0; i < MAX_PREGUNTAS; i += 1) expect(limitar('1.2.3.4', 1000 + i)).toBe(true);
         expect(limitar('1.2.3.4', 2000)).toBe(false);
         expect(limitar('5.6.7.8', 2000)).toBe(true);
-        expect(limitar('1.2.3.4', 1000 + 11 * 60 * 1000)).toBe(true);
+        expect(limitar('1.2.3.4', 1000 + VENTANA_MS + 1)).toBe(true);
+    });
+});
+
+describe('cupo diario y resumen', () => {
+    it('cuenta por día en memoria y frena al pasar el tope', async () => {
+        const contar = contadorEnMemoria();
+        for (let i = 0; i < 3; i += 1) expect(await quedaCupo({ contar, dia: '2026-12-14', tope: 3 })).toBe('si');
+        expect(await quedaCupo({ contar, dia: '2026-12-14', tope: 3 })).toBe('agotado');
+        expect(await quedaCupo({ contar, dia: '2026-12-15', tope: 3 })).toBe('si');
+    });
+
+    it('si el contador falla o tarda demasiado, no deja pasar y lo distingue del cupo agotado', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        const caido = async () => { throw new Error('caído'); };
+        expect(await quedaCupo({ contar: caido, dia: '2026-12-14', tope: 50 })).toBe('falla');
+        const colgado = () => new Promise(() => {});
+        expect(await quedaCupo({ contar: colgado, dia: '2026-12-14', tope: 50, plazoMs: 10 })).toBe('falla');
+    });
+
+    it('habla con Upstash: suma y deja que la clave expire', async () => {
+        const pedir = vi.fn(async () => ({ ok: true, json: async () => [{ result: 7 }, { result: 1 }] }));
+        const contar = contadorUpstash({ url: 'https://ejemplo.upstash.io/', token: 't', fetch: pedir });
+        expect(await contar('2026-12-14')).toBe(7);
+        const [url, opciones] = pedir.mock.calls[0];
+        expect(url).toBe('https://ejemplo.upstash.io/pipeline');
+        expect(JSON.parse(opciones.body)).toEqual([['INCR', 'chat:preguntas:2026-12-14'], ['EXPIRE', 'chat:preguntas:2026-12-14', '172800']]);
+    });
+
+    it('con REDIS_URL cuenta con incr y expira, y se conecta una sola vez', async () => {
+        let cuenta = 0;
+        const cliente = {
+            isOpen: true, on: vi.fn(), connect: vi.fn(async () => cliente),
+            multi: () => ({ incr: () => ({ expire: () => ({ exec: async () => [++cuenta, 1] }) }) })
+        };
+        const crear = vi.fn(() => cliente);
+        const contar = contadorRedis({ url: 'redis://x', crear });
+        expect(await contar('2026-12-14')).toBe(1);
+        expect(await contar('2026-12-14')).toBe(2);
+        expect(crear).toHaveBeenCalledTimes(1);
+        // Si Redis cerró la conexión, la siguiente pregunta abre una nueva.
+        cliente.isOpen = false;
+        cliente.destroy = vi.fn(() => { throw new Error('ClientClosedError'); });
+        const nuevo = { ...cliente, isOpen: true };
+        crear.mockReturnValueOnce(nuevo);
+        nuevo.connect = vi.fn(async () => nuevo);
+        expect(await contar('2026-12-14')).toBe(3);
+        expect(crear).toHaveBeenCalledTimes(2);
+        expect(contadorDesdeEntorno({ REDIS_URL: 'redis://x' }, crear).compartido).toBe(true);
+    });
+
+    it('si Redis se cuelga, cierra esa conexión y la siguiente pregunta abre otra', async () => {
+        const colgado = {
+            isOpen: true, on: vi.fn(), destroy: vi.fn(), connect: vi.fn(async () => colgado),
+            multi: () => ({ incr: () => ({ expire: () => ({ exec: () => new Promise(() => {}) }) }) })
+        };
+        const sano = {
+            isOpen: true, on: vi.fn(), connect: vi.fn(async () => sano),
+            multi: () => ({ incr: () => ({ expire: () => ({ exec: async () => [1, 1] }) }) })
+        };
+        const crear = vi.fn().mockReturnValueOnce(colgado).mockReturnValueOnce(sano);
+        const contar = contadorRedis({ url: 'redis://x', crear, plazoMs: 10 });
+        await expect(contar('2026-12-14')).rejects.toThrow(/a tiempo/);
+        await new Promise((r) => setTimeout(r, 0));
+        expect(colgado.destroy).toHaveBeenCalled();
+        expect(await contar('2026-12-14')).toBe(1);
+        expect(crear).toHaveBeenCalledTimes(2);
+    });
+
+    it('elige Upstash solo si están sus variables, y lee el tope', () => {
+        expect(contadorDesdeEntorno({}).compartido).toBe(false);
+        expect(contadorDesdeEntorno({ KV_REST_API_URL: 'u', KV_REST_API_TOKEN: 't' }).compartido).toBe(true);
+        expect(topeDesde(undefined)).toBe(PREGUNTAS_DIARIAS);
+        expect(topeDesde('20')).toBe(20);
+    });
+
+    it('el resumen trae el último dato con su clave y omite lo que no existe', async () => {
+        const resumen = armarResumen(fuente, ['inflacion', 'no_existe']);
+        expect(resumen).toMatch(/clave "inflacion"/);
+        expect(resumen).not.toMatch(/no_existe/);
+        expect(armarResumen(fuente, ['no_existe'])).toBe('');
+        const llamar = llamadaFalsa([respuestaDe({ role: 'assistant', content: 'Ok' })]);
+        await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06', resumen });
+        expect(llamar.mock.calls[0][0].messages[0].content).toMatch(/Últimos datos[\s\S]*Hoy es 2026-12-06\.$/);
+    });
+});
+
+describe('pasos en vivo y gráficos', () => {
+    it('avisa cada paso con el nombre del dato y entrega el gráfico de la serie consultada', async () => {
+        const llamar = llamadaFalsa([
+            respuestaDe({ role: 'assistant', content: null, tool_calls: [pedirHerramienta('t1', 'serie', '{"clave":"desempleo"}')] }, 'tool_calls'),
+            respuestaDe({ role: 'assistant', content: 'El desempleo subió.' })
+        ]);
+        const avisos = [];
+        const { graficos } = await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06', avisar: (e) => avisos.push(e.texto) });
+        expect(avisos).toEqual(['Leyendo tu pregunta', 'Revisando la historia: Tasa de desempleo', 'Analizando los datos']);
+        expect(graficos).toHaveLength(1);
+        expect(graficos[0]).toMatchObject({ clave: 'desempleo', titulo: 'Tasa de desempleo', unidad: '%', seccion: 'indicadores' });
+        expect(graficos[0].puntos.map((p) => p.value)).toEqual([8, 8.5, 9]);
+    });
+
+    it('sin consultas válidas no hay gráficos, y no repite la misma serie', () => {
+        expect(armarGraficos([{ herramienta: 'serie', entrada: { clave: 'desempleo' }, ok: false }], fuente)).toEqual([]);
+        expect(armarGraficos([{ herramienta: 'semaforo', entrada: {}, ok: true }], fuente)).toEqual([]);
+        const dos = armarGraficos([
+            { herramienta: 'serie', entrada: { clave: 'dolar' }, ok: true },
+            { herramienta: 'variacion', entrada: { clave: 'dolar', desde: '2025-06' }, ok: true }
+        ], fuente);
+        expect(dos).toHaveLength(1);
+    });
+
+    it('promedia por mes las series diarias largas y respeta las fechas pedidas', () => {
+        const [g] = armarGraficos([{ herramienta: 'serie', entrada: { clave: 'dolar' }, ok: true }], fuente);
+        expect(g.puntos.length).toBeLessThanOrEqual(260);
+        expect(g.puntos[0].date).toMatch(/^2025-01/);
+        expect(g.agrupacion).toBe('promedio mensual');
+        const [corto] = armarGraficos([{ herramienta: 'variacion', entrada: { clave: ' dolar ', desde: '2025-10-01' }, ok: true }], fuente);
+        expect(corto.clave).toBe('dolar');
+        expect(corto.agrupacion).toBeUndefined();
+        expect(corto.puntos[0].date >= '2025-10-01').toBe(true);
+    });
+
+    it('elige la sección del sitio para "Ver en el sitio"', () => {
+        expect(seccionDe('tpm')).toBe('mercados');
+        expect(seccionDe('labor_des_reg_V')).toBe('regiones');
+        expect(seccionDe('dipres_balance')).toBe('fiscal');
+        expect(seccionDe('consumo_privado_var12m')).toBe('pib');
+        expect(seccionDe('inflacion')).toBe('indicadores');
+    });
+
+    it('describe cada herramienta en palabras', () => {
+        expect(textoDePaso('variacion', { clave: 'dolar' }, fuente)).toBe('Calculando la variación: Dólar observado');
+        expect(textoDePaso('buscar_datos', { texto: 'cobre' }, fuente)).toMatch(/cobre/);
+        expect(textoDePaso('otra', {}, fuente)).toBe('Consultando los datos');
     });
 });

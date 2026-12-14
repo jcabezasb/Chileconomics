@@ -31,7 +31,7 @@ const texto = (valor, campo) => {
     return valor.trim();
 };
 
-const fechaOpcional = (valor, campo) => {
+export const fechaOpcional = (valor, campo) => {
     if (valor === undefined || valor === null || valor === '') return null;
     const limpio = String(valor).trim();
     // Acepta "2024", "2024-03" o "2024-03-15".
@@ -41,7 +41,7 @@ const fechaOpcional = (valor, campo) => {
 };
 
 // Límite "hasta": una fecha parcial incluye todo su período ("2024" -> 2024-12-31).
-const hastaOpcional = (valor) => {
+export const hastaOpcional = (valor) => {
     if (!fechaOpcional(valor, 'hasta')) return null;
     const limpio = String(valor).trim();
     if (/^\d{4}$/.test(limpio)) return `${limpio}-12-31`;
@@ -69,7 +69,7 @@ const describir = (meta) => ({
     ...(meta.formula ? { formula: meta.formula } : {})
 });
 
-const entreFechas = (datos, desde, hasta) => datos.filter((p) => (!desde || p.date >= desde) && (!hasta || p.date <= hasta));
+export const entreFechas = (datos, desde, hasta) => datos.filter((p) => (!desde || p.date >= desde) && (!hasta || p.date <= hasta));
 
 // Último dato en o antes de una fecha.
 const datoEn = (datos, fecha) => {
@@ -91,7 +91,7 @@ const comparar = (inicio, fin, tipoVariacion) => (tipoVariacion === 'diferencia'
 const clavePeriodo = { mes: (d) => d.slice(0, 7), trimestre: (d) => `${d.slice(0, 4)}-T${Math.floor((Number(d.slice(5, 7)) - 1) / 3) + 1}`, anio: (d) => d.slice(0, 4) };
 
 // Promedio de cada período (para no mandar miles de puntos diarios al modelo).
-const agrupar = (datos, periodo) => {
+export const agrupar = (datos, periodo) => {
     const grupos = new Map();
     datos.forEach((p) => {
         const clave = clavePeriodo[periodo](p.date);

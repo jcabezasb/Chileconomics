@@ -3,18 +3,29 @@
 //
 //   GET  /api/chat  -> { activo }  (el sitio muestra el chat solo si hay clave configurada)
 //   POST /api/chat  { mensajes: [{ rol: 'usuario' | 'asistente', texto }] }
-//                   -> { respuesta, consultas: [{ herramienta, entrada, ok }] }
+//                   -> { respuesta, consultas: [{ herramienta, entrada, ok }], graficos }
+//   Con el encabezado "Accept: application/x-ndjson" responde en vivo, una línea JSON por evento:
+//     { tipo: 'paso', texto }                      lo que está haciendo ("Buscando datos: Dólar")
+//     { tipo: 'fin', respuesta, consultas, graficos }
+//     { tipo: 'error', error }
 //
 // Variables de entorno (en Vercel: Settings > Environment Variables; nunca en el repositorio):
 //   OPENROUTER_API_KEY  clave de OpenRouter (obligatoria)
 //   CHAT_MODELOS        modelos a usar, separados por coma (opcional; por defecto, modelos gratuitos)
+//   CHAT_PREGUNTAS_DIARIAS  tope de preguntas al día para todo el sitio (opcional; por defecto 50)
+//   REDIS_URL (o KV_REST_API_URL y KV_REST_API_TOKEN)  base Redis donde se cuenta ese tope (ver cupoDiario.js)
+import { createClient } from 'redis';
 import { conversar } from './_lib/conversar.js';
+import { contadorDesdeEntorno, quedaCupo, topeDesde } from './_lib/cupoDiario.js';
 import { crearFuente, leerDelDisco } from './_lib/datos.js';
 import { limitar } from './_lib/limites.js';
 import { validarMensajes } from './_lib/mensajes.js';
 import { crearLlamada, ErrorDelModelo, modelosDesde } from './_lib/openrouter.js';
+import { armarResumen } from './_lib/resumen.js';
 
 const fuente = crearFuente(leerDelDisco);
+const contador = contadorDesdeEntorno(process.env, createClient);
+if (!contador.compartido) console.warn('Chat: sin Redis, el tope diario se cuenta en memoria y es aproximado.');
 
 const responder = (res, estado, cuerpo) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -49,25 +60,50 @@ export default async function handler(req, res) {
 
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'desconocida';
     if (!limitar(ip)) {
-        return responder(res, 429, { error: 'Hiciste muchas preguntas seguidas. Espera unos minutos y vuelve a intentarlo.' });
+        return responder(res, 429, { error: 'Hiciste muchas preguntas seguidas. Espera un rato y vuelve a intentarlo.' });
     }
 
     const { mensajes, error } = validarMensajes(req.body?.mensajes);
     if (error) return responder(res, 400, { error });
 
+    // El tope del día se revisa al final, para no gastar cupo en peticiones que igual se rechazan.
+    const hoy = fechaDeChile();
+    const cupo = await quedaCupo({ contar: contador.contar, dia: hoy, tope: topeDesde(process.env.CHAT_PREGUNTAS_DIARIAS) });
+    if (cupo === 'agotado') {
+        return responder(res, 429, { error: 'El asistente ya respondió todas sus preguntas de hoy. Vuelve mañana.' });
+    }
+    if (cupo === 'falla') {
+        return responder(res, 503, { error: 'El asistente no está disponible en este momento. Intenta en unos minutos.' });
+    }
+
+    const inicio = Date.now();
+    const enVivo = String(req.headers.accept || '').includes('application/x-ndjson');
+    const enviar = (evento) => res.write(`${JSON.stringify(evento)}\n`);
+    if (enVivo) {
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('X-Accel-Buffering', 'no');
+    }
     try {
-        const { respuesta, consultas, modelo } = await conversar({
+        const { respuesta, consultas, graficos, modelo } = await conversar({
             llamar: crearLlamada({ clave, modelos: modelosDesde(process.env.CHAT_MODELOS) }),
             fuente,
             mensajes,
-            hoy: fechaDeChile()
+            hoy,
+            resumen: armarResumen(fuente),
+            avisar: enVivo ? enviar : undefined
         });
         // Queda en los registros de Vercel qué modelo respondió (útil si la calidad cambia).
-        console.log('Chat: respondió', modelo || '(sin modelo)', 'con', consultas.length, 'consultas');
-        return responder(res, 200, { respuesta, consultas });
+        console.log('Chat: respondió', modelo || '(sin modelo)', 'con', consultas.length, 'consultas', `(${Date.now() - inicio} ms)`);
+        if (!enVivo) return responder(res, 200, { respuesta, consultas, graficos });
+        enviar({ tipo: 'fin', respuesta, consultas, graficos });
+        return res.end();
     } catch (err) {
-        console.error('Chat: error', err?.estado || err?.name, err?.message);
+        console.error('Chat: error', err?.estado || err?.name, err?.message, `(${Date.now() - inicio} ms)`);
         const [estado, texto] = mensajeDeError(err);
-        return responder(res, estado, { error: texto });
+        if (!enVivo) return responder(res, estado, { error: texto });
+        enviar({ tipo: 'error', error: texto });
+        return res.end();
     }
 }

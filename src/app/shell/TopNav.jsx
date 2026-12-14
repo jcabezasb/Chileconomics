@@ -1,4 +1,5 @@
-import { BarChart3, Construction, Home, Mail, Moon, Newspaper, PlayCircle, Sun } from 'lucide-react';
+import { BarChart3, Construction, Home, Mail, Moon, Newspaper, PlayCircle, Sparkles, Sun } from 'lucide-react';
+import { ATAJO, useAsistente } from '../../features/chat/asistenteContexto';
 
 // `shortLabel` se usa en celular, donde cada pestaña tiene poco ancho.
 const SECTIONS = [
@@ -20,6 +21,7 @@ const TopNav = ({
     isVisible
 }) => {
     const isDark = theme === 'dark';
+    const asistente = useAsistente();
     const ThemeIcon = isDark ? Moon : Sun;
 
     return (
@@ -45,6 +47,19 @@ const TopNav = ({
                             </button>
                         );
                     })}
+                    {asistente.activo ? (
+                        <button
+                            type="button"
+                            className="top-nav-link top-nav-asistente"
+                            onClick={() => asistente.abrir()}
+                            aria-label="Pregúntale a los datos"
+                        >
+                            <Sparkles className="top-nav-icon" size={19} strokeWidth={1.9} aria-hidden="true" />
+                            <span className="top-nav-label has-short">Preguntar</span>
+                            <kbd className="asistente-tecla top-nav-label has-short">{ATAJO}</kbd>
+                            <span className="top-nav-label-short" aria-hidden="true">IA</span>
+                        </button>
+                    ) : null}
                     <button
                         type="button"
                         className="top-nav-link top-nav-theme"

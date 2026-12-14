@@ -1,0 +1,215 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ArrowUp, Check, Sparkles, X } from 'lucide-react';
+import TrendChart from '../../shared/components/TrendChart';
+import { formatNumber } from '../../shared/utils/format';
+import { EJEMPLOS, useAsistente } from './asistenteContexto';
+import { datosConsultados, formatoRespuesta } from './formatoRespuesta';
+
+const Partes = ({ partes }) => partes.map((parte, i) => (
+    parte.negrita ? <strong key={i}>{parte.texto}</strong> : <span key={i}>{parte.texto}</span>
+));
+
+// Cada bloque entra con un pequeño retraso (--i) para que la respuesta aparezca de a poco.
+const Respuesta = ({ texto }) => formatoRespuesta(texto).map((bloque, i) => (
+    bloque.tipo === 'lista'
+        ? <ul key={i} style={{ '--i': i }}>{bloque.items.map((item, j) => <li key={j}><Partes partes={item} /></li>)}</ul>
+        : <p key={i} style={{ '--i': i }}><Partes partes={bloque.partes} /></p>
+));
+
+const decimalesPara = (puntos) => (Math.max(...puntos.map((p) => Math.abs(p.value))) >= 100 ? 0 : 1);
+
+// Gráfico de una serie consultada: los mismos puntos de gold que leyó el asistente.
+const Grafico = ({ grafico, theme, onVerEnSitio }) => {
+    const decimales = decimalesPara(grafico.puntos);
+    const formato = (valor) => formatNumber(valor, decimales);
+    return (
+        <figure className="asistente-grafico">
+            <figcaption className="asistente-grafico-cabecera">
+                <div>
+                    <span className="asistente-grafico-titulo">{grafico.titulo}</span>
+                    {grafico.unidad ? <span className="asistente-grafico-unidad">({grafico.unidad})</span> : null}
+                    {grafico.agrupacion ? <span className="asistente-grafico-unidad">· {grafico.agrupacion}</span> : null}
+                </div>
+                <button type="button" className="asistente-enlace" onClick={() => onVerEnSitio(grafico.seccion)}>
+                    Ver en el sitio <ArrowRight size={14} aria-hidden="true" />
+                </button>
+            </figcaption>
+            <TrendChart
+                data={grafico.puntos}
+                color="var(--chart-neon)"
+                height={190}
+                detailed
+                theme={theme}
+                valueFormatter={formato}
+                averageFormatter={formato}
+                axisFormatter={formato}
+            />
+        </figure>
+    );
+};
+
+// Lo que el asistente está haciendo, paso a paso: los terminados con ✓ y el actual girando.
+const Pasos = ({ pasos }) => {
+    const lista = pasos.length ? pasos : ['Conectando con el asistente'];
+    return (
+        <ol className="asistente-pasos" aria-label="Lo que está haciendo el asistente">
+            {lista.map((paso, i) => {
+                const actual = i === lista.length - 1;
+                return (
+                    <li key={`${i}-${paso}`} className={`asistente-paso${actual ? ' is-actual' : ''}`}>
+                        {actual ? <span className="asistente-spinner" aria-hidden="true" /> : <Check size={14} aria-hidden="true" />}
+                        <span>{paso}{actual ? '…' : ''}</span>
+                    </li>
+                );
+            })}
+        </ol>
+    );
+};
+
+// Panel del asistente: aparece al centro de la pantalla, sobre el sitio, al estilo de un buscador.
+const PanelAsistente = ({ theme, onVerEnSitio }) => {
+    const { activo, abierto, cerrar, mensajes, cargando, pasos, error, enviar, reiniciar } = useAsistente();
+    const [borrador, setBorrador] = useState('');
+    const finRef = useRef(null);
+    const entradaRef = useRef(null);
+    const panelRef = useRef(null);
+
+    // Mientras está abierto: Esc cierra, Tab recorre solo los controles del panel y, al cerrar, el foco
+    // vuelve al botón que lo abrió.
+    useEffect(() => {
+        if (!abierto) return undefined;
+        const anterior = document.activeElement;
+        entradaRef.current?.focus();
+        const alTeclear = (event) => {
+            if (event.key === 'Escape') cerrar();
+            if (event.key !== 'Tab' || !panelRef.current) return;
+            const controles = [...panelRef.current.querySelectorAll('button:not(:disabled), textarea, [href]')];
+            if (!controles.length) return;
+            const primero = controles[0];
+            const ultimo = controles[controles.length - 1];
+            if (event.shiftKey && (document.activeElement === primero || !panelRef.current.contains(document.activeElement))) {
+                event.preventDefault();
+                ultimo.focus();
+            } else if (!event.shiftKey && document.activeElement === ultimo) {
+                event.preventDefault();
+                primero.focus();
+            }
+        };
+        window.addEventListener('keydown', alTeclear);
+        document.body.classList.add('asistente-abierto');
+        return () => {
+            window.removeEventListener('keydown', alTeclear);
+            document.body.classList.remove('asistente-abierto');
+            if (anterior instanceof HTMLElement && document.contains(anterior)) anterior.focus();
+        };
+    }, [abierto, cerrar]);
+
+    useEffect(() => {
+        finRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    }, [mensajes, pasos, error]);
+
+    if (!activo || !abierto) return null;
+
+    const mandar = (texto) => {
+        if (!texto.trim() || cargando) return;
+        enviar(texto);
+        setBorrador('');
+    };
+    const verEnSitio = (seccion) => {
+        cerrar();
+        onVerEnSitio(seccion);
+    };
+
+    return (
+        <div className="asistente-fondo" onMouseDown={(event) => { if (event.target === event.currentTarget) cerrar(); }}>
+            <section ref={panelRef} className="asistente-panel" role="dialog" aria-modal="true" aria-label="Asistente de datos">
+                <header className="asistente-cabecera">
+                    <div className="asistente-marca">
+                        <Sparkles size={16} aria-hidden="true" />
+                        <span>Pregúntale a los datos</span>
+                    </div>
+                    <div className="asistente-acciones">
+                        {mensajes.length ? (
+                            <button type="button" className="asistente-pildora" onClick={reiniciar} disabled={cargando}>Nueva conversación</button>
+                        ) : null}
+                        <kbd className="asistente-tecla">Esc</kbd>
+                        <button type="button" className="asistente-cerrar" onClick={cerrar} aria-label="Cerrar">
+                            <X size={18} aria-hidden="true" />
+                        </button>
+                    </div>
+                </header>
+
+                <div className="asistente-cuerpo" aria-live="polite">
+                    {!mensajes.length && !cargando ? (
+                        <div className="asistente-vacio">
+                            <p className="asistente-vacio-titulo">¿Qué quieres saber de la economía chilena?</p>
+                            <p className="asistente-vacio-texto">
+                                Responde con los datos del sitio: inflación, crecimiento, empleo, regiones, dólar, tasas,
+                                finanzas públicas y proyecciones. Si preguntas por una tendencia, te muestra el gráfico.
+                            </p>
+                            <div className="asistente-ejemplos">
+                                {EJEMPLOS.map((ejemplo) => (
+                                    <button key={ejemplo} type="button" className="asistente-pildora" onClick={() => mandar(ejemplo)} disabled={cargando}>
+                                        {ejemplo}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    ) : null}
+
+                    {mensajes.map((mensaje, i) => (mensaje.rol === 'usuario' ? (
+                        <p key={i} className="asistente-pregunta">{mensaje.texto}</p>
+                    ) : (
+                        <article key={i} className={`asistente-respuesta${mensaje.nuevo ? ' is-nueva' : ''}`}>
+                            <div className="asistente-respuesta-texto"><Respuesta texto={mensaje.texto} /></div>
+                            {(mensaje.graficos || []).map((grafico) => (
+                                <Grafico key={grafico.clave} grafico={grafico} theme={theme} onVerEnSitio={verEnSitio} />
+                            ))}
+                            {datosConsultados(mensaje.consultas).length ? (
+                                <p className="asistente-fuentes">Datos consultados: {datosConsultados(mensaje.consultas).join(', ')}</p>
+                            ) : null}
+                        </article>
+                    )))}
+
+                    {cargando ? <Pasos pasos={pasos} /> : null}
+                    {error ? <div className="asistente-error" role="alert">{error}</div> : null}
+                    <div ref={finRef} />
+                </div>
+
+                <form
+                    className="asistente-formulario"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        mandar(borrador);
+                    }}
+                >
+                    <textarea
+                        ref={entradaRef}
+                        className="asistente-entrada"
+                        value={borrador}
+                        onChange={(event) => setBorrador(event.target.value)}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Enter' && !event.shiftKey) {
+                                event.preventDefault();
+                                mandar(borrador);
+                            }
+                        }}
+                        placeholder={mensajes.length ? 'Pregunta algo más…' : 'Escribe tu pregunta…'}
+                        rows={1}
+                        maxLength={1000}
+                        aria-label="Tu pregunta"
+                    />
+                    <button type="submit" className="asistente-enviar" disabled={cargando || !borrador.trim()} aria-label="Enviar">
+                        <ArrowUp size={18} aria-hidden="true" />
+                    </button>
+                </form>
+                <p className="asistente-aviso">
+                    Respuestas generadas con IA a partir de los datos del sitio; pueden tener errores. Las preguntas se envían a un
+                    proveedor externo de IA (vía OpenRouter), que puede guardarlas o usarlas para entrenar: no escribas datos personales.
+                </p>
+            </section>
+        </div>
+    );
+};
+
+export default PanelAsistente;

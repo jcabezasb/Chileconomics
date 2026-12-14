@@ -51,10 +51,23 @@ export const crearLlamada = ({ clave, modelos, fetch: pedir = globalThis.fetch }
         body: JSON.stringify({ model: modelos[0], models: modelos, ...cuerpo }),
         signal
     });
-    const datos = await respuesta.json().catch(() => null);
+    // Se lee como texto primero: si no es JSON válido (respuesta cortada o vacía), el error muestra
+    // el comienzo de lo que llegó, para entender qué pasó en los registros de Vercel.
+    const texto = await respuesta.text();
+    let datos = null;
+    try {
+        datos = JSON.parse(texto);
+    } catch {
+        datos = null;
+    }
     if (!respuesta.ok || !datos || datos.error) {
         const estado = Number(datos?.error?.code) || (respuesta.ok ? 502 : respuesta.status);
-        throw new ErrorDelModelo(estado, datos?.error?.message || `OpenRouter respondió ${respuesta.status}`);
+        // Solo datos de diagnóstico, nunca el contenido de la conversación: el mensaje de error, o si la
+        // respuesta no se pudo leer, su largo y cómo empieza (los primeros caracteres del JSON).
+        const detalle = datos?.error
+            ? datos.error.message || 'sin mensaje'
+            : `OpenRouter respondió ${respuesta.status} sin JSON válido (${texto.length} caracteres; empieza con ${JSON.stringify(texto.trim().slice(0, 40))})`;
+        throw new ErrorDelModelo(estado, detalle);
     }
     return datos;
 };

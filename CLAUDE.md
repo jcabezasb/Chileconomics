@@ -76,7 +76,8 @@ python -m pytest python/tests
 - `src/features/fuentes/`: sección Fuentes. Qué es cada fuente en `sourcesCatalog.js`; las fechas
   (último dato y `checked_at`, día en que se revisó la fuente) se leen de los JSON en `sourcesView.js`,
   que marca como atrasada una fuente con más de 3 días sin revisarse.
-- `src/features/chat/`: botón y ventana del asistente de datos (aparece solo si `/api/chat` está activo).
+- `src/features/chat/`: asistente de datos (aparece solo si `/api/chat` está activo): panel central con
+  pasos en vivo y gráficos, barra en la portada, "Explícame esto" en las tarjetas y atajo Ctrl+K.
 - `api/chat.js`: función de Vercel del chatbot; herramientas, instrucciones y ciclo con el modelo en
   `api/_lib/` (detalle en `docs/chatbot.md`). Usa OpenRouter (modelos gratuitos); la clave `OPENROUTER_API_KEY` va solo en Vercel. Las
   herramientas leen gold y no calculan nada que el sitio muestre: eso va en gold.
