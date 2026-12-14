@@ -209,7 +209,7 @@ describe('openrouter', () => {
         const errorEscondido = crearLlamada({ clave: 'x', modelos: ['a'], fetch: fetchFalso(200, { error: { message: 'falló' } }) });
         await expect(errorEscondido({})).rejects.toBeInstanceOf(ErrorDelModelo);
         const cortada = crearLlamada({ clave: 'x', modelos: ['a'], fetch: fetchFalso(200, '{"choices": [') });
-        await expect(cortada({})).rejects.toMatchObject({ estado: 502, message: expect.stringContaining('{"choices"') });
+        await expect(cortada({})).rejects.toMatchObject({ estado: 502, message: expect.stringMatching(/sin JSON válido \(13 caracteres/) });
     });
 
     it('lee la lista de modelos de la variable de entorno', () => {

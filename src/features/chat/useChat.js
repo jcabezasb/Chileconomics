@@ -46,10 +46,16 @@ const useChat = () => {
                 throw new Error(datos.error || ERROR_GENERICO);
             }
             let final = null;
-            await leerEventos(respuesta, (evento) => {
-                if (evento.tipo === 'paso') setPasos((actuales) => [...actuales, evento.texto]);
-                if (evento.tipo === 'fin' || evento.tipo === 'error') final = evento;
-            });
+            if (String(respuesta.headers.get('content-type') || '').includes('application/json')) {
+                // Un servidor sin respuesta en vivo contesta todo junto, en JSON.
+                const datos = await respuesta.json().catch(() => ({}));
+                final = typeof datos.respuesta === 'string' ? { tipo: 'fin', ...datos } : { tipo: 'error', error: datos.error };
+            } else {
+                await leerEventos(respuesta, (evento) => {
+                    if (evento.tipo === 'paso') setPasos((actuales) => [...actuales, evento.texto]);
+                    if (evento.tipo === 'fin' || evento.tipo === 'error') final = evento;
+                });
+            }
             if (!final || final.tipo === 'error') throw new Error(final?.error || ERROR_GENERICO);
             setMensajes((actuales) => [...actuales, {
                 rol: 'asistente', texto: final.respuesta, consultas: final.consultas, graficos: final.graficos || [], nuevo: true

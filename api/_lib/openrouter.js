@@ -62,9 +62,11 @@ export const crearLlamada = ({ clave, modelos, fetch: pedir = globalThis.fetch }
     }
     if (!respuesta.ok || !datos || datos.error) {
         const estado = Number(datos?.error?.code) || (respuesta.ok ? 502 : respuesta.status);
+        // Solo datos de diagnóstico, nunca el contenido de la conversación: el mensaje de error, o si la
+        // respuesta no se pudo leer, su largo y cómo empieza (los primeros caracteres del JSON).
         const detalle = datos?.error
-            ? `${datos.error.message || 'sin mensaje'} ${JSON.stringify(datos.error.metadata || {}).slice(0, 300)}`
-            : `OpenRouter respondió ${respuesta.status}: ${texto.trim().slice(0, 300) || '(vacío)'}`;
+            ? datos.error.message || 'sin mensaje'
+            : `OpenRouter respondió ${respuesta.status} sin JSON válido (${texto.length} caracteres; empieza con ${JSON.stringify(texto.trim().slice(0, 40))})`;
         throw new ErrorDelModelo(estado, detalle);
     }
     return datos;
