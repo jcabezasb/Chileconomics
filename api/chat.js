@@ -68,6 +68,7 @@ export default async function handler(req, res) {
         return responder(res, 429, { error: 'El asistente ya respondió todas sus preguntas de hoy. Vuelve mañana.' });
     }
 
+    const inicio = Date.now();
     try {
         const { respuesta, consultas, modelo } = await conversar({
             llamar: crearLlamada({ clave, modelos: modelosDesde(process.env.CHAT_MODELOS) }),
@@ -80,7 +81,7 @@ export default async function handler(req, res) {
         console.log('Chat: respondió', modelo || '(sin modelo)', 'con', consultas.length, 'consultas');
         return responder(res, 200, { respuesta, consultas });
     } catch (err) {
-        console.error('Chat: error', err?.estado || err?.name, err?.message);
+        console.error('Chat: error', err?.estado || err?.name, err?.message, `(${Date.now() - inicio} ms)`);
         const [estado, texto] = mensajeDeError(err);
         return responder(res, estado, { error: texto });
     }

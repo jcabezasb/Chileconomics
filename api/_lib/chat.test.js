@@ -190,7 +190,7 @@ describe('conversar', () => {
 });
 
 describe('openrouter', () => {
-    const fetchFalso = (estado, cuerpo) => vi.fn().mockResolvedValue({ ok: estado < 400, status: estado, json: async () => cuerpo });
+    const fetchFalso = (estado, cuerpo) => vi.fn().mockResolvedValue({ ok: estado < 400, status: estado, text: async () => (typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo)) });
 
     it('envía la clave y la lista de modelos de respaldo', async () => {
         const fetch = fetchFalso(200, { choices: [] });
@@ -206,6 +206,8 @@ describe('openrouter', () => {
         await expect(sinCupo({})).rejects.toMatchObject({ name: 'ErrorDelModelo', estado: 429 });
         const errorEscondido = crearLlamada({ clave: 'x', modelos: ['a'], fetch: fetchFalso(200, { error: { message: 'falló' } }) });
         await expect(errorEscondido({})).rejects.toBeInstanceOf(ErrorDelModelo);
+        const cortada = crearLlamada({ clave: 'x', modelos: ['a'], fetch: fetchFalso(200, '{"choices": [') });
+        await expect(cortada({})).rejects.toMatchObject({ estado: 502, message: expect.stringContaining('{"choices"') });
     });
 
     it('lee la lista de modelos de la variable de entorno', () => {
