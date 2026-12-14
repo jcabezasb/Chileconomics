@@ -6,7 +6,9 @@
 import { DEFINICIONES, ejecutarHerramienta } from './herramientas.js';
 import { INSTRUCCIONES } from './instrucciones.js';
 
-export const MAX_VUELTAS = 6;
+// Cada vuelta es una llamada a OpenRouter. Con 3 alcanza: pedir datos, (si hace falta) pedir otra
+// serie y responder. Así una pregunta gasta como máximo 3 llamadas.
+export const MAX_VUELTAS = 3;
 const MAX_TOKENS = 1500;
 // Vercel corta la función a los 60 segundos; se deja margen para responder un error ordenado.
 const PLAZO_MS = 50000;
@@ -51,12 +53,13 @@ const resultadoHerramienta = (llamada, fuente) => {
  * @param {object}   opciones.fuente   acceso a gold (crearFuente)
  * @param {Array}    opciones.mensajes [{ role: 'user' | 'assistant', content: string }], el último del usuario
  * @param {string}   [opciones.hoy]    fecha AAAA-MM-DD
+ * @param {string}   [opciones.resumen] últimos datos de gold (armarResumen), para ahorrar llamadas
  * @param {number}   [opciones.plazoMs] tiempo máximo total
  * @returns {Promise<{respuesta: string, consultas: Array, modelo?: string}>}
  */
-export const conversar = async ({ llamar, fuente, mensajes, hoy, plazoMs = PLAZO_MS }) => {
+export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', plazoMs = PLAZO_MS }) => {
     const historial = [
-        { role: 'system', content: `${INSTRUCCIONES}\n\nHoy es ${hoy}.` },
+        { role: 'system', content: `${INSTRUCCIONES}${resumen ? `\n\n${resumen}` : ''}\n\nHoy es ${hoy}.` },
         ...mensajes
     ];
     const consultas = [];

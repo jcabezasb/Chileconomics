@@ -3,7 +3,9 @@ import { conversar, MAX_VUELTAS } from './conversar';
 import { crearLlamada, ErrorDelModelo, MODELOS_POR_DEFECTO, modelosDesde } from './openrouter';
 import { crearFuente } from './datos';
 import { ejecutarHerramienta } from './herramientas';
-import { limitar, MAX_PREGUNTAS } from './limites';
+import { limitar, MAX_PREGUNTAS, VENTANA_MS } from './limites';
+import { contadorDesdeEntorno, contadorEnMemoria, contadorUpstash, PREGUNTAS_DIARIAS, quedaCupo, topeDesde } from './cupoDiario';
+import { armarResumen } from './resumen';
 import { validarMensajes } from './mensajes';
 
 // Gold de ejemplo: lo mínimo para cada herramienta.
@@ -236,6 +238,47 @@ describe('validarMensajes y limitar', () => {
         for (let i = 0; i < MAX_PREGUNTAS; i += 1) expect(limitar('1.2.3.4', 1000 + i)).toBe(true);
         expect(limitar('1.2.3.4', 2000)).toBe(false);
         expect(limitar('5.6.7.8', 2000)).toBe(true);
-        expect(limitar('1.2.3.4', 1000 + 11 * 60 * 1000)).toBe(true);
+        expect(limitar('1.2.3.4', 1000 + VENTANA_MS + 1)).toBe(true);
+    });
+});
+
+describe('cupo diario y resumen', () => {
+    it('cuenta por día en memoria y frena al pasar el tope', async () => {
+        const contar = contadorEnMemoria();
+        for (let i = 0; i < 3; i += 1) expect(await quedaCupo({ contar, dia: '2026-12-14', tope: 3 })).toBe(true);
+        expect(await quedaCupo({ contar, dia: '2026-12-14', tope: 3 })).toBe(false);
+        expect(await quedaCupo({ contar, dia: '2026-12-15', tope: 3 })).toBe(true);
+    });
+
+    it('si el contador falla, no deja pasar', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        const contar = async () => { throw new Error('caído'); };
+        expect(await quedaCupo({ contar, dia: '2026-12-14', tope: 50 })).toBe(false);
+    });
+
+    it('habla con Upstash: suma y deja que la clave expire', async () => {
+        const pedir = vi.fn(async () => ({ ok: true, json: async () => [{ result: 7 }, { result: 1 }] }));
+        const contar = contadorUpstash({ url: 'https://ejemplo.upstash.io/', token: 't', fetch: pedir });
+        expect(await contar('2026-12-14')).toBe(7);
+        const [url, opciones] = pedir.mock.calls[0];
+        expect(url).toBe('https://ejemplo.upstash.io/pipeline');
+        expect(JSON.parse(opciones.body)).toEqual([['INCR', 'chat:preguntas:2026-12-14'], ['EXPIRE', 'chat:preguntas:2026-12-14', '172800']]);
+    });
+
+    it('elige Upstash solo si están sus variables, y lee el tope', () => {
+        expect(contadorDesdeEntorno({}).compartido).toBe(false);
+        expect(contadorDesdeEntorno({ KV_REST_API_URL: 'u', KV_REST_API_TOKEN: 't' }).compartido).toBe(true);
+        expect(topeDesde(undefined)).toBe(PREGUNTAS_DIARIAS);
+        expect(topeDesde('20')).toBe(20);
+    });
+
+    it('el resumen trae el último dato con su clave y omite lo que no existe', async () => {
+        const resumen = armarResumen(fuente, ['inflacion', 'no_existe']);
+        expect(resumen).toMatch(/clave "inflacion"/);
+        expect(resumen).not.toMatch(/no_existe/);
+        expect(armarResumen(fuente, ['no_existe'])).toBe('');
+        const llamar = llamadaFalsa([respuestaDe({ role: 'assistant', content: 'Ok' })]);
+        await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06', resumen });
+        expect(llamar.mock.calls[0][0].messages[0].content).toMatch(/Últimos datos[\s\S]*Hoy es 2026-12-06\.$/);
     });
 });

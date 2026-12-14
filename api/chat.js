@@ -8,13 +8,19 @@
 // Variables de entorno (en Vercel: Settings > Environment Variables; nunca en el repositorio):
 //   OPENROUTER_API_KEY  clave de OpenRouter (obligatoria)
 //   CHAT_MODELOS        modelos a usar, separados por coma (opcional; por defecto, modelos gratuitos)
+//   CHAT_PREGUNTAS_DIARIAS  tope de preguntas al día para todo el sitio (opcional; por defecto 50)
+//   KV_REST_API_URL, KV_REST_API_TOKEN  Upstash Redis, donde se cuenta ese tope (ver cupoDiario.js)
 import { conversar } from './_lib/conversar.js';
+import { contadorDesdeEntorno, quedaCupo, topeDesde } from './_lib/cupoDiario.js';
 import { crearFuente, leerDelDisco } from './_lib/datos.js';
 import { limitar } from './_lib/limites.js';
 import { validarMensajes } from './_lib/mensajes.js';
 import { crearLlamada, ErrorDelModelo, modelosDesde } from './_lib/openrouter.js';
+import { armarResumen } from './_lib/resumen.js';
 
 const fuente = crearFuente(leerDelDisco);
+const contador = contadorDesdeEntorno();
+if (!contador.compartido) console.warn('Chat: sin Upstash, el tope diario se cuenta en memoria y es aproximado.');
 
 const responder = (res, estado, cuerpo) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -49,18 +55,25 @@ export default async function handler(req, res) {
 
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'desconocida';
     if (!limitar(ip)) {
-        return responder(res, 429, { error: 'Hiciste muchas preguntas seguidas. Espera unos minutos y vuelve a intentarlo.' });
+        return responder(res, 429, { error: 'Hiciste muchas preguntas seguidas. Espera un rato y vuelve a intentarlo.' });
     }
 
     const { mensajes, error } = validarMensajes(req.body?.mensajes);
     if (error) return responder(res, 400, { error });
+
+    // El tope del día se revisa al final, para no gastar cupo en peticiones que igual se rechazan.
+    const hoy = fechaDeChile();
+    if (!(await quedaCupo({ contar: contador.contar, dia: hoy, tope: topeDesde(process.env.CHAT_PREGUNTAS_DIARIAS) }))) {
+        return responder(res, 429, { error: 'El asistente ya respondió todas sus preguntas de hoy. Vuelve mañana.' });
+    }
 
     try {
         const { respuesta, consultas, modelo } = await conversar({
             llamar: crearLlamada({ clave, modelos: modelosDesde(process.env.CHAT_MODELOS) }),
             fuente,
             mensajes,
-            hoy: fechaDeChile()
+            hoy,
+            resumen: armarResumen(fuente)
         });
         // Queda en los registros de Vercel qué modelo respondió (útil si la calidad cambia).
         console.log('Chat: respondió', modelo || '(sin modelo)', 'con', consultas.length, 'consultas');

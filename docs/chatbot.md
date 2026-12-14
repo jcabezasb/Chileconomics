@@ -11,7 +11,7 @@ navegador (src/features/chat)  ->  POST /api/chat  ->  modelo de IA (OpenRouter)
                                         |                  | pide una herramienta
                                         |   <--------------+
                                         +-> api/_lib/herramientas.js lee public/data/gold y calcula
-                                        |   devuelve el resultado al modelo; se repite (máx. 6 vueltas)
+                                        |   devuelve el resultado al modelo; se repite (máx. 3 vueltas)
                                         +-> respuesta en texto + lista de datos consultados
 ```
 
@@ -21,6 +21,9 @@ navegador (src/features/chat)  ->  POST /api/chat  ->  modelo de IA (OpenRouter)
 - `api/_lib/herramientas.js`: el menú de herramientas. Cada una tiene una descripción para el modelo y
   una función que calcula.
 - `api/_lib/instrucciones.js`: las instrucciones fijas del modelo (cómo responder y qué no hacer).
+- `api/_lib/resumen.js`: el último dato de los indicadores principales, que va con cada pregunta.
+- `api/_lib/cupoDiario.js`: el tope de preguntas al día para todo el sitio (contado en Upstash).
+- `api/_lib/limites.js`: el límite por persona (5 preguntas por hora).
 - `api/_lib/datos.js`: lee gold. Solo acepta claves que están en el catálogo.
 - `src/features/chat/`: el botón y la ventana. Solo aparecen si `GET /api/chat` dice `activo: true`.
 
@@ -44,6 +47,23 @@ Para agregar una herramienta: escribir su `definicion` y `ejecutar` en `herramie
 `HERRAMIENTAS` y agregar su prueba. Si necesita un cálculo nuevo que también mostrará el sitio, el
 cálculo va en gold (`python/calculos.py`), no aquí.
 
+## Cuánto gasta
+
+Cada vez que el sitio le habla al modelo es una **llamada** a OpenRouter, sea el modelo grande o chico.
+Los modelos gratuitos tienen un cupo diario por **cuenta** (no por clave): unas 1.000 llamadas si se
+compraron al menos US$10 de créditos. Para que el chat no se coma el cupo que se usa en otros proyectos:
+
+- **Resumen de gold en cada pregunta**: las preguntas simples se responden en 1 llamada.
+- **Máximo 3 vueltas por pregunta** (`MAX_VUELTAS`): una de tendencia ("la inflación en 15 años") usa
+  2 (pedir la serie por años y responder), a veces 3.
+- **50 preguntas al día para todo el sitio** (`CHAT_PREGUNTAS_DIARIAS` lo cambia): como máximo 150
+  llamadas diarias.
+- **5 preguntas por hora por persona**, para que nadie gaste solo el cupo del día.
+
+El tope diario necesita un contador compartido, porque Vercel corre varias copias de la función y cada
+una olvida todo al apagarse. Ese contador vive en Upstash Redis (gratis). Sin Upstash, el chat cuenta
+en memoria: sirve para probar, pero el tope es aproximado.
+
 ## Activarlo (una vez)
 
 El chat usa [OpenRouter](https://openrouter.ai), un servicio que da acceso a muchos modelos de IA con
@@ -57,7 +77,9 @@ una sola clave, entre ellos modelos **gratuitos** (los que terminan en `:free`).
    visitantes bajo el cuadro de texto.
 3. En Vercel: *Settings > Environment Variables*, agregar `OPENROUTER_API_KEY` con esa clave para
    *Production* (y *Preview* si se quiere probar en las vistas previas). **Nunca** en el repositorio.
-4. Volver a publicar (*Redeploy*). El botón "Pregúntale a los datos" aparece solo.
+4. En Vercel: *Storage* (o *Marketplace*) > *Upstash* > *Redis* > crear una base gratuita y
+   conectarla al proyecto. Vercel agrega solo `KV_REST_API_URL` y `KV_REST_API_TOKEN`.
+5. Volver a publicar (*Redeploy*). El botón "Pregúntale a los datos" aparece solo.
 
 Sin la clave, el sitio funciona igual y el botón no aparece.
 
