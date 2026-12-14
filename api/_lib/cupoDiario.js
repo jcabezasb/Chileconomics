@@ -33,6 +33,15 @@ export const contadorUpstash = ({ url, token, fetch: pedir = fetch }) => async (
 
 // Contador en Redis por conexión directa (REDIS_URL). La conexión se abre una vez por copia de la
 // función y se reutiliza en las preguntas siguientes.
+// Cierra un cliente sin fallar: en node-redis, destroy() lanza un error si el cliente ya estaba cerrado.
+const cerrar = (cliente) => {
+    try {
+        if (cliente?.isOpen) cliente.destroy();
+    } catch {
+        // ya estaba cerrado
+    }
+};
+
 export const contadorRedis = ({ url, crear, plazoMs = 4000 }) => {
     let conexion = null;
     return async (dia) => {
@@ -41,10 +50,7 @@ export const contadorRedis = ({ url, crear, plazoMs = 4000 }) => {
         // y se abre una nueva.
         if (conexion) {
             const anterior = await conexion.catch(() => null);
-            if (!anterior?.isOpen) {
-                anterior?.destroy?.();
-                conexion = null;
-            }
+            if (!anterior?.isOpen) conexion = null;
         }
         if (!conexion) {
             // Si no logra conectarse tras 2 reintentos, se rinde (y el chat avisa) en vez de esperar sin fin.
@@ -67,7 +73,7 @@ export const contadorRedis = ({ url, crear, plazoMs = 4000 }) => {
             return Number(cuenta);
         } catch (err) {
             if (conexion === pendiente) conexion = null;
-            pendiente.then((c) => c.destroy?.(), () => {});
+            pendiente.then(cerrar, () => {});
             throw err;
         } finally {
             clearTimeout(reloj);

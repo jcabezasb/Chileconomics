@@ -284,6 +284,7 @@ describe('cupo diario y resumen', () => {
         expect(crear).toHaveBeenCalledTimes(1);
         // Si Redis cerró la conexión, la siguiente pregunta abre una nueva.
         cliente.isOpen = false;
+        cliente.destroy = vi.fn(() => { throw new Error('ClientClosedError'); });
         const nuevo = { ...cliente, isOpen: true };
         crear.mockReturnValueOnce(nuevo);
         nuevo.connect = vi.fn(async () => nuevo);
