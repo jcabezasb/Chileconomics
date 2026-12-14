@@ -418,6 +418,13 @@ body.asistente-abierto {
   justify-content: center;
 }
 
+.barra-pregunta-aviso {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
 /* --- "Explícame esto" y botón de la navegación -------------------------------------------------- */
 
 .boton-explicame {

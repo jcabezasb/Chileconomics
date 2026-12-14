@@ -38,6 +38,9 @@ const BarraPregunta = () => {
                     <ArrowUp size={18} aria-hidden="true" />
                 </button>
             </form>
+            <p className="barra-pregunta-aviso">
+                Responde una IA con los datos del sitio. La pregunta se envía a un proveedor externo (vía OpenRouter): no escribas datos personales.
+            </p>
             <div className="barra-pregunta-ejemplos">
                 {EJEMPLOS.slice(0, 3).map((ejemplo) => (
                     <button key={ejemplo} type="button" className="asistente-pildora" onClick={() => enviar(ejemplo)} disabled={cargando}>
