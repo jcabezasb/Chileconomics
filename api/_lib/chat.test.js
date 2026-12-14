@@ -4,7 +4,7 @@ import { crearLlamada, ErrorDelModelo, MODELOS_POR_DEFECTO, modelosDesde } from 
 import { crearFuente } from './datos';
 import { ejecutarHerramienta } from './herramientas';
 import { limitar, MAX_PREGUNTAS, VENTANA_MS } from './limites';
-import { contadorDesdeEntorno, contadorEnMemoria, contadorUpstash, PREGUNTAS_DIARIAS, quedaCupo, topeDesde } from './cupoDiario';
+import { contadorDesdeEntorno, contadorEnMemoria, contadorRedis, contadorUpstash, PREGUNTAS_DIARIAS, quedaCupo, topeDesde } from './cupoDiario';
 import { armarResumen } from './resumen';
 import { validarMensajes } from './mensajes';
 
@@ -263,6 +263,20 @@ describe('cupo diario y resumen', () => {
         const [url, opciones] = pedir.mock.calls[0];
         expect(url).toBe('https://ejemplo.upstash.io/pipeline');
         expect(JSON.parse(opciones.body)).toEqual([['INCR', 'chat:preguntas:2026-12-14'], ['EXPIRE', 'chat:preguntas:2026-12-14', '172800']]);
+    });
+
+    it('con REDIS_URL cuenta con incr y expira, y se conecta una sola vez', async () => {
+        let cuenta = 0;
+        const cliente = {
+            on: vi.fn(), connect: vi.fn(async () => cliente),
+            multi: () => ({ incr: () => ({ expire: () => ({ exec: async () => [++cuenta, 1] }) }) })
+        };
+        const crear = vi.fn(() => cliente);
+        const contar = contadorRedis({ url: 'redis://x', crear });
+        expect(await contar('2026-12-14')).toBe(1);
+        expect(await contar('2026-12-14')).toBe(2);
+        expect(crear).toHaveBeenCalledTimes(1);
+        expect(contadorDesdeEntorno({ REDIS_URL: 'redis://x' }, crear).compartido).toBe(true);
     });
 
     it('elige Upstash solo si están sus variables, y lee el tope', () => {

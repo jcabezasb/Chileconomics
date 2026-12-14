@@ -22,7 +22,7 @@ navegador (src/features/chat)  ->  POST /api/chat  ->  modelo de IA (OpenRouter)
   una función que calcula.
 - `api/_lib/instrucciones.js`: las instrucciones fijas del modelo (cómo responder y qué no hacer).
 - `api/_lib/resumen.js`: el último dato de los indicadores principales, que va con cada pregunta.
-- `api/_lib/cupoDiario.js`: el tope de preguntas al día para todo el sitio (contado en Upstash).
+- `api/_lib/cupoDiario.js`: el tope de preguntas al día para todo el sitio (contado en Redis).
 - `api/_lib/limites.js`: el límite por persona (5 preguntas por hora).
 - `api/_lib/datos.js`: lee gold. Solo acepta claves que están en el catálogo.
 - `src/features/chat/`: el botón y la ventana. Solo aparecen si `GET /api/chat` dice `activo: true`.
@@ -61,8 +61,8 @@ compraron al menos US$10 de créditos. Para que el chat no se coma el cupo que s
 - **5 preguntas por hora por persona**, para que nadie gaste solo el cupo del día.
 
 El tope diario necesita un contador compartido, porque Vercel corre varias copias de la función y cada
-una olvida todo al apagarse. Ese contador vive en Upstash Redis (gratis). Sin Upstash, el chat cuenta
-en memoria: sirve para probar, pero el tope es aproximado.
+una olvida todo al apagarse. Ese contador vive en una base Redis gratuita (`REDIS_URL`; también sirve
+Upstash con `KV_REST_API_URL` y `KV_REST_API_TOKEN`). Sin ella, el chat cuenta en memoria: sirve para probar, pero el tope es aproximado.
 
 ## Activarlo (una vez)
 
@@ -77,8 +77,8 @@ una sola clave, entre ellos modelos **gratuitos** (los que terminan en `:free`).
    visitantes bajo el cuadro de texto.
 3. En Vercel: *Settings > Environment Variables*, agregar `OPENROUTER_API_KEY` con esa clave para
    *Production* (y *Preview* si se quiere probar en las vistas previas). **Nunca** en el repositorio.
-4. En Vercel: *Storage* (o *Marketplace*) > *Upstash* > *Redis* > crear una base gratuita y
-   conectarla al proyecto. Vercel agrega solo `KV_REST_API_URL` y `KV_REST_API_TOKEN`.
+4. En Vercel: *Storage* > *Redis* > plan *Free* > conectarla al proyecto en todos los ambientes.
+   Vercel agrega solo `REDIS_URL`.
 5. Volver a publicar (*Redeploy*). El botón "Pregúntale a los datos" aparece solo.
 
 Sin la clave, el sitio funciona igual y el botón no aparece.

@@ -9,7 +9,8 @@
 //   OPENROUTER_API_KEY  clave de OpenRouter (obligatoria)
 //   CHAT_MODELOS        modelos a usar, separados por coma (opcional; por defecto, modelos gratuitos)
 //   CHAT_PREGUNTAS_DIARIAS  tope de preguntas al día para todo el sitio (opcional; por defecto 50)
-//   KV_REST_API_URL, KV_REST_API_TOKEN  Upstash Redis, donde se cuenta ese tope (ver cupoDiario.js)
+//   REDIS_URL (o KV_REST_API_URL y KV_REST_API_TOKEN)  base Redis donde se cuenta ese tope (ver cupoDiario.js)
+import { createClient } from 'redis';
 import { conversar } from './_lib/conversar.js';
 import { contadorDesdeEntorno, quedaCupo, topeDesde } from './_lib/cupoDiario.js';
 import { crearFuente, leerDelDisco } from './_lib/datos.js';
@@ -19,8 +20,8 @@ import { crearLlamada, ErrorDelModelo, modelosDesde } from './_lib/openrouter.js
 import { armarResumen } from './_lib/resumen.js';
 
 const fuente = crearFuente(leerDelDisco);
-const contador = contadorDesdeEntorno();
-if (!contador.compartido) console.warn('Chat: sin Upstash, el tope diario se cuenta en memoria y es aproximado.');
+const contador = contadorDesdeEntorno(process.env, createClient);
+if (!contador.compartido) console.warn('Chat: sin Redis, el tope diario se cuenta en memoria y es aproximado.');
 
 const responder = (res, estado, cuerpo) => {
     res.setHeader('Cache-Control', 'no-store');

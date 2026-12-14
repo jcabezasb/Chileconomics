@@ -3,11 +3,11 @@
 //
 // Por qué hace falta una base de datos: en Vercel pueden correr varias copias de la función a la vez y
 // cada una olvida todo al apagarse. Si cada copia contara en su memoria, el tope no se respetaría.
-// Por eso el contador vive en Upstash Redis (una "pizarra" que todas las copias leen y anotan).
-// Se habla con Upstash por su API REST, con fetch: no hace falta instalar nada.
-//
-// Variables de entorno (las crea Vercel al conectar Upstash desde su Marketplace):
-//   KV_REST_API_URL y KV_REST_API_TOKEN  (o UPSTASH_REDIS_REST_URL y UPSTASH_REDIS_REST_TOKEN)
+// Por eso el contador vive en Redis, una base de datos chica (una "pizarra" que todas las copias
+// leen y anotan). Sirven dos formas de conectarse, según qué base se agregó en Vercel:
+//   REDIS_URL                            Redis (Marketplace de Vercel > Redis); usa el paquete "redis"
+//   KV_REST_API_URL y KV_REST_API_TOKEN  Upstash, por su API REST con fetch
+//                                        (o UPSTASH_REDIS_REST_URL y UPSTASH_REDIS_REST_TOKEN)
 //   CHAT_PREGUNTAS_DIARIAS               tope opcional; por defecto PREGUNTAS_DIARIAS
 export const PREGUNTAS_DIARIAS = 50;
 
@@ -31,6 +31,26 @@ export const contadorUpstash = ({ url, token, fetch: pedir = fetch }) => async (
     return incr.result;
 };
 
+// Contador en Redis por conexión directa (REDIS_URL). La conexión se abre una vez por copia de la
+// función y se reutiliza en las preguntas siguientes.
+export const contadorRedis = ({ url, crear }) => {
+    let conexion = null;
+    return async (dia) => {
+        const clave = `chat:preguntas:${dia}`;
+        if (!conexion) {
+            const cliente = crear({ url, socket: { connectTimeout: 5000 } });
+            cliente.on('error', (err) => console.error('Chat: error de Redis', err?.message));
+            conexion = cliente.connect().catch((err) => {
+                conexion = null;
+                throw err;
+            });
+        }
+        const cliente = await conexion;
+        const [cuenta] = await cliente.multi().incr(clave).expire(clave, 172800).exec();
+        return Number(cuenta);
+    };
+};
+
 // Contador en memoria: solo para desarrollo local o mientras no se conecta Upstash. Es aproximado
 // (cada copia de la función cuenta por su lado).
 export const contadorEnMemoria = () => {
@@ -43,7 +63,8 @@ export const contadorEnMemoria = () => {
     };
 };
 
-export const contadorDesdeEntorno = (env = process.env) => {
+export const contadorDesdeEntorno = (env = process.env, crearRedis = null) => {
+    if (env.REDIS_URL && crearRedis) return { contar: contadorRedis({ url: env.REDIS_URL, crear: crearRedis }), compartido: true };
     const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL;
     const token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN;
     if (url && token) return { contar: contadorUpstash({ url, token }), compartido: true };
