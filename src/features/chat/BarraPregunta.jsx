@@ -5,13 +5,13 @@ import { ATAJO, EJEMPLOS, useAsistente } from './asistenteContexto';
 // Cuadro grande de la portada, al estilo de un buscador: escribir y Enter abre el asistente con la
 // pregunta ya enviada. Solo aparece si el asistente está activo.
 const BarraPregunta = () => {
-    const { activo, abrir } = useAsistente();
+    const { activo, abrir, cargando } = useAsistente();
     const [texto, setTexto] = useState('');
     if (!activo) return null;
 
+    // Si el asistente sigue respondiendo otra pregunta, el texto se queda en el cuadro para enviarlo después.
     const enviar = (pregunta) => {
-        abrir(pregunta);
-        setTexto('');
+        if (abrir(pregunta)) setTexto('');
     };
 
     return (
@@ -40,7 +40,7 @@ const BarraPregunta = () => {
             </form>
             <div className="barra-pregunta-ejemplos">
                 {EJEMPLOS.slice(0, 3).map((ejemplo) => (
-                    <button key={ejemplo} type="button" className="asistente-pildora" onClick={() => enviar(ejemplo)}>
+                    <button key={ejemplo} type="button" className="asistente-pildora" onClick={() => enviar(ejemplo)} disabled={cargando}>
                         {ejemplo}
                     </button>
                 ))}

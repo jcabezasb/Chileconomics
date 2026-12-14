@@ -17,22 +17,29 @@ export const seccionDe = (clave, archivo = '') => {
     return 'indicadores';
 };
 
-// Si son muchos puntos (series diarias), se promedian por mes o trimestre para que el gráfico sea liviano.
+const NOMBRE_AGRUPACION = { mes: 'promedio mensual', trimestre: 'promedio trimestral', anio: 'promedio anual' };
+
+// Si son muchos puntos (series diarias), se promedian por mes o trimestre para que el gráfico sea
+// liviano. Cada promedio queda fechado el primer día de su período, y el gráfico avisa que son promedios.
 const aligerar = (puntos) => {
-    if (puntos.length <= MAX_PUNTOS) return puntos;
+    if (puntos.length <= MAX_PUNTOS) return { puntos, agrupacion: null };
     for (const periodo of ['mes', 'trimestre', 'anio']) {
         const grupos = agrupar(puntos, periodo);
         if (grupos.length <= MAX_PUNTOS || periodo === 'anio') {
-            return grupos.map((g) => ({
+            return { agrupacion: NOMBRE_AGRUPACION[periodo], puntos: grupos.map((g) => ({
                 date: /T\d$/.test(g.periodo)
                     ? `${g.periodo.slice(0, 4)}-${String((Number(g.periodo.slice(-1)) - 1) * 3 + 1).padStart(2, '0')}-01`
                     : `${g.periodo}${g.periodo.length === 4 ? '-01-01' : '-01'}`,
                 value: g.promedio
-            }));
+            })) };
         }
     }
-    return puntos;
+    return { puntos, agrupacion: null };
 };
+
+// serie y estadisticas sin "desde" usan toda la historia; ultimo_dato y variacion se muestran con
+// los últimos años como contexto.
+const DESDE_EL_INICIO = new Set(['serie', 'estadisticas']);
 
 const restarAnios = (fecha, anios) => `${Number(fecha.slice(0, 4)) - anios}${fecha.slice(4)}`;
 
@@ -48,17 +55,21 @@ export const armarGraficos = (consultas, fuente) => {
     const vistos = new Set();
     const graficos = [];
     for (const { herramienta, entrada, ok } of consultas) {
-        const clave = typeof entrada?.clave === 'string' ? entrada.clave : null;
+        const clave = typeof entrada?.clave === 'string' ? entrada.clave.trim() : null;
         if (!ok || !clave || !CON_GRAFICO.has(herramienta) || vistos.has(clave)) continue;
         const meta = fuente.meta(clave);
         const datos = meta && meta.tipo !== 'tabla' ? fuente.datos(clave) : null;
         if (!datos?.length) continue;
         const hasta = leerFecha(entrada.hasta, hastaOpcional) || datos[datos.length - 1].date;
-        const desde = leerFecha(entrada.desde, (v) => fechaOpcional(v, 'desde')) || restarAnios(hasta, ANIOS_POR_DEFECTO);
-        const puntos = aligerar(entreFechas(datos, desde, hasta));
+        const desde = leerFecha(entrada.desde, (v) => fechaOpcional(v, 'desde'))
+            || (DESDE_EL_INICIO.has(herramienta) ? null : restarAnios(hasta, ANIOS_POR_DEFECTO));
+        const { puntos, agrupacion } = aligerar(entreFechas(datos, desde, hasta));
         if (puntos.length < 2) continue;
         vistos.add(clave);
-        graficos.push({ clave, titulo: meta.nombre, unidad: meta.unidad || '', seccion: seccionDe(clave, meta.archivo), puntos });
+        graficos.push({
+            clave, titulo: meta.nombre, unidad: meta.unidad || '', seccion: seccionDe(clave, meta.archivo), puntos,
+            ...(agrupacion ? { agrupacion } : {})
+        });
         if (graficos.length >= MAX_GRAFICOS) break;
     }
     return graficos;

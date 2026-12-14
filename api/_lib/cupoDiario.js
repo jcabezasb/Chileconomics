@@ -37,6 +37,15 @@ export const contadorRedis = ({ url, crear }) => {
     let conexion = null;
     return async (dia) => {
         const clave = `chat:preguntas:${dia}`;
+        // Si una conexión anterior se cerró (Redis se cayó y se agotaron los reintentos), se descarta
+        // y se abre una nueva.
+        if (conexion) {
+            const anterior = await conexion.catch(() => null);
+            if (!anterior?.isOpen) {
+                anterior?.destroy?.();
+                conexion = null;
+            }
+        }
         if (!conexion) {
             // Si no logra conectarse tras 2 reintentos, se rinde (y el chat avisa) en vez de esperar sin fin.
             const cliente = crear({ url, socket: { connectTimeout: 5000, reconnectStrategy: (n) => (n > 2 ? new Error('Redis no responde') : 500) } });
@@ -72,13 +81,24 @@ export const contadorDesdeEntorno = (env = process.env, crearRedis = null) => {
     return { contar: contadorEnMemoria(), compartido: false };
 };
 
-// ¿Queda cupo hoy? Anota la pregunta y responde true si no pasa del tope. Si Upstash falla, responde
-// false: es preferible apagar el chat un rato que arriesgar el cupo de OpenRouter.
-export const quedaCupo = async ({ contar, dia, tope }) => {
+export const PLAZO_CONTADOR_MS = 5000;
+
+// ¿Queda cupo hoy? Anota la pregunta y responde:
+//   'si'       la pregunta cabe en el tope del día
+//   'agotado'  ya se respondieron todas las preguntas de hoy
+//   'falla'    no se pudo contar (Redis caído o lento). El chat no responde: es preferible apagarlo
+//              un rato que arriesgar el cupo de OpenRouter.
+export const quedaCupo = async ({ contar, dia, tope, plazoMs = PLAZO_CONTADOR_MS }) => {
+    let reloj;
+    const plazo = new Promise((_, rechazar) => {
+        reloj = setTimeout(() => rechazar(new Error('el contador tardó demasiado')), plazoMs);
+    });
     try {
-        return (await contar(dia)) <= tope;
+        return (await Promise.race([contar(dia), plazo])) <= tope ? 'si' : 'agotado';
     } catch (err) {
         console.error('Chat: no se pudo leer el cupo diario', err?.message);
-        return false;
+        return 'falla';
+    } finally {
+        clearTimeout(reloj);
     }
 };

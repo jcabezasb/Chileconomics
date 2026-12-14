@@ -68,8 +68,12 @@ export default async function handler(req, res) {
 
     // El tope del día se revisa al final, para no gastar cupo en peticiones que igual se rechazan.
     const hoy = fechaDeChile();
-    if (!(await quedaCupo({ contar: contador.contar, dia: hoy, tope: topeDesde(process.env.CHAT_PREGUNTAS_DIARIAS) }))) {
+    const cupo = await quedaCupo({ contar: contador.contar, dia: hoy, tope: topeDesde(process.env.CHAT_PREGUNTAS_DIARIAS) });
+    if (cupo === 'agotado') {
         return responder(res, 429, { error: 'El asistente ya respondió todas sus preguntas de hoy. Vuelve mañana.' });
+    }
+    if (cupo === 'falla') {
+        return responder(res, 503, { error: 'El asistente no está disponible en este momento. Intenta en unos minutos.' });
     }
 
     const inicio = Date.now();

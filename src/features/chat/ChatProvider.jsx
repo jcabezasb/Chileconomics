@@ -8,10 +8,14 @@ const ChatProvider = ({ children }) => {
     const chat = useChat();
     const [abierto, setAbierto] = useState(false);
 
-    // Abre el panel; si trae una pregunta, la envía de inmediato.
+    // Abre el panel; si trae una pregunta, la envía de inmediato. Si el asistente todavía está
+    // respondiendo otra, solo abre el panel y devuelve false (quien llamó conserva la pregunta).
     const abrir = useCallback((pregunta) => {
         setAbierto(true);
-        if (typeof pregunta === 'string' && pregunta.trim()) chat.enviar(pregunta);
+        if (typeof pregunta !== 'string' || !pregunta.trim()) return true;
+        if (chat.cargando) return false;
+        chat.enviar(pregunta);
+        return true;
     }, [chat]);
     const cerrar = useCallback(() => setAbierto(false), []);
 

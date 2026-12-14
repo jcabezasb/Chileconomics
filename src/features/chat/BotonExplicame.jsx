@@ -3,12 +3,14 @@ import { useAsistente } from './asistenteContexto';
 
 // "Explícame esto": abre el asistente con una pregunta sobre el gráfico donde está el botón.
 const BotonExplicame = ({ pregunta, className = '' }) => {
-    const { activo, abrir } = useAsistente();
+    const { activo, abrir, cargando } = useAsistente();
     if (!activo) return null;
     return (
         <button
             type="button"
             className={`boton-explicame ${className}`.trim()}
+            disabled={cargando}
+            title={cargando ? 'El asistente está respondiendo otra pregunta' : undefined}
             onClick={(event) => {
                 event.stopPropagation();
                 abrir(pregunta);

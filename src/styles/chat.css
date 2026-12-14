@@ -135,6 +135,10 @@ body.asistente-abierto {
 
 .asistente-cerrar {
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
   padding: 0.3rem;
   border: none;
   border-radius: 8px;
@@ -265,7 +269,8 @@ body.asistente-abierto {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0;
+  min-height: 32px;
+  padding: 0 0.25rem;
   border: none;
   background: none;
   color: var(--accent);
@@ -419,7 +424,8 @@ body.asistente-abierto {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.2rem 0.6rem;
+  min-height: 32px;
+  padding: 0.2rem 0.7rem;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: transparent;
@@ -429,7 +435,12 @@ body.asistente-abierto {
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
-.boton-explicame:hover {
+.boton-explicame:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.boton-explicame:hover:not(:disabled) {
   color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
 }

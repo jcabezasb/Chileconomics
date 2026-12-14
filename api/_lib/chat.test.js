@@ -249,15 +249,17 @@ describe('validarMensajes y limitar', () => {
 describe('cupo diario y resumen', () => {
     it('cuenta por día en memoria y frena al pasar el tope', async () => {
         const contar = contadorEnMemoria();
-        for (let i = 0; i < 3; i += 1) expect(await quedaCupo({ contar, dia: '2026-12-14', tope: 3 })).toBe(true);
-        expect(await quedaCupo({ contar, dia: '2026-12-14', tope: 3 })).toBe(false);
-        expect(await quedaCupo({ contar, dia: '2026-12-15', tope: 3 })).toBe(true);
+        for (let i = 0; i < 3; i += 1) expect(await quedaCupo({ contar, dia: '2026-12-14', tope: 3 })).toBe('si');
+        expect(await quedaCupo({ contar, dia: '2026-12-14', tope: 3 })).toBe('agotado');
+        expect(await quedaCupo({ contar, dia: '2026-12-15', tope: 3 })).toBe('si');
     });
 
-    it('si el contador falla, no deja pasar', async () => {
+    it('si el contador falla o tarda demasiado, no deja pasar y lo distingue del cupo agotado', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => {});
-        const contar = async () => { throw new Error('caído'); };
-        expect(await quedaCupo({ contar, dia: '2026-12-14', tope: 50 })).toBe(false);
+        const caido = async () => { throw new Error('caído'); };
+        expect(await quedaCupo({ contar: caido, dia: '2026-12-14', tope: 50 })).toBe('falla');
+        const colgado = () => new Promise(() => {});
+        expect(await quedaCupo({ contar: colgado, dia: '2026-12-14', tope: 50, plazoMs: 10 })).toBe('falla');
     });
 
     it('habla con Upstash: suma y deja que la clave expire', async () => {
@@ -272,7 +274,7 @@ describe('cupo diario y resumen', () => {
     it('con REDIS_URL cuenta con incr y expira, y se conecta una sola vez', async () => {
         let cuenta = 0;
         const cliente = {
-            on: vi.fn(), connect: vi.fn(async () => cliente),
+            isOpen: true, on: vi.fn(), connect: vi.fn(async () => cliente),
             multi: () => ({ incr: () => ({ expire: () => ({ exec: async () => [++cuenta, 1] }) }) })
         };
         const crear = vi.fn(() => cliente);
@@ -280,6 +282,13 @@ describe('cupo diario y resumen', () => {
         expect(await contar('2026-12-14')).toBe(1);
         expect(await contar('2026-12-14')).toBe(2);
         expect(crear).toHaveBeenCalledTimes(1);
+        // Si Redis cerró la conexión, la siguiente pregunta abre una nueva.
+        cliente.isOpen = false;
+        const nuevo = { ...cliente, isOpen: true };
+        crear.mockReturnValueOnce(nuevo);
+        nuevo.connect = vi.fn(async () => nuevo);
+        expect(await contar('2026-12-14')).toBe(3);
+        expect(crear).toHaveBeenCalledTimes(2);
         expect(contadorDesdeEntorno({ REDIS_URL: 'redis://x' }, crear).compartido).toBe(true);
     });
 
@@ -329,7 +338,10 @@ describe('pasos en vivo y gráficos', () => {
         const [g] = armarGraficos([{ herramienta: 'serie', entrada: { clave: 'dolar' }, ok: true }], fuente);
         expect(g.puntos.length).toBeLessThanOrEqual(260);
         expect(g.puntos[0].date).toMatch(/^2025-01/);
-        const [corto] = armarGraficos([{ herramienta: 'variacion', entrada: { clave: 'dolar', desde: '2025-10-01' }, ok: true }], fuente);
+        expect(g.agrupacion).toBe('promedio mensual');
+        const [corto] = armarGraficos([{ herramienta: 'variacion', entrada: { clave: ' dolar ', desde: '2025-10-01' }, ok: true }], fuente);
+        expect(corto.clave).toBe('dolar');
+        expect(corto.agrupacion).toBeUndefined();
         expect(corto.puntos[0].date >= '2025-10-01').toBe(true);
     });
 

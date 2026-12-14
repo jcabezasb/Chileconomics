@@ -28,6 +28,7 @@ const Grafico = ({ grafico, theme, onVerEnSitio }) => {
                 <div>
                     <span className="asistente-grafico-titulo">{grafico.titulo}</span>
                     {grafico.unidad ? <span className="asistente-grafico-unidad">({grafico.unidad})</span> : null}
+                    {grafico.agrupacion ? <span className="asistente-grafico-unidad">· {grafico.agrupacion}</span> : null}
                 </div>
                 <button type="button" className="asistente-enlace" onClick={() => onVerEnSitio(grafico.seccion)}>
                     Ver en el sitio <ArrowRight size={14} aria-hidden="true" />
@@ -71,16 +72,35 @@ const PanelAsistente = ({ theme, onVerEnSitio }) => {
     const [borrador, setBorrador] = useState('');
     const finRef = useRef(null);
     const entradaRef = useRef(null);
+    const panelRef = useRef(null);
 
+    // Mientras está abierto: Esc cierra, Tab recorre solo los controles del panel y, al cerrar, el foco
+    // vuelve al botón que lo abrió.
     useEffect(() => {
         if (!abierto) return undefined;
+        const anterior = document.activeElement;
         entradaRef.current?.focus();
-        const alTeclear = (event) => { if (event.key === 'Escape') cerrar(); };
+        const alTeclear = (event) => {
+            if (event.key === 'Escape') cerrar();
+            if (event.key !== 'Tab' || !panelRef.current) return;
+            const controles = [...panelRef.current.querySelectorAll('button:not(:disabled), textarea, [href]')];
+            if (!controles.length) return;
+            const primero = controles[0];
+            const ultimo = controles[controles.length - 1];
+            if (event.shiftKey && (document.activeElement === primero || !panelRef.current.contains(document.activeElement))) {
+                event.preventDefault();
+                ultimo.focus();
+            } else if (!event.shiftKey && document.activeElement === ultimo) {
+                event.preventDefault();
+                primero.focus();
+            }
+        };
         window.addEventListener('keydown', alTeclear);
         document.body.classList.add('asistente-abierto');
         return () => {
             window.removeEventListener('keydown', alTeclear);
             document.body.classList.remove('asistente-abierto');
+            if (anterior instanceof HTMLElement && document.contains(anterior)) anterior.focus();
         };
     }, [abierto, cerrar]);
 
@@ -102,7 +122,7 @@ const PanelAsistente = ({ theme, onVerEnSitio }) => {
 
     return (
         <div className="asistente-fondo" onMouseDown={(event) => { if (event.target === event.currentTarget) cerrar(); }}>
-            <section className="asistente-panel" role="dialog" aria-modal="true" aria-label="Asistente de datos">
+            <section ref={panelRef} className="asistente-panel" role="dialog" aria-modal="true" aria-label="Asistente de datos">
                 <header className="asistente-cabecera">
                     <div className="asistente-marca">
                         <Sparkles size={16} aria-hidden="true" />
@@ -129,7 +149,7 @@ const PanelAsistente = ({ theme, onVerEnSitio }) => {
                             </p>
                             <div className="asistente-ejemplos">
                                 {EJEMPLOS.map((ejemplo) => (
-                                    <button key={ejemplo} type="button" className="asistente-pildora" onClick={() => mandar(ejemplo)}>
+                                    <button key={ejemplo} type="button" className="asistente-pildora" onClick={() => mandar(ejemplo)} disabled={cargando}>
                                         {ejemplo}
                                     </button>
                                 ))}
