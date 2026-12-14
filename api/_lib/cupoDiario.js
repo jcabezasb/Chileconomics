@@ -38,7 +38,8 @@ export const contadorRedis = ({ url, crear }) => {
     return async (dia) => {
         const clave = `chat:preguntas:${dia}`;
         if (!conexion) {
-            const cliente = crear({ url, socket: { connectTimeout: 5000 } });
+            // Si no logra conectarse tras 2 reintentos, se rinde (y el chat avisa) en vez de esperar sin fin.
+            const cliente = crear({ url, socket: { connectTimeout: 5000, reconnectStrategy: (n) => (n > 2 ? new Error('Redis no responde') : 500) } });
             cliente.on('error', (err) => console.error('Chat: error de Redis', err?.message));
             conexion = cliente.connect().catch((err) => {
                 conexion = null;
