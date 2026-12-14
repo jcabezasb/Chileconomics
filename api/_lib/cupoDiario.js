@@ -33,7 +33,7 @@ export const contadorUpstash = ({ url, token, fetch: pedir = fetch }) => async (
 
 // Contador en Redis por conexión directa (REDIS_URL). La conexión se abre una vez por copia de la
 // función y se reutiliza en las preguntas siguientes.
-export const contadorRedis = ({ url, crear }) => {
+export const contadorRedis = ({ url, crear, plazoMs = 4000 }) => {
     let conexion = null;
     return async (dia) => {
         const clave = `chat:preguntas:${dia}`;
@@ -55,9 +55,23 @@ export const contadorRedis = ({ url, crear }) => {
                 throw err;
             });
         }
-        const cliente = await conexion;
-        const [cuenta] = await cliente.multi().incr(clave).expire(clave, 172800).exec();
-        return Number(cuenta);
+        // Si Redis no contesta a tiempo, se cierra esta conexión: la próxima pregunta abre otra.
+        let reloj;
+        const vence = new Promise((_, rechazar) => {
+            reloj = setTimeout(() => rechazar(new Error('Redis no respondió a tiempo')), plazoMs);
+        });
+        const pendiente = conexion;
+        try {
+            const cliente = await Promise.race([pendiente, vence]);
+            const [cuenta] = await Promise.race([cliente.multi().incr(clave).expire(clave, 172800).exec(), vence]);
+            return Number(cuenta);
+        } catch (err) {
+            if (conexion === pendiente) conexion = null;
+            pendiente.then((c) => c.destroy?.(), () => {});
+            throw err;
+        } finally {
+            clearTimeout(reloj);
+        }
     };
 };
 

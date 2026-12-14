@@ -292,6 +292,24 @@ describe('cupo diario y resumen', () => {
         expect(contadorDesdeEntorno({ REDIS_URL: 'redis://x' }, crear).compartido).toBe(true);
     });
 
+    it('si Redis se cuelga, cierra esa conexión y la siguiente pregunta abre otra', async () => {
+        const colgado = {
+            isOpen: true, on: vi.fn(), destroy: vi.fn(), connect: vi.fn(async () => colgado),
+            multi: () => ({ incr: () => ({ expire: () => ({ exec: () => new Promise(() => {}) }) }) })
+        };
+        const sano = {
+            isOpen: true, on: vi.fn(), connect: vi.fn(async () => sano),
+            multi: () => ({ incr: () => ({ expire: () => ({ exec: async () => [1, 1] }) }) })
+        };
+        const crear = vi.fn().mockReturnValueOnce(colgado).mockReturnValueOnce(sano);
+        const contar = contadorRedis({ url: 'redis://x', crear, plazoMs: 10 });
+        await expect(contar('2026-12-14')).rejects.toThrow(/a tiempo/);
+        await new Promise((r) => setTimeout(r, 0));
+        expect(colgado.destroy).toHaveBeenCalled();
+        expect(await contar('2026-12-14')).toBe(1);
+        expect(crear).toHaveBeenCalledTimes(2);
+    });
+
     it('elige Upstash solo si están sus variables, y lee el tope', () => {
         expect(contadorDesdeEntorno({}).compartido).toBe(false);
         expect(contadorDesdeEntorno({ KV_REST_API_URL: 'u', KV_REST_API_TOKEN: 't' }).compartido).toBe(true);
