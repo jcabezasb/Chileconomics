@@ -88,11 +88,17 @@ def test_copies_mode_keeps_both_excel_files_and_lists_changed_cells(lago):
     assert bronze.recursos("dipres", "xlsx", "copias") == ["informe_2026"]
 
 
-def test_same_day_change_replaces_that_day_copy_and_logs_both(lago):
-    bronze.guardar_version("ied", "ied", excel([["x", 1]]), "xlsx", "copias", hoy=date(2026, 12, 6))
-    bronze.guardar_version("ied", "ied", excel([["x", 2]]), "xlsx", "copias", hoy=date(2026, 12, 6))
-    assert len(bronze.versiones("ied", "ied", "xlsx")) == 1
-    assert len(bronze.leer_registro("ied")) == 2
+def test_same_day_changes_keep_every_copy_in_order(lago):
+    # La sincronización corre varias veces al día: un segundo cambio el mismo día no pisa el primero.
+    for valor in range(1, 12):
+        bronze.guardar_version("ied", "ied", excel([["x", valor]]), "xlsx", "copias", hoy=date(2026, 12, 6))
+    bronze.guardar_version("ied", "ied", excel([["x", 99]]), "xlsx", "copias", hoy=date(2026, 12, 7))
+    nombres = [p.name for p in bronze.versiones("ied", "ied", "xlsx")]
+    assert nombres[:3] == ["2026-12-06.xlsx", "2026-12-06_2.xlsx", "2026-12-06_3.xlsx"]
+    assert nombres[-2:] == ["2026-12-06_11.xlsx", "2026-12-07.xlsx"]
+    registro = bronze.leer_registro("ied")
+    assert [e["archivo"].split("/")[-1] for e in registro] == nombres  # cada entrada apunta a su propia copia
+    assert bronze.ultima_version("ied", "ied", "xlsx", "copias").name == "2026-12-07.xlsx"
 
 
 def test_csv_changes_are_keyed_by_first_column(lago):
