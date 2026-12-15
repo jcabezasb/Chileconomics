@@ -32,7 +32,7 @@ español, y preferir soluciones simples y legibles.
   dentro del frontend.
 - Nada de datos inventados o de relleno en la interfaz: si falta un dato, mostrar estado vacío.
 - Antes de terminar: `npm run lint`, `npm test`, `npm run build` y, si se tocó Python,
-  `python -m pytest python/tests`.
+  `ruff check python` y `python -m pytest python/tests`.
 
 ## Comandos
 
@@ -51,6 +51,7 @@ npm run calidad                         # avisos de calidad: series atrasadas, r
 npm run catalogo:documento              # regenera docs/catalogo.md (también corre solo)
 npm run lago:cambios -- dipres          # qué cambió en cada versión guardada de una fuente
 npm run lago:revisiones -- bcch pib     # cada dato revisado; con --al YYYY-MM-DD, la serie como estaba ese día
+ruff check python                       # lint de Python (configurado en pyproject.toml)
 python -m pytest python/tests
 ```
 

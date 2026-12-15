@@ -114,13 +114,13 @@ def parse_block(rows, start):
         return [round(v, 3) if v is not None else None for v in out]
 
     block = {"continents": [], "unassigned": None, "total": None}
-    for index in range(index + 1, len(rows)):
-        row = rows[index]
+    for fila in range(index + 1, len(rows)):
+        row = rows[fila]
         continent = row[1] if len(row) > 1 else None
         country = row[2] if len(row) > 2 else None
         if continent and normalize(continent) == "total":
             block["total"] = values(row)
-            return years, block, index + 1
+            return years, block, fila + 1
         if continent and normalize(continent).startswith("no asignado"):
             block["unassigned"] = values(row)
         elif continent and any(v is not None for v in values(row)):
@@ -176,7 +176,8 @@ def parse_sector_block(rows, start):
 def check_sectors(block, where):
     """Los sectores y los no asignados suman el total, año por año."""
     for i, value in enumerate(block["total"]):
-        parts = sum(item["values"][i] or 0 for item in block["items"]) + ((block["unassigned"] or [0] * len(block["total"]))[i] or 0)
+        unassigned = (block["unassigned"] or [0] * len(block["total"]))[i] or 0
+        parts = sum(item["values"][i] or 0 for item in block["items"]) + unassigned
         if value is not None and abs(value - parts) > TOLERANCE:
             raise ValueError(f"{where}: el TOTAL no es la suma de los sectores (año {i}).")
 
@@ -256,7 +257,7 @@ def a_registros(years, data):
             for nivel, grupo, nombre, valores in filas:
                 registros += [{"direccion": direccion, "medida": medida, "desglose": desglose, "nivel": nivel,
                                "grupo": grupo, "nombre": nombre, "anio": anio, "valor": valor}
-                              for anio, valor in zip(years, valores)]
+                              for anio, valor in zip(years, valores, strict=True)]
     return registros
 
 

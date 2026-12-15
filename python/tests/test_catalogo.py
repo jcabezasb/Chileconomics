@@ -56,7 +56,7 @@ def _frecuencia_de(datos):
     from datetime import date
     from statistics import median
     fechas = [date.fromisoformat(p["date"]) for p in datos if p["value"] is not None]
-    dias = median((b - a).days for a, b in zip(fechas, fechas[1:]))
+    dias = median((b - a).days for a, b in zip(fechas, fechas[1:], strict=False))
     return "D" if dias < 7 else "M" if dias < 45 else "T" if dias < 120 else "A"
 
 

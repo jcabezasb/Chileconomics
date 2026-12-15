@@ -1,0 +1,16 @@
+# Configuración de las herramientas de Python (no es un paquete instalable: los scripts se corren
+# directo con `python python/<script>.py`). Dependencias en requirements.txt y requirements-dev.txt.
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]
+
+[tool.ruff]
+# Revisión de estilo y errores comunes: `ruff check python` (también corre en el CI).
+line-length = 130
+target-version = "py312"
+src = ["python"]
+
+[tool.ruff.lint]
+# E/W: estilo (pycodestyle), F: errores (pyflakes: imports sin usar, variables sin definir),
+# B: errores probables (flake8-bugbear: zip sin strict, variables de bucle mal usadas...).
+select = ["E", "F", "W", "B"]

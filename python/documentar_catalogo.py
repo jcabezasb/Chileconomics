@@ -96,7 +96,8 @@ def documento():
 
     ejemplo = [e for e in entradas if e["region"] == "RM" and not e["clave"].startswith("ied_")]
     partes.append("## Series regionales\n\nMismo texto para las 16 regiones (en la clave cambia `RM` por el "
-                  "código de la región). Ejemplo, Región Metropolitana:\n\n" + _tabla(COLUMNAS_SERIE, [_fila_serie(e) for e in ejemplo]) + "\n")
+                  "código de la región). Ejemplo, Región Metropolitana:\n\n"
+                  + _tabla(COLUMNAS_SERIE, [_fila_serie(e) for e in ejemplo]) + "\n")
     ied = [e for e in entradas if e["clave"] == "ied_total" or e["clave"].startswith("ied_reg_")]
     partes.append("## Inversión extranjera directa por región\n\n"
                   + _tabla(COLUMNAS_SERIE, [_fila_serie(e) for e in ied]) + "\n")
@@ -120,7 +121,7 @@ def documento():
                                                       FRECUENCIAS[e["frecuencia"]], e["descripcion"]] for e in tablas]) + "\n")
 
     filas = []
-    for ident, nombre, descripcion, formula, unidad, frecuencia, origen, _ in construir_gold._definiciones():
+    for ident, nombre, descripcion, formula, unidad, frecuencia, _origen, _ in construir_gold._definiciones():
         regional = ident.startswith("pib_per_capita_") or (ident.startswith("pib_reg_") and ident.endswith("_var12m"))
         if regional and "_RM" not in ident:
             continue
@@ -128,7 +129,8 @@ def documento():
     partes.append("## Indicadores calculados (gold)\n\nLos calcula `python/construir_gold.py` con las fórmulas de "
                   "`python/calculos.py`. Los indicadores regionales (crecimiento del PIB y PIB per cápita) se "
                   "muestran solo para la Región Metropolitana (igual para las 16). Además, `pib_per_capita.json` trae "
-                  "el PIB per cápita del último año móvil (nacional y ranking de regiones).\n\n" + _tabla(["Id", "Nombre", "Unidad", "Frecuencia", "Fórmula", "Descripción"], filas) + "\n")
+                  "el PIB per cápita del último año móvil (nacional y ranking de regiones).\n\n"
+                  + _tabla(["Id", "Nombre", "Unidad", "Frecuencia", "Fórmula", "Descripción"], filas) + "\n")
     unidades = {d[0]: d[4] for d in construir_gold._definiciones()}
     filas = [[c["nombre"], f"`{c['indicador']}`", semaforo.RESUMENES[c["resumen"]],
               semaforo.regla_en_texto(c, unidades[c["indicador"]]), c["fundamento"]] for c in semaforo.CRITERIOS]

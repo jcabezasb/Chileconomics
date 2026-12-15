@@ -1,6 +1,4 @@
-bcchapi>=1.1.2,<2
-pandas>=2.2
-numpy>=1.26
+# Dependencias de los scripts de datos (python/). Las de desarrollo están en requirements-dev.txt.
 requests>=2.31
 PyYAML>=6.0
 python-dotenv>=1.0

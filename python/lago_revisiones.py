@@ -39,7 +39,7 @@ def _fecha(texto):
     try:
         return date.fromisoformat(texto).isoformat()
     except ValueError:
-        raise argparse.ArgumentTypeError(f"fecha inválida: {texto} (usa YYYY-MM-DD)")
+        raise argparse.ArgumentTypeError(f"fecha inválida: {texto} (usa YYYY-MM-DD)") from None
 
 
 def _nombre(texto):

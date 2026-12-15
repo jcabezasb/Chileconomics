@@ -1,7 +1,5 @@
 """Pruebas del importador de la DIPRES con un Excel armado en la prueba (mismo formato que el real)."""
 
-import io
-import json
 import os
 import sys
 from datetime import date
