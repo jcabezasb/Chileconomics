@@ -1,5 +1,5 @@
 // Grupos de regiones en que el Banco Central publica el stock de IED, de norte a sur.
-// Algunos juntan varias regiones; los ids coinciden con IED_REGION_GROUPS de python/bcch_shared.py.
+// Algunos juntan varias regiones; los ids coinciden con ied_regional.grupos de config/series/bcch.yaml.
 // regions usa los ids de shared/constants/regions.js.
 export const IED_GROUPS = [
     { id: 'XV_I', label: 'Arica y Parinacota y Tarapacá', short: 'Arica y Tarapacá', regions: ['XV', 'I'] },

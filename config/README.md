@@ -1,0 +1,37 @@
+# Configuración
+
+Todo lo que se puede querer cambiar **sin tocar el código** vive en esta carpeta, en archivos YAML
+(texto con formato `clave: valor`, fácil de leer y de revisar en un Pull Request). Los scripts de
+`python/` los leen con `python/config.py`.
+
+| Archivo | Qué hay | Quién lo usa |
+|---|---|---|
+| `fuentes.yaml` | Dirección de cada fuente, tiempo de espera, reintentos, tolerancias de las sumas, fechas de inicio y el aviso de fuentes atrasadas | Los importadores (`sync_bcch_data.py`, `import_*.py`) y `revisar_fuentes.py` |
+| `series/bcch.yaml` | Series del Banco Central: código, frecuencia y textos del catálogo (nacionales, regionales, IED por región y expectativas) | `bcch_shared.py` y `catalogo.py` |
+| `series/mercados_eeuu.yaml` | Textos del catálogo de las series de EE.UU. | `catalogo.py` |
+| `series/tablas.yaml` | Textos del catálogo de las tablas (IED por país, proyecciones) | `catalogo.py` |
+| `dipres.yaml` | Partidas de finanzas públicas: de qué fila del Excel de la DIPRES sale cada una | `import_dipres.py` y `catalogo.py` |
+| `semaforo.yaml` | Criterios y umbrales del semáforo | `semaforo.py` |
+
+## Qué NO va aquí
+
+- **Credenciales y claves** (Banco Central, OpenRouter, Redis): van en `.env` en tu computador (copia
+  `.env.example`) y como *secrets* en GitHub y Vercel. Nunca en el repositorio.
+- **Fórmulas**: los cálculos (inflación, variaciones, % del PIB) son código y están en
+  `python/calculos.py`, con pruebas. Los indicadores que se publican se definen en
+  `python/construir_gold.py`.
+- **Constantes de la interfaz** (alturas de filas, colores, textos de botones): están junto al componente
+  que las usa, con nombre propio (`const ROW_HEIGHT = 34`).
+
+## Cómo comprobar un cambio
+
+```bash
+python -m pytest python/tests     # test_config.py revisa que cada archivo esté completo y sea coherente
+npm run construir-gold            # rehace public/data/gold con la configuración nueva
+```
+
+Si un archivo tiene un error de formato, el script termina con un mensaje que dice cuál
+(`config/semaforo.yaml no es un YAML válido: ...`).
+
+**Ojo con los códigos que parecen números**: en YAML, `08` sin comillas puede leerse como número. Los
+códigos van entre comillas (`codigo_pib: "08"`); la prueba de configuración lo revisa en las regiones.

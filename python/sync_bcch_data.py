@@ -6,6 +6,7 @@
 El JSON que lee el sitio (public/data/gold/bcch_series.json) lo arma después construir_gold.py.
 
 Uso: npm run sync-data                    (requiere BCCH_USER y BCCH_PASSWORD en .env)
+     Qué series se bajan: config/series/bcch.yaml. Dirección y reintentos: config/fuentes.yaml.
      python python/sync_bcch_data.py --solo-silver   (rehace silver desde bronze, sin descargar)
 
 Si una serie falla, se conserva su versión anterior. Si fallan demasiadas (problema de la API o de
@@ -24,14 +25,17 @@ import requests
 from dotenv import load_dotenv
 
 from bcch_shared import SERIES_CONFIG
+from config import ErrorDeConfiguracion, fuente, url_para_credenciales
 from lago import bronze, silver
 
 FUENTE = "bcch"
-API_URL = "https://si3.bcentral.cl/SieteRestWS/SieteRestWS.ashx"
-MAX_FAILURE_SHARE = 0.2  # sobre esto se aborta sin escribir
-RETRIES = 2
-DECIMALS = 6  # más que suficiente para cualquier serie; reduce el tamaño de los archivos
-TIMEOUT = 120
+# Dirección de la API, reintentos, tolerancia a fallas y decimales: config/fuentes.yaml (bcch).
+_CONFIG = fuente(FUENTE)
+API_URL = _CONFIG["api_url"]  # se valida con url_para_credenciales antes de mandar las credenciales
+MAX_FAILURE_SHARE = _CONFIG["maximo_proporcion_fallidas"]  # sobre esto se aborta sin escribir
+RETRIES = _CONFIG["reintentos"]
+DECIMALS = _CONFIG["decimales"]  # más que suficiente para cualquier serie; reduce el tamaño de los archivos
+TIMEOUT = _CONFIG["timeout_segundos"]
 
 
 class ErrorApi(Exception):
@@ -114,6 +118,9 @@ def sync_data():
     if not usuario or not clave_api:
         print("Error: faltan BCCH_USER y BCCH_PASSWORD (archivo .env o secretos de GitHub).")
         return 1
+    url_para_credenciales(API_URL)
+    if not 0 <= MAX_FAILURE_SHARE < 1:
+        raise ErrorDeConfiguracion("bcch.maximo_proporcion_fallidas debe estar entre 0 y 1 (sin llegar a 1)")
 
     sesion = requests.Session()
     exitosas = {}
@@ -147,7 +154,7 @@ def sync_data():
     construir_silver(SERIES_CONFIG)
     silver.guardar_estado(FUENTE, {
         "actualizado": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "fuente": "Banco Central de Chile, Base de Datos Estadísticos (API SieteRestWS)",
+        "fuente": _CONFIG["descripcion"],
     })
     print("Silver actualizado en data/silver/bcch/")
     return 0

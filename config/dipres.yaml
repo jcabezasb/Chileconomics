@@ -1,0 +1,251 @@
+# Finanzas públicas (python/import_dipres.py): de qué filas del Excel de la DIPRES sale cada partida.
+#
+# Si la DIPRES cambia el nombre de una fila, el importador termina con un error del tipo
+# "No se encontró la fila 'X'": se corrige aquí la `etiqueta`, sin tocar el código.
+#
+#   id                  clave de la partida (serie dipres_<id> en el lago)
+#   nombre              cómo se muestra en el sitio
+#   fila.hoja           hoja del Excel: "Total" (cuadro 1.a) o "IngTrib" (cuadro 4.a, ingresos tributarios)
+#   fila.etiqueta       texto de la primera columna de la fila (sin importar tildes, mayúsculas ni notas "1/")
+#   fila.despues_de     si la etiqueta se repite, se busca la primera después de esta otra fila
+#   fila.tambien_si_contiene  acepta también una fila cuya etiqueta contenga este texto
+#   suma_de_componentes la partida no tiene fila propia: se calcula sumando sus componentes
+#   componentes         partidas que la forman (el importador revisa que sumen el total)
+#
+# `extra` son series que se muestran pero no son parte del árbol (balances). `saldos` son partidas que
+# pueden cambiar de signo (ingresos − gastos): en el catálogo se comparan por diferencia, no en %.
+
+arbol:
+- id: ingresos
+  nombre: Ingresos totales
+  fila:
+    hoja: Total
+    etiqueta: TOTAL INGRESOS
+  componentes:
+  - id: tributarios
+    nombre: Ingresos tributarios netos
+    fila:
+      hoja: Total
+      etiqueta: Ingresos tributarios netos
+    componentes:
+    - id: renta
+      nombre: Impuesto a la renta
+      fila:
+        hoja: IngTrib
+        etiqueta: 1. Impuestos a la Renta
+      componentes:
+      - id: renta_anual
+        nombre: Declaración anual (operación renta)
+        fila:
+          hoja: IngTrib
+          etiqueta: Declaración Anual
+        componentes:
+        - id: renta_anual_impuesto
+          nombre: Impuesto declarado
+          fila:
+            hoja: IngTrib
+            etiqueta: Impuestos
+            despues_de: Declaración Anual
+        - id: renta_anual_pagos
+          nombre: Pagos y créditos ya imputados
+          fila:
+            hoja: IngTrib
+            etiqueta: Sistemas de Pago
+            despues_de: Declaración Anual
+      - id: renta_mensual
+        nombre: Declaración y pago mensual
+        fila:
+          hoja: IngTrib
+          etiqueta: Declaración y Pago Mensual
+      - id: ppm
+        nombre: Pagos provisionales mensuales (PPM)
+        fila:
+          hoja: IngTrib
+          etiqueta: Pagos Provisionales Mensuales
+    - id: iva
+      nombre: Impuesto al valor agregado (IVA)
+      fila:
+        hoja: IngTrib
+        etiqueta: 2. Impuesto al Valor Agregado
+      componentes:
+      - id: iva_declarado
+        nombre: IVA declarado
+        fila:
+          hoja: IngTrib
+          etiqueta: I.V.A. Declarado
+      - id: iva_constructoras
+        nombre: Crédito especial empresas constructoras
+        fila:
+          hoja: IngTrib
+          etiqueta: Crédito Especial Empresas Constructoras
+      - id: iva_devoluciones
+        nombre: Devoluciones
+        fila:
+          hoja: IngTrib
+          etiqueta: Devoluciones
+    - id: especificos
+      nombre: Impuestos a productos específicos
+      fila:
+        hoja: IngTrib
+        etiqueta: 3. Impuestos a Productos Específicos
+      componentes:
+      - id: tabacos
+        nombre: Tabacos, cigarros y cigarrillos
+        fila:
+          hoja: IngTrib
+          etiqueta: Tabacos, Cigarros y Cigarrillos
+      - id: combustibles
+        nombre: Combustibles
+        fila:
+          hoja: IngTrib
+          etiqueta: Combustibles
+      - id: pesca
+        nombre: Derechos de extracción (Ley de Pesca)
+        fila:
+          hoja: IngTrib
+          etiqueta: Derechos de Extracción Ley de Pesca
+    - id: actos_juridicos
+      nombre: Impuestos a los actos jurídicos
+      fila:
+        hoja: IngTrib
+        etiqueta: 4. Impuestos a los Actos Jurídicos
+    - id: comercio_exterior
+      nombre: Impuestos al comercio exterior
+      fila:
+        hoja: IngTrib
+        etiqueta: 5. Impuestos al Comercio Exterior
+    - id: otros_tributarios
+      nombre: Otros impuestos
+      fila:
+        hoja: IngTrib
+        etiqueta: 6. Otros
+      componentes:
+      - id: otros_tributarios_fluctuacion
+        nombre: Fluctuación de deudores y diferencias pendientes
+        fila:
+          hoja: IngTrib
+          etiqueta: Fluctuación Deudores más Diferencias Pendientes
+      - id: otros_tributarios_resto
+        nombre: Otros
+        fila:
+          hoja: IngTrib
+          etiqueta: Otros
+          despues_de: Fluctuación Deudores más Diferencias Pendientes
+  - id: cobre
+    nombre: Cobre bruto (Codelco)
+    fila:
+      hoja: Total
+      etiqueta: Cobre bruto
+      # Algunos años la fila dice "Cobre bruto (Codelco)" u otra variante: basta con que mencione Codelco.
+      tambien_si_contiene: codelco
+  - id: imposiciones
+    nombre: Imposiciones previsionales
+    fila:
+      hoja: Total
+      etiqueta: Imposiciones previsionales
+  - id: donaciones
+    nombre: Donaciones
+    fila:
+      hoja: Total
+      etiqueta: Donaciones
+  - id: rentas_propiedad
+    nombre: Rentas de la propiedad
+    fila:
+      hoja: Total
+      etiqueta: Rentas de la propiedad
+  - id: ingresos_operacion
+    nombre: Ingresos de operación
+    fila:
+      hoja: Total
+      etiqueta: Ingresos de operación
+  - id: otros_ingresos
+    nombre: Otros ingresos
+    fila:
+      hoja: Total
+      etiqueta: Otros ingresos
+  - id: venta_activos
+    nombre: Venta de activos físicos
+    fila:
+      hoja: Total
+      etiqueta: Venta de activos físicos
+- id: gastos
+  nombre: Gastos totales
+  fila:
+    hoja: Total
+    etiqueta: TOTAL GASTOS
+  componentes:
+  - id: gasto_corriente
+    nombre: Gasto corriente
+    fila:
+      hoja: Total
+      etiqueta: GASTOS
+    componentes:
+    - id: personal
+      nombre: Personal
+      fila:
+        hoja: Total
+        etiqueta: Personal
+    - id: bienes_servicios
+      nombre: Bienes y servicios de consumo y producción
+      fila:
+        hoja: Total
+        etiqueta: Bienes y servicios de consumo y producción
+    - id: intereses
+      nombre: Intereses de la deuda
+      fila:
+        hoja: Total
+        etiqueta: Intereses
+    - id: subsidios
+      nombre: Subsidios y donaciones
+      fila:
+        hoja: Total
+        etiqueta: Subsidios y donaciones
+    - id: prestaciones
+      nombre: Prestaciones previsionales
+      fila:
+        hoja: Total
+        etiqueta: Prestaciones previsionales
+    - id: otros_gastos
+      nombre: Otros
+      fila:
+        hoja: Total
+        etiqueta: Otros
+        despues_de: Prestaciones previsionales
+  - id: gasto_capital
+    nombre: Gasto de capital
+    suma_de_componentes: true
+    componentes:
+    - id: inversion
+      nombre: Inversión
+      fila:
+        hoja: Total
+        etiqueta: Inversión
+    - id: transferencias_capital
+      nombre: Transferencias de capital
+      fila:
+        hoja: Total
+        etiqueta: Transferencias de capital
+extra:
+- id: balance
+  nombre: Balance efectivo
+  fila:
+    hoja: Total
+    etiqueta: PRESTAMO NETO/ENDEUDAMIENTO NETO
+- id: resultado_operativo
+  nombre: Resultado operativo bruto
+  fila:
+    hoja: Total
+    etiqueta: RESULTADO OPERATIVO BRUTO
+- id: mineria_privada
+  nombre: Tributación minería privada
+  fila:
+    hoja: Total
+    etiqueta: Tributación minería privada
+- id: resto_contribuyentes
+  nombre: Tributación resto de contribuyentes
+  fila:
+    hoja: Total
+    etiqueta: Tributación resto contribuyentes
+saldos:
+- balance
+- resultado_operativo

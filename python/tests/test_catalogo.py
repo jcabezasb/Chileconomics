@@ -6,10 +6,6 @@ import import_mercados_eeuu
 from lago import silver
 
 
-def test_national_series_are_described_one_by_one():
-    assert set(catalogo.NACIONALES) == set(bcch_shared.NATIONAL_SERIES)
-
-
 def test_every_series_has_a_complete_entry(lago):
     entradas = catalogo.construir_catalogo()
     claves = [e["clave"] for e in entradas]

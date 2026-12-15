@@ -1,0 +1,94 @@
+# Cómo se descarga cada fuente: direcciones, tiempos de espera, reintentos y tolerancias.
+#
+# Lo leen los importadores de python/ (vía python/config.py). Si una fuente cambia de dirección, o hay
+# que darle más tiempo a una API lenta, se cambia aquí y no en el código.
+# Las credenciales NUNCA van aquí: van en .env (local) o en los secretos de GitHub (ver .env.example).
+
+# Valores comunes a todas las fuentes (cada una puede reemplazarlos con su propio valor).
+comun:
+  # Cómo se presenta el sitio al pedir los archivos (algunas páginas rechazan pedidos sin nombre).
+  user_agent: "Mozilla/5.0 (compatible; Chileconomics/1.0; +https://chileconomics.cl)"
+  timeout_segundos: 120
+
+# Aviso de fuentes atrasadas (python/revisar_fuentes.py y la sección Fuentes del sitio).
+revision:
+  # Todas se revisan varias veces al día: tres días seguidos sin éxito ya no es una caída pasajera.
+  maximo_dias_sin_revisar: 3
+  # Nombre de cada fuente en los avisos (las claves son las que anota cada importador).
+  nombres:
+    bcch: "Banco Central: series (API)"
+    ied_paises: "Banco Central: IED por país (Excel)"
+    proyecciones_ipom: "Banco Central: proyecciones del IPoM (Excel)"
+    proyecciones_fmi: "FMI: proyecciones del WEO (API)"
+    dipres: "DIPRES: finanzas públicas (Excel)"
+    mercados_eeuu_treasury: "Tesoro de EE.UU.: bonos"
+    mercados_eeuu_nyfed: "Fed de Nueva York: tasa de fondos federales"
+    mercados_eeuu_fred: "FRED: dólar global y VIX"
+
+# Series del Banco Central (python/sync_bcch_data.py). Qué series se bajan: config/series/bcch.yaml.
+bcch:
+  api_url: https://si3.bcentral.cl/SieteRestWS/SieteRestWS.ashx
+  descripcion: "Banco Central de Chile, Base de Datos Estadísticos (API SieteRestWS)"
+  reintentos: 2
+  # Si falla más de esta proporción de las series que ya existían, no se escribe nada (así el sitio
+  # nunca publica datos a medias).
+  maximo_proporcion_fallidas: 0.2
+  decimales: 6
+
+# IED por país y sector (python/import_ied_paises.py): Excel público del Banco Central.
+ied_paises:
+  url: https://si3.bcentral.cl/estadisticas/Principal1/excel/SE/BDP/Excel/Anual/IED_pais_sector_region.xlsx
+  user_agent: "Chileconomics (datos publicos)"
+  # Millones de US$: las sumas del Excel pueden diferir por redondeo.
+  tolerancia: 1
+
+# Proyecciones de crecimiento (python/import_proyecciones.py).
+proyecciones:
+  ipom:
+    # Página del IPoM donde se busca el enlace al Excel "Proyecciones IPoM 2010-20xx" (cambia con cada informe).
+    pagina: https://www.bcentral.cl/web/banco-central/areas/politica-monetaria/informe-de-politica-monetaria
+    sitio: https://www.bcentral.cl
+    # Con menos ediciones que esto se asume que el Excel cambió de formato.
+    minimo_ediciones: 10
+  fmi:
+    # imf.org bloquea a GitHub Actions; la API SDMX no.
+    api: https://api.imf.org/external/sdmx/2.1
+    serie: CHL.NGDP_RPCH.A  # Chile, PIB a precios constantes, variación anual (%)
+  decimales: 2
+
+# Finanzas públicas (python/import_dipres.py). Qué filas se leen del Excel: config/dipres.yaml.
+dipres:
+  pagina: https://www.dipres.gob.cl/598/w3-propertyvalue-15492.html
+  # Millones de pesos: las sumas del Excel pueden diferir por redondeo.
+  tolerancia: 5
+
+# Tasas y mercados de EE.UU. (python/import_mercados_eeuu.py). Textos del catálogo:
+# config/series/mercados_eeuu.yaml.
+mercados_eeuu:
+  desde: "2015-01-01"
+  decimales: 4
+  tesoro:
+    nombre: Departamento del Tesoro de EE.UU.
+    pagina: https://home.treasury.gov/resource-center/data-chart-center/interest-rates
+    url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{year}/all?type={kind}&field_tdr_date_value={year}&page&_format=csv"
+    # Curva -> tipo en la URL y columnas del CSV (clave en el sitio: columna).
+    curvas:
+      nominal:
+        tipo: daily_treasury_yield_curve
+        columnas: {ust_1: "1 Yr", ust_2: "2 Yr", ust_3: "3 Yr", ust_5: "5 Yr", ust_10: "10 Yr"}
+      real:
+        tipo: daily_treasury_real_yield_curve
+        columnas: {tips_5: "5 YR", tips_10: "10 YR"}
+  nyfed:
+    nombre: Fed de Nueva York
+    pagina: https://www.newyorkfed.org/markets/reference-rates/effr
+    url: "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate={start}&endDate={end}"
+    primer_anio: 2016
+    # La Fed cambió la metodología de la tasa efectiva el 1 de marzo de 2016.
+    primer_dia: "2016-03-01"
+  fred:
+    nombre: FRED, Fed de St. Louis
+    pagina: https://fred.stlouisfed.org
+    url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={start}"
+    # Clave en el sitio -> código de la serie en FRED.
+    series: {dolar_global: DTWEXBGS, vix: VIXCLS}

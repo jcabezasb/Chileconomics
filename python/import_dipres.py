@@ -40,88 +40,36 @@ from urllib.parse import urljoin, urlparse
 import requests
 from openpyxl import load_workbook
 
+from config import cargar, encabezados, fuente
 from lago import bronze, silver
 
 FUENTE = "dipres"
-SOURCE_URL = "https://www.dipres.gob.cl/598/w3-propertyvalue-15492.html"
+# Dirección de la página y tolerancia de las sumas: config/fuentes.yaml (dipres).
+_CONFIG = fuente(FUENTE)
+SOURCE_URL = _CONFIG["pagina"]
 MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio",
           "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
-TOLERANCE = 5  # millones de pesos: las sumas del Excel pueden diferir por redondeo
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; Chileconomics/1.0; +https://chileconomics.cl)"}
-TIMEOUT = 120
+TOLERANCE = _CONFIG["tolerancia"]  # millones de pesos: las sumas del Excel pueden diferir por redondeo
+HEADERS = encabezados(_CONFIG)
+TIMEOUT = _CONFIG["timeout_segundos"]
 
 
-def row(sheet, label, after=None):
-    return {"sheet": sheet, "label": label, "after": after}
+def _nodo(partida):
+    """Partida de config/dipres.yaml -> nodo del árbol: {id, label, source, children, sum_of_children}.
+    "source" dice de qué fila del Excel sale; las que tienen sum_of_children se calculan sumando sus
+    componentes."""
+    fila = partida.get("fila")
+    source = None if fila is None else {"sheet": fila["hoja"], "label": fila["etiqueta"],
+                                        "after": fila.get("despues_de"), "contains": fila.get("tambien_si_contiene")}
+    return {"id": partida["id"], "label": partida["nombre"], "source": source,
+            "children": [_nodo(hijo) for hijo in partida.get("componentes", [])],
+            "sum_of_children": bool(partida.get("suma_de_componentes"))}
 
 
-def node(node_id, label, source=None, children=None, sum_of_children=False):
-    return {"id": node_id, "label": label, "source": source, "children": children or [],
-            "sum_of_children": sum_of_children}
-
-
-# Árbol de la sección. "source" dice de qué fila sale cada partida; las que tienen
-# sum_of_children se calculan sumando sus componentes.
-TREE = [
-    node("ingresos", "Ingresos totales", row("Total", "TOTAL INGRESOS"), [
-        node("tributarios", "Ingresos tributarios netos", row("Total", "Ingresos tributarios netos"), [
-            node("renta", "Impuesto a la renta", row("IngTrib", "1. Impuestos a la Renta"), [
-                node("renta_anual", "Declaración anual (operación renta)", row("IngTrib", "Declaración Anual"), [
-                    node("renta_anual_impuesto", "Impuesto declarado", row("IngTrib", "Impuestos", after="Declaración Anual")),
-                    node("renta_anual_pagos", "Pagos y créditos ya imputados", row("IngTrib", "Sistemas de Pago", after="Declaración Anual")),
-                ]),
-                node("renta_mensual", "Declaración y pago mensual", row("IngTrib", "Declaración y Pago Mensual")),
-                node("ppm", "Pagos provisionales mensuales (PPM)", row("IngTrib", "Pagos Provisionales Mensuales")),
-            ]),
-            node("iva", "Impuesto al valor agregado (IVA)", row("IngTrib", "2. Impuesto al Valor Agregado"), [
-                node("iva_declarado", "IVA declarado", row("IngTrib", "I.V.A. Declarado")),
-                node("iva_constructoras", "Crédito especial empresas constructoras", row("IngTrib", "Crédito Especial Empresas Constructoras")),
-                node("iva_devoluciones", "Devoluciones", row("IngTrib", "Devoluciones")),
-            ]),
-            node("especificos", "Impuestos a productos específicos", row("IngTrib", "3. Impuestos a Productos Específicos"), [
-                node("tabacos", "Tabacos, cigarros y cigarrillos", row("IngTrib", "Tabacos, Cigarros y Cigarrillos")),
-                node("combustibles", "Combustibles", row("IngTrib", "Combustibles")),
-                node("pesca", "Derechos de extracción (Ley de Pesca)", row("IngTrib", "Derechos de Extracción Ley de Pesca")),
-            ]),
-            node("actos_juridicos", "Impuestos a los actos jurídicos", row("IngTrib", "4. Impuestos a los Actos Jurídicos")),
-            node("comercio_exterior", "Impuestos al comercio exterior", row("IngTrib", "5. Impuestos al Comercio Exterior")),
-            node("otros_tributarios", "Otros impuestos", row("IngTrib", "6. Otros"), [
-                node("otros_tributarios_fluctuacion", "Fluctuación de deudores y diferencias pendientes",
-                     row("IngTrib", "Fluctuación Deudores más Diferencias Pendientes")),
-                node("otros_tributarios_resto", "Otros", row("IngTrib", "Otros", after="Fluctuación Deudores más Diferencias Pendientes")),
-            ]),
-        ]),
-        node("cobre", "Cobre bruto (Codelco)", row("Total", "Cobre bruto")),
-        node("imposiciones", "Imposiciones previsionales", row("Total", "Imposiciones previsionales")),
-        node("donaciones", "Donaciones", row("Total", "Donaciones")),
-        node("rentas_propiedad", "Rentas de la propiedad", row("Total", "Rentas de la propiedad")),
-        node("ingresos_operacion", "Ingresos de operación", row("Total", "Ingresos de operación")),
-        node("otros_ingresos", "Otros ingresos", row("Total", "Otros ingresos")),
-        node("venta_activos", "Venta de activos físicos", row("Total", "Venta de activos físicos")),
-    ]),
-    node("gastos", "Gastos totales", row("Total", "TOTAL GASTOS"), [
-        node("gasto_corriente", "Gasto corriente", row("Total", "GASTOS"), [
-            node("personal", "Personal", row("Total", "Personal")),
-            node("bienes_servicios", "Bienes y servicios de consumo y producción", row("Total", "Bienes y servicios de consumo y producción")),
-            node("intereses", "Intereses de la deuda", row("Total", "Intereses")),
-            node("subsidios", "Subsidios y donaciones", row("Total", "Subsidios y donaciones")),
-            node("prestaciones", "Prestaciones previsionales", row("Total", "Prestaciones previsionales")),
-            node("otros_gastos", "Otros", row("Total", "Otros", after="Prestaciones previsionales")),
-        ]),
-        node("gasto_capital", "Gasto de capital", None, [
-            node("inversion", "Inversión", row("Total", "Inversión")),
-            node("transferencias_capital", "Transferencias de capital", row("Total", "Transferencias de capital")),
-        ], sum_of_children=True),
-    ]),
-]
-
-# Series que no son parte del árbol pero se muestran en la sección.
-EXTRA = [
-    node("balance", "Balance efectivo", row("Total", "PRESTAMO NETO/ENDEUDAMIENTO NETO")),
-    node("resultado_operativo", "Resultado operativo bruto", row("Total", "RESULTADO OPERATIVO BRUTO")),
-    node("mineria_privada", "Tributación minería privada", row("Total", "Tributación minería privada")),
-    node("resto_contribuyentes", "Tributación resto de contribuyentes", row("Total", "Tributación resto contribuyentes")),
-]
+# Árbol de la sección y series que no son parte del árbol pero se muestran (balances): config/dipres.yaml.
+_PARTIDAS = cargar("dipres")
+TREE = [_nodo(partida) for partida in _PARTIDAS["arbol"]]
+EXTRA = [_nodo(partida) for partida in _PARTIDAS["extra"]]
 
 
 def normalize(text):
@@ -176,7 +124,7 @@ def read_sheet(workbook, name):
     return year, rows
 
 
-def find_row(rows, label, after=None):
+def find_row(rows, label, after=None, contains=None):
     target, start = normalize(label), 0
     if after:
         anchor = normalize(after)
@@ -184,7 +132,7 @@ def find_row(rows, label, after=None):
         if start is None:
             raise ValueError(f"No se encontró la fila '{after}'")
     for text, values in rows[start:]:
-        if text == target or (target == "cobre bruto" and "codelco" in text):
+        if text == target or (contains and normalize(contains) in text):
             return values
     raise ValueError(f"No se encontró la fila '{label}'")
 
@@ -217,7 +165,7 @@ def parse_workbook(path, name=None):
         source = item["source"]
         if source is None:
             continue
-        values = find_row(sheets[source["sheet"]][1], source["label"], source["after"])
+        values = find_row(sheets[source["sheet"]][1], source["label"], source["after"], source["contains"])
         series[item["id"]] = {month: values.get(month, 0.0) for month in published}
     for item in walk(TREE):
         if item["sum_of_children"]:

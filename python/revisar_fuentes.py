@@ -12,20 +12,13 @@ Uso: python python/revisar_fuentes.py
 import sys
 from datetime import date
 
+from config import cargar
 from lago import silver
 
-MAXIMO_DIAS = 3  # todas se revisan a diario: tres días seguidos sin éxito ya no es una caída pasajera
-
-NOMBRES = {
-    "bcch": "Banco Central: series (API)",
-    "ied_paises": "Banco Central: IED por país (Excel)",
-    "proyecciones_ipom": "Banco Central: proyecciones del IPoM (Excel)",
-    "proyecciones_fmi": "FMI: proyecciones del WEO (API)",
-    "dipres": "DIPRES: finanzas públicas (Excel)",
-    "mercados_eeuu_treasury": "Tesoro de EE.UU.: bonos",
-    "mercados_eeuu_nyfed": "Fed de Nueva York: tasa de fondos federales",
-    "mercados_eeuu_fred": "FRED: dólar global y VIX",
-}
+# Umbral y nombres de cada fuente: config/fuentes.yaml (revision).
+_REVISION = cargar("fuentes")["revision"]
+MAXIMO_DIAS = _REVISION["maximo_dias_sin_revisar"]
+NOMBRES = _REVISION["nombres"]
 
 
 def fechas_revision():

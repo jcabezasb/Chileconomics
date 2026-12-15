@@ -52,7 +52,7 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     de la DIPRES (`dipres/partidas.json`: id, nombre, padre).
 
   Cada fuente tiene `_estado.json` con el día en que se revisó. Si una fuente falla, queda el silver
-  anterior. `data/silver/catalogo.json` (`python/catalogo.py`) describe cada serie: nombre,
+  anterior. `data/silver/catalogo.json` (`python/catalogo.py`, con los textos de `config/series/`) describe cada serie: nombre,
   descripción en lenguaje simple, unidad, frecuencia, cómo se compara (`porcentual` o `diferencia`),
   sinónimos, fuente y fechas. Una prueba falla si una serie no está descrita o si su frecuencia no
   calza con los datos. `docs/catalogo.md` lo muestra en tablas para revisarlo (`npm run catalogo:documento`).
@@ -70,14 +70,19 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
   - `pib_per_capita.json`: PIB per cápita del último año móvil, nacional y por región, con su
     variación real, el puesto de cada región y cuántas veces el promedio regional.
   - `semaforo.json`: verde, amarillo o rojo para inflación, actividad, desempleo, dólar y balance
-    fiscal. El color sale de reglas fijas de `python/semaforo.py` (umbrales propuestos, para revisar),
+    fiscal. El color sale de reglas fijas de `python/semaforo.py` con los umbrales de `config/semaforo.yaml` (propuestos, para revisar),
     con la regla y su fundamento en palabras simples.
   - `catalogo.json` (series e indicadores) y `fuentes.json` (último día en que se revisó cada fuente).
 
 Piezas:
 
-- **`python/bcch_shared.py`** es el registro de series: cada clave (`dolar`, `pib_reg_RM`, ...) apunta
-  a un código del Banco Central. Las series regionales se generan desde la tabla `REGIONS`.
+- **`config/`** (YAML, leído con `python/config.py`): todo lo que se ajusta sin tocar código. Direcciones,
+  tiempos de espera y tolerancias de cada fuente (`fuentes.yaml`), series y sus textos del catálogo
+  (`series/`), filas del Excel de la DIPRES (`dipres.yaml`) y umbrales del semáforo (`semaforo.yaml`).
+  Las fórmulas no van ahí: están en `python/calculos.py`. `python/tests/test_config.py` valida cada archivo.
+- **`python/bcch_shared.py`** arma el registro de series desde `config/series/bcch.yaml`: cada clave
+  (`dolar`, `pib_reg_RM`, ...) apunta a un código del Banco Central. Las series regionales salen de
+  plantillas que se repiten para cada región de la lista `regiones`.
 - **`python/sync_bcch_data.py`** pide cada serie directo a la API REST del Banco Central (mismos
   parámetros que `bcchapi`) para guardar la respuesta exacta. Si una serie falla conserva la versión
   anterior; si fallan más del 20% no escribe nada y termina con error (así el sitio nunca publica datos

@@ -1,89 +1,18 @@
 """Semáforo de la economía: reglas fijas que dicen si cada indicador está bien (verde), en observación
 (amarillo) o mal (rojo). Lo arma construir_gold.py en public/data/gold/semaforo.json.
 
-El color lo decide siempre esta regla, nunca la IA: así es predecible y se puede revisar. La IA (más
-adelante) solo explica el porqué con el valor, la regla y el fundamento de cada criterio.
+El color lo decide siempre esta regla, nunca la IA: así es predecible y se puede revisar. La IA solo
+explica el porqué con el valor, la regla y el fundamento de cada criterio.
 
-LOS UMBRALES SON UNA PROPUESTA y están pensados para que un economista los ajuste aquí mismo. Cada
-criterio tiene:
-  indicador   id del indicador de gold que se evalúa (public/data/gold/indicadores/<id>.json)
-  resumen     "ultimo" (último dato) o "promedio_3" (promedio de los últimos 3 datos, para no
-              reaccionar a un solo mes ruidoso)
-  verde       (mínimo, máximo): rango en que el indicador está bien
-  amarillo    (mínimo, máximo): rango "en observación" (contiene al verde); fuera de él, rojo.
-              None en un extremo = sin límite por ese lado.
-  fundamento  de dónde sale el criterio, en palabras simples
+LOS UMBRALES SON UNA PROPUESTA y están en config/semaforo.yaml, para que un economista los ajuste sin
+tocar el código (ahí se explica cada campo: indicador, resumen, verde, amarillo y fundamento).
 """
 
-PROPUESTA = ("Criterios propuestos, pendientes de revisión por el equipo de Chileconomics. El color sale de "
-             "reglas fijas (no de una IA).")
+from config import cargar
 
-CRITERIOS = [
-    {
-        "id": "inflacion",
-        "nombre": "Inflación",
-        "indicador": "inflacion",
-        "resumen": "ultimo",
-        "verde": (2, 4),
-        "amarillo": (1, 5),
-        "fundamento": "El Banco Central tiene como meta una inflación de 3% anual, con un rango de tolerancia "
-                      "de 2% a 4%. Fuera de ese rango, los precios suben demasiado rápido (o demasiado lento).",
-    },
-    {
-        "id": "inflacion_subyacente",
-        "nombre": "Inflación subyacente",
-        "indicador": "inflacion_subyacente",
-        "resumen": "ultimo",
-        "verde": (2, 4),
-        "amarillo": (1, 5),
-        "fundamento": "Misma meta de 3% (rango de 2% a 4%), aplicada a la inflación sin alimentos ni energía: "
-                      "muestra si el alza de precios es persistente y no solo un golpe pasajero.",
-    },
-    {
-        "id": "actividad",
-        "nombre": "Crecimiento de la actividad",
-        "indicador": "imacec_var12m",
-        "resumen": "promedio_3",
-        "verde": (2, None),
-        "amarillo": (0, None),
-        "fundamento": "Crecer alrededor de 2% al año es lo que la economía chilena puede sostener según las "
-                      "estimaciones del Banco Central (su crecimiento de tendencia). Bajo 0%, la economía se "
-                      "achica. Se usa el promedio de 3 meses del IMACEC para no reaccionar a un mes aislado.",
-    },
-    {
-        "id": "desempleo",
-        "nombre": "Desempleo",
-        "indicador": "desempleo_dif12m",
-        "resumen": "ultimo",
-        "verde": (None, 0.3),
-        "amarillo": (None, 1.0),
-        "fundamento": "Se mira cuánto cambió la tasa de desempleo en un año (contra el mismo mes, para no "
-                      "confundirse con la época del año). Un alza de más de 1 punto en 12 meses suele "
-                      "aparecer cuando la economía entra en recesión.",
-    },
-    {
-        "id": "dolar",
-        "nombre": "Dólar",
-        "indicador": "dolar_var12m",
-        "resumen": "ultimo",
-        "verde": (-10, 10),
-        "amarillo": (-20, 20),
-        "fundamento": "Lo que preocupa es un movimiento brusco en cualquier dirección: un dólar mucho más caro "
-                      "encarece lo importado y empuja la inflación; uno mucho más barato reduce los ingresos "
-                      "de los exportadores. Se mira la variación en 12 meses.",
-    },
-    {
-        "id": "balance_fiscal",
-        "nombre": "Balance fiscal",
-        "indicador": "balance_fiscal_pib",
-        "resumen": "ultimo",
-        "verde": (-1, None),
-        "amarillo": (-3, None),
-        "fundamento": "Un déficit (gastar más de lo que se recauda) se paga con deuda. Déficits sobre 3% del "
-                      "PIB hacen crecer la deuda pública rápido; bajo 1%, son fáciles de sostener. Se mira el "
-                      "último año completo.",
-    },
-]
+_CONFIG = cargar("semaforo")
+PROPUESTA = _CONFIG["nota"]
+CRITERIOS = _CONFIG["criterios"]
 
 RESUMENES = {"ultimo": "último dato", "promedio_3": "promedio de los últimos 3 datos"}
 

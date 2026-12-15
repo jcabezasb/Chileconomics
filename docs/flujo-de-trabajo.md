@@ -58,11 +58,24 @@ la publicación. Las credenciales del Banco Central están como *secrets* del re
 
 ## Agregar una serie nueva
 
-1. Agregarla en `python/bcch_shared.py` (`NATIONAL_SERIES`, o la tabla `REGIONS` si es regional).
-2. Agregar su clave en `src/data/bcch/seriesKeys.js` y usarla desde el componente.
-3. Bajar los datos: `npm run sync-data` en local (con el entorno de Python activo), o hacer merge y
-   esperar la sincronización automática.
-4. `npm test` confirma que la clave existe en el JSON.
+1. Agregarla en `config/series/bcch.yaml`, en `nacionales` (o en las plantillas si es regional): código del
+   Banco Central, frecuencia y textos del catálogo, todo en la misma entrada. El código se busca con
+   `python python/buscar_series.py palabras del título` (o *Actions → Buscar series BCCh*).
+2. `npm run catalogo:documento` regenera `docs/catalogo.md` con la serie nueva; después
+   `python -m pytest python/tests` revisa que la entrada esté completa (`test_config.py`) y que el
+   documento esté al día.
+3. Agregar su clave en `src/data/bcch/seriesKeys.js` y usarla desde el componente.
+4. Bajar los datos: `npm run sync-data`, `npm run construir-gold` y otra vez `npm run catalogo:documento`
+   en local (con el entorno de Python activo; el mismo orden que la sincronización automática), o hacer
+   merge y esperar la sincronización automática.
+5. `npm test` confirma que la clave existe en el JSON.
+
+## Dónde se cambia cada cosa
+
+Lo que se puede querer ajustar sin tocar el código está en la carpeta `config/` (ver `config/README.md`):
+direcciones y tolerancias de cada fuente (`fuentes.yaml`), series (`series/`), partidas de la DIPRES
+(`dipres.yaml`) y umbrales del semáforo (`semaforo.yaml`). Las credenciales van en `.env`
+(ver `.env.example`), nunca en el repositorio.
 
 ## Finanzas públicas (DIPRES)
 
