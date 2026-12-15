@@ -1,15 +1,22 @@
-# Sincronización de datos: descarga las cinco fuentes (series del Banco Central, IED por país,
+# Sincronización de datos: descarga todas las fuentes (series del Banco Central, IED por país,
 # proyecciones del IPoM y del FMI, mercados de EE.UU. e informe de la DIPRES) y las pasa por el lago:
 #   bronze (data/bronze): copia exacta de cada fuente, una versión nueva solo si cambió algo;
 #   silver (data/silver): datos limpios y catálogo;
 #   gold (public/data/gold): lo que lee el sitio, armado al final por construir_gold.py (y docs/catalogo.md).
 # Si algo cambió, hace commit en main, lo que dispara la publicación en Vercel (producción).
-# Corre todos los días, al hacer merge a main y a mano desde la pestaña Actions.
+# Corre cuatro veces al día, al hacer merge a main y a mano desde la pestaña Actions.
 name: Data Sync
 
 on:
+  # Horas en UTC (Chile continental es UTC-3 en verano y UTC-4 en invierno). Los minutos no son "en punto"
+  # a propósito: GitHub posterga mucho las corridas programadas a la hora exacta (con '0 0 * * *' la
+  # sincronización llegó a correr 19 horas tarde). El repositorio es público, así que los minutos de
+  # Actions no tienen costo; solo hay commit (y publicación en Vercel) si algún dato cambió.
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '17 11 * * *'  # temprano en Chile: lo que el Banco Central publicó durante la noche
+    - cron: '43 15 * * *'  # mediodía: publicaciones de la mañana del Banco Central, el INE y la DIPRES
+    - cron: '29 21 * * *'  # tarde: después del cierre de los mercados de EE.UU. (Tesoro y Fed de Nueva York)
+    - cron: '51 1 * * *'   # noche: lo que se haya publicado en la tarde
   push:
     branches: [main]
     paths-ignore:
@@ -27,6 +34,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write  # commit de los datos en main
     outputs:
@@ -40,8 +48,9 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version-file: .python-version
           cache: pip
+          cache-dependency-path: requirements.txt
 
       - name: Instalar dependencias
         run: pip install -r requirements.txt
@@ -100,7 +109,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "Sin cambios en los datos."
           else
-            git commit -m "data: daily update"
+            git commit -m "data: actualización automática"
             git pull --rebase origin main
             # Si entró otro commit con el rebase, se vuelve a revisar que gold esté bien formado.
             python python/calidad.py --solo-gold
@@ -142,6 +151,7 @@ jobs:
     needs: sync
     if: always() && (needs.sync.outputs.hay_avisos == 'si' || needs.sync.outputs.hay_avisos == 'no')
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       issues: write
     steps:

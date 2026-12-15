@@ -18,7 +18,7 @@ cada dato y cuándo se revisó.
 
 ## Instalación
 
-Requisitos: Node 22 (ver `.nvmrc`) y Python 3.10 o superior.
+Requisitos: Node 22 (ver `.nvmrc`) y Python 3.12 (ver `.python-version`).
 
 ```bash
 npm install

@@ -1,0 +1,32 @@
+# Dependabot: abre Pull Requests semanales con las actualizaciones de dependencias (una por ecosistema,
+# agrupadas), así el CI las prueba antes de llegar a producción. Las versiones mayores (que pueden
+# romper cosas) llegan en PRs aparte.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      npm-menores:
+        update-types: [minor, patch]
+
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    groups:
+      pip-menores:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

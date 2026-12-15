@@ -11,16 +11,17 @@
 git switch main && git pull           # 1. partir de lo último (el robot sube datos a diario)
 git switch -c mejora-algo             # 2. rama nueva para el cambio
 npm run dev                           # 3. trabajar y probar en http://localhost:5173
-npm run lint && npm test              # 4. revisar antes de subir
+npm run lint && npm test              # 4. revisar antes de subir (y si tocaste Python:
+                                      #    ruff check python && python -m pytest)
 git add -A && git commit -m "..."     # 5. guardar el cambio
 git push -u origin mejora-algo        # 6. subir la rama
 ```
 
 Al subir la rama pasan dos cosas automáticamente:
 
-1. **CI (GitHub Actions, `.github/workflows/ci.yml`)**: revisa el código con lint, corre las pruebas
-   de frontend y de Python, y compila el sitio. El resultado aparece como ✓ o ✗ junto al commit en
-   GitHub (pestaña *Actions*).
+1. **CI (GitHub Actions, `.github/workflows/ci.yml`)**: revisa el código con lint (ESLint en el
+   frontend, `ruff` en Python), corre las pruebas de frontend y de Python, y compila el sitio. El
+   resultado aparece como ✓ o ✗ junto al commit en GitHub (pestaña *Actions*).
 2. **Vista previa (Vercel)**: publica esa rama en una URL propia, distinta de chileconomics.cl.
    Solo la puede ver quien tenga sesión en la cuenta de Vercel. La URL aparece en GitHub junto al
    commit (el check "Vercel") y en el panel de Vercel.
@@ -48,9 +49,10 @@ En este proyecto:
 | Qué | Dónde | Cuándo |
 |---|---|---|
 | Lint, pruebas y build | GitHub Actions (`ci.yml`) | Cada push a cualquier rama y cada Pull Request |
+| Actualizaciones de dependencias | Dependabot (`.github/dependabot.yml`) | Un Pull Request agrupado por semana (npm y pip) y por mes (Actions) |
 | Vista previa | Vercel | Cada push a una rama que no sea `main` |
 | Producción | Vercel | Cada push a `main` |
-| Datos (Banco Central, DIPRES, FMI, EE.UU.) | GitHub Actions (`data-sync.yml`) | Todos los días a las 00:00 UTC, al hacer merge a `main` y a mano (*Actions → Data Sync → Run workflow*) |
+| Datos (Banco Central, DIPRES, FMI, EE.UU.) | GitHub Actions (`data-sync.yml`) | Cuatro veces al día (ver los horarios en el archivo), al hacer merge a `main` y a mano (*Actions → Data Sync → Run workflow*) |
 
 La sincronización de datos hace commit en `main` solo si los datos cambiaron, y ese commit dispara
 la publicación. Las credenciales del Banco Central están como *secrets* del repositorio

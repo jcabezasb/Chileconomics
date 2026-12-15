@@ -1,7 +1,5 @@
 """Pruebas del importador de la DIPRES con un Excel armado en la prueba (mismo formato que el real)."""
 
-import io
-import json
 import os
 import sys
 from datetime import date
@@ -167,6 +165,17 @@ def test_silver_joins_every_year_in_bronze(lago, tmp_path):
         assert import_dipres.main([str(path)]) == 0
     data = import_dipres.formato_sitio()
     assert (data["start"], data["last_period"]) == ("2025-01", "2026-02")
+
+
+def test_copy_number_does_not_decide_between_two_reports_of_the_same_year(lago, tmp_path):
+    # El informe "a" cambia dos veces el mismo día (queda como <fecha>_2.xlsx) y después llega el "b", del mismo
+    # año: el número de copia ordena las copias de "a", no decide entre "a" y "b".
+    for nombre, meses in (("a", 4), ("a", 3), ("b", 2)):
+        path = tmp_path / f"articles-{nombre}_doc_xls_informes.xlsx"
+        write_workbook(path, year=2026, months=meses)
+        assert import_dipres.main([str(path)]) == 0
+    assert import_dipres.bronze.ultima_version("dipres", "articles-a_doc_xls_informes", "xlsx", "copias").stem.endswith("_2")
+    assert import_dipres.formato_sitio()["last_period"] == "2026-02"
 
 
 def test_main_does_not_touch_the_data_if_the_download_is_not_an_excel(lago, monkeypatch):
