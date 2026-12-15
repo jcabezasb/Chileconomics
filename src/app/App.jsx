@@ -4,6 +4,7 @@ import { SpeedInsights } from '@vercel/speed-insights/react';
 import HeroHeader from './shell/HeroHeader';
 import LandingRibbons from './shell/LandingRibbons';
 import TopNav from './shell/TopNav';
+import useDocumentMeta from './hooks/useDocumentMeta';
 import useRoute from './hooks/useRoute';
 import useTheme from './hooks/useTheme';
 import useRevealOnScroll from './hooks/useRevealOnScroll';
@@ -57,6 +58,7 @@ const Tracking = () => (
 
 function App() {
     const { route, navigate } = useRoute();
+    useDocumentMeta(route);
     const { theme, toggleTheme } = useTheme();
     const hasScrolled = useHasScrolled();
     const section = route.section;
