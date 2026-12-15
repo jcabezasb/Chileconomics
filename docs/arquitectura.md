@@ -41,8 +41,8 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
   `reconstruir` no cruza esa fecha (avisa en vez de entregar una versión equivocada). Se anota solo
   después de escribir silver, y si el registro falla la actualización de datos sigue igual.
 
-  `npm run lago:revisiones` (resumen), `npm run lago:revisiones -- bcch pib` (cada cambio) y
-  `npm run lago:revisiones -- bcch pib --al 2026-10-01` (la serie como estaba ese día).
+  `npm run lago:revisiones` (resumen), `npm run lago:revisiones -- bcch pib_total` (cada cambio) y
+  `npm run lago:revisiones -- bcch pib_total --al 2026-10-01` (la serie como estaba ese día).
 - **Silver (`data/silver/<fuente>/`)**: datos limpios armados desde bronze, con solo dos formas
   (`python/lago/silver.py`):
   - **serie** `{"clave", "unidad"?, "datos": [{"date", "value"}]}`, un archivo por serie: Banco Central,

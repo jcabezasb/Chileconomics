@@ -23,7 +23,8 @@ Requisitos: Node 22 (ver `.nvmrc`) y Python 3.12 (ver `.python-version`).
 ```bash
 npm install
 python -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt
+source .venv/bin/activate   # en cada terminal nueva; en Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
 cp .env.example .env   # y completar BCCH_USER / BCCH_PASSWORD (el resto es opcional)
 ```
 
@@ -44,9 +45,9 @@ cp .env.example .env   # y completar BCCH_USER / BCCH_PASSWORD (el resto es opci
 | `npm run construir-gold` | Arma `public/data/gold/` (lo que lee el sitio) desde silver |
 | `npm run calidad` | Avisos de calidad: series atrasadas, datos perdidos, saltos raros y gold mal formado |
 | `npm run lago:cambios -- dipres` | Muestra qué cambió en cada versión guardada de una fuente (bronze) |
-| `npm run lago:revisiones -- bcch pib` | Cada dato revisado de una serie; con `--al YYYY-MM-DD`, la serie como estaba ese día |
+| `npm run lago:revisiones -- bcch pib_total` | Cada dato revisado de una serie; con `--al YYYY-MM-DD`, la serie como estaba ese día |
 | `npm run catalogo:documento` | Regenera `docs/catalogo.md` (el catálogo en tablas, para revisarlo) |
-| `.venv/bin/python -m pytest python/tests` | Pruebas de Python |
+| `python -m pytest python/tests` | Pruebas de Python (con el entorno activado) |
 | `ruff check python` | Lint de Python |
 
 ## Estructura

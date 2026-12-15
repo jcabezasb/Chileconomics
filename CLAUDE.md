@@ -50,7 +50,7 @@ npm run construir-gold                  # arma public/data/gold desde silver (ta
 npm run calidad                         # avisos de calidad: series atrasadas, recortes, saltos (también corre solo)
 npm run catalogo:documento              # regenera docs/catalogo.md (también corre solo)
 npm run lago:cambios -- dipres          # qué cambió en cada versión guardada de una fuente
-npm run lago:revisiones -- bcch pib     # cada dato revisado; con --al YYYY-MM-DD, la serie como estaba ese día
+npm run lago:revisiones -- bcch pib_total # cada dato revisado; con --al YYYY-MM-DD, la serie como estaba ese día
 ruff check python                       # lint de Python (configurado en pyproject.toml)
 python -m pytest python/tests
 ```
