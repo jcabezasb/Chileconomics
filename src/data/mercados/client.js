@@ -1,8 +1,6 @@
-// Carga única de public/data/gold/mercados_eeuu.json (lo genera python/import_mercados_eeuu.py): tasas y
+// Mercados de EE.UU.: public/data/gold/mercados_eeuu.json (lo genera python/import_mercados_eeuu.py): tasas y
 // precios de mercado de EE.UU., con el mismo formato de series que bcch_series.json.
-import { cleanSeries } from '../bcch/client';
-
-const DATA_URL = '/data/gold/mercados_eeuu.json';
+import { cleanSeries, goldLoader } from '../gold/loadGold';
 
 // Claves de las series dentro del JSON (las mismas que escribe el importador).
 export const US_SERIES = {
@@ -15,26 +13,9 @@ export const US_SERIES = {
     vix: 'vix'
 };
 
-let pending = null;
-
 // { sources: { treasury | nyfed | fred: { name, url, checked_at, series } }, series: { clave: [{ date, value }] } }
 // o null si el archivo no se pudo cargar.
-export const loadUsMarkets = () => {
-    if (!pending) {
-        pending = fetch(DATA_URL)
-            .then((response) => {
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                return response.json();
-            })
-            .then((payload) => ({
-                sources: payload?.sources || {},
-                series: Object.fromEntries(Object.entries(payload?.series || {}).map(([key, entry]) => [key, cleanSeries(entry?.data)]))
-            }))
-            .catch((error) => {
-                console.error('No se pudo cargar mercados_eeuu.json:', error);
-                pending = null;
-                return null;
-            });
-    }
-    return pending;
-};
+export const loadUsMarkets = goldLoader('mercados_eeuu.json', (payload) => ({
+    sources: payload?.sources || {},
+    series: Object.fromEntries(Object.entries(payload?.series || {}).map(([key, entry]) => [key, cleanSeries(entry?.data)]))
+}));

@@ -3,8 +3,7 @@ import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Refe
 import { formatNumber } from '../utils/format';
 import { downsampleLTTB, downsampleStride } from '../utils/downsample';
 import '../../styles/dataTable.css';
-
-const monthShort = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+import { MONTHS_SHORT } from '../utils/dates';
 
 const formatTooltipDate = (date, fallback) => {
     if (!date) return fallback || '';
@@ -13,7 +12,7 @@ const formatTooltipDate = (date, fallback) => {
     const year = parts[0];
     const month = Number(parts[1]);
     const day = parts[2] ? Number(parts[2]) : null;
-    const mon = monthShort[month - 1] || '';
+    const mon = MONTHS_SHORT[month - 1] || '';
     if (day) return `${String(day).padStart(2, '0')}-${mon} ${year}`;
     return `${mon} ${year}`;
 };
@@ -50,7 +49,7 @@ const buildDateTicks = (data, count = 5) => {
     const formatDate = (value) => {
         if (!value) return '';
         const year = value.slice(0, 4);
-        const month = monthShort[Number(value.slice(5, 7)) - 1] || '';
+        const month = MONTHS_SHORT[Number(value.slice(5, 7)) - 1] || '';
         return spanYears >= 4 ? year : `${month} ${year.slice(2)}`;
     };
     const ticks = [];

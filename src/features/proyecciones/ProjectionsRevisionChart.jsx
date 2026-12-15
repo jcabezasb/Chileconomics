@@ -15,14 +15,14 @@ import {
 import { formatNumber } from '../../shared/utils/format';
 import { niceTicks } from '../../shared/utils/ticks';
 import { formatGrowth, productColor } from './projectionsView';
+import { MONTHS_SHORT } from '../../shared/utils/dates';
 
-const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const TICK = { fill: 'var(--text-secondary)', fontSize: 12 };
 const axisPct = (value) => `${formatNumber(value, Number.isInteger(value) ? 0 : 1)}%`;
 const utc = (year, month = 0) => Date.UTC(year, month, 1);
 const monthLabel = (time) => {
     const date = new Date(time);
-    return `${MONTHS[date.getUTCMonth()]} ${String(date.getUTCFullYear()).slice(2)}`;
+    return `${MONTHS_SHORT[date.getUTCMonth()]} ${String(date.getUTCFullYear()).slice(2)}`;
 };
 
 // Marca del FMI: rombo de 10 px con anillo del color de fondo.

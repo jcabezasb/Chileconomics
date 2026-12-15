@@ -37,12 +37,17 @@ cp .env.example .env   # y completar BCCH_USER / BCCH_PASSWORD (el resto es opci
 | `npm run lint` | Revisa el código (estilo y errores comunes) |
 | `npm test` | Pruebas del frontend (Vitest) |
 | `npm run sync-data` | Descarga las series del Banco Central (requiere `.env` y el entorno de Python activo) |
-| `npm run import-dipres` | Descarga e importa el informe más reciente de la DIPRES (también corre solo cada día) |
+| `npm run import-dipres` | Descarga e importa el informe más reciente de la DIPRES (también corre solo en cada sincronización) |
+| `npm run import-ied-paises` | Importa la IED por país y sector (Excel del Banco Central) |
+| `npm run import-proyecciones` | Importa las proyecciones del IPoM y del FMI |
+| `npm run import-mercados-eeuu` | Importa tasas y mercados de EE.UU. (Tesoro, NY Fed y FRED) |
 | `npm run construir-gold` | Arma `public/data/gold/` (lo que lee el sitio) desde silver |
 | `npm run calidad` | Avisos de calidad: series atrasadas, datos perdidos, saltos raros y gold mal formado |
-| `npm run lago:cambios` | Muestra qué cambió en cada versión guardada de las fuentes (bronze) |
+| `npm run lago:cambios -- dipres` | Muestra qué cambió en cada versión guardada de una fuente (bronze) |
+| `npm run lago:revisiones -- bcch pib` | Cada dato revisado de una serie; con `--al YYYY-MM-DD`, la serie como estaba ese día |
 | `npm run catalogo:documento` | Regenera `docs/catalogo.md` (el catálogo en tablas, para revisarlo) |
 | `.venv/bin/python -m pytest python/tests` | Pruebas de Python |
+| `ruff check python` | Lint de Python |
 
 ## Estructura
 

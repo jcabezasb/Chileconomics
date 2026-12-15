@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatShortDate } from '../../../shared/utils/format';
-import { getSeriesFrequency, toDayKey, toMonthKey } from '../../../shared/utils/dates';
-
-const MONTH_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+import { MONTHS_SHORT, getSeriesFrequency, toDayKey, toMonthKey } from '../../../shared/utils/dates';
 
 // Fechas disponibles agrupadas: años -> meses -> días.
 const buildDateTree = (dates) => {
@@ -81,7 +79,7 @@ const DateRangePicker = ({ series, value, onChange }) => {
         if (!date) return 'Fecha';
         if (isDailyPicker) return formatShortDate(date);
         const { year, month } = splitDate(date);
-        return `${MONTH_SHORT[Number(month) - 1] || month} ${year}`;
+        return `${MONTHS_SHORT[Number(month) - 1] || month} ${year}`;
     };
 
     return (
@@ -127,7 +125,7 @@ const DateRangePicker = ({ series, value, onChange }) => {
                                         <OptionGrid
                                             options={tree.monthsByYear[parts.year] || []}
                                             selected={parts.month}
-                                            format={(month) => MONTH_SHORT[Number(month) - 1] || month}
+                                            format={(month) => MONTHS_SHORT[Number(month) - 1] || month}
                                             onSelect={(month) => {
                                                 const day = edge(tree.daysByYearMonth[`${parts.year}-${month}`] || ['01']);
                                                 update(field, { year: parts.year, month, day });

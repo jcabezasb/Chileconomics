@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { loadBcchData } from '../../data/bcch/client';
+import { loadGoldJson } from '../../data/gold/loadGold';
 import { SERIES } from '../../data/bcch/seriesKeys';
 import {
     SOURCES,
@@ -11,12 +12,6 @@ import {
     summaryRows,
     yearRows
 } from './projectionsView';
-
-const PROJECTIONS_URL = '/data/gold/proyecciones.json';
-
-const loadProjections = () => fetch(PROJECTIONS_URL)
-    .then((response) => (response.ok ? response.json() : null))
-    .catch(() => null);
 
 // Datos y estado de la sección de proyecciones: fuente (Banco Central, FMI o comparar), qué
 // productos se muestran, vista (por año o revisiones) y año elegido para las revisiones.
@@ -30,7 +25,7 @@ const useProjectionsView = () => {
 
     useEffect(() => {
         let isActive = true;
-        Promise.all([loadBcchData(), loadProjections()]).then(([{ series }, payload]) => {
+        Promise.all([loadBcchData(), loadGoldJson('proyecciones.json')]).then(([{ series }, payload]) => {
             if (!isActive) return;
             setData({
                 products: buildProducts({ series, payload }),

@@ -18,6 +18,7 @@ const DATA = {
         }
     },
     fiscal: { last_period: '2026-06', checked_at: '2026-10-19' },
+    fuentes: { maximo_dias_sin_revisar: 3 },
     iedPaises: { years: [2024, 2025], checked_at: '2026-10-18' },
     projections: {
         ipom: { vintages: [{ date: '2026-06-01' }, { date: '2026-09-01' }] },
@@ -94,6 +95,8 @@ describe('buildSourceGroups', () => {
         expect(late['ied-pais'].stale).toBe(true); // revisada el 18 oct: 4 días
         expect(late.imacec.stale).toBe(false); // revisada el 19 oct: 3 días
         expect(late.ipom.stale).toBe(false); // sin fecha: no se marca
+        const sinUmbral = rowsById(buildSourceGroups({ ...DATA, fuentes: null }, new Date(2026, 9, 22)));
+        expect(sinUmbral['ied-pais'].stale).toBe(false); // sin fuentes.json no se marca nada
     });
 });
 

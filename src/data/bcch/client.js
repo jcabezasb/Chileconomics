@@ -1,18 +1,8 @@
-// Carga única del archivo de datos generado por python/sync_bcch_data.py.
+// Series del Banco Central: public/data/gold/bcch_series.json (lo genera python/sync_bcch_data.py).
 // En producción no hay llamadas a la API del Banco Central: todo sale de este JSON estático.
+import { cleanSeries, goldLoader } from '../gold/loadGold';
 
-const DATA_URL = '/data/gold/bcch_series.json';
-
-let cache = null;
-let pending = null;
-
-// Deja solo puntos con fecha y valor numérico, ordenados por fecha.
-export const cleanSeries = (series) => (
-    (Array.isArray(series) ? series : [])
-        .filter((entry) => entry?.date && entry.value !== null && entry.value !== undefined)
-        .map((entry) => ({ date: entry.date, value: Number(entry.value) }))
-        .filter((entry) => Number.isFinite(entry.value))
-);
+export { cleanSeries };
 
 const normalizePayload = (payload) => {
     const series = {};
@@ -22,28 +12,8 @@ const normalizePayload = (payload) => {
     return { lastUpdate: payload?.last_update || null, series };
 };
 
-export const loadBcchData = async () => {
-    if (cache) return cache;
-    if (!pending) {
-        pending = fetch(DATA_URL)
-            .then((response) => {
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                return response.json();
-            })
-            .then((payload) => {
-                cache = normalizePayload(payload);
-                return cache;
-            })
-            .catch((error) => {
-                console.error('No se pudo cargar bcch_series.json:', error);
-                return { lastUpdate: null, series: {} };
-            })
-            .finally(() => {
-                pending = null;
-            });
-    }
-    return pending;
-};
+// { lastUpdate, series: { clave: [{ date, value }] } }; sin series si el archivo no se pudo cargar.
+export const loadBcchData = goldLoader('bcch_series.json', normalizePayload, { lastUpdate: null, series: {} });
 
 // Serie por clave (ver seriesKeys.js). Devuelve [] si no existe.
 export const getSeries = async (key) => {
@@ -56,10 +26,4 @@ export const getSeriesMap = async (keysByName) => {
     return Object.fromEntries(
         Object.entries(keysByName).map(([name, key]) => [name, data.series[key] || []])
     );
-};
-
-// Solo para pruebas.
-export const resetBcchCache = () => {
-    cache = null;
-    pending = null;
 };

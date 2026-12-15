@@ -9,7 +9,7 @@ const EMPTY = '—';
 // Fuentes: de dónde sale cada dato, cada cuánto se publica, cuál es el último dato y cuándo el sitio
 // revisó la fuente por última vez. Un botón por institución.
 const SourcesSection = ({ sectionRef, onSelectSection }) => {
-    const { loading, groups, current, group, setGroup } = useSourcesView();
+    const { loading, groups, current, group, setGroup, maxDays } = useSourcesView();
 
     return (
         <section className="sources-section reveal reveal-delay-1" ref={sectionRef}>
@@ -64,7 +64,7 @@ const SourcesSection = ({ sectionRef, onSelectSection }) => {
                                         <td data-label="Revisado">
                                             {loading ? '…' : row.checked || EMPTY}
                                             {!loading && row.stale ? (
-                                                <span className="sources-stale" title="Lleva más de 3 días sin poder revisarse: los datos de esta fuente pueden estar atrasados.">
+                                                <span className="sources-stale" title={`Lleva más de ${maxDays} días sin poder revisarse: los datos de esta fuente pueden estar atrasados.`}>
                                                     atrasada
                                                 </span>
                                             ) : null}
@@ -84,8 +84,13 @@ const SourcesSection = ({ sectionRef, onSelectSection }) => {
                     <p className="sources-footnote">
                         <b>Último dato:</b> el período más reciente que ha publicado la fuente.{' '}
                         <b>Revisado:</b> el último día en que el sitio consultó la fuente con éxito. Un dato puede tener
-                        meses y estar al día: algunas fuentes publican cada trimestre o cada año. Si una fuente lleva más de
-                        3 días sin poder revisarse, se marca como <b>atrasada</b>.
+                        meses y estar al día: algunas fuentes publican cada trimestre o cada año.
+                        {maxDays !== null ? (
+                            <>
+                                {' '}Si una fuente lleva más de {maxDays} días sin poder revisarse, se marca como{' '}
+                                <b>atrasada</b>.
+                            </>
+                        ) : null}
                     </p>
                 </DataReveal>
             </div>

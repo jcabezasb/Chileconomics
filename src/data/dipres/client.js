@@ -1,22 +1,5 @@
-// Carga única de public/data/gold/finanzas_publicas.json (lo genera python/import_dipres.py con los
-// informes trimestrales de la DIPRES). Montos mensuales en millones de pesos.
+// Finanzas públicas: public/data/gold/finanzas_publicas.json (lo genera python/import_dipres.py con los
+// informes trimestrales de la DIPRES). Montos mensuales en millones de pesos. null si no se pudo cargar.
+import { goldLoader } from '../gold/loadGold';
 
-const DATA_URL = '/data/gold/finanzas_publicas.json';
-
-let pending = null;
-
-export const loadFiscalData = () => {
-    if (!pending) {
-        pending = fetch(DATA_URL)
-            .then((response) => {
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                return response.json();
-            })
-            .catch((error) => {
-                console.error('No se pudo cargar finanzas_publicas.json:', error);
-                pending = null;
-                return null;
-            });
-    }
-    return pending;
-};
+export const loadFiscalData = goldLoader('finanzas_publicas.json');

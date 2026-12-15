@@ -1,45 +1,16 @@
 // Indicadores calculados en la capa gold del lago de datos (python/construir_gold.py):
 // public/data/gold/indicadores/<id>.json. El sitio los lee ya calculados, así la inflación o el PIB
 // per cápita salen de un solo lugar, el mismo que usará el chatbot.
-import { cleanSeries } from '../bcch/client';
+import { cleanSeries, goldLoader } from './loadGold';
 
-const BASE_URL = '/data/gold/indicadores';
-const pending = new Map();
+const loaders = new Map();
 
 // Serie [{date, value}] del indicador, o [] si no está (estado vacío, nunca datos de relleno).
 export const loadIndicator = (id) => {
-    if (!pending.has(id)) {
-        pending.set(id, fetch(`${BASE_URL}/${id}.json`)
-            .then((response) => {
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                return response.json();
-            })
-            .then((payload) => cleanSeries(payload?.datos))
-            .catch((error) => {
-                console.error(`No se pudo cargar el indicador ${id}:`, error);
-                pending.delete(id);
-                return [];
-            }));
+    if (!loaders.has(id)) {
+        loaders.set(id, goldLoader(`indicadores/${id}.json`, (payload) => cleanSeries(payload?.datos), []));
     }
-    return pending.get(id);
-};
-
-// Otros archivos de gold (por ejemplo pib_per_capita.json), o null si no se pudo cargar.
-const files = new Map();
-export const loadGoldFile = (name) => {
-    if (!files.has(name)) {
-        files.set(name, fetch(`/data/gold/${name}`)
-            .then((response) => {
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                return response.json();
-            })
-            .catch((error) => {
-                console.error(`No se pudo cargar ${name}:`, error);
-                files.delete(name);
-                return null;
-            }));
-    }
-    return files.get(name);
+    return loaders.get(id)();
 };
 
 // Varios indicadores a la vez: { nombre: id } -> Promise<{ nombre: serie }>.
