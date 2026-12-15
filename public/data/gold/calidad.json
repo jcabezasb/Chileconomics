@@ -1,0 +1,21 @@
+{
+ "nota": "Avisos de la última revisión de calidad (python/calidad.py, umbrales en config/calidad.yaml).",
+ "avisos": [
+  {
+   "nivel": "alerta",
+   "tipo": "atrasada",
+   "clave": "petroleo_wti",
+   "nombre": "Precio del petróleo WTI",
+   "detalle": "último dato del 2026-12-07 (8 días; lo normal es hasta 7)"
+  }
+ ],
+ "sin_datos": [
+  "eee_pib_2029",
+  "pib_reg_IX_mineria",
+  "pib_reg_VIII_mineria",
+  "pib_reg_VII_mineria",
+  "pib_reg_XIV_mineria",
+  "pib_reg_XVI_mineria",
+  "pib_reg_X_mineria"
+ ]
+}
