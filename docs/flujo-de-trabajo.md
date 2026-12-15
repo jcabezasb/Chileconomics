@@ -65,8 +65,9 @@ la publicación. Las credenciales del Banco Central están como *secrets* del re
    `python -m pytest python/tests` revisa que la entrada esté completa (`test_config.py`) y que el
    documento esté al día.
 3. Agregar su clave en `src/data/bcch/seriesKeys.js` y usarla desde el componente.
-4. Bajar los datos: `npm run sync-data` y `npm run construir-gold` en local (con el entorno de Python
-   activo), o hacer merge y esperar la sincronización automática.
+4. Bajar los datos: `npm run sync-data`, `npm run construir-gold` y otra vez `npm run catalogo:documento`
+   en local (con el entorno de Python activo; el mismo orden que la sincronización automática), o hacer
+   merge y esperar la sincronización automática.
 5. `npm test` confirma que la clave existe en el JSON.
 
 ## Dónde se cambia cada cosa

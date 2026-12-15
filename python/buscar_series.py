@@ -21,7 +21,7 @@ from dotenv import load_dotenv
 from config import fuente, url_para_credenciales
 
 _CONFIG = fuente("bcch")
-API_URL = url_para_credenciales(_CONFIG["api_url"], "bcentral.cl")  # solo ahí van BCCH_USER/BCCH_PASSWORD
+API_URL = _CONFIG["api_url"]  # se valida con url_para_credenciales antes de mandar las credenciales
 TIMEOUT = _CONFIG["timeout_segundos"]
 FRECUENCIAS = ["DAILY", "MONTHLY", "QUARTERLY", "ANNUAL"]
 
@@ -67,6 +67,7 @@ def main():
     usuario, clave = os.getenv("BCCH_USER"), os.getenv("BCCH_PASSWORD")
     if not usuario or not clave:
         sys.exit("Faltan BCCH_USER y BCCH_PASSWORD (en .env o como variables de entorno).")
+    url_para_credenciales(API_URL)
 
     total = 0
     for frecuencia in [args.frecuencia] if args.frecuencia else FRECUENCIAS:

@@ -25,13 +25,13 @@ import requests
 from dotenv import load_dotenv
 
 from bcch_shared import SERIES_CONFIG
-from config import fuente, url_para_credenciales
+from config import ErrorDeConfiguracion, fuente, url_para_credenciales
 from lago import bronze, silver
 
 FUENTE = "bcch"
 # Dirección de la API, reintentos, tolerancia a fallas y decimales: config/fuentes.yaml (bcch).
 _CONFIG = fuente(FUENTE)
-API_URL = url_para_credenciales(_CONFIG["api_url"], "bcentral.cl")  # solo ahí van BCCH_USER/BCCH_PASSWORD
+API_URL = _CONFIG["api_url"]  # se valida con url_para_credenciales antes de mandar las credenciales
 MAX_FAILURE_SHARE = _CONFIG["maximo_proporcion_fallidas"]  # sobre esto se aborta sin escribir
 RETRIES = _CONFIG["reintentos"]
 DECIMALS = _CONFIG["decimales"]  # más que suficiente para cualquier serie; reduce el tamaño de los archivos
@@ -118,6 +118,9 @@ def sync_data():
     if not usuario or not clave_api:
         print("Error: faltan BCCH_USER y BCCH_PASSWORD (archivo .env o secretos de GitHub).")
         return 1
+    url_para_credenciales(API_URL)
+    if not 0 <= MAX_FAILURE_SHARE < 1:
+        raise ErrorDeConfiguracion("bcch.maximo_proporcion_fallidas debe estar entre 0 y 1 (sin llegar a 1)")
 
     sesion = requests.Session()
     exitosas = {}
