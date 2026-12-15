@@ -302,7 +302,15 @@ def markdown(informe, con_sin_datos=True):
 def main(argumentos=None, hoy=None):
     parser = argparse.ArgumentParser(description="Revisa la calidad de los datos del lago.")
     parser.add_argument("--issue", help="archivo donde escribir el texto del issue de avisos (se borra si no hay)")
+    parser.add_argument("--solo-gold", action="store_true",
+                        help="solo revisa que gold esté bien formado, sin escribir nada (antes del push)")
     args = parser.parse_args(argumentos)
+
+    if args.solo_gold:
+        errores = revisar_gold()
+        for error in errores:
+            print(f"Error en gold: {error['detalle']}")
+        return 1 if errores else 0
 
     informe = revisar(hoy)
     errores = [a for a in informe["avisos"] if a["nivel"] == "error"]
