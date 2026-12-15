@@ -1,4 +1,4 @@
-// Contrato entre python/bcch_shared.py y el frontend: toda clave que usa el sitio debe existir
+// Contrato entre config/series/bcch.yaml y el frontend: toda clave que usa el sitio debe existir
 // en el JSON publicado. Si falla, se renombró o eliminó una serie en Python sin actualizar
 // src/data/bcch/seriesKeys.js (o la última sincronización no la trajo).
 import fs from 'node:fs';

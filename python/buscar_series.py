@@ -18,7 +18,11 @@ import unicodedata
 import requests
 from dotenv import load_dotenv
 
-API_URL = "https://si3.bcentral.cl/SieteRestWS/SieteRestWS.ashx"
+from config import fuente
+
+_CONFIG = fuente("bcch")
+API_URL = _CONFIG["api_url"]
+TIMEOUT = _CONFIG["timeout_segundos"]
 FRECUENCIAS = ["DAILY", "MONTHLY", "QUARTERLY", "ANNUAL"]
 
 
@@ -35,7 +39,7 @@ def coincide(serie, palabras):
 
 def descargar_catalogo(usuario, clave, frecuencia):
     params = {"user": usuario, "pass": clave, "frequency": frecuencia, "function": "SearchSeries"}
-    respuesta = requests.get(API_URL, params=params, timeout=120)
+    respuesta = requests.get(API_URL, params=params, timeout=TIMEOUT)
     respuesta.raise_for_status()
     datos = respuesta.json()
     if datos.get("Codigo") != 0:
@@ -46,7 +50,7 @@ def descargar_catalogo(usuario, clave, frecuencia):
 def descargar_valores(usuario, clave, serie_id):
     """Observaciones de una serie como [(fecha, valor)], con la fecha tal como la entrega la API."""
     params = {"user": usuario, "pass": clave, "timeseries": serie_id, "function": "GetSeries"}
-    respuesta = requests.get(API_URL, params=params, timeout=120)
+    respuesta = requests.get(API_URL, params=params, timeout=TIMEOUT)
     respuesta.raise_for_status()
     observaciones = (respuesta.json().get("Series") or {}).get("Obs") or []
     return [(obs.get("indexDateString"), obs.get("value")) for obs in observaciones]

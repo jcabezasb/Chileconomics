@@ -1,0 +1,113 @@
+# Series de mercados de EE.UU. (python/import_mercados_eeuu.py): tasas del Tesoro, de la Fed y precios
+# que publica FRED. Todas son diarias. Aquí van los textos del catálogo; las URL y columnas de cada fuente
+# están en config/fuentes.yaml (mercados_eeuu).
+#
+# Campos: igual que en config/series/bcch.yaml (sin `codigo`: la clave es el código).
+
+fuentes:
+  tesoro: Departamento del Tesoro de EE.UU.
+  nyfed: Fed de Nueva York
+  fred: FRED, Fed de St. Louis
+  fred_cboe: FRED, Fed de St. Louis (Cboe)
+
+series:
+  ust_1:
+    categoria: mercados_eeuu
+    nombre: Bono del Tesoro de EE.UU. a 1 año
+    descripcion: Rentabilidad anual de los bonos del gobierno de EE.UU. a 1 año.
+    unidad: '% anual'
+    tipo_variacion: diferencia
+    fuente: tesoro
+    sinonimos: [treasury, bonos de eeuu, tasa de eeuu]
+  ust_2:
+    categoria: mercados_eeuu
+    nombre: Bono del Tesoro de EE.UU. a 2 años
+    descripcion: Rentabilidad anual de los bonos del gobierno de EE.UU. a 2 años.
+    unidad: '% anual'
+    tipo_variacion: diferencia
+    fuente: tesoro
+    sinonimos: [treasury, bonos de eeuu]
+  ust_3:
+    categoria: mercados_eeuu
+    nombre: Bono del Tesoro de EE.UU. a 3 años
+    descripcion: Rentabilidad anual de los bonos del gobierno de EE.UU. a 3 años.
+    unidad: '% anual'
+    tipo_variacion: diferencia
+    fuente: tesoro
+    sinonimos: [treasury, bonos de eeuu]
+  ust_5:
+    categoria: mercados_eeuu
+    nombre: Bono del Tesoro de EE.UU. a 5 años
+    descripcion: Rentabilidad anual de los bonos del gobierno de EE.UU. a 5 años.
+    unidad: '% anual'
+    tipo_variacion: diferencia
+    fuente: tesoro
+    sinonimos: [treasury, bonos de eeuu]
+  ust_10:
+    categoria: mercados_eeuu
+    nombre: Bono del Tesoro de EE.UU. a 10 años
+    descripcion: 'Rentabilidad anual de los bonos del gobierno de EE.UU. a 10 años: la tasa de referencia del mundo.'
+    unidad: '% anual'
+    tipo_variacion: diferencia
+    fuente: tesoro
+    sinonimos: [treasury, bono a 10 años, tasa larga de eeuu]
+  tips_5:
+    categoria: mercados_eeuu
+    nombre: Bono indexado (TIPS) a 5 años
+    descripcion: Rentabilidad anual sobre la inflación de los bonos de EE.UU. a 5 años protegidos contra la inflación
+      (tasa real).
+    unidad: '% anual sobre la inflación'
+    tipo_variacion: diferencia
+    fuente: tesoro
+    sinonimos: [tips, tasa real de eeuu]
+  tips_10:
+    categoria: mercados_eeuu
+    nombre: Bono indexado (TIPS) a 10 años
+    descripcion: Rentabilidad anual sobre la inflación de los bonos de EE.UU. a 10 años protegidos contra la inflación
+      (tasa real).
+    unidad: '% anual sobre la inflación'
+    tipo_variacion: diferencia
+    fuente: tesoro
+    sinonimos: [tips, tasa real de eeuu]
+  effr:
+    categoria: mercados_eeuu
+    nombre: Tasa efectiva de fondos federales
+    descripcion: Tasa a la que se prestan los bancos de EE.UU. de un día para otro; la Fed la mantiene dentro de su
+      rango meta.
+    unidad: '% anual'
+    tipo_variacion: diferencia
+    fuente: nyfed
+    sinonimos: [fed, tasa de la fed, fed funds, effr]
+  fed_low:
+    categoria: mercados_eeuu
+    nombre: Rango meta de la Fed (piso)
+    descripcion: Límite inferior del rango que fija la Reserva Federal para su tasa de política.
+    unidad: '% anual'
+    tipo_variacion: diferencia
+    fuente: nyfed
+    sinonimos: [fed, tasa de la fed, rango meta]
+  fed_high:
+    categoria: mercados_eeuu
+    nombre: Rango meta de la Fed (techo)
+    descripcion: Límite superior del rango que fija la Reserva Federal para su tasa de política.
+    unidad: '% anual'
+    tipo_variacion: diferencia
+    fuente: nyfed
+    sinonimos: [fed, tasa de la fed, rango meta]
+  dolar_global:
+    categoria: mercados_eeuu
+    nombre: Índice amplio del dólar
+    descripcion: Valor del dólar frente a una canasta amplia de monedas de los socios comerciales de EE.UU. (Reserva
+      Federal). Si sube, el dólar se fortalece en el mundo. Parecido al DXY, que usa solo seis monedas.
+    unidad: índice (enero 2006 = 100)
+    tipo_variacion: porcentual
+    fuente: fred
+    sinonimos: [dxy, dólar global, fortaleza del dólar]
+  vix:
+    categoria: mercados_eeuu
+    nombre: VIX
+    descripcion: 'Índice de volatilidad esperada de la bolsa de EE.UU.: mide el nerviosismo de los mercados.'
+    unidad: índice
+    tipo_variacion: porcentual
+    fuente: fred_cboe
+    sinonimos: [volatilidad, miedo, riesgo]

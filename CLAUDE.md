@@ -17,14 +17,18 @@ español, y preferir soluciones simples y legibles.
   con versiones) y `data/silver` (limpieza y catálogo); `python/construir_gold.py` arma
   `public/data/gold/` (lo único que lee el sitio). Nada de eso se edita a mano. Detalle en
   `docs/arquitectura.md`.
-- Una serie nueva del Banco Central se describe en `python/catalogo.py` (la prueba lo exige) y se
-  regenera `docs/catalogo.md` (`npm run catalogo:documento`). Los cálculos que el sitio muestra
+- Nada de constantes de configuración en el código: direcciones de fuentes, tolerancias, series y
+  umbrales van en `config/*.yaml` (leídos con `python/config.py`; detalle en `config/README.md`). Las
+  credenciales van en `.env` (plantilla en `.env.example`) o en los secretos de GitHub/Vercel.
+- Una serie nueva del Banco Central se describe en `config/series/bcch.yaml` (código, frecuencia y
+  textos del catálogo en la misma entrada; `test_config.py` lo exige) y se regenera `docs/catalogo.md`
+  (`npm run catalogo:documento`). Los cálculos que el sitio muestra
   (inflación, variaciones, % del PIB, diferenciales) van en gold: la fórmula en `python/calculos.py`
   y el indicador en `construir_gold.py`, no en el navegador.
 - Silver tiene solo dos formas (`python/lago/silver.py`): serie (`{"clave", "datos"}`) o tabla larga
   (`{"clave", "columnas", "registros"}`).
 - Las series se referencian por **clave** (`dolar`, `pib_reg_RM`), definidas en
-  `python/bcch_shared.py` y `src/data/bcch/seriesKeys.js`. Nunca por el código del Banco Central
+  `config/series/bcch.yaml` y `src/data/bcch/seriesKeys.js`. Nunca por el código del Banco Central
   dentro del frontend.
 - Nada de datos inventados o de relleno en la interfaz: si falta un dato, mostrar estado vacío.
 - Antes de terminar: `npm run lint`, `npm test`, `npm run build` y, si se tocó Python,
@@ -89,11 +93,12 @@ python -m pytest python/tests
 - `src/styles/`: `global.css` importa las partes en orden; variables de tema en `variables.css`.
 - `python/lago/`: núcleo del lago (`bronze.py`: versiones y registro de cambios; `silver.py`; `revisiones.py`: registro de cada dato
   revisado en `data/revisiones/` y reconstrucción de versiones pasadas; rutas).
-  `python/catalogo.py` (catálogo de series), `python/construir_gold.py`, `python/calculos.py` (todas
-  las fórmulas de gold), `python/semaforo.py` (criterios del semáforo, umbrales propuestos),
+  `python/config.py` (lee `config/*.yaml`), `python/catalogo.py` (catálogo de series),
+  `python/construir_gold.py`, `python/calculos.py` (todas las fórmulas de gold), `python/semaforo.py`
+  (semáforo; umbrales propuestos en `config/semaforo.yaml`),
   `python/revisar_fuentes.py` (aviso de fuentes atrasadas), `python/documentar_catalogo.py`,
   `python/lago_cambios.py`, `python/lago_revisiones.py`.
-- `python/`: `bcch_shared.py` (registro de series), `sync_bcch_data.py`, `import_dipres.py`,
+- `python/`: `bcch_shared.py` (registro de series, desde `config/series/bcch.yaml`), `sync_bcch_data.py`, `import_dipres.py`,
   `import_ied_paises.py` (Excel de IED por país y sector), `import_proyecciones.py` (IPoM y FMI), `import_mercados_eeuu.py` (Tesoro, NY Fed y FRED), `buscar_series.py` (busca códigos en el catálogo
   de la API), pruebas en `python/tests/`.
 

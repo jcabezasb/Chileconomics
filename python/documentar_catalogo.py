@@ -27,8 +27,9 @@ CATEGORIAS = {
 
 ENCABEZADO = """# Catálogo de datos
 
-> Archivo generado por `npm run catalogo:documento` a partir de `python/catalogo.py` y
-> `python/construir_gold.py`. No se edita a mano: si un texto está mal, se corrige allá.
+> Archivo generado por `npm run catalogo:documento` a partir de `config/series/*.yaml` (textos de cada
+> serie), `config/semaforo.yaml` (umbrales) y `python/construir_gold.py` (indicadores). No se edita a
+> mano: si un texto está mal, se corrige allá.
 
 Qué es cada serie del lago de datos, en qué unidad viene y cómo se compara. Lo usan la sección de
 datos, el chatbot (para encontrar la serie correcta y explicarla) y quien revise los datos.

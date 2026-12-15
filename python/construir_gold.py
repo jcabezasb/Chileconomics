@@ -35,7 +35,7 @@ import import_ied_paises
 import import_proyecciones
 import revisar_fuentes
 import semaforo
-from bcch_shared import REGIONS, SERIES_CONFIG
+from bcch_shared import REGION_IDS, REGION_NOMBRES, SERIES_CONFIG
 from lago import rutas, silver
 from lago.archivos import escribir_json, leer_json
 
@@ -138,9 +138,8 @@ def _definiciones():
                      lambda s, plazo=plazo: diferencia_por_fecha(s[f"ust_{plazo}"], s[f"tips_{plazo}"])))
     defs += _composicion_pib()
     defs += _empleo_regiones()
-    for region in REGIONS:
-        rid = region[0]
-        nombre = catalogo.REGION_NOMBRES[rid]
+    for rid in REGION_IDS:
+        nombre = REGION_NOMBRES[rid]
         defs.append((f"pib_reg_{rid}_var12m", f"Crecimiento del PIB regional, {nombre}",
                      f"Cuánto creció la economía de la región de {nombre} respecto del mismo trimestre del año anterior.",
                      f"Variación % de pib_reg_{rid} respecto del mismo trimestre del año anterior", "%", "T",
@@ -213,9 +212,9 @@ def _composicion_pib():
 def _empleo_regiones():
     """Empleo del país como suma de las 16 regiones (la sección Regiones usa estos totales)."""
     def total(prefijo):
-        return lambda s: suma_por_fecha(*(s[f"{prefijo}_{region[0]}"] for region in REGIONS))
-    ftr = [f"labor_ftr_reg_{region[0]}" for region in REGIONS]
-    ocu = [f"labor_ocu_reg_{region[0]}" for region in REGIONS]
+        return lambda s: suma_por_fecha(*(s[f"{prefijo}_{rid}"] for rid in REGION_IDS))
+    ftr = [f"labor_ftr_reg_{rid}" for rid in REGION_IDS]
+    ocu = [f"labor_ocu_reg_{rid}" for rid in REGION_IDS]
     return [
         ("fuerza_de_trabajo_regiones", "Fuerza de trabajo, suma de las regiones",
          "Personas que trabajan o buscan trabajo en todo el país, sumando las 16 regiones (trimestre móvil).",
@@ -344,14 +343,13 @@ def gold_fuentes():
 def gold_per_capita():
     """PIB per cápita del último año móvil: nacional y ranking de regiones."""
     nacional = _serie_silver("pib_real"), _serie_silver("pob_total")
-    regiones = {region[0]: (_serie_silver(f"pib_reg_{region[0]}"), _serie_silver(f"pob_reg_{region[0]}"))
-                for region in REGIONS}
+    regiones = {rid: (_serie_silver(f"pib_reg_{rid}"), _serie_silver(f"pob_reg_{rid}")) for rid in REGION_IDS}
     if nacional[0] is None:
         return None
     filas, promedio = ranking_per_capita({rid: ultimo_per_capita_movil(*datos) for rid, datos in regiones.items()
                                           if datos[0] is not None})
     for fila in filas:
-        fila["nombre"] = catalogo.REGION_NOMBRES[fila["region"]]
+        fila["nombre"] = REGION_NOMBRES[fila["region"]]
     return {
         "nota": "Año móvil: suma de los últimos 4 trimestres del PIB real (miles de millones de pesos encadenados, "
                 "referencia 2018) × 10⁹ / población del año del último trimestre. Crecimiento: variación real contra "

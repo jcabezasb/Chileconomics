@@ -33,18 +33,22 @@ from urllib.parse import quote
 import requests
 from openpyxl import load_workbook
 
+from config import encabezados, fuente
 from lago import bronze, silver
 
 FUENTE = "proyecciones"
 NOTE = ("Crecimiento anual del PIB de Chile proyectado (%). IPoM: rango [mín, máx] del Banco Central; "
         "WEO: proyección puntual del FMI.")
-IPOM_PAGE = "https://www.bcentral.cl/web/banco-central/areas/politica-monetaria/informe-de-politica-monetaria"
-BCCH_SITE = "https://www.bcentral.cl"
-IMF_API = "https://api.imf.org/external/sdmx/2.1"
-IMF_SERIES = "CHL.NGDP_RPCH.A"  # Chile, PIB a precios constantes, variación anual (%)
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; Chileconomics/1.0; +https://chileconomics.cl)"}
-TIMEOUT = 120
-DECIMALS = 2
+# Direcciones de las páginas y APIs: config/fuentes.yaml (proyecciones).
+_CONFIG = fuente(FUENTE)
+IPOM_PAGE = _CONFIG["ipom"]["pagina"]
+BCCH_SITE = _CONFIG["ipom"]["sitio"]
+IPOM_MIN_VINTAGES = _CONFIG["ipom"]["minimo_ediciones"]
+IMF_API = _CONFIG["fmi"]["api"]
+IMF_SERIES = _CONFIG["fmi"]["serie"]  # Chile, PIB a precios constantes, variación anual (%)
+HEADERS = encabezados(_CONFIG)
+TIMEOUT = _CONFIG["timeout_segundos"]
+DECIMALS = _CONFIG["decimales"]
 
 MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
           "octubre", "noviembre", "diciembre"]
@@ -139,7 +143,7 @@ def read_ipom_excel(content):
     book = load_workbook(io.BytesIO(content), read_only=True, data_only=True)
     sheet = book["Tabla"] if "Tabla" in book.sheetnames else book.worksheets[0]
     vintages = parse_ipom([list(row) for row in sheet.iter_rows(values_only=True)])
-    if len(vintages) < 10:
+    if len(vintages) < IPOM_MIN_VINTAGES:
         raise ValueError(f"El Excel del IPoM trae solo {len(vintages)} informes: ¿cambió el formato?")
     return vintages
 

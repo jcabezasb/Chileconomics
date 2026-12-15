@@ -1,0 +1,749 @@
+# Series del Banco Central de Chile que descarga el sitio (API de la Base de Datos Estadísticos, BDE).
+#
+# Cada serie tiene una CLAVE (la que usa el sitio: `dolar`, `pib_reg_RM`) y aquí está todo lo que se
+# sabe de ella en un solo lugar: el código del Banco Central, la frecuencia y la descripción que muestra
+# el catálogo (docs/catalogo.md) y que lee el asistente de datos.
+#
+# Para agregar una serie nacional:
+#   1. Agregar una entrada en `nacionales` (buscar el código con `python python/buscar_series.py palabras`).
+#   2. `npm run sync-data` y `npm run construir-gold` (o esperar la sincronización automática).
+#   3. Si el sitio la muestra, agregar la clave en src/data/bcch/seriesKeys.js.
+# Las pruebas (python/tests/test_config.py) revisan que no falte ningún campo.
+#
+# Campos:
+#   codigo          código de la serie en la BDE
+#   frecuencia      D diaria, M mensual, T trimestral, A anual
+#   nombre, descripcion, unidad, sinonimos   textos del catálogo (lenguaje simple)
+#   categoria       agrupa las series en docs/catalogo.md
+#   tipo_variacion  porcentual (niveles e índices: "subió 3%") o diferencia (tasas y saldos: "subió
+#                   0,5 puntos")
+#   fuente          una clave de `fuentes` (abajo)
+
+fuentes:
+  bcch: Banco Central de Chile (Base de Datos Estadísticos)
+  bcch_ine: Banco Central de Chile (Base de Datos Estadísticos), con datos del INE
+
+nacionales:
+  # Cuentas nacionales, por el lado del gasto (trimestral, miles de millones de pesos, referencia 2018)
+  pib_total:
+    codigo: F032.PIB.FLU.N.CLP.EP18.Z.Z.0.T
+    frecuencia: T
+    categoria: cuentas_nacionales
+    nombre: PIB nominal
+    descripcion: Valor de todo lo que produce la economía chilena en un trimestre, a precios de ese momento (incluye el efecto
+      de la inflación).
+    unidad: miles de millones de pesos
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [producto interno bruto, pib a precios corrientes, tamaño de la economía]
+  pib_real:
+    codigo: F032.PIB.FLU.R.CLP.EP18.Z.Z.0.T
+    frecuencia: T
+    categoria: cuentas_nacionales
+    nombre: PIB real
+    descripcion: Lo que produce la economía chilena en un trimestre, descontando la inflación (volumen a precios encadenados,
+      referencia 2018). Su variación es el crecimiento económico.
+    unidad: miles de millones de pesos encadenados (referencia 2018)
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [producto interno bruto, crecimiento, actividad económica, producción]
+  consumo_privado:
+    codigo: F033.CPR.FLU.N.CLP.EP18.0.T
+    frecuencia: T
+    categoria: cuentas_nacionales
+    nombre: Consumo privado
+    descripcion: Gasto de los hogares en bienes y servicios durante el trimestre, a precios corrientes.
+    unidad: miles de millones de pesos
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [consumo de los hogares, gasto de las familias]
+  gasto_gob_nominal:
+    codigo: F033.COG.FLU.N.CLP.EP18.0.T
+    frecuencia: T
+    categoria: cuentas_nacionales
+    nombre: Gasto de gobierno
+    descripcion: Consumo del gobierno en bienes y servicios durante el trimestre (sueldos públicos, compras), a precios corrientes.
+    unidad: miles de millones de pesos
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [consumo de gobierno, gasto público]
+  inversion:
+    codigo: F033.FKF.FLU.N.CLP.EP18.0.T
+    frecuencia: T
+    categoria: cuentas_nacionales
+    nombre: Inversión (formación bruta de capital fijo)
+    descripcion: Gasto en máquinas, equipos, construcción y obras durante el trimestre, a precios corrientes.
+    unidad: miles de millones de pesos
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [fbkf, inversión fija, formación de capital]
+  existencias:
+    codigo: F033.VAX.FLU.N.CLP.EP18.0.T
+    frecuencia: T
+    categoria: cuentas_nacionales
+    nombre: Variación de existencias
+    descripcion: Cambio en los inventarios de las empresas durante el trimestre (puede ser negativo), a precios corrientes.
+    unidad: miles de millones de pesos
+    tipo_variacion: diferencia
+    fuente: bcch
+    sinonimos: [inventarios, stocks]
+  exportaciones:
+    codigo: F033.XBS.FLU.N.CLP.EP18.0.T
+    frecuencia: T
+    categoria: cuentas_nacionales
+    nombre: Exportaciones
+    descripcion: Ventas de bienes y servicios chilenos al exterior durante el trimestre, a precios corrientes.
+    unidad: miles de millones de pesos
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [ventas al exterior, comercio exterior]
+  importaciones:
+    codigo: F033.IBS.FLU.N.CLP.EP18.0.T
+    frecuencia: T
+    categoria: cuentas_nacionales
+    nombre: Importaciones
+    descripcion: Compras de bienes y servicios al exterior durante el trimestre, a precios corrientes.
+    unidad: miles de millones de pesos
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [compras al exterior, comercio exterior]
+
+  # Precios (IPC base 2023)
+  ipc_general:
+    codigo: G073.IPC.IND.2023.M
+    frecuencia: M
+    categoria: precios
+    nombre: IPC general
+    descripcion: 'Índice de precios al consumidor: mide el costo de una canasta de bienes y servicios que compran los hogares.
+      Su variación en 12 meses es la inflación.'
+    unidad: índice (base 2023 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch_ine
+    sinonimos: [inflación, precios, costo de la vida, ipc]
+  ipc_core:
+    codigo: G073.IPCSV.IND.2023.M
+    frecuencia: M
+    categoria: precios
+    nombre: IPC subyacente (sin volátiles)
+    descripcion: 'IPC sin los productos de precios más volátiles (alimentos y energía): muestra la tendencia de fondo de los
+      precios.'
+    unidad: índice (base 2023 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch_ine
+    sinonimos: [inflación subyacente, ipcsv, inflación de fondo, core]
+  ipc_volatile:
+    codigo: G073.IPCV.IND.2023.M
+    frecuencia: M
+    categoria: precios
+    nombre: IPC volátil
+    descripcion: 'IPC de los productos de precios más volátiles: alimentos y energía.'
+    unidad: índice (base 2023 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch_ine
+    sinonimos: [inflación volátil, alimentos y energía]
+
+  # Tipo de cambio y materias primas
+  dolar:
+    codigo: F073.TCO.PRE.Z.D
+    frecuencia: D
+    categoria: tipo_de_cambio
+    nombre: Dólar observado
+    descripcion: Cuántos pesos chilenos cuesta un dólar de EE.UU. (tipo de cambio oficial del Banco Central, diario).
+    unidad: pesos por dólar
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [tipo de cambio, dólar, usd, divisa, peso chileno]
+  tcr:
+    codigo: F073.TCR.IND.199101.M
+    frecuencia: M
+    categoria: tipo_de_cambio
+    nombre: Tipo de cambio real
+    descripcion: Índice que compara los precios de Chile con los de sus socios comerciales, en una misma moneda. Si sube, Chile
+      se vuelve relativamente más barato para el mundo.
+    unidad: índice (1986 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [tcr, competitividad, tipo de cambio real multilateral]
+  tcr_5:
+    codigo: F073.TR5.IND.198601.M
+    frecuencia: M
+    categoria: tipo_de_cambio
+    nombre: Tipo de cambio real TCR-5
+    descripcion: 'Tipo de cambio real calculado solo con cinco grandes economías: EE.UU., Japón, Reino Unido, Canadá y la zona
+      euro.'
+    unidad: índice (1986 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [tcr-5, tipo de cambio real]
+  tc_cny:
+    codigo: F072.CLP.CNY.N.O.D
+    frecuencia: D
+    categoria: tipo_de_cambio
+    nombre: Tipo de cambio yuan
+    descripcion: Cuántos pesos chilenos cuesta un yuan chino.
+    unidad: pesos por yuan
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [yuan, renminbi, china]
+  tc_eur:
+    codigo: F072.CLP.EUR.N.O.D
+    frecuencia: D
+    categoria: tipo_de_cambio
+    nombre: Tipo de cambio euro
+    descripcion: Cuántos pesos chilenos cuesta un euro.
+    unidad: pesos por euro
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [euro, europa]
+  tc_ars:
+    codigo: F072.CLP.ARS.N.O.D
+    frecuencia: D
+    categoria: tipo_de_cambio
+    nombre: Tipo de cambio peso argentino
+    descripcion: Cuántos pesos chilenos cuesta un peso argentino.
+    unidad: pesos chilenos por peso argentino
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [peso argentino, argentina]
+  tc_jpy:
+    codigo: F072.CLP.JPY.N.O.D
+    frecuencia: D
+    categoria: tipo_de_cambio
+    nombre: Tipo de cambio yen
+    descripcion: Cuántos pesos chilenos cuesta un yen japonés.
+    unidad: pesos por yen
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [yen, japón]
+  cobre:
+    codigo: F019.PPB.PRE.100.D
+    frecuencia: D
+    categoria: materias_primas
+    nombre: Precio del cobre
+    descripcion: Precio internacional del cobre en la Bolsa de Metales de Londres. Es la principal exportación de Chile.
+    unidad: dólares por libra
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [cobre, commodity, materia prima, bml]
+  petroleo_wti:
+    codigo: F019.PPB.PRE.41B.D
+    frecuencia: D
+    categoria: materias_primas
+    nombre: Precio del petróleo WTI
+    descripcion: Precio internacional del barril de petróleo WTI. Afecta el precio de los combustibles en Chile.
+    unidad: dólares por barril
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [petróleo, crudo, wti, combustibles]
+
+  # Tasas de interés (% anual): política monetaria y bonos del Banco Central en el mercado secundario,
+# en pesos (BCP) y en UF (BCU/BTU). No hay BCP a 3 años y el de 1 año se dejó de publicar en 2025.
+  tpm:
+    codigo: F022.TPM.TIN.D001.NO.Z.D
+    frecuencia: D
+    categoria: tasas_de_interes
+    nombre: Tasa de política monetaria
+    descripcion: Tasa de interés que fija el Banco Central para controlar la inflación. Si sube, los créditos se encarecen y
+      la economía se enfría.
+    unidad: '% anual'
+    tipo_variacion: diferencia
+    fuente: bcch
+    sinonimos: [tpm, tasa del banco central, tasa de interés, política monetaria]
+  bcp_2:
+    codigo: F022.BCLP.TIS.AN02.NO.Z.D
+    frecuencia: D
+    categoria: tasas_de_interes
+    nombre: Tasa bonos en pesos a 2 años (BCP)
+    descripcion: Rentabilidad anual de los bonos del Banco Central en pesos a 2 años, en el mercado secundario.
+    unidad: '% anual'
+    tipo_variacion: diferencia
+    fuente: bcch
+    sinonimos: [bcp, bonos en pesos, tasa nominal]
+  bcp_5:
+    codigo: F022.BCLP.TIS.AN05.NO.Z.D
+    frecuencia: D
+    categoria: tasas_de_interes
+    nombre: Tasa bonos en pesos a 5 años (BCP)
+    descripcion: Rentabilidad anual de los bonos del Banco Central en pesos a 5 años, en el mercado secundario.
+    unidad: '% anual'
+    tipo_variacion: diferencia
+    fuente: bcch
+    sinonimos: [bcp, bonos en pesos, tasa nominal]
+  bcp_10:
+    codigo: F022.BCLP.TIS.AN10.NO.Z.D
+    frecuencia: D
+    categoria: tasas_de_interes
+    nombre: Tasa bonos en pesos a 10 años (BCP)
+    descripcion: Rentabilidad anual de los bonos del Banco Central en pesos a 10 años, en el mercado secundario. Referencia
+      de las tasas de largo plazo.
+    unidad: '% anual'
+    tipo_variacion: diferencia
+    fuente: bcch
+    sinonimos: [bcp, bonos en pesos, tasa de largo plazo]
+  bcu_5:
+    codigo: F022.BUF.TIS.AN05.UF.Z.D
+    frecuencia: D
+    categoria: tasas_de_interes
+    nombre: Tasa bonos en UF a 5 años (BCU)
+    descripcion: Rentabilidad anual sobre la inflación de los bonos en UF a 5 años, en el mercado secundario (tasa real).
+    unidad: '% anual sobre la UF'
+    tipo_variacion: diferencia
+    fuente: bcch
+    sinonimos: [bcu, btu, bonos en uf, tasa real]
+  bcu_10:
+    codigo: F022.BUF.TIS.AN10.UF.Z.D
+    frecuencia: D
+    categoria: tasas_de_interes
+    nombre: Tasa bonos en UF a 10 años (BCU)
+    descripcion: Rentabilidad anual sobre la inflación de los bonos en UF a 10 años, en el mercado secundario (tasa real). Referencia
+      de las tasas hipotecarias.
+    unidad: '% anual sobre la UF'
+    tipo_variacion: diferencia
+    fuente: bcch
+    sinonimos: [bcu, btu, bonos en uf, tasa real, hipotecario]
+
+  # Mercado laboral
+  desempleo:
+    codigo: F049.DES.TAS.INE9.10.M
+    frecuencia: M
+    categoria: mercado_laboral
+    nombre: Tasa de desempleo
+    descripcion: Porcentaje de la fuerza de trabajo que busca empleo y no lo encuentra (trimestre móvil terminado en el mes).
+    unidad: '% de la fuerza de trabajo'
+    tipo_variacion: diferencia
+    fuente: bcch_ine
+    sinonimos: [desocupación, cesantía, paro, empleo]
+
+  # Actividad (IMACEC, índice 2018 = 100)
+  imacec:
+    codigo: F032.IMC.IND.Z.Z.EP18.Z.Z.0.M
+    frecuencia: M
+    categoria: actividad
+    nombre: IMACEC
+    descripcion: 'Indicador mensual de actividad económica: aproxima el PIB mes a mes. Su variación en 12 meses dice cuánto
+      creció la economía.'
+    unidad: índice (2018 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [actividad económica, crecimiento mensual, pib mensual]
+  imacec_bienes:
+    codigo: F032.IMC.IND.Z.Z.EP18.PB.Z.0.M
+    frecuencia: M
+    categoria: actividad
+    nombre: IMACEC producción de bienes
+    descripcion: Actividad mensual de los sectores que producen bienes (minería, industria y resto de bienes).
+    unidad: índice (2018 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [producción de bienes]
+  imacec_mineria:
+    codigo: F032.IMC.IND.Z.Z.EP18.03.Z.0.M
+    frecuencia: M
+    categoria: actividad
+    nombre: IMACEC minería
+    descripcion: Actividad mensual de la minería.
+    unidad: índice (2018 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [minería, cobre]
+  imacec_industria:
+    codigo: F032.IMC.IND.Z.Z.EP18.04.Z.0.M
+    frecuencia: M
+    categoria: actividad
+    nombre: IMACEC industria
+    descripcion: Actividad mensual de la industria manufacturera.
+    unidad: índice (2018 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [industria, manufactura]
+  imacec_resto_bienes:
+    codigo: F032.IMC.IND.Z.Z.EP18.RB.Z.0.M
+    frecuencia: M
+    categoria: actividad
+    nombre: IMACEC resto de bienes
+    descripcion: Actividad mensual del resto de los sectores de bienes (agro, pesca, electricidad, gas, agua y construcción).
+    unidad: índice (2018 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [agricultura, construcción, electricidad]
+  imacec_comercio:
+    codigo: F032.IMC.IND.Z.Z.EP18.COM.Z.0.M
+    frecuencia: M
+    categoria: actividad
+    nombre: IMACEC comercio
+    descripcion: Actividad mensual del comercio.
+    unidad: índice (2018 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [comercio, ventas]
+  imacec_servicios:
+    codigo: F032.IMC.IND.Z.Z.EP18.SERV.Z.0.M
+    frecuencia: M
+    categoria: actividad
+    nombre: IMACEC servicios
+    descripcion: Actividad mensual de los servicios.
+    unidad: índice (2018 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [servicios]
+  imacec_no_minero:
+    codigo: F032.IMC.IND.Z.Z.EP18.N03.Z.0.M
+    frecuencia: M
+    categoria: actividad
+    nombre: IMACEC no minero
+    descripcion: Actividad mensual de toda la economía excepto la minería.
+    unidad: índice (2018 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [actividad sin minería]
+
+  # Población (INE, anual, incluye proyecciones)
+  pob_total:
+    codigo: F049.POB.STO.INE1.01.A
+    frecuencia: A
+    categoria: poblacion
+    nombre: Población total
+    descripcion: Personas que viven en Chile cada año, según el INE. Los años futuros son proyecciones.
+    unidad: personas
+    tipo_variacion: porcentual
+    fuente: bcch_ine
+    sinonimos: [habitantes, población]
+  pob_mujeres:
+    codigo: F049.POB.STO.INE1.03.A
+    frecuencia: A
+    categoria: poblacion
+    nombre: Población de mujeres
+    descripcion: Mujeres que viven en Chile cada año, según el INE. Los años futuros son proyecciones.
+    unidad: personas
+    tipo_variacion: porcentual
+    fuente: bcch_ine
+    sinonimos: [habitantes, mujeres]
+  pob_hombres:
+    codigo: F049.POB.STO.INE1.02.A
+    frecuencia: A
+    categoria: poblacion
+    nombre: Población de hombres
+    descripcion: Hombres que viven en Chile cada año, según el INE. Los años futuros son proyecciones.
+    unidad: personas
+    tipo_variacion: porcentual
+    fuente: bcch_ine
+    sinonimos: [habitantes, hombres]
+
+# Regiones. Los códigos del Banco Central no siguen un único estándar, por eso cada región trae los suyos:
+#   codigo_pib            segmento de las series de PIB regional
+#   codigo_poblacion      segmento de las series de población
+#   codigo_fuerza_trabajo segmento de la fuerza de trabajo
+#   codigo_empleo         segmento de ocupados y desocupación
+#   segmento_actividades  segmento de las series de PIB por actividad ('Z' salvo Tarapacá, que usa '21')
+#   nombre                con tildes, como se muestra en el sitio y el catálogo
+regiones:
+  - id: XV
+    nombre: "Arica y Parinacota"
+    codigo_pib: "15"
+    codigo_poblacion: "AP"
+    codigo_fuerza_trabajo: "RAP"
+    codigo_empleo: "25"
+    segmento_actividades: "Z"
+  - id: I
+    nombre: "Tarapacá"
+    codigo_pib: "01"
+    codigo_poblacion: "TA"
+    codigo_fuerza_trabajo: "RTA"
+    codigo_empleo: "11"
+    segmento_actividades: "21"
+  - id: II
+    nombre: "Antofagasta"
+    codigo_pib: "02"
+    codigo_poblacion: "AN"
+    codigo_fuerza_trabajo: "RAN"
+    codigo_empleo: "12"
+    segmento_actividades: "Z"
+  - id: III
+    nombre: "Atacama"
+    codigo_pib: "03"
+    codigo_poblacion: "AT"
+    codigo_fuerza_trabajo: "RAT"
+    codigo_empleo: "13"
+    segmento_actividades: "Z"
+  - id: IV
+    nombre: "Coquimbo"
+    codigo_pib: "04"
+    codigo_poblacion: "CO"
+    codigo_fuerza_trabajo: "RCO"
+    codigo_empleo: "14"
+    segmento_actividades: "Z"
+  - id: V
+    nombre: "Valparaíso"
+    codigo_pib: "05"
+    codigo_poblacion: "VA"
+    codigo_fuerza_trabajo: "RVA"
+    codigo_empleo: "15"
+    segmento_actividades: "Z"
+  - id: RM
+    nombre: "Metropolitana"
+    codigo_pib: "13"
+    codigo_poblacion: "RM"
+    codigo_fuerza_trabajo: "RRM"
+    codigo_empleo: "23"
+    segmento_actividades: "Z"
+  - id: VI
+    nombre: "O'Higgins"
+    codigo_pib: "06"
+    codigo_poblacion: "LI"
+    codigo_fuerza_trabajo: "RLI"
+    codigo_empleo: "16"
+    segmento_actividades: "Z"
+  - id: VII
+    nombre: "Maule"
+    codigo_pib: "07"
+    codigo_poblacion: "ML"
+    codigo_fuerza_trabajo: "RML"
+    codigo_empleo: "17"
+    segmento_actividades: "Z"
+  - id: XVI
+    nombre: "Ñuble"
+    codigo_pib: "16"
+    codigo_poblacion: "NB"
+    codigo_fuerza_trabajo: "RNB"
+    codigo_empleo: "26"
+    segmento_actividades: "Z"
+  - id: VIII
+    nombre: "Biobío"
+    codigo_pib: "08"
+    codigo_poblacion: "BI"
+    codigo_fuerza_trabajo: "RBI"
+    codigo_empleo: "18N"
+    segmento_actividades: "Z"
+  - id: IX
+    nombre: "La Araucanía"
+    codigo_pib: "09"
+    codigo_poblacion: "AR"
+    codigo_fuerza_trabajo: "RAR"
+    codigo_empleo: "19"
+    segmento_actividades: "Z"
+  - id: XIV
+    nombre: "Los Ríos"
+    codigo_pib: "14"
+    codigo_poblacion: "LR"
+    codigo_fuerza_trabajo: "RLR"
+    codigo_empleo: "24"
+    segmento_actividades: "Z"
+  - id: X
+    nombre: "Los Lagos"
+    codigo_pib: "10"
+    codigo_poblacion: "LL"
+    codigo_fuerza_trabajo: "RLL"
+    codigo_empleo: "20"
+    segmento_actividades: "Z"
+  - id: XI
+    nombre: "Aysén"
+    codigo_pib: "11"
+    codigo_poblacion: "AI"
+    codigo_fuerza_trabajo: "RAI"
+    codigo_empleo: "21"
+    segmento_actividades: "Z"
+  - id: XII
+    nombre: "Magallanes"
+    codigo_pib: "12"
+    codigo_poblacion: "MA"
+    codigo_fuerza_trabajo: "RMA"
+    codigo_empleo: "22"
+    segmento_actividades: "Z"
+
+# Actividades del PIB regional: clave -> código BDE y nombre en el catálogo.
+actividades_pib_regional:
+  bienes:
+    codigo: "PB"
+    nombre: producción de bienes
+  mineria:
+    codigo: "03"
+    nombre: minería
+  industria:
+    codigo: "04"
+    nombre: industria manufacturera
+  resto:
+    codigo: "RB"
+    nombre: resto de bienes
+  comercio:
+    codigo: "COM"
+    nombre: comercio
+  servicios:
+    codigo: "SERV"
+    nombre: servicios
+
+# Plantillas de las series de cada región: se repiten para las 16 regiones. En el texto, {id}, {nombre}
+# y los códigos de la región se reemplazan por los de cada una ({nombre_min} es el nombre en minúsculas).
+# Las de actividades se repiten además por cada actividad ({actividad}, {codigo_actividad},
+# {nombre_actividad}).
+plantillas_regionales:
+  pib_reg_{id}:
+    codigo: F035.PIB.FLU.R.CLP.2018.Z.Z.Z.{codigo_pib}.0.T
+    frecuencia: T
+    categoria: regional
+    nombre: PIB regional, {nombre}
+    descripcion: Lo que produce la región de {nombre} en un trimestre, descontando la inflación.
+    unidad: miles de millones de pesos encadenados (referencia 2018)
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [pib regional, '{nombre_min}']
+  pob_reg_{id}:
+    codigo: F049.POB{codigo_poblacion}.STO.INE.AT.A
+    frecuencia: A
+    categoria: regional
+    nombre: Población, {nombre}
+    descripcion: Personas que viven en la región de {nombre} cada año, según el INE. Los años futuros son proyecciones.
+    unidad: personas
+    tipo_variacion: porcentual
+    fuente: bcch_ine
+    sinonimos: [habitantes, '{nombre_min}']
+  pob_reg_{id}_m:
+    codigo: F049.POB{codigo_poblacion}.STO.INE.MT.A
+    frecuencia: A
+    categoria: regional
+    nombre: Población de mujeres, {nombre}
+    descripcion: Mujeres que viven en la región de {nombre} cada año, según el INE. Los años futuros son proyecciones.
+    unidad: personas
+    tipo_variacion: porcentual
+    fuente: bcch_ine
+    sinonimos: [habitantes, '{nombre_min}']
+  pob_reg_{id}_h:
+    codigo: F049.POB{codigo_poblacion}.STO.INE.HT.A
+    frecuencia: A
+    categoria: regional
+    nombre: Población de hombres, {nombre}
+    descripcion: Hombres que viven en la región de {nombre} cada año, según el INE. Los años futuros son proyecciones.
+    unidad: personas
+    tipo_variacion: porcentual
+    fuente: bcch_ine
+    sinonimos: [habitantes, '{nombre_min}']
+  labor_ftr_reg_{id}:
+    codigo: F049.FTR.STO.INE9.{codigo_fuerza_trabajo}.M
+    frecuencia: M
+    categoria: regional
+    nombre: Fuerza de trabajo, {nombre}
+    descripcion: Personas de la región de {nombre} que trabajan o buscan trabajo (trimestre móvil).
+    unidad: miles de personas
+    tipo_variacion: porcentual
+    fuente: bcch_ine
+    sinonimos: [fuerza laboral, población activa, '{nombre_min}']
+  labor_ocu_reg_{id}:
+    codigo: F049.OCU.PMT.INE9.{codigo_empleo}.M
+    frecuencia: M
+    categoria: regional
+    nombre: Ocupados, {nombre}
+    descripcion: Personas con empleo en la región de {nombre} (trimestre móvil).
+    unidad: miles de personas
+    tipo_variacion: porcentual
+    fuente: bcch_ine
+    sinonimos: [empleo, ocupación, '{nombre_min}']
+  labor_des_reg_{id}:
+    codigo: F049.DES.TAS.INE9.{codigo_empleo}.M
+    frecuencia: M
+    categoria: regional
+    nombre: Tasa de desempleo, {nombre}
+    descripcion: Porcentaje de la fuerza de trabajo de la región de {nombre} que busca empleo y no lo encuentra (trimestre móvil).
+    unidad: '% de la fuerza de trabajo'
+    tipo_variacion: diferencia
+    fuente: bcch_ine
+    sinonimos: [desocupación, cesantía, '{nombre_min}']
+
+# PIB regional por actividad (una serie por región y actividad).
+plantilla_actividad_regional:
+  pib_reg_{id}_{actividad}:
+    codigo: F035.PIB.FLU.R.CLP.2018.{codigo_actividad}.{segmento_actividades}.Z.{codigo_pib}.0.T
+    frecuencia: T
+    categoria: regional
+    nombre: PIB de {nombre_actividad}, {nombre}
+    descripcion: Lo que produce el sector {nombre_actividad} en la región de {nombre} en un trimestre, descontando la inflación.
+    unidad: miles de millones de pesos encadenados (referencia 2018)
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: ['{nombre_actividad}', '{nombre_min}']
+
+# Stock de inversión extranjera directa por región (anual, millones de US$). El Banco Central agrupa
+# algunas regiones, así que estos grupos no calzan uno a uno con `regiones`. 'no_asignado' es lo que no
+# se asigna a ninguna región. Código de cada serie: <prefijo>.<segmento>.A
+ied_regional:
+  prefijo_codigo: F068.G1.STO.Z.IED.Z.Z.Z.Z.CL.IED.6
+  total:
+    codigo: F068.G1.STO.Z.IED.Z.Z.Z.Z.CL.IED.6.TPA.A
+    frecuencia: A
+    categoria: inversion_extranjera
+    nombre: Stock de inversión extranjera directa en Chile
+    descripcion: Total acumulado de inversión de empresas extranjeras en Chile al cierre de cada año.
+    unidad: millones de dólares
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [ied, inversión extranjera]
+  grupos:
+    XV_I:
+      segmento: RXVRI
+      nombre: "Arica y Parinacota y Tarapacá"
+    II:
+      segmento: RII
+      nombre: "Antofagasta"
+    III:
+      segmento: RIII
+      nombre: "Atacama"
+    IV:
+      segmento: RIV
+      nombre: "Coquimbo"
+    V:
+      segmento: RV
+      nombre: "Valparaíso"
+    RM:
+      segmento: RM
+      nombre: "Metropolitana"
+    VI:
+      segmento: RVI
+      nombre: "O'Higgins"
+    VII:
+      segmento: RVII
+      nombre: "Maule"
+    XVI_VIII_IX:
+      segmento: RVIIIRXVIRIX
+      nombre: "Ñuble, Biobío y La Araucanía"
+    X_XIV_XI_XII:
+      segmento: RXRXIVRXIRXII
+      nombre: "Los Lagos, Los Ríos, Aysén y Magallanes"
+    no_asignado:
+      segmento: NA
+      nombre: "sin región asignada"
+  # Texto de cada grupo ({grupo} es la clave del grupo y {nombre} su nombre).
+  plantilla:
+    frecuencia: A
+    categoria: inversion_extranjera
+    nombre: Stock de IED, {nombre}
+    descripcion: Inversión extranjera directa acumulada en {nombre} al cierre de cada año (el Banco Central agrupa algunas regiones).
+    unidad: millones de dólares
+    tipo_variacion: porcentual
+    fuente: bcch
+    sinonimos: [ied, inversión extranjera, '{nombre_min}']
+
+# Encuesta de Expectativas Económicas (EEE): mediana del crecimiento del PIB que esperan los economistas
+# para un año (una serie por año proyectado, una observación por encuesta mensual). Desde 2019 el código
+# lleva el año; antes, un número propio de cada serie (codigos_antiguos).
+expectativas_pib:
+  primer_anio: 2010
+  anios_adelante: 3  # la encuesta pregunta hasta dos años más allá del actual; uno extra por si se adelanta
+  codigo: F089.PIB.V12.{anio}.M
+  codigos_antiguos:
+    2010: "22"
+    2011: "23"
+    2012: "31"
+    2013: "36"
+    2014: "37"
+    2015: "38"
+    2016: "39"
+    2017: "80"
+    2018: "81"
+  plantilla:
+    frecuencia: M
+    categoria: expectativas
+    nombre: Expectativa de crecimiento del PIB {anio} (EEE)
+    descripcion: 'Cuánto esperan los economistas que crezca el PIB de Chile en {anio}: mediana de la Encuesta de Expectativas
+      Económicas del Banco Central (una respuesta por encuesta mensual).'
+    unidad: '% de crecimiento anual'
+    tipo_variacion: diferencia
+    fuente: bcch
+    sinonimos: [expectativas, proyección de crecimiento, eee, encuesta]

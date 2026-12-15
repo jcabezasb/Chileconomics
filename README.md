@@ -24,7 +24,7 @@ Requisitos: Node 22 (ver `.nvmrc`) y Python 3.10 o superior.
 npm install
 python -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
-cp .env.example .env   # y completar BCCH_USER / BCCH_PASSWORD
+cp .env.example .env   # y completar BCCH_USER / BCCH_PASSWORD (el resto es opcional)
 ```
 
 ## Comandos
@@ -54,6 +54,7 @@ src/
   features/     Una carpeta por sección (overview, regional, pib, blog, ...)
   shared/       Componentes y funciones reutilizables
   styles/       CSS por sección (global.css los importa en orden)
+config/         Configuración en YAML: fuentes, series, partidas de la DIPRES y semáforo (ver config/README.md)
 python/         Sincronización e importadores de cada fuente, catálogo y construcción de gold
 data/           Lago de datos: bronze (copias exactas) y silver (limpieza y catálogo); no se publica
 public/data/gold/  Lo que lee el sitio, generado por python/construir_gold.py (no editar a mano)

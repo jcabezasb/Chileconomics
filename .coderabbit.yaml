@@ -79,8 +79,8 @@ reviews:
         - Una serie nueva se describe en python/catalogo.py (y se regenera docs/catalogo.md). Los cálculos que
           muestra el sitio van en gold: fórmulas en python/calculos.py, con pruebas.
         - Silver tiene solo dos formas (python/lago/silver.py): serie o tabla larga.
-        - Los umbrales del semáforo (python/semaforo.py) son decisiones del dueño: no cambiarlos sin pedirlo.
-        - El registro de series está en python/bcch_shared.py y debe coincidir con src/data/bcch/seriesKeys.js.
+        - Los umbrales del semáforo (config/semaforo.yaml) son decisiones del dueño: no cambiarlos sin pedirlo.
+        - El registro de series está en config/series/bcch.yaml y debe coincidir con src/data/bcch/seriesKeys.js.
         - Nunca escribir credenciales en el código: se leen de variables de entorno (BCCH_USER, BCCH_PASSWORD).
         - Si cambia el formato de un JSON, revisar que el frontend que lo lee se actualice en el mismo PR.
 

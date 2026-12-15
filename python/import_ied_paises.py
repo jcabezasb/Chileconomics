@@ -34,16 +34,19 @@ from datetime import date
 import requests
 from openpyxl import load_workbook
 
+from config import encabezados, fuente
 from lago import bronze, silver
 
-SOURCE_URL = (
-    "https://si3.bcentral.cl/estadisticas/Principal1/excel/SE/BDP/Excel/Anual/IED_pais_sector_region.xlsx"
-)
 FUENTE = "ied_paises"
+# Dirección del Excel y tolerancia de las sumas: config/fuentes.yaml (ied_paises).
+_CONFIG = fuente(FUENTE)
+SOURCE_URL = _CONFIG["url"]
+HEADERS = encabezados(_CONFIG)
+TIMEOUT = _CONFIG["timeout_segundos"]
 RECURSO = "ied_pais_sector_region"
 UNIT = "Millones de dólares"
 NOTE = "País del inversionista inmediato (puede diferir del país del controlador final)."
-TOLERANCE = 1  # millones de US$: las sumas del Excel pueden diferir por redondeo
+TOLERANCE = _CONFIG["tolerancia"]  # millones de US$: las sumas del Excel pueden diferir por redondeo
 
 # Título de cada bloque (normalizado) -> (sentido, medida).
 BLOCKS = {
@@ -220,7 +223,7 @@ def parse_workbook(source):
 
 
 def download():
-    response = requests.get(SOURCE_URL, timeout=120, headers={"User-Agent": "Chileconomics (datos publicos)"})
+    response = requests.get(SOURCE_URL, timeout=TIMEOUT, headers=HEADERS)
     response.raise_for_status()
     return response.content
 

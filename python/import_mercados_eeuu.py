@@ -28,35 +28,31 @@ from datetime import date, datetime
 
 import requests
 
+from config import encabezados, fuente
 from lago import bronze, silver
 
 FUENTE = "mercados_eeuu"
-START = "2015-01-01"
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; Chileconomics/1.0; +https://chileconomics.cl)"}
-TIMEOUT = 120
+# Direcciones, columnas y fechas de inicio de cada fuente: config/fuentes.yaml (mercados_eeuu).
+_CONFIG = fuente(FUENTE)
+START = _CONFIG["desde"]
+DECIMALS = _CONFIG["decimales"]
+HEADERS = encabezados(_CONFIG)
+TIMEOUT = _CONFIG["timeout_segundos"]
 
-TREASURY_URL = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
-                "{year}/all?type={kind}&field_tdr_date_value={year}&page&_format=csv")
-NYFED_URL = "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate={start}&endDate={end}"
-NYFED_START = 2016
-NYFED_FIRST_DAY = "2016-03-01"  # la Fed cambió la metodología de la tasa efectiva el 1 de marzo de 2016
-FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={start}"
+TREASURY_URL = _CONFIG["tesoro"]["url"]
+NYFED_URL = _CONFIG["nyfed"]["url"]
+NYFED_START = _CONFIG["nyfed"]["primer_anio"]
+NYFED_FIRST_DAY = _CONFIG["nyfed"]["primer_dia"]
+FRED_URL = _CONFIG["fred"]["url"]
 
-# Fuente -> (clave en el JSON, columna o código en la fuente).
-TREASURY_NOMINAL = {"ust_1": "1 Yr", "ust_2": "2 Yr", "ust_3": "3 Yr", "ust_5": "5 Yr", "ust_10": "10 Yr"}
-TREASURY_REAL = {"tips_5": "5 YR", "tips_10": "10 YR"}
-# Curvas del Tesoro: nombre corto del recurso en bronze -> (tipo en la URL, columnas).
-TREASURY = {
-    "nominal": ("daily_treasury_yield_curve", TREASURY_NOMINAL),
-    "real": ("daily_treasury_real_yield_curve", TREASURY_REAL),
-}
-FRED = {"dolar_global": "DTWEXBGS", "vix": "VIXCLS"}
+# Curvas del Tesoro: nombre corto del recurso en bronze -> (tipo en la URL, {clave: columna del CSV}).
+TREASURY = {curva: (datos["tipo"], datos["columnas"]) for curva, datos in _CONFIG["tesoro"]["curvas"].items()}
+TREASURY_NOMINAL = TREASURY["nominal"][1]
+TREASURY_REAL = TREASURY["real"][1]
+FRED = _CONFIG["fred"]["series"]
 
-SOURCES = {
-    "treasury": {"name": "Departamento del Tesoro de EE.UU.", "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates"},
-    "nyfed": {"name": "Fed de Nueva York", "url": "https://www.newyorkfed.org/markets/reference-rates/effr"},
-    "fred": {"name": "FRED, Fed de St. Louis", "url": "https://fred.stlouisfed.org"},
-}
+SOURCES = {clave: {"name": _CONFIG[seccion]["nombre"], "url": _CONFIG[seccion]["pagina"]}
+           for clave, seccion in (("treasury", "tesoro"), ("nyfed", "nyfed"), ("fred", "fred"))}
 
 
 def to_number(text):
@@ -177,7 +173,7 @@ def construir_silver(checked, today):
         if not series:
             continue
         for key, values in series.items():
-            datos = [{"date": day, "value": round(value, 4)} for day, value in sorted(values.items()) if day >= START]
+            datos = [{"date": day, "value": round(value, DECIMALS)} for day, value in sorted(values.items()) if day >= START]
             silver.escribir(FUENTE, f"{key}.json", {"clave": key, "datos": datos})
         anterior = estado.get(source, {})
         estado[source] = {**SOURCES[source],

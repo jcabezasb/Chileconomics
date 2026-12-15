@@ -1,5 +1,5 @@
 // Nombres de las series dentro de public/data/gold/bcch_series.json.
-// Son las mismas claves que define python/bcch_shared.py: si se agrega una serie allá,
+// Son las mismas claves que define config/series/bcch.yaml: si se agrega una serie allá,
 // se referencia aquí por su clave (nunca por el código del Banco Central).
 
 export const SERIES = {
