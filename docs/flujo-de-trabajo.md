@@ -101,7 +101,9 @@ corregir años anteriores).
   datos o tuvo un salto raro (ver `config/calidad.yaml`). Cada aviso dice qué serie y por qué. Si es
   normal (por ejemplo, una serie que el Banco Central dejó de publicar), se ajusta el umbral o se agrega
   una excepción en `config/calidad.yaml`; el issue se cierra solo en la corrida siguiente sin avisos.
-  `npm run calidad` muestra el mismo informe en local.
+  `npm run calidad` arma un informe nuevo en local: los recortes y revisiones solo cuentan los cambios
+  detectados ese mismo día, así que para ver el aviso de una corrida pasada hay que mirar el issue o el
+  resumen de esa corrida en *Actions*.
 - **Los datos no se actualizan**: revisar el run de *Data Sync* en *Actions*. Si dice "Demasiadas
   series fallaron", la API del Banco Central o las credenciales tuvieron un problema; el sitio sigue
   mostrando los últimos datos buenos.

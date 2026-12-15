@@ -98,6 +98,21 @@ def test_deleted_and_mass_revised_points_from_the_revision_log(lago):
     assert sorted((a["tipo"], a["nivel"]) for a in avisos) == [("recorte", "alerta"), ("revision_masiva", "revisar")]
 
 
+
+def test_values_that_become_null_count_as_lost(lago):
+    anterior = {"clave": "a", "datos": serie(*range(1, 21))}
+    silver.escribir("bcch", "a.json", anterior)
+    # La fuente conserva las fechas pero entrega 4 valores vacíos ("NaN" -> null).
+    nuevo = {"clave": "a", "datos": [{**p, "value": None if 5 <= i < 9 else p["value"]}
+                                     for i, p in enumerate(anterior["datos"])]}
+    silver.escribir("bcch", "a.json", nuevo)
+    hoy = date.fromisoformat(revisiones.hoy())
+    assert calidad.cambios_del_dia("bcch/a.json", hoy) == {"nuevo": 0, "revision": 0, "eliminado": 4}
+    # Al volver los valores, no es pérdida: son revisiones.
+    silver.escribir("bcch", "a.json", anterior)
+    assert calidad.cambios_del_dia("bcch/a.json", hoy)["eliminado"] == 4
+
+
 # --- Forma de gold ---------------------------------------------------------------------------------
 
 def _gold_minimo():

@@ -106,14 +106,16 @@ Piezas:
   - *error*: gold mal formado (falta un archivo, un NaN, fechas desordenadas o repetidas). El paso falla
     y no hay commit: el sitio sigue con los datos anteriores.
   - *alerta*: una serie cuyo último dato es más antiguo de lo normal para su frecuencia (diaria, mensual,
-    trimestral o anual, con excepciones como la DIPRES), una serie que perdió datos hoy (registro de
-    revisiones) o una fuente que no se pudo consultar en días.
+    trimestral o anual, con excepciones como la DIPRES), una serie que perdió hoy más datos de los
+    permitidos (`recortes.maximo_eliminados`, 3; cuenta fechas borradas y valores que pasaron a vacío,
+    desde el registro de revisiones) o una fuente que no se pudo consultar en días.
   - *revisar*: la fuente cambió hoy gran parte de la historia de una serie, o el último dato saltó más de
     lo razonable (en mensuales y trimestrales se compara la variación en 12 meses, para no confundir la
     estacionalidad con un error).
 
-  Los avisos quedan en `public/data/gold/calidad.json` (solo cambia cuando cambian los avisos), en el
-  resumen de la corrida de Actions y en el issue **"Avisos de datos"**, que se crea solo, se actualiza en
+  Los avisos quedan en `public/data/gold/calidad.json` (solo cambia cuando cambian los avisos; si hubo un
+  *error* no se escribe, así que ahí sigue el informe anterior), en el resumen de la corrida de Actions
+  y en el issue **"Avisos de datos"**, que se crea solo, se actualiza en
   cada corrida y se cierra cuando ya no quedan avisos. Además, `sync_bcch_data.py` descarta una respuesta
   que llega con menos de la mitad de la historia que ya había (se conserva la versión anterior).
 - **Aviso de fuentes atrasadas** (`python/revisar_fuentes.py`): el último paso de la sincronización
