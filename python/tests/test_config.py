@@ -101,3 +101,25 @@ def test_traffic_light_criteria_are_consistent():
         assert amarillo_min is None or (verde_min is not None and amarillo_min <= verde_min), criterio["id"]
         assert amarillo_max is None or (verde_max is not None and verde_max <= amarillo_max), criterio["id"]
         assert criterio["fundamento"]
+
+
+def test_credenciales_solo_a_bcentral():
+    url = config.cargar("fuentes")["bcch"]["api_url"]
+    assert config.url_para_credenciales(url) == url
+    for mala in [
+        "http://si3.bcentral.cl/x",                 # sin https
+        "https://bcentral.cl.otro.com/x",           # otro dominio que empieza igual
+        "https://otrobcentral.cl/x",                # otro dominio que termina igual
+        "si3.bcentral.cl/x",                        # sin esquema
+        "https://otro.com\\@si3.bcentral.cl/x",     # ambigua: cada librería lee otro servidor
+        "https://usuario@si3.bcentral.cl/x",        # usuario dentro de la URL
+        "https://si3.bcentral.cl:8443/x",           # otro puerto
+        "https://si3.bcentral.cl /x",               # espacios
+    ]:
+        with pytest.raises(config.ErrorDeConfiguracion):
+            config.url_para_credenciales(mala)
+
+
+def test_tolerancia_de_fallas_del_banco_central():
+    # Con 1 o más, una caída total del Banco Central no detendría la sincronización.
+    assert 0 <= config.fuente("bcch")["maximo_proporcion_fallidas"] < 1

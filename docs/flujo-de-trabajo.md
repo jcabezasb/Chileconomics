@@ -61,10 +61,13 @@ la publicación. Las credenciales del Banco Central están como *secrets* del re
 1. Agregarla en `config/series/bcch.yaml`, en `nacionales` (o en las plantillas si es regional): código del
    Banco Central, frecuencia y textos del catálogo, todo en la misma entrada. El código se busca con
    `python python/buscar_series.py palabras del título` (o *Actions → Buscar series BCCh*).
-2. `python -m pytest python/tests` revisa que la entrada esté completa (`test_config.py`).
+2. `npm run catalogo:documento` regenera `docs/catalogo.md` con la serie nueva; después
+   `python -m pytest python/tests` revisa que la entrada esté completa (`test_config.py`) y que el
+   documento esté al día.
 3. Agregar su clave en `src/data/bcch/seriesKeys.js` y usarla desde el componente.
-4. Bajar los datos: `npm run sync-data` y `npm run construir-gold` en local (con el entorno de Python
-   activo), o hacer merge y esperar la sincronización automática.
+4. Bajar los datos: `npm run sync-data`, `npm run construir-gold` y otra vez `npm run catalogo:documento`
+   en local (con el entorno de Python activo; el mismo orden que la sincronización automática), o hacer
+   merge y esperar la sincronización automática.
 5. `npm test` confirma que la clave existe en el JSON.
 
 ## Dónde se cambia cada cosa
