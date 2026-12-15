@@ -13,8 +13,11 @@ Ver config/README.md para saber qué hay en cada archivo.
 import copy
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import yaml
+from urllib3.exceptions import LocationParseError
+from urllib3.util import parse_url
 
 CARPETA = Path(__file__).resolve().parents[1] / "config"
 
@@ -54,3 +57,36 @@ def fuente(nombre):
 def encabezados(config_fuente):
     """Encabezados HTTP para pedir archivos a una fuente (el nombre con que se presenta el sitio)."""
     return {"User-Agent": config_fuente["user_agent"]}
+
+
+# Único servidor al que se mandan BCCH_USER y BCCH_PASSWORD. Va en el código a propósito: cambiarlo
+# exige tocar Python, no solo un YAML.
+DOMINIO_BCCH = "bcentral.cl"
+
+
+def url_para_credenciales(url, dominio=DOMINIO_BCCH):
+    """La URL de config/, solo si es https://<dominio o un subdominio>/... sin nada ambiguo.
+
+    Se llama antes de mandar credenciales, para que un error al editar un YAML no las envíe a otro
+    servidor. Se rechaza todo lo que distintas librerías podrían leer de forma distinta (usuario
+    en la URL con @, barras invertidas, espacios, puerto), y el servidor se compara con el que
+    entiende urllib3, la librería que usa requests para conectarse.
+    """
+    texto = str(url)
+    partes = urlsplit(texto)
+    servidor = (partes.hostname or "").lower()
+    ambigua = any(c in texto for c in "@\\") or any(c.isspace() or ord(c) < 32 for c in texto)
+    try:
+        servidor_urllib3 = (parse_url(texto).host or "").lower()
+    except LocationParseError:
+        servidor_urllib3 = None
+    valida = (
+        not ambigua
+        and partes.scheme == "https"
+        and partes.port is None
+        and servidor_urllib3 == servidor
+        and (servidor == dominio or servidor.endswith(f".{dominio}"))
+    )
+    if not valida:
+        raise ErrorDeConfiguracion(f"La dirección {texto!r} no es https://…{dominio}/: no se le mandan credenciales")
+    return texto

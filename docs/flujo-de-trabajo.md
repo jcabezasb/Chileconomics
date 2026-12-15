@@ -63,10 +63,13 @@ la publicación. Las credenciales del Banco Central están como *secrets* del re
 1. Agregarla en `config/series/bcch.yaml`, en `nacionales` (o en las plantillas si es regional): código del
    Banco Central, frecuencia y textos del catálogo, todo en la misma entrada. El código se busca con
    `python python/buscar_series.py palabras del título` (o *Actions → Buscar series BCCh*).
-2. `python -m pytest python/tests` revisa que la entrada esté completa (`test_config.py`).
+2. `npm run catalogo:documento` regenera `docs/catalogo.md` con la serie nueva; después
+   `python -m pytest python/tests` revisa que la entrada esté completa (`test_config.py`) y que el
+   documento esté al día.
 3. Agregar su clave en `src/data/bcch/seriesKeys.js` y usarla desde el componente.
-4. Bajar los datos: `npm run sync-data` y `npm run construir-gold` en local (con el entorno de Python
-   activo), o hacer merge y esperar la sincronización automática.
+4. Bajar los datos: `npm run sync-data`, `npm run construir-gold` y otra vez `npm run catalogo:documento`
+   en local (con el entorno de Python activo; el mismo orden que la sincronización automática), o hacer
+   merge y esperar la sincronización automática.
 5. `npm test` confirma que la clave existe en el JSON.
 
 ## Dónde se cambia cada cosa
@@ -100,7 +103,9 @@ corregir años anteriores).
   datos o tuvo un salto raro (ver `config/calidad.yaml`). Cada aviso dice qué serie y por qué. Si es
   normal (por ejemplo, una serie que el Banco Central dejó de publicar), se ajusta el umbral o se agrega
   una excepción en `config/calidad.yaml`; el issue se cierra solo en la corrida siguiente sin avisos.
-  `npm run calidad` muestra el mismo informe en local.
+  `npm run calidad` arma un informe nuevo en local: los recortes y revisiones solo cuentan los cambios
+  detectados ese mismo día, así que para ver el aviso de una corrida pasada hay que mirar el issue o el
+  resumen de esa corrida en *Actions*.
 - **Los datos no se actualizan**: revisar el run de *Data Sync* en *Actions*. Si dice "Demasiadas
   series fallaron", la API del Banco Central o las credenciales tuvieron un problema; el sitio sigue
   mostrando los últimos datos buenos.
