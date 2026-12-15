@@ -158,3 +158,12 @@ def test_main_writes_report_and_removes_issue_when_all_is_well(lago, monkeypatch
     assert calidad.main(["--issue", str(issue)], hoy=HOY) == 0
     assert json.loads((rutas.GOLD / "calidad.json").read_text(encoding="utf-8"))["avisos"] == []
     assert not issue.exists()
+
+
+def test_solo_gold_checks_form_without_writing(lago, capsys):
+    _gold_minimo()
+    assert calidad.main(["--solo-gold"]) == 0
+    assert not (rutas.GOLD / "calidad.json").exists()
+    (rutas.GOLD / "semaforo.json").unlink()
+    assert calidad.main(["--solo-gold"]) == 1
+    assert "falta semaforo.json" in capsys.readouterr().out
