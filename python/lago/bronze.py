@@ -7,7 +7,8 @@ En cada descarga se compara el contenido con la última versión guardada:
 
 Hay dos modos de guardar una versión nueva:
   - "copias": un archivo nuevo con la fecha, junto a los anteriores
-    (bronze/dipres/<recurso>/2026-12-06.xlsx). Para los Excel, que cambian pocas veces al año.
+    (bronze/dipres/<recurso>/2026-12-06.xlsx; un segundo cambio el mismo día va en 2026-12-06_2.xlsx).
+    Para los Excel, que cambian pocas veces al año.
   - "git": se sobrescribe el archivo (bronze/bcch/dolar.json) y la versión anterior queda en el
     historial de git. Para las respuestas de API que cambian a diario: guardar una copia completa
     por día haría crecer el repositorio en gigabytes al año.
@@ -181,13 +182,19 @@ def ultima_version(fuente, recurso, extension, modo):
     if modo == "git":
         ruta = _carpeta(fuente) / f"{recurso}.{extension}"
         return ruta if ruta.exists() else None
-    versiones = sorted((_carpeta(fuente) / recurso).glob(f"*.{extension}"))
-    return versiones[-1] if versiones else None
+    todas = versiones(fuente, recurso, extension)
+    return todas[-1] if todas else None
+
+
+def _orden(ruta):
+    """Orden de una copia: por fecha y, dentro del mismo día, por número ("2026-12-15", "2026-12-15_2", ...)."""
+    fecha, _, numero = ruta.stem.partition("_")
+    return fecha, int(numero) if numero.isdigit() else 1
 
 
 def versiones(fuente, recurso, extension):
     """Todas las versiones con fecha de un recurso en modo copias, de la más antigua a la más nueva."""
-    return sorted((_carpeta(fuente) / nombre_recurso(recurso)).glob(f"*.{extension.lstrip('.')}"))
+    return sorted((_carpeta(fuente) / nombre_recurso(recurso)).glob(f"*.{extension.lstrip('.')}"), key=_orden)
 
 
 def recursos(fuente, extension, modo):
@@ -236,7 +243,13 @@ def guardar_version(fuente, recurso, contenido: bytes, extension, modo, hoy=None
     if modo == "git":
         destino = _carpeta(fuente) / f"{recurso}.{extension}"
     else:
+        # Si ese día ya hay una copia (la sincronización corre varias veces al día), la nueva va con número
+        # para no pisar la anterior: 2026-12-15.xlsx, 2026-12-15_2.xlsx, ...
         destino = _carpeta(fuente) / recurso / f"{fecha}.{extension}"
+        numero = 2
+        while destino.exists():
+            destino = destino.with_name(f"{fecha}_{numero}.{extension}")
+            numero += 1
     escribir_bytes(destino, contenido)
 
     entrada = {

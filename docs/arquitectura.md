@@ -20,7 +20,8 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
   comparan las celdas (no la fecha interna del archivo) y en el XML del FMI se ignora el encabezado.
   Dos modos:
   - **copias** (Excel de la DIPRES, IED e IPoM, que cambian pocas veces al año): cada versión queda en
-    su propio archivo con fecha, `bronze/dipres/<recurso>/2026-12-06.xlsx`.
+    su propio archivo con fecha, `bronze/dipres/<recurso>/2026-12-06.xlsx` (si cambia dos veces el mismo
+    día, la segunda queda como `2026-12-06_2.xlsx`).
   - **git** (respuestas de API: Banco Central, Tesoro, NY Fed, FRED, FMI): se sobrescribe el archivo y
     la versión anterior queda en el historial de git. Una copia diaria completa de las series que
     cambian todos los días haría crecer el repositorio en gigabytes al año.
@@ -107,14 +108,16 @@ Piezas:
   - *error*: gold mal formado (falta un archivo, un NaN, fechas desordenadas o repetidas). El paso falla
     y no hay commit: el sitio sigue con los datos anteriores.
   - *alerta*: una serie cuyo último dato es más antiguo de lo normal para su frecuencia (diaria, mensual,
-    trimestral o anual, con excepciones como la DIPRES), una serie que perdió datos hoy (registro de
-    revisiones) o una fuente que no se pudo consultar en días.
+    trimestral o anual, con excepciones como la DIPRES), una serie que perdió hoy más datos de los
+    permitidos (`recortes.maximo_eliminados`, 3; cuenta fechas borradas y valores que pasaron a vacío,
+    desde el registro de revisiones) o una fuente que no se pudo consultar en días.
   - *revisar*: la fuente cambió hoy gran parte de la historia de una serie, o el último dato saltó más de
     lo razonable (en mensuales y trimestrales se compara la variación en 12 meses, para no confundir la
     estacionalidad con un error).
 
-  Los avisos quedan en `public/data/gold/calidad.json` (solo cambia cuando cambian los avisos), en el
-  resumen de la corrida de Actions y en el issue **"Avisos de datos"**, que se crea solo, se actualiza en
+  Los avisos quedan en `public/data/gold/calidad.json` (solo cambia cuando cambian los avisos; si hubo un
+  *error* no se escribe, así que ahí sigue el informe anterior), en el resumen de la corrida de Actions
+  y en el issue **"Avisos de datos"**, que se crea solo, se actualiza en
   cada corrida y se cierra cuando ya no quedan avisos. Además, `sync_bcch_data.py` descarta una respuesta
   que llega con menos de la mitad de la historia que ya había (se conserva la versión anterior).
 - **Aviso de fuentes atrasadas** (`python/revisar_fuentes.py`): el último paso de la sincronización

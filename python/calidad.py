@@ -154,12 +154,17 @@ def revisar_frescura(catalogo, hoy, umbrales):
 
 def cambios_del_dia(archivo, hoy):
     """{"nuevo": n, "revision": n, "eliminado": n} anotados hoy en el registro de revisiones de un archivo de
-    silver ("bcch/dolar.json")."""
+    silver ("bcch/dolar.json"). Un dato que conserva su fecha pero pierde el valor (de un número a null,
+    por ejemplo cuando la fuente entrega "NaN") cuenta como eliminado: también es un dato perdido."""
     fuente, nombre = archivo.split("/", 1)
     cuenta = {"nuevo": 0, "revision": 0, "eliminado": 0}
     for cambio in revisiones.leer(fuente, nombre):
-        if cambio.get("detectado") == hoy.isoformat() and cambio.get("tipo") in cuenta:
-            cuenta[cambio["tipo"]] += 1
+        tipo = cambio.get("tipo")
+        if cambio.get("detectado") != hoy.isoformat() or tipo not in cuenta:
+            continue
+        if tipo == "revision" and cambio.get("antes") is not None and cambio.get("despues") is None:
+            tipo = "eliminado"
+        cuenta[tipo] += 1
     return cuenta
 
 
@@ -297,7 +302,15 @@ def markdown(informe, con_sin_datos=True):
 def main(argumentos=None, hoy=None):
     parser = argparse.ArgumentParser(description="Revisa la calidad de los datos del lago.")
     parser.add_argument("--issue", help="archivo donde escribir el texto del issue de avisos (se borra si no hay)")
+    parser.add_argument("--solo-gold", action="store_true",
+                        help="solo revisa que gold esté bien formado, sin escribir nada (antes del push)")
     args = parser.parse_args(argumentos)
+
+    if args.solo_gold:
+        errores = revisar_gold()
+        for error in errores:
+            print(f"Error en gold: {error['detalle']}")
+        return 1 if errores else 0
 
     informe = revisar(hoy)
     errores = [a for a in informe["avisos"] if a["nivel"] == "error"]
