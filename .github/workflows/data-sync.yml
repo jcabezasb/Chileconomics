@@ -18,7 +18,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: write  # commit de los datos en main
+  issues: write    # issue "Avisos de datos"
 
 concurrency:
   group: data-sync
@@ -77,6 +78,14 @@ jobs:
           python python/construir_gold.py
           python python/documentar_catalogo.py
 
+      # Calidad (python/calidad.py, umbrales en config/calidad.yaml): si gold quedó mal formado, el paso
+      # falla y NO se hace commit (el sitio sigue con los datos anteriores). Si solo hay avisos (series
+      # atrasadas, recortes, saltos), se publica igual y los avisos quedan en public/data/gold/calidad.json,
+      # en el resumen de esta corrida y en el issue "Avisos de datos".
+      - name: Revisar la calidad de los datos
+        id: calidad
+        run: python python/calidad.py --issue "$RUNNER_TEMP/avisos.md"
+
       - name: Commit de los datos (si cambiaron)
         run: |
           git config user.name "GitHub Action"
@@ -95,3 +104,22 @@ jobs:
       # Va después del commit, así lo que sí se actualizó igual se publica.
       - name: Revisar que las fuentes estén al día
         run: python python/revisar_fuentes.py
+
+      # Issue "Avisos de datos": se crea (y GitHub avisa por correo) si aparecen avisos, se actualiza en
+      # cada corrida y se cierra solo cuando ya no quedan. Corre aunque un paso anterior haya fallado.
+      - name: Actualizar el issue de avisos
+        if: always() && (steps.calidad.outcome == 'success' || steps.calidad.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create avisos-datos --color D93F0B --description "Avisos automáticos de calidad de datos" 2>/dev/null || true
+          numero=$(gh issue list --label avisos-datos --state open --json number --jq '.[0].number // empty')
+          if [ -f "$RUNNER_TEMP/avisos.md" ]; then
+            if [ -n "$numero" ]; then
+              gh issue edit "$numero" --body-file "$RUNNER_TEMP/avisos.md"
+            else
+              gh issue create --title "Avisos de datos" --label avisos-datos --body-file "$RUNNER_TEMP/avisos.md"
+            fi
+          elif [ -n "$numero" ]; then
+            gh issue close "$numero" --comment "Sin avisos en la sincronización del $(date -u +%F): se cerró solo."
+          fi

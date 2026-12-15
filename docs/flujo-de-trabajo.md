@@ -94,6 +94,11 @@ corregir años anteriores).
   (`npm run lint`, `npm test`, `npm run build`).
 - **Producción rota después de un merge**: en Vercel, *Deployments*, elegir la publicación anterior
   y usar *Promote to Production* (vuelve atrás en segundos). Después corregir con calma en una rama.
+- **Issue "Avisos de datos" abierto**: lo abre la sincronización cuando una serie está atrasada, perdió
+  datos o tuvo un salto raro (ver `config/calidad.yaml`). Cada aviso dice qué serie y por qué. Si es
+  normal (por ejemplo, una serie que el Banco Central dejó de publicar), se ajusta el umbral o se agrega
+  una excepción en `config/calidad.yaml`; el issue se cierra solo en la corrida siguiente sin avisos.
+  `npm run calidad` muestra el mismo informe en local.
 - **Los datos no se actualizan**: revisar el run de *Data Sync* en *Actions*. Si dice "Demasiadas
   series fallaron", la API del Banco Central o las credenciales tuvieron un problema; el sitio sigue
   mostrando los últimos datos buenos.

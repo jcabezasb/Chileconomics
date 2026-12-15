@@ -33,6 +33,9 @@ bcch:
   # Si falla más de esta proporción de las series que ya existían, no se escribe nada (así el sitio
   # nunca publica datos a medias).
   maximo_proporcion_fallidas: 0.2
+  # Si una serie llega con menos de esta proporción de los datos que ya tenía, la respuesta se trata como
+  # una falla (se conserva la versión anterior): una API que responde a medias no borra historia.
+  minima_proporcion_historia: 0.5
   decimales: 6
 
 # IED por país y sector (python/import_ied_paises.py): Excel público del Banco Central.

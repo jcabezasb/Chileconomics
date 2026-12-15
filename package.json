@@ -17,6 +17,7 @@
     "import-mercados-eeuu": "python python/import_mercados_eeuu.py",
     "construir-gold": "python python/construir_gold.py",
     "catalogo:documento": "python python/documentar_catalogo.py",
+    "calidad": "python python/calidad.py",
     "lago:cambios": "python python/lago_cambios.py",
     "lago:revisiones": "python python/lago_revisiones.py",
     "build": "vite build",

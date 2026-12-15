@@ -1,0 +1,73 @@
+# Revisiones de calidad de los datos (python/calidad.py), después de cada sincronización.
+#
+# Hay tres niveles de aviso:
+#   error    gold está mal formado (fechas desordenadas, NaN, archivos que faltan). La sincronización se
+#            detiene y NO publica: el sitio sigue con los datos anteriores.
+#   alerta   una serie dejó de actualizarse o perdió historia. Se publica igual, pero se avisa.
+#   revisar  algo raro que puede ser normal (un salto grande, una revisión de media serie). Para mirar.
+#
+# Las alertas y los "revisar" quedan en public/data/gold/calidad.json, en el resumen de la corrida de
+# GitHub Actions y en un issue "Avisos de datos" que se actualiza solo (y se cierra cuando no hay avisos).
+#
+# Las claves aceptan comodines: "dipres_*" son todas las partidas de la DIPRES.
+
+# --- ¿Llegan datos nuevos? ---------------------------------------------------------------------------
+# Días máximos entre el último dato de una serie y hoy, según su frecuencia. Las mensuales y trimestrales
+# vienen fechadas el primer día del período y se publican con rezago, por eso los plazos son largos.
+# Calibrado en diciembre de 2026: IMACEC y desempleo llegan con ~75 días, el PIB con ~170 y el PIB
+# regional con ~260; en las diarias, la mayor brecha normal (fines de semana largos) es de 5 días.
+frescura:
+  maximo_dias:
+    D: 7
+    M: 120
+    T: 300
+    A: 800
+  # Series con un plazo propio.
+  excepciones:
+    "dipres_*": 180  # la DIPRES publica cada trimestre, un mes o más después de cerrarlo
+  # Series cuya clave termina en un año (eee_pib_2025): la encuesta deja de preguntar por un año cuando
+  # ese año termina, así que dejan de revisarse cuando su año ya pasó.
+  terminan_con_su_anio:
+    - "eee_pib_*"
+
+# --- ¿Se perdió historia? -----------------------------------------------------------------------------
+# Datos que existían y la fuente dejó de entregar en una corrida (registro de revisiones, tipo "eliminado").
+recortes:
+  maximo_eliminados: 3
+
+# --- ¿Se reescribió la historia? ----------------------------------------------------------------------
+# Proporción de los datos de una serie que la fuente cambió en una corrida. Puede ser normal (el Banco
+# Central rehace las cuentas nacionales cada marzo o cambia la base de un índice), pero conviene saberlo.
+revisiones:
+  maxima_proporcion: 0.25
+  # Series con muy pocos datos se saltan (con 4 datos, cambiar 1 ya es el 25%).
+  minimo_datos: 12
+
+# --- ¿El último dato es razonable? -------------------------------------------------------------------
+# Detecta datos mal cargados (un valor 10 veces más grande, una unidad cambiada). Cómo se mide:
+#   - tasas (tipo_variacion diferencia): puntos entre los dos últimos datos  -> maximo_puntos
+#   - mensuales y trimestrales: cuántos puntos cambió la variación en 12 meses entre el penúltimo y el
+#     último dato (así no avisan los vaivenes propios de cada época del año) -> maximo_porcentual
+#   - diarias y anuales: % entre los dos últimos datos                        -> maximo_porcentual
+# Calibrado con la historia desde 2016: 27 avisos en 11 años en todo el sitio, 20 de ellos en la
+# pandemia de 2020 (sobre todo el petróleo); fuera de eso, uno al año. Todos fueron movimientos reales.
+saltos:
+  maximo_porcentual:
+    D: 15
+    M: 25
+    T: 30
+    A: 50
+  maximo_puntos:
+    D: 2
+    M: 3
+    T: 5
+    A: 5
+  # Series donde los saltos grandes son normales.
+  ignorar:
+    - vix              # índice de volatilidad: puede duplicarse en un día
+    - tc_ars           # peso argentino: devaluaciones bruscas
+    - existencias      # variación de inventarios: cambia de signo
+    - "eee_pib_*"      # expectativas: cambian mucho cuando hay una crisis
+    - "dipres_*"       # flujos mensuales del fisco: muy estacionales (operación renta, aguinaldos)
+    - "pob_*"          # población: los años futuros son proyecciones con saltos de metodología
+    - "pib_reg_*_*"    # PIB regional por actividad: sectores chicos, muy volátiles (~13 avisos falsos al año)

@@ -166,3 +166,15 @@ def test_api_error_codes_raise():
 def test_missing_credentials_fails(run_sync, monkeypatch):
     monkeypatch.delenv("BCCH_USER")
     assert sync_bcch_data.sync_data() == 1
+
+
+def test_truncated_response_keeps_previous_history(run_sync, monkeypatch):
+    monkeypatch.setattr(sync_bcch_data, "MAX_FAILURE_SHARE", 0.6)
+    historia = [{"date": f"2023-{mes:02d}-01", "value": float(mes)} for mes in range(1, 11)]
+    previous = {"a": historia, "b": [{"date": "2023-01-01", "value": 2}]}
+    # "a" llega con 2 de sus 10 datos: se trata como falla y se conserva la historia completa.
+    code, data, _ = run_sync({"ID.A": respuesta([("01-11-2023", "11"), ("01-12-2023", "12")]),
+                              "ID.B": respuesta([("01-01-2023", "2"), ("01-02-2023", "3")])}, previous)
+    assert code == 0
+    assert data["a"] == historia
+    assert data["b"][-1] == {"date": "2023-02-01", "value": 3.0}
