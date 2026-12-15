@@ -356,7 +356,9 @@ def construir_silver():
         except (ValueError, zipfile.BadZipFile) as error:
             print(f"Se omite {resource}/{path.name}: {error}")
             continue
-        parsed.append({**item, "version": path.stem})
+        # Solo la fecha: el número de copia (2026-12-15_2) ordena las copias de un mismo recurso, no los recursos
+        # entre sí. Con la misma fecha, se mantiene el orden de los recursos.
+        parsed.append({**item, "version": path.stem.partition("_")[0]})
     if not parsed:
         return None
     # Si dos archivos traen el mismo año, manda la versión más nueva (merge aplica en orden).
