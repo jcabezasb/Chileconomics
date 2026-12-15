@@ -101,6 +101,23 @@ Piezas:
   de `mercados_eeuu.json`; en `bcch_series.json` es `last_update`. Si una fuente falla, queda la fecha
   anterior. La sección Fuentes muestra esa fecha junto al último dato de cada fuente y la marca como
   **atrasada** si lleva más de 3 días sin revisarse.
+- **Calidad de los datos** (`python/calidad.py`, umbrales en `config/calidad.yaml`): corre en cada
+  sincronización, después de armar gold. Tres niveles:
+  - *error*: gold mal formado (falta un archivo, un NaN, fechas desordenadas o repetidas). El paso falla
+    y no hay commit: el sitio sigue con los datos anteriores.
+  - *alerta*: una serie cuyo último dato es más antiguo de lo normal para su frecuencia (diaria, mensual,
+    trimestral o anual, con excepciones como la DIPRES), una serie que perdió hoy más datos de los
+    permitidos (`recortes.maximo_eliminados`, 3; cuenta fechas borradas y valores que pasaron a vacío,
+    desde el registro de revisiones) o una fuente que no se pudo consultar en días.
+  - *revisar*: la fuente cambió hoy gran parte de la historia de una serie, o el último dato saltó más de
+    lo razonable (en mensuales y trimestrales se compara la variación en 12 meses, para no confundir la
+    estacionalidad con un error).
+
+  Los avisos quedan en `public/data/gold/calidad.json` (solo cambia cuando cambian los avisos; si hubo un
+  *error* no se escribe, así que ahí sigue el informe anterior), en el resumen de la corrida de Actions
+  y en el issue **"Avisos de datos"**, que se crea solo, se actualiza en
+  cada corrida y se cierra cuando ya no quedan avisos. Además, `sync_bcch_data.py` descarta una respuesta
+  que llega con menos de la mitad de la historia que ya había (se conserva la versión anterior).
 - **Aviso de fuentes atrasadas** (`python/revisar_fuentes.py`): el último paso de la sincronización
   diaria falla si una fuente lleva más de 3 días sin revisarse con éxito. La corrida queda en rojo y
   GitHub manda un correo. Va después del commit, así lo que sí se actualizó se publica igual.

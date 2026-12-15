@@ -33,6 +33,7 @@ FUENTE = "bcch"
 _CONFIG = fuente(FUENTE)
 API_URL = _CONFIG["api_url"]  # se valida con url_para_credenciales antes de mandar las credenciales
 MAX_FAILURE_SHARE = _CONFIG["maximo_proporcion_fallidas"]  # sobre esto se aborta sin escribir
+MIN_HISTORY_SHARE = _CONFIG["minima_proporcion_historia"]  # bajo esto, la respuesta vino recortada
 RETRIES = _CONFIG["reintentos"]
 DECIMALS = _CONFIG["decimales"]  # más que suficiente para cualquier serie; reduce el tamaño de los archivos
 TIMEOUT = _CONFIG["timeout_segundos"]
@@ -84,6 +85,17 @@ def leer_respuesta(contenido):
     return [] if primero is None else registros[primero:]
 
 
+def _con_dato(registros):
+    return sum(1 for registro in registros if registro["value"] is not None)
+
+
+def historia_recortada(clave, registros):
+    """True si la respuesta trae muchos menos datos que los que ya hay en silver (respuesta a medias)."""
+    anterior = silver.leer(FUENTE, f"{clave}.json")
+    previos = _con_dato(anterior["datos"]) if anterior else 0
+    return previos > 0 and _con_dato(registros) < previos * MIN_HISTORY_SHARE
+
+
 def descargar_con_reintentos(sesion, usuario, clave, codigo):
     for intento in range(RETRIES + 1):
         try:
@@ -132,6 +144,9 @@ def sync_data():
             registros = leer_respuesta(contenido)
         except Exception as error:
             print(f"   ERROR: {error}")
+            registros = []
+        if registros and historia_recortada(clave, registros):
+            print(f"   ERROR: llegaron solo {len(registros)} datos, muchos menos que los que ya había")
             registros = []
         if registros:
             exitosas[clave] = contenido

@@ -1,0 +1,169 @@
+"""Pruebas de las revisiones de calidad de los datos (python/calidad.py)."""
+
+import json
+from datetime import date
+
+import calidad
+from lago import revisiones, rutas, silver
+from lago.archivos import escribir_json
+
+UMBRALES_FRESCURA = {"maximo_dias": {"D": 7, "M": 120}, "excepciones": {"dipres_*": 180},
+                     "terminan_con_su_anio": ["eee_pib_*"]}
+HOY = date(2026, 12, 15)
+
+
+def entrada(clave, frecuencia="D", hasta="2026-12-14", tipo_variacion="porcentual"):
+    return {"clave": clave, "tipo": "serie", "nombre": clave.upper(), "frecuencia": frecuencia, "hasta": hasta,
+            "tipo_variacion": tipo_variacion, "archivo": f"bcch/{clave}.json"}
+
+
+def serie(*valores, desde_mes=1, anio=2025):
+    """Serie mensual con los valores dados, desde enero del año indicado."""
+    return [{"date": f"{anio + (desde_mes - 1 + i) // 12}-{(desde_mes - 1 + i) % 12 + 1:02d}-01", "value": v}
+            for i, v in enumerate(valores)]
+
+
+# --- Frescura --------------------------------------------------------------------------------------
+
+def test_stale_daily_series_is_an_alert():
+    avisos, _ = calidad.revisar_frescura([entrada("dolar", hasta="2026-12-14"), entrada("petroleo_wti", hasta="2026-12-07")],
+                                         HOY, UMBRALES_FRESCURA)
+    assert [(a["clave"], a["nivel"], a["tipo"]) for a in avisos] == [("petroleo_wti", "alerta", "atrasada")]
+    assert "8 días" in avisos[0]["detalle"]
+
+
+def test_exceptions_and_finished_years_are_respected():
+    catalogo = [entrada("dipres_ingresos", "M", "2026-09-01"),   # 105 días: bajo su plazo propio de 180
+                entrada("eee_pib_2024", "M", "2024-12-01"),      # su año ya pasó: no se revisa
+                entrada("eee_pib_2026", "M", "2026-01-01")]      # su año sigue: 348 días es atraso
+    avisos, _ = calidad.revisar_frescura(catalogo, HOY, UMBRALES_FRESCURA)
+    assert [a["clave"] for a in avisos] == ["eee_pib_2026"]
+
+
+def test_series_without_data_are_listed_but_not_alerted():
+    avisos, sin_datos = calidad.revisar_frescura([entrada("pib_reg_IX_mineria", "T", None)], HOY,
+                                                 {**UMBRALES_FRESCURA, "maximo_dias": {"T": 300}})
+    assert avisos == [] and sin_datos == ["pib_reg_IX_mineria"]
+
+
+# --- Saltos ----------------------------------------------------------------------------------------
+
+def test_daily_jump_in_percent():
+    cambio, tabla, texto, fecha = calidad.salto([{"date": "2026-01-01", "value": 100}, {"date": "2026-01-02", "value": 120}],
+                                                "porcentual", "D")
+    assert round(cambio) == 20 and tabla == "maximo_porcentual" and fecha == "2026-01-02" and "+20,0%" in texto
+
+
+def test_rates_jump_in_points():
+    cambio, tabla, _, _ = calidad.salto([{"date": "2026-01-01", "value": 5}, {"date": "2026-01-02", "value": 7.5}],
+                                        "diferencia", "D")
+    assert cambio == 2.5 and tabla == "maximo_puntos"
+
+
+def test_monthly_jump_uses_change_in_annual_growth():
+    # Un índice estacional que sube 50% cada diciembre no es un salto: su variación en 12 meses no cambia.
+    estacional = serie(*([100] * 11 + [150] + [102] * 11 + [153]))
+    cambio, _, _, _ = calidad.salto(estacional, "porcentual", "M")
+    assert abs(cambio) < 1
+    # Un dato mal cargado (10 veces más grande) sí cambia la variación en 12 meses.
+    mal_cargado = serie(*([100] * 12 + [102] * 11 + [1020]))
+    cambio, _, texto, _ = calidad.salto(mal_cargado, "porcentual", "M")
+    assert cambio > 25 and "variación en 12 meses" in texto
+
+
+def test_jump_needs_two_points():
+    assert calidad.salto([{"date": "2026-01-01", "value": 1}], "porcentual", "D") is None
+
+
+def test_ignored_series_have_no_jump_warnings():
+    umbrales = {"maximo_porcentual": {"D": 15}, "maximo_puntos": {"D": 2}, "ignorar": ["vix"]}
+    datos = {"bcch/vix.json": [{"date": "2026-01-01", "value": 10}, {"date": "2026-01-02", "value": 30}],
+             "bcch/cobre.json": [{"date": "2026-01-01", "value": 4}, {"date": "2026-01-02", "value": 2}]}
+    avisos = calidad.revisar_saltos([entrada("vix"), entrada("cobre")], umbrales, datos.get)
+    assert [(a["clave"], a["nivel"]) for a in avisos] == [("cobre", "revisar")]
+
+
+# --- Recortes y revisiones -------------------------------------------------------------------------
+
+def test_deleted_and_mass_revised_points_from_the_revision_log(lago):
+    anterior = {"clave": "a", "datos": serie(*range(1, 21))}
+    silver.escribir("bcch", "a.json", anterior)
+    # Hoy la fuente borra 5 datos y revisa 10 de los 15 que quedan.
+    nuevo = {"clave": "a", "datos": [{**p, "value": p["value"] * 2 if i < 10 else p["value"]}
+                                     for i, p in enumerate(anterior["datos"][:15])]}
+    silver.escribir("bcch", "a.json", nuevo)
+    hoy = date.fromisoformat(revisiones.hoy())
+    avisos = calidad.revisar_cambios([entrada("a")], hoy, {"maximo_eliminados": 3},
+                                     {"maxima_proporcion": 0.25, "minimo_datos": 12})
+    assert sorted((a["tipo"], a["nivel"]) for a in avisos) == [("recorte", "alerta"), ("revision_masiva", "revisar")]
+
+
+
+def test_values_that_become_null_count_as_lost(lago):
+    anterior = {"clave": "a", "datos": serie(*range(1, 21))}
+    silver.escribir("bcch", "a.json", anterior)
+    # La fuente conserva las fechas pero entrega 4 valores vacíos ("NaN" -> null).
+    nuevo = {"clave": "a", "datos": [{**p, "value": None if 5 <= i < 9 else p["value"]}
+                                     for i, p in enumerate(anterior["datos"])]}
+    silver.escribir("bcch", "a.json", nuevo)
+    hoy = date.fromisoformat(revisiones.hoy())
+    assert calidad.cambios_del_dia("bcch/a.json", hoy) == {"nuevo": 0, "revision": 0, "eliminado": 4}
+    # Al volver los valores, no es pérdida: son revisiones.
+    silver.escribir("bcch", "a.json", anterior)
+    assert calidad.cambios_del_dia("bcch/a.json", hoy)["eliminado"] == 4
+
+
+# --- Forma de gold ---------------------------------------------------------------------------------
+
+def _gold_minimo():
+    for nombre in calidad.ARCHIVOS_GOLD:
+        escribir_json(rutas.GOLD / nombre, {})
+    escribir_json(rutas.GOLD / "bcch_series.json", {"series": {"dolar": {"data": [{"date": "2026-01-01", "value": 900}]}}})
+    escribir_json(rutas.GOLD / "catalogo.json", {"series": [], "indicadores": [{"id": "x", "archivo": "indicadores/x.json"}]})
+    escribir_json(rutas.GOLD / "indicadores/x.json", {"datos": [{"date": "2026-01-01", "value": 1.5}]})
+
+
+def test_valid_gold_has_no_errors(lago):
+    _gold_minimo()
+    assert calidad.revisar_gold() == []
+
+
+def test_unsorted_dates_nan_and_missing_files_are_errors(lago):
+    _gold_minimo()
+    escribir_json(rutas.GOLD / "bcch_series.json", {"series": {"dolar": {"data": [
+        {"date": "2026-01-02", "value": 900}, {"date": "2026-01-01", "value": 901}]}}})
+    (rutas.GOLD / "indicadores/x.json").write_text('{"datos": [{"date": "2026-01-01", "value": NaN}]}', encoding="utf-8")
+    (rutas.GOLD / "semaforo.json").unlink()
+    errores = calidad.revisar_gold()
+    assert {e["tipo"] for e in errores} == {"serie_invalida", "gold_invalido", "gold_falta"}
+    assert all(e["nivel"] == "error" for e in errores)
+
+
+def test_main_does_not_write_gold_when_it_is_broken(lago, monkeypatch, tmp_path):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    escribir_json(rutas.SILVER / "catalogo.json", {"series": []})
+    issue = tmp_path / "issue.md"
+    assert calidad.main(["--issue", str(issue)], hoy=HOY) == 1  # gold vacío: faltan archivos
+    assert not (rutas.GOLD / "calidad.json").exists()
+    assert "Errores" in issue.read_text(encoding="utf-8")
+
+
+def test_main_writes_report_and_removes_issue_when_all_is_well(lago, monkeypatch, tmp_path):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    monkeypatch.setattr(calidad, "revisar_fuentes_atrasadas", lambda hoy: [])
+    _gold_minimo()
+    escribir_json(rutas.SILVER / "catalogo.json", {"series": []})
+    issue = tmp_path / "issue.md"
+    issue.write_text("avisos viejos", encoding="utf-8")
+    assert calidad.main(["--issue", str(issue)], hoy=HOY) == 0
+    assert json.loads((rutas.GOLD / "calidad.json").read_text(encoding="utf-8"))["avisos"] == []
+    assert not issue.exists()
+
+
+def test_solo_gold_checks_form_without_writing(lago, capsys):
+    _gold_minimo()
+    assert calidad.main(["--solo-gold"]) == 0
+    assert not (rutas.GOLD / "calidad.json").exists()
+    (rutas.GOLD / "semaforo.json").unlink()
+    assert calidad.main(["--solo-gold"]) == 1
+    assert "falta semaforo.json" in capsys.readouterr().out

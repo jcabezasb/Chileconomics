@@ -39,6 +39,7 @@ cp .env.example .env   # y completar BCCH_USER / BCCH_PASSWORD (el resto es opci
 | `npm run sync-data` | Descarga las series del Banco Central (requiere `.env` y el entorno de Python activo) |
 | `npm run import-dipres` | Descarga e importa el informe más reciente de la DIPRES (también corre solo cada día) |
 | `npm run construir-gold` | Arma `public/data/gold/` (lo que lee el sitio) desde silver |
+| `npm run calidad` | Avisos de calidad: series atrasadas, datos perdidos, saltos raros y gold mal formado |
 | `npm run lago:cambios` | Muestra qué cambió en cada versión guardada de las fuentes (bronze) |
 | `npm run catalogo:documento` | Regenera `docs/catalogo.md` (el catálogo en tablas, para revisarlo) |
 | `.venv/bin/python -m pytest python/tests` | Pruebas de Python |

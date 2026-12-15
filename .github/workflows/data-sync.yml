@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: data-sync
@@ -27,6 +27,12 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # commit de los datos en main
+    outputs:
+      calidad: ${{ steps.calidad.outcome }}
+      hay_avisos: ${{ steps.texto.outputs.hay_avisos }}
+      publicado: ${{ steps.commit.outcome }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -77,7 +83,16 @@ jobs:
           python python/construir_gold.py
           python python/documentar_catalogo.py
 
+      # Calidad (python/calidad.py, umbrales en config/calidad.yaml): si gold quedó mal formado, el paso
+      # falla y NO se hace commit (el sitio sigue con los datos anteriores). Si solo hay avisos (series
+      # atrasadas, recortes, saltos), se publica igual y los avisos quedan en public/data/gold/calidad.json,
+      # en el resumen de esta corrida y en el issue "Avisos de datos".
+      - name: Revisar la calidad de los datos
+        id: calidad
+        run: python python/calidad.py --issue "$RUNNER_TEMP/avisos.md"
+
       - name: Commit de los datos (si cambiaron)
+        id: commit
         run: |
           git config user.name "GitHub Action"
           git config user.email "action@github.com"
@@ -87,6 +102,8 @@ jobs:
           else
             git commit -m "data: daily update"
             git pull --rebase origin main
+            # Si entró otro commit con el rebase, se vuelve a revisar que gold esté bien formado.
+            python python/calidad.py --solo-gold
             git push
           fi
 
@@ -95,3 +112,60 @@ jobs:
       # Va después del commit, así lo que sí se actualizó igual se publica.
       - name: Revisar que las fuentes estén al día
         run: python python/revisar_fuentes.py
+
+      # El texto del issue pasa al job "avisos" (el único con permiso para editar issues). "no" solo si la
+      # revisión de calidad terminó bien sin avisos; si se cayó antes de escribir el informe, no se dice nada
+      # y el issue queda como estaba.
+      - name: Ver si hay avisos
+        id: texto
+        if: always() && (steps.calidad.outcome == 'success' || steps.calidad.outcome == 'failure')
+        run: |
+          if [ -f "$RUNNER_TEMP/avisos.md" ]; then
+            echo "hay_avisos=si" >> "$GITHUB_OUTPUT"
+          elif [ "${{ steps.calidad.outcome }}" = "success" ]; then
+            echo "hay_avisos=no" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Guardar el texto del issue de avisos
+        if: always() && steps.texto.outputs.hay_avisos == 'si'
+        uses: actions/upload-artifact@v4
+        with:
+          name: avisos-datos
+          path: ${{ runner.temp }}/avisos.md
+          retention-days: 7
+
+  # Issue "Avisos de datos": se crea (y GitHub avisa por correo) si aparecen avisos, se actualiza en cada
+  # corrida y se cierra solo cuando ya no quedan y los datos sin avisos llegaron a main. Va en un job
+  # aparte, sin el código del repositorio ni los importadores, para que solo este job tenga permiso sobre
+  # los issues. Solo toca el issue que abrió el propio bot (etiqueta, autor y título).
+  avisos:
+    needs: sync
+    if: always() && (needs.sync.outputs.hay_avisos == 'si' || needs.sync.outputs.hay_avisos == 'no')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Bajar el texto del issue
+        if: needs.sync.outputs.hay_avisos == 'si'
+        uses: actions/download-artifact@v4
+        with:
+          name: avisos-datos
+          path: ${{ runner.temp }}
+
+      - name: Actualizar el issue de avisos
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create avisos-datos --color D93F0B --description "Avisos automáticos de calidad de datos" 2>/dev/null || true
+          numero=$(gh issue list --label avisos-datos --author app/github-actions --state open \
+            --json number,title --jq '[.[] | select(.title == "Avisos de datos")][0].number // empty')
+          if [ "${{ needs.sync.outputs.hay_avisos }}" = "si" ]; then
+            if [ -n "$numero" ]; then
+              gh issue edit "$numero" --body-file "$RUNNER_TEMP/avisos.md"
+            else
+              gh issue create --title "Avisos de datos" --label avisos-datos --body-file "$RUNNER_TEMP/avisos.md"
+            fi
+          elif [ -n "$numero" ] && [ "${{ needs.sync.outputs.publicado }}" = "success" ]; then
+            gh issue close "$numero" --comment "Sin avisos en la sincronización del $(date -u +%F): se cerró solo."
+          fi
