@@ -50,7 +50,7 @@ npm run construir-gold                  # arma public/data/gold desde silver (ta
 npm run calidad                         # avisos de calidad: series atrasadas, recortes, saltos (también corre solo)
 npm run catalogo:documento              # regenera docs/catalogo.md (también corre solo)
 npm run lago:cambios -- dipres          # qué cambió en cada versión guardada de una fuente
-npm run lago:revisiones -- bcch pib     # cada dato revisado; con --al YYYY-MM-DD, la serie como estaba ese día
+npm run lago:revisiones -- bcch pib_total # cada dato revisado; con --al YYYY-MM-DD, la serie como estaba ese día
 ruff check python                       # lint de Python (configurado en pyproject.toml)
 python -m pytest python/tests
 ```
@@ -58,8 +58,9 @@ python -m pytest python/tests
 ## Mapa del código
 
 - `src/app/`: `App.jsx` elige la vista según la URL (`routes.js`); hooks de ruta, tema y animaciones.
-- `src/data/bcch/`: `client.js` (carga el JSON una vez), `indicators.js` (tarjetas y series de detalle),
-  `useBcchData.js` (datos de la página Datos). `src/data/gold/indicators.js`: indicadores ya calculados.
+- `src/data/gold/loadGold.js`: único cargador de `public/data/gold` (cada archivo una vez, en caché;
+  null si falla). `src/data/gold/indicators.js`: indicadores ya calculados. `src/data/bcch/`: `client.js`
+  (series del Banco Central), `indicators.js` (tarjetas y series de detalle), `useBcchData.js` (página Datos).
 - `src/features/overview/`: `IndicatorCard` y la vista de detalle en `detail/` (desgloses por
   indicador en `detail/breakdowns/`). Rango de fechas y variación en 12 meses (leída de gold) en
   `useIndicatorSeries`.
@@ -81,7 +82,7 @@ python -m pytest python/tests
   gold; `fiscalView.js` arma árbol e historia; textos de cada partida en `fiscalNotes.js`.
 - `src/features/fuentes/`: sección Fuentes. Qué es cada fuente en `sourcesCatalog.js`; las fechas
   (último dato y `checked_at`, día en que se revisó la fuente) se leen de los JSON en `sourcesView.js`,
-  que marca como atrasada una fuente con más de 3 días sin revisarse.
+  que marca como atrasada una fuente con más de `maximo_dias_sin_revisar` días sin revisarse (de gold `fuentes.json`).
 - `src/features/chat/`: asistente de datos (aparece solo si `/api/chat` está activo): panel central con
   pasos en vivo y gráficos, barra en la portada, "Explícame esto" en las tarjetas y atajo Ctrl+K.
 - `api/chat.js`: función de Vercel del chatbot; herramientas, instrucciones y ciclo con el modelo en

@@ -1,4 +1,5 @@
 import { formatNumber } from '../../shared/utils/format';
+import { MONTHS_LONG } from '../../shared/utils/dates';
 
 // Proyecciones de crecimiento del PIB de Chile. Cada "producto" es una serie de ediciones
 // (vintages): en una fecha, una institución proyecta el crecimiento de uno o más años.
@@ -39,8 +40,6 @@ export const SOURCES = [
 // Color de cada producto (variables en projections.css).
 export const productColor = (id) => `var(--proj-${id})`;
 
-const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre',
-    'noviembre', 'diciembre'];
 const EEE_PREFIX = 'eee_pib_';
 
 const point = (value) => ({ mid: value, low: value, high: value });
@@ -55,7 +54,7 @@ export const eeeVintages = (series) => {
         points.forEach(({ date, value }) => {
             if (!Number.isFinite(value)) return;
             const month = Number(date.slice(5, 7));
-            byDate[date] ||= { date, label: `EEE ${MONTHS[month - 1]} ${date.slice(0, 4)}`, values: {} };
+            byDate[date] ||= { date, label: `EEE ${MONTHS_LONG[month - 1]} ${date.slice(0, 4)}`, values: {} };
             byDate[date].values[year] = point(value);
         });
     });

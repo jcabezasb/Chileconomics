@@ -3,11 +3,11 @@
 ## Flujo de datos: el lago (bronze, silver y gold)
 
 ```
-fuentes ──(scripts de python/, sincronización diaria)──> data/bronze   copia exacta, con versiones
+fuentes ──(python/, sincronización 4 veces al día)──────> data/bronze   copia exacta, con versiones
                                                           data/silver   limpieza + catálogo
                                  python/construir_gold.py ─> public/data/gold   lo que leen el sitio y la IA
                                                                    │
-                     src/data/*/client.js y src/data/gold/indicators.js (una descarga, en caché)
+                     src/data/gold/loadGold.js (cada archivo se descarga una vez y queda en caché)
 ```
 
 Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
@@ -41,8 +41,8 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
   `reconstruir` no cruza esa fecha (avisa en vez de entregar una versión equivocada). Se anota solo
   después de escribir silver, y si el registro falla la actualización de datos sigue igual.
 
-  `npm run lago:revisiones` (resumen), `npm run lago:revisiones -- bcch pib` (cada cambio) y
-  `npm run lago:revisiones -- bcch pib --al 2026-10-01` (la serie como estaba ese día).
+  `npm run lago:revisiones` (resumen), `npm run lago:revisiones -- bcch pib_total` (cada cambio) y
+  `npm run lago:revisiones -- bcch pib_total --al 2026-10-01` (la serie como estaba ese día).
 - **Silver (`data/silver/<fuente>/`)**: datos limpios armados desde bronze, con solo dos formas
   (`python/lago/silver.py`):
   - **serie** `{"clave", "unidad"?, "datos": [{"date", "value"}]}`, un archivo por serie: Banco Central,
@@ -91,17 +91,18 @@ Piezas:
 - **`src/data/bcch/seriesKeys.js`** lista las mismas claves del lado del frontend. Una prueba
   (`dataContract.test.js`) verifica que todas existan en gold.
 - **`python/import_dipres.py`** lee los Excel anuales de la DIPRES (hojas `Total` e `IngTrib`): el árbol
-  de partidas (`tree`) y una serie mensual por partida, en millones de pesos. Cada día descarga el más
+  de partidas (`tree`) y una serie mensual por partida, en millones de pesos. En cada sincronización descarga el más
   reciente; `--todos` descarga todos los años. Silver junta la última versión de cada año.
 - **`python/import_mercados_eeuu.py`**: curva del Tesoro (1, 2, 3, 5 y 10 años) y real TIPS (5 y 10),
   tasa efectiva y rango meta de la Fed (NY Fed, desde marzo de 2016) y, vía FRED, el índice amplio del
-  dólar y el VIX, desde 2015. Bronze guarda un archivo por año del Tesoro y la NY Fed; cada día se
+  dólar y el VIX, desde 2015. Bronze guarda un archivo por año del Tesoro y la NY Fed; en cada sincronización se
   vuelven a bajar solo los dos últimos años.
 - **Fecha de revisión**: `checked_at` (día en que se consultó la fuente con éxito) va en
   `finanzas_publicas.json`, `ied_paises.json`, en `ipom` y `weo` de `proyecciones.json` y en `sources`
   de `mercados_eeuu.json`; en `bcch_series.json` es `last_update`. Si una fuente falla, queda la fecha
   anterior. La sección Fuentes muestra esa fecha junto al último dato de cada fuente y la marca como
-  **atrasada** si lleva más de 3 días sin revisarse.
+  **atrasada** si lleva más de `maximo_dias_sin_revisar` días sin revisarse (3; lo lee de gold
+  `fuentes.json`, que sale de `config/fuentes.yaml`).
 - **Calidad de los datos** (`python/calidad.py`, umbrales en `config/calidad.yaml`): corre en cada
   sincronización, después de armar gold. Tres niveles:
   - *error*: gold mal formado (falta un archivo, un NaN, fechas desordenadas o repetidas). El paso falla
@@ -120,7 +121,7 @@ Piezas:
   cada corrida y se cierra cuando ya no quedan avisos. Además, `sync_bcch_data.py` descarta una respuesta
   que llega con menos de la mitad de la historia que ya había (se conserva la versión anterior).
 - **Aviso de fuentes atrasadas** (`python/revisar_fuentes.py`): el último paso de la sincronización
-  diaria falla si una fuente lleva más de 3 días sin revisarse con éxito. La corrida queda en rojo y
+  falla si una fuente lleva más de 3 días sin revisarse con éxito. La corrida queda en rojo y
   GitHub manda un correo. Va después del commit, así lo que sí se actualizó se publica igual.
 
 Formato del JSON:
@@ -227,7 +228,7 @@ Datos y gráficos se cargan solo al entrar a /datos (`React.lazy`), y las librer
 
 ## Chatbot
 
-`api/chat.js` es una función de Vercel que responde preguntas con un modelo de Claude y un menú de
+`api/chat.js` es una función de Vercel que responde preguntas con un modelo de OpenRouter y un menú de
 herramientas que leen gold (`api/_lib/`). El modelo elige la herramienta; los números los calcula el
 código. Cómo activarlo, costos y protecciones en `docs/chatbot.md`.
 

@@ -1,5 +1,10 @@
 // Fechas como texto 'YYYY-MM-DD' (así vienen del JSON). Se evita Date salvo para sumar días/años.
 
+// Nombres de los meses en español (índice 0 = enero).
+export const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+export const MONTHS_LONG = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre',
+    'octubre', 'noviembre', 'diciembre'];
+
 export const toMonthKey = (value) => (value ? value.slice(0, 7) : '');
 export const toDayKey = (value) => (value && value.length === 7 ? `${value}-01` : value || '');
 

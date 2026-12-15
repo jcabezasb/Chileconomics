@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { INDICATORS, loadGoldFile, loadIndicators } from '../../data/gold/indicators';
+import { INDICATORS, loadIndicators } from '../../data/gold/indicators';
+import { loadGoldJson } from '../../data/gold/loadGold';
 import { regionalKey } from '../../data/bcch/seriesKeys';
 import { REGION_ID_BY_NAME } from '../../shared/constants/regions';
 import { formatNumber, formatQuarterLabel, formatShortDate } from '../../shared/utils/format';
@@ -91,7 +92,7 @@ const useRegionalView = ({ regionalData, realPibData, populationData }) => {
     useEffect(() => {
         let active = true;
         loadIndicators(NATIONAL_LABOR).then((series) => { if (active) setNationalLabor(series); });
-        loadGoldFile('pib_per_capita.json').then((payload) => { if (active) setPerCapitaData(perCapitaFromGold(payload)); });
+        loadGoldJson('pib_per_capita.json').then((payload) => { if (active) setPerCapitaData(perCapitaFromGold(payload)); });
         return () => { active = false; };
     }, []);
     const laborCards = useMemo(() => LABOR_CARDS.map((card) => {

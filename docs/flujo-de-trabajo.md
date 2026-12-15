@@ -8,7 +8,7 @@
 ## El ciclo de un cambio
 
 ```bash
-git switch main && git pull           # 1. partir de lo último (el robot sube datos a diario)
+git switch main && git pull           # 1. partir de lo último (el robot sube datos varias veces al día)
 git switch -c mejora-algo             # 2. rama nueva para el cambio
 npm run dev                           # 3. trabajar y probar en http://localhost:5173
 npm run lint && npm test              # 4. revisar antes de subir (y si tocaste Python:
@@ -82,7 +82,7 @@ direcciones y tolerancias de cada fuente (`fuentes.yaml`), series (`series/`), p
 ## Finanzas públicas (DIPRES)
 
 La DIPRES publica el informe de ejecución del Gobierno Central unas tres o cuatro semanas después
-de cada trimestre. La sincronización diaria busca el Excel "Informes de Ejecución Presupuestaria" más
+de cada trimestre. Cada sincronización busca el Excel "Informes de Ejecución Presupuestaria" más
 reciente en https://www.dipres.gob.cl/598/w3-propertyvalue-15492.html y lo importa: reemplaza los
 meses de ese año y deja los demás. Mientras no haya un informe nuevo, los datos quedan iguales.
 

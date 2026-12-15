@@ -3,7 +3,7 @@
 Cada importador anota en data/silver/<fuente>/_estado.json el día en que revisó la fuente sin errores
 (si falla, la fecha queda como estaba). Si una fuente lleva más de MAXIMO_DIAS días sin revisarse, algo
 está roto (la fuente cambió su formato, se cayó su sitio, cambió una dirección) y este script termina
-con error. En la sincronización diaria (GitHub Actions) eso deja la corrida en rojo y GitHub manda un
+con error. En la sincronización automática (GitHub Actions) eso deja la corrida en rojo y GitHub manda un
 correo: así una falla no pasa semanas sin que nadie la note.
 
 Uso: python python/revisar_fuentes.py

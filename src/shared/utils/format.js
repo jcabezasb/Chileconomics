@@ -1,4 +1,4 @@
-const monthShort = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+import { MONTHS_SHORT } from './dates';
 
 const numberFormatterCache = new Map();
 
@@ -42,21 +42,21 @@ export const parseDateParts = (date) => {
 export const formatMonthLabelSpace = (date) => {
     const parts = parseDateParts(date);
     if (!parts || !parts.month) return '';
-    const mon = monthShort[parts.month - 1] || '';
+    const mon = MONTHS_SHORT[parts.month - 1] || '';
     return `${mon} ${parts.year}`;
 };
 
 export const formatMonthLabelDash = (date) => {
     const parts = parseDateParts(date);
     if (!parts || !parts.month) return '';
-    const mon = monthShort[parts.month - 1] || '';
+    const mon = MONTHS_SHORT[parts.month - 1] || '';
     return `${mon}-${parts.year}`;
 };
 
 export const formatDayLabel = (date) => {
     const parts = parseDateParts(date);
     if (!parts || !parts.day) return '';
-    const mon = monthShort[parts.month - 1] || '';
+    const mon = MONTHS_SHORT[parts.month - 1] || '';
     const day = String(parts.day).padStart(2, '0');
     return `${day}-${mon}`;
 };

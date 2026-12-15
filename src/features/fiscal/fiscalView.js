@@ -1,9 +1,9 @@
+import { MONTHS_SHORT } from '../../shared/utils/dates';
+
 // Datos de la sección de finanzas públicas (funciones puras, con pruebas en fiscalView.test.js).
 // Los montos vienen mensuales en millones de pesos. El monto de cada período, el % del PIB y la
 // variación real ya vienen calculados en gold (python/calculos.py): aquí solo se arman la vista y
 // los textos.
-
-const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 const monthKey = (year, month) => `${year}-${String(month).padStart(2, '0')}`;
 
@@ -37,8 +37,8 @@ export const buildPeriods = (periods) => periods.map((period) => (
     period.partial
         ? {
             ...period,
-            label: `${period.year} (ene–${MONTHS[period.months - 1]})`,
-            short: `ene–${MONTHS[period.months - 1]} ${period.year}`
+            label: `${period.year} (ene–${MONTHS_SHORT[period.months - 1]})`,
+            short: `ene–${MONTHS_SHORT[period.months - 1]} ${period.year}`
         }
         : { ...period, label: String(period.year), short: String(period.year) }
 ));

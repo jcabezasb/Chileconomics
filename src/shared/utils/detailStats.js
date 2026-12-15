@@ -1,12 +1,11 @@
 import { formatNumber } from './format';
-
-const MONTH_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+import { MONTHS_SHORT } from './dates';
 
 // isDaily: si no se indica, se adivina por el día (las series mensuales vienen con día 01).
 export const formatShortDate = (date, isDaily) => {
     if (!date) return '';
     const [year, month, day] = date.split('-');
-    const mon = MONTH_SHORT[Number(month) - 1] || '';
+    const mon = MONTHS_SHORT[Number(month) - 1] || '';
     const showDay = isDaily ?? Boolean(day && day !== '01');
     return showDay && day ? `${Number(day)} ${mon} ${year}` : `${mon} ${year}`;
 };

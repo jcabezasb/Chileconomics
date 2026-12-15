@@ -66,9 +66,9 @@ anteriores.
 
 | Hallazgo | Arreglo |
 |---|---|
-| Siete copias de la misma lógica "descargar un JSON de gold una vez y guardarlo" | Un solo cargador en `src/data/gold/` |
+| Siete copias de la misma lógica "descargar un JSON de gold una vez y guardarlo", cada una con su manejo de errores | Un solo cargador, `src/data/gold/loadGold.js`, con pruebas |
 | El umbral de "fuente atrasada" (3 días) estaba copiado en Python y en JavaScript | El sitio lo lee de `fuentes.json` de gold, que sale de `config/fuentes.yaml` |
-| Nombres de los meses repetidos en cuatro archivos | Un solo lugar en `shared/utils` |
+| Nombres de los meses repetidos en diez archivos | `MONTHS_SHORT` y `MONTHS_LONG` en `shared/utils/dates.js` |
 | `docs/arquitectura.md` dice que el chat usa "un modelo de Claude" (usa OpenRouter); README sin los comandos de los importadores | Documentación al día |
 
 ### PR 5 — SEO

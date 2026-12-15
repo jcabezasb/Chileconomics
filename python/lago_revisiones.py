@@ -1,8 +1,8 @@
 """Muestra el registro de revisiones (lago/revisiones.py) y reconstruye versiones pasadas de silver.
 
-Uso: npm run lago:revisiones                                  (resumen: cambios por archivo)
-     npm run lago:revisiones -- bcch pib                      (cada cambio de un archivo)
-     npm run lago:revisiones -- bcch pib --al 2026-10-01      (el archivo tal como estaba ese día)
+Uso: npm run lago:revisiones                                    (resumen: cambios por archivo)
+     npm run lago:revisiones -- bcch pib_total                    (cada cambio de un archivo)
+     npm run lago:revisiones -- bcch pib_total --al 2026-10-01    (el archivo tal como estaba ese día)
 """
 
 import argparse
@@ -60,7 +60,7 @@ def main(argumentos):
             parser.error("--al necesita fuente y archivo")
         return resumen()
     if not args.archivo:
-        parser.error("falta el archivo (por ejemplo: bcch pib)")
+        parser.error("falta el archivo (por ejemplo: bcch pib_total)")
 
     if args.al:
         actual = silver.leer(args.fuente, f"{args.archivo}.json")

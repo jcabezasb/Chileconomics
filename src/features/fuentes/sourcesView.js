@@ -1,15 +1,15 @@
 import { formatMonthLabelSpace, formatQuarterLabel, parseDateParts } from '../../shared/utils/format';
 import { DATOS_SECTIONS } from '../datos/datosSections';
 import { SOURCE_GROUPS } from './sourcesCatalog';
+import { MONTHS_SHORT } from '../../shared/utils/dates';
 
-const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const SECTION_LABELS = Object.fromEntries(DATOS_SECTIONS.map(({ id, label }) => [id, label]));
 
 // '2026-10-19' o '2026-10-19 04:22:24' -> '19 oct 2026'.
 export const formatDay = (value) => {
     const parts = parseDateParts(String(value || '').slice(0, 10));
     if (!parts?.day) return null;
-    return `${parts.day} ${MONTHS[parts.month - 1]} ${parts.year}`;
+    return `${parts.day} ${MONTHS_SHORT[parts.month - 1]} ${parts.year}`;
 };
 
 // Fecha del último dato según la frecuencia: diaria '19 oct 2026', mensual 'sep 2026',
@@ -29,9 +29,13 @@ export const latestDate = (series, keys) => keys.reduce((latest, key) => {
     return last && (!latest || last > latest) ? last : latest;
 }, null);
 
-// Igual que python/revisar_fuentes.py: todas las fuentes se revisan a diario, así que más de 3 días
-// sin una revisión exitosa significa que algo falla en esa fuente.
-export const STALE_DAYS = 3;
+// Días sin una revisión exitosa para marcar una fuente como atrasada. Viene de gold/fuentes.json
+// (revision.maximo_dias_sin_revisar en config/fuentes.yaml, el mismo que usa python/revisar_fuentes.py).
+// Si ese archivo no se pudo cargar no se marca nada.
+export const staleDays = (data) => {
+    const days = data?.fuentes?.maximo_dias_sin_revisar;
+    return Number.isFinite(days) ? days : null;
+};
 
 // Días entre la fecha de revisión ('YYYY-MM-DD' o con hora) y hoy. null si no hay fecha.
 export const daysSince = (value, today = new Date()) => {
@@ -78,15 +82,16 @@ const rowDates = (row, data, year) => {
 };
 
 // Fecha de revisión con formato y marca de atraso. Sin datos cargados no se marca nada.
-const withChecked = ({ lastData, checkedAt }, today) => {
+const withChecked = ({ lastData, checkedAt }, today, maxDays) => {
     const days = daysSince(checkedAt, today);
-    return { lastData, checked: formatDay(checkedAt), stale: days !== null && days > STALE_DAYS };
+    return { lastData, checked: formatDay(checkedAt), stale: days !== null && maxDays !== null && days > maxDays };
 };
 
 // Grupos de SOURCE_GROUPS con las fechas de cada fila. data: { bcch: { lastUpdate, series }, fiscal,
-// iedPaises, projections, us: { sources, series } } (cualquiera puede faltar: esas fechas quedan en null).
+// iedPaises, projections, us: { sources, series }, fuentes } (cualquiera puede faltar: esas fechas quedan en null).
 export const buildSourceGroups = (data, today = new Date()) => {
     const year = today.getFullYear();
+    const maxDays = staleDays(data);
     return SOURCE_GROUPS.map((group) => ({
         ...group,
         rows: group.rows.map((row) => ({
@@ -97,7 +102,7 @@ export const buildSourceGroups = (data, today = new Date()) => {
             sectionLabel: SECTION_LABELS[row.section] || row.section,
             frequency: row.frequency,
             url: row.url,
-            ...withChecked(rowDates(row, data || {}, year), today)
+            ...withChecked(rowDates(row, data || {}, year), today, maxDays)
         }))
     }));
 };

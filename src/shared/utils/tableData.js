@@ -1,7 +1,6 @@
 // Cálculos para la tabla de series de tiempo: frecuencia, agrupación por período y variaciones.
 import { formatNumber } from './format';
-
-const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+import { MONTHS_SHORT } from './dates';
 
 export const FREQUENCY_ORDER = ['day', 'month', 'quarter', 'year'];
 
@@ -37,7 +36,7 @@ export const periodKey = (date, frequency) => {
 export const formatPeriod = (key, frequency) => {
     if (frequency === 'year') return key;
     if (frequency === 'quarter') return `${key.slice(6)}T ${key.slice(0, 4)}`;
-    const month = MONTHS[Number(key.slice(5, 7)) - 1];
+    const month = MONTHS_SHORT[Number(key.slice(5, 7)) - 1];
     if (frequency === 'month') return `${month} ${key.slice(0, 4)}`;
     return `${Number(key.slice(8, 10))} ${month} ${key.slice(0, 4)}`;
 };

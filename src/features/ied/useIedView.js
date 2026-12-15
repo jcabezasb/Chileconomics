@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { loadBcchData } from '../../data/bcch/client';
+import { loadGoldJson } from '../../data/gold/loadGold';
 import { iedKey } from '../../data/bcch/seriesKeys';
 import { IED_GROUPS, IED_ITEMS, IED_UNASSIGNED } from './iedGroups';
 import { buildCountryData, countrySnapshot, lineSeries, sectorSnapshot } from './iedCountryView';
@@ -11,7 +12,6 @@ const PLAY_STEP_MS = 1400;
 // En pantallas angostas el globo y el mapa quedan muy chicos: se parte por el gráfico de líneas.
 const NARROW = '(max-width: 640px)';
 const initialView = () => (typeof window !== 'undefined' && window.matchMedia?.(NARROW).matches ? 'lineas' : 'mapa');
-const COUNTRIES_URL = '/data/gold/ied_paises.json';
 
 const NOTES = {
     groupedRegion: 'El Banco Central publica estas regiones juntas.',
@@ -23,10 +23,6 @@ const NOTES = {
     unassignedSector: 'Parte del stock que el Banco Central no asigna a ningún sector. Países y sectores se asignan '
         + 'por separado, por eso no coincide con los no asignados por país.'
 };
-
-const loadCountries = () => fetch(COUNTRIES_URL)
-    .then((response) => (response.ok ? response.json() : null))
-    .catch(() => null);
 
 // Ficha de lo destacado: todo Chile si no hay nada, una región, un sector o un país.
 const buildFocus = ({ direction, year, regional, countries, sectors, activeId }) => {
@@ -94,7 +90,7 @@ const useIedView = () => {
 
     useEffect(() => {
         let isActive = true;
-        Promise.all([loadBcchData(), loadCountries()]).then(([{ series }, payload]) => {
+        Promise.all([loadBcchData(), loadGoldJson('ied_paises.json')]).then(([{ series }, payload]) => {
             if (!isActive) return;
             const byItem = Object.fromEntries(IED_ITEMS.map((item) => [item.id, series[iedKey.group(item.id)] || []]));
             setRegionalData(buildIedData({ total: series[iedKey.total] || [], ...byItem }));
