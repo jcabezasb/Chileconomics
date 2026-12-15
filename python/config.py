@@ -13,6 +13,7 @@ Ver config/README.md para saber qué hay en cada archivo.
 import copy
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import yaml
 
@@ -54,3 +55,17 @@ def fuente(nombre):
 def encabezados(config_fuente):
     """Encabezados HTTP para pedir archivos a una fuente (el nombre con que se presenta el sitio)."""
     return {"User-Agent": config_fuente["user_agent"]}
+
+
+def url_para_credenciales(url, dominio):
+    """La URL de config/, solo si es https y su servidor es `dominio` o un subdominio suyo.
+
+    Se usa antes de mandar credenciales: un error al editar un YAML no debe enviar el usuario y la
+    contraseña a otro servidor. El dominio permitido va en el código a propósito, para que cambiarlo
+    exija tocar Python y no solo la configuración.
+    """
+    partes = urlsplit(str(url))
+    servidor = (partes.hostname or "").lower()
+    if partes.scheme != "https" or not (servidor == dominio or servidor.endswith(f".{dominio}")):
+        raise ErrorDeConfiguracion(f"La dirección {url!r} no es https://…{dominio}: no se le mandan credenciales")
+    return url

@@ -101,3 +101,10 @@ def test_traffic_light_criteria_are_consistent():
         assert amarillo_min is None or (verde_min is not None and amarillo_min <= verde_min), criterio["id"]
         assert amarillo_max is None or (verde_max is not None and verde_max <= amarillo_max), criterio["id"]
         assert criterio["fundamento"]
+
+
+def test_credenciales_solo_a_bcentral():
+    assert config.url_para_credenciales("https://si3.bcentral.cl/SieteRestWS/SieteRestWS.ashx", "bcentral.cl")
+    for url in ["http://si3.bcentral.cl/x", "https://bcentral.cl.otro.com/x", "https://otrobcentral.cl/x", "si3.bcentral.cl"]:
+        with pytest.raises(config.ErrorDeConfiguracion):
+            config.url_para_credenciales(url, "bcentral.cl")

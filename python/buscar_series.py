@@ -18,10 +18,10 @@ import unicodedata
 import requests
 from dotenv import load_dotenv
 
-from config import fuente
+from config import fuente, url_para_credenciales
 
 _CONFIG = fuente("bcch")
-API_URL = _CONFIG["api_url"]
+API_URL = url_para_credenciales(_CONFIG["api_url"], "bcentral.cl")  # solo ahí van BCCH_USER/BCCH_PASSWORD
 TIMEOUT = _CONFIG["timeout_segundos"]
 FRECUENCIAS = ["DAILY", "MONTHLY", "QUARTERLY", "ANNUAL"]
 

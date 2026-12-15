@@ -25,13 +25,13 @@ import requests
 from dotenv import load_dotenv
 
 from bcch_shared import SERIES_CONFIG
-from config import fuente
+from config import fuente, url_para_credenciales
 from lago import bronze, silver
 
 FUENTE = "bcch"
 # Dirección de la API, reintentos, tolerancia a fallas y decimales: config/fuentes.yaml (bcch).
 _CONFIG = fuente(FUENTE)
-API_URL = _CONFIG["api_url"]
+API_URL = url_para_credenciales(_CONFIG["api_url"], "bcentral.cl")  # solo ahí van BCCH_USER/BCCH_PASSWORD
 MAX_FAILURE_SHARE = _CONFIG["maximo_proporcion_fallidas"]  # sobre esto se aborta sin escribir
 RETRIES = _CONFIG["reintentos"]
 DECIMALS = _CONFIG["decimales"]  # más que suficiente para cualquier serie; reduce el tamaño de los archivos
