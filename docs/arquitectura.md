@@ -20,7 +20,8 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
   comparan las celdas (no la fecha interna del archivo) y en el XML del FMI se ignora el encabezado.
   Dos modos:
   - **copias** (Excel de la DIPRES, IED e IPoM, que cambian pocas veces al año): cada versión queda en
-    su propio archivo con fecha, `bronze/dipres/<recurso>/2026-12-06.xlsx`.
+    su propio archivo con fecha, `bronze/dipres/<recurso>/2026-12-06.xlsx` (si cambia dos veces el mismo
+    día, la segunda queda como `2026-12-06_2.xlsx`).
   - **git** (respuestas de API: Banco Central, Tesoro, NY Fed, FRED, FMI): se sobrescribe el archivo y
     la versión anterior queda en el historial de git. Una copia diaria completa de las series que
     cambian todos los días haría crecer el repositorio en gigabytes al año.
