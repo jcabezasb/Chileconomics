@@ -25,6 +25,9 @@ frescura:
   # Series con un plazo propio.
   excepciones:
     "dipres_*": 180  # la DIPRES publica cada trimestre, un mes o más después de cerrarlo
+    # El Banco Central carga el WTI una vez por semana, de una tanda: entre octubre y diciembre de 2026 el
+    # último dato tuvo hasta 9 días (en 11 de 48 días pasó de 7). 12 deja margen para un feriado.
+    petroleo_wti: 12
   # Series cuya clave termina en un año (eee_pib_2025): la encuesta deja de preguntar por un año cuando
   # ese año termina, así que dejan de revisarse cuando su año ya pasó.
   terminan_con_su_anio:

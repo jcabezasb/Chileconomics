@@ -4,6 +4,7 @@ import json
 from datetime import date
 
 import calidad
+from config import cargar
 from lago import revisiones, rutas, silver
 from lago.archivos import escribir_json
 
@@ -26,9 +27,9 @@ def serie(*valores, desde_mes=1, anio=2025):
 # --- Frescura --------------------------------------------------------------------------------------
 
 def test_stale_daily_series_is_an_alert():
-    avisos, _ = calidad.revisar_frescura([entrada("dolar", hasta="2026-12-14"), entrada("petroleo_wti", hasta="2026-12-07")],
+    avisos, _ = calidad.revisar_frescura([entrada("dolar", hasta="2026-12-14"), entrada("cobre", hasta="2026-12-07")],
                                          HOY, UMBRALES_FRESCURA)
-    assert [(a["clave"], a["nivel"], a["tipo"]) for a in avisos] == [("petroleo_wti", "alerta", "atrasada")]
+    assert [(a["clave"], a["nivel"], a["tipo"]) for a in avisos] == [("cobre", "alerta", "atrasada")]
     assert "8 días" in avisos[0]["detalle"]
 
 
@@ -38,6 +39,15 @@ def test_exceptions_and_finished_years_are_respected():
                 entrada("eee_pib_2026", "M", "2026-01-01")]      # su año sigue: 348 días es atraso
     avisos, _ = calidad.revisar_frescura(catalogo, HOY, UMBRALES_FRESCURA)
     assert [a["clave"] for a in avisos] == ["eee_pib_2026"]
+
+
+def test_weekly_batch_of_wti_is_not_an_alert_with_the_real_config():
+    # El Banco Central publica el WTI una vez por semana: el último dato llega a tener 9 días sin que sea
+    # una falla (calibrado con octubre a diciembre de 2026). Una serie diaria común con 9 días sí avisa.
+    umbrales = cargar("calidad")["frescura"]
+    catalogo = [entrada("petroleo_wti", hasta="2026-12-06"), entrada("dolar", hasta="2026-12-06")]
+    avisos, _ = calidad.revisar_frescura(catalogo, HOY, umbrales)
+    assert [a["clave"] for a in avisos] == ["dolar"]
 
 
 def test_series_without_data_are_listed_but_not_alerted():
