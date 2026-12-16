@@ -12,6 +12,13 @@ updates:
     groups:
       npm-menores:
         update-types: [minor, patch]
+    # ESLint 10 todavía no sirve: eslint-plugin-react (reglas de React) solo acepta hasta ESLint 9.
+    # Quitar este bloque cuando eslint-plugin-react publique una versión compatible con ESLint 10.
+    ignore:
+      - dependency-name: eslint
+        update-types: [version-update:semver-major]
+      - dependency-name: "@eslint/js"
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: pip
     directory: /

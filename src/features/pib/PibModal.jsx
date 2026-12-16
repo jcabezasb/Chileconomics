@@ -20,8 +20,9 @@ const PibModal = ({
     availablePeriods,
     levels
 }) => {
-    const [rangeStart, setRangeStart] = useState('');
-    const [rangeEnd, setRangeEnd] = useState('');
+    // Rango elegido por la persona ('' mientras no elija: se usan los últimos 4 trimestres).
+    const [chosenStart, setRangeStart] = useState('');
+    const [chosenEnd, setRangeEnd] = useState('');
     useEffect(() => {
         if (!data) return undefined;
 
@@ -50,15 +51,8 @@ const PibModal = ({
             .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
     ), [availablePeriods]);
 
-    useEffect(() => {
-        if (!periodOptions.length) return;
-        if (!rangeStart || !rangeEnd) {
-            const end = periodOptions[periodOptions.length - 1].date;
-            const start = periodOptions[Math.max(0, periodOptions.length - 4)].date;
-            setRangeStart(start);
-            setRangeEnd(end);
-        }
-    }, [periodOptions, rangeStart, rangeEnd]);
+    const rangeStart = chosenStart || periodOptions[Math.max(0, periodOptions.length - 4)]?.date || '';
+    const rangeEnd = chosenEnd || periodOptions[periodOptions.length - 1]?.date || '';
 
     const rangeData = useMemo(() => {
         if (!levels || !periodOptions.length || !rangeStart || !rangeEnd) return [];

@@ -36,7 +36,7 @@ const DatosPage = ({ theme }) => {
     const { loading, indicators, regionalData, realPibData, populationData, nominalSeries, availablePeriods } = useBcchData();
     const { section, chooseSection } = useDatosSection();
     const headerRef = useRef(null);
-    const menu = useMenuScroll(section);
+    const { trackRef: menuTrackRef, edges: menuEdges, onScroll: onMenuScroll } = useMenuScroll(section);
 
     const chartIndicators = useMemo(() => (
         indicators
@@ -72,9 +72,9 @@ const DatosPage = ({ theme }) => {
             </section>
             <nav className="datos-menu" aria-label="Secciones de datos">
                 <div
-                    ref={menu.trackRef}
-                    className={`datos-menu-track${menu.edges.left ? ' has-more-left' : ''}${menu.edges.right ? ' has-more-right' : ''}`}
-                    onScroll={menu.onScroll}
+                    ref={menuTrackRef}
+                    className={`datos-menu-track${menuEdges.left ? ' has-more-left' : ''}${menuEdges.right ? ' has-more-right' : ''}`}
+                    onScroll={onMenuScroll}
                 >
                     {DATOS_SECTIONS.map(({ id, label, icon: Icon }) => (
                         <button

@@ -1,6 +1,37 @@
-
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { PIB_COMPONENT_COLORS } from './pibColors';
+
+// Tooltip del gráfico (fuera del componente para que React no lo cree de nuevo en cada render).
+const CustomTooltip = ({ active, payload }) => {
+    if (active && payload && payload.length) {
+        return (
+            <div style={{
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border)',
+                borderRadius: '8px',
+                padding: '0.75rem',
+                boxShadow: 'var(--shadow-lg)',
+                minWidth: '200px'
+            }}>
+                <p style={{ fontWeight: 700, margin: '0 0 0.5rem 0', color: 'var(--text-primary)' }}>
+                    Composición
+                </p>
+                {payload.map((entry, index) => (
+                    <div key={index} style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
+                        <span style={{ color: entry.color }}>{entry.name}:</span>
+                        <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
+                            {new Intl.NumberFormat('es-CL', {
+                                minimumFractionDigits: 1,
+                                maximumFractionDigits: 1
+                            }).format(Math.abs(entry.value))} MM CLP
+                        </span>
+                    </div>
+                ))}
+            </div>
+        );
+    }
+    return null;
+};
 
 const PibComparisonChart = ({ data }) => {
     // data format: { name: 'PIB Structural', total: 51880, consumo: 31000, inversion: 11000, gasto: 7000, export: 16000, import: -13120 }
@@ -29,37 +60,6 @@ const PibComparisonChart = ({ data }) => {
 
     const formatYAxis = (value) => {
         return `${(value / 1000).toFixed(1)}k`;
-    };
-
-    const CustomTooltip = ({ active, payload }) => {
-        if (active && payload && payload.length) {
-            return (
-                <div style={{
-                    background: 'var(--bg-card)',
-                    border: '1px solid var(--border)',
-                    borderRadius: '8px',
-                    padding: '0.75rem',
-                    boxShadow: 'var(--shadow-lg)',
-                    minWidth: '200px'
-                }}>
-                    <p style={{ fontWeight: 700, margin: '0 0 0.5rem 0', color: 'var(--text-primary)' }}>
-                        Composición
-                    </p>
-                    {payload.map((entry, index) => (
-                        <div key={index} style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
-                            <span style={{ color: entry.color }}>{entry.name}:</span>
-                            <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
-                                {new Intl.NumberFormat('es-CL', {
-                                    minimumFractionDigits: 1,
-                                    maximumFractionDigits: 1
-                                }).format(Math.abs(entry.value))} MM CLP
-                            </span>
-                        </div>
-                    ))}
-                </div>
-            );
-        }
-        return null;
     };
 
     return (
