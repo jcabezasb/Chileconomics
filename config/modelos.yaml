@@ -22,7 +22,7 @@
 # Campos del tipo arima (búsqueda automática):
 #   max_d           cuántas veces se puede diferenciar la serie como máximo. La diferenciación (d) se elige con
 #                   una prueba de raíz unitaria: se usa el menor d con el que la serie resulta estacionaria
-#                   (max_d: 0 obliga a modelar el nivel)
+#                   (max_d: 0 obliga a modelar el nivel). Con constante: true, máximo 1
 #   prueba          kpss (supone que la serie es estacionaria y busca evidencia en contra) o adf (supone que
 #                   tiene raíz unitaria y busca evidencia en contra)
 #   significancia   nivel de la prueba (0.05 = 5%)

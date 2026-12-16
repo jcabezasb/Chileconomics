@@ -5,6 +5,7 @@ Usa el catálogo (data/silver/catalogo.json), los archivos de silver, el registr
 
 Revisa:
   - forma de gold: archivos que faltan, JSON con NaN, fechas desordenadas o repetidas.     -> error
+    (gold/modelos/ lo arma otro proceso y se revisa aparte, con --solo-modelos)
   - frescura: series cuyo último dato es más antiguo de lo normal para su frecuencia.        -> alerta
   - recortes: datos que la fuente dejó de entregar hoy.                                      -> alerta
   - fuentes que no se pudieron consultar en días (python/revisar_fuentes.py).                -> alerta
@@ -83,17 +84,29 @@ def problemas_de_serie(puntos, permitir_nulos=True):
     return None
 
 
-def revisar_gold(carpeta=None):
-    """Errores de forma en gold: [aviso]. Vacío si todo está bien."""
-    carpeta = Path(carpeta or rutas.GOLD)
-    errores = []
-    contenidos = {}
+# Gold que arma otro proceso (python/estimar_modelos.py, en su propio flujo): lo revisa revisar_modelos,
+# así un modelo roto no frena la publicación de los datos.
+MODELOS = "modelos/"
+
+
+def _leer_gold(carpeta, incluir):
+    """({nombre: contenido}, [errores]) de los JSON de gold cuyo nombre cumple incluir(nombre)."""
+    errores, contenidos = [], {}
     for ruta in sorted(carpeta.rglob("*.json")):
         nombre = ruta.relative_to(carpeta).as_posix()
+        if not incluir(nombre):
+            continue
         try:
             contenidos[nombre] = leer_json_estricto(ruta)
         except ValueError as error:
             errores.append(_aviso("error", "gold_invalido", f"{nombre} no es un JSON válido: {error}", nombre))
+    return contenidos, errores
+
+
+def revisar_gold(carpeta=None):
+    """Errores de forma en el gold de la sincronización (todo menos modelos/): [aviso]. Vacío si está bien."""
+    carpeta = Path(carpeta or rutas.GOLD)
+    contenidos, errores = _leer_gold(carpeta, lambda nombre: not nombre.startswith(MODELOS))
     for nombre in ARCHIVOS_GOLD:
         if nombre not in contenidos and not any(e["clave"] == nombre for e in errores):
             errores.append(_aviso("error", "gold_falta", f"falta {nombre}", nombre))
@@ -104,21 +117,29 @@ def revisar_gold(carpeta=None):
             if problema:
                 errores.append(_aviso("error", "serie_invalida", f"{archivo}, serie {clave}: {problema}", clave))
     for nombre, contenido in contenidos.items():
-        series = []
         if nombre.startswith("indicadores/"):
-            series = [(nombre, (contenido or {}).get("datos"))]
-        elif nombre.startswith("modelos/"):  # el pronóstico de cada modelo de la variable
-            modelos = (contenido or {}).get("modelos")
-            series = ([(f"{nombre}, modelo {(m or {}).get('id')}", (m or {}).get("pronostico")) for m in modelos]
-                      if isinstance(modelos, list) else [(nombre, None)])
-        for detalle, puntos in series:
-            problema = problemas_de_serie(puntos, permitir_nulos=False)
+            problema = problemas_de_serie((contenido or {}).get("datos"), permitir_nulos=False)
             if problema:
-                errores.append(_aviso("error", "serie_invalida", f"{detalle}: {problema}", nombre))
+                errores.append(_aviso("error", "serie_invalida", f"{nombre}: {problema}", nombre))
     for indicador in (contenidos.get("catalogo.json") or {}).get("indicadores", []):
         if indicador.get("archivo") not in contenidos:
             errores.append(_aviso("error", "gold_falta", f"el catálogo menciona {indicador.get('archivo')}, que no "
                                   "existe", indicador.get("id")))
+    return errores
+
+
+def revisar_modelos(carpeta=None):
+    """Errores de forma en gold/modelos/ (JSON inválido o un pronóstico mal formado): [aviso]."""
+    carpeta = Path(carpeta or rutas.GOLD)
+    contenidos, errores = _leer_gold(carpeta, lambda nombre: nombre.startswith(MODELOS))
+    for nombre, contenido in contenidos.items():
+        modelos = (contenido or {}).get("modelos")
+        series = ([(f"{nombre}, modelo {(m or {}).get('id')}", (m or {}).get("pronostico")) for m in modelos]
+                  if isinstance(modelos, list) else [(nombre, None)])
+        for detalle, puntos in series:
+            problema = problemas_de_serie(puntos, permitir_nulos=False)
+            if problema:
+                errores.append(_aviso("error", "serie_invalida", f"{detalle}: {problema}", nombre))
     return errores
 
 
@@ -311,10 +332,12 @@ def main(argumentos=None, hoy=None):
     parser.add_argument("--issue", help="archivo donde escribir el texto del issue de avisos (se borra si no hay)")
     parser.add_argument("--solo-gold", action="store_true",
                         help="solo revisa que gold esté bien formado, sin escribir nada (antes del push)")
+    parser.add_argument("--solo-modelos", action="store_true",
+                        help="solo revisa que gold/modelos/ esté bien formado (flujo de los modelos, antes del push)")
     args = parser.parse_args(argumentos)
 
-    if args.solo_gold:
-        errores = revisar_gold()
+    if args.solo_gold or args.solo_modelos:
+        errores = revisar_modelos() if args.solo_modelos else revisar_gold()
         for error in errores:
             print(f"Error en gold: {error['detalle']}")
         return 1 if errores else 0

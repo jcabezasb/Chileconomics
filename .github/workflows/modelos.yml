@@ -57,24 +57,33 @@ jobs:
       - name: Estimar los modelos
         run: python python/estimar_modelos.py
 
-      # Si gold quedó mal formado (por ejemplo, un pronóstico con NaN), no se hace commit.
-      - name: Revisar que gold esté bien formado
+      # Si un modelo quedó mal formado (por ejemplo, un pronóstico con NaN), no se hace commit. Solo se revisa
+      # gold/modelos/: el resto lo revisa la sincronización.
+      - name: Revisar que los modelos estén bien formados
         id: calidad
         if: always()
-        run: python python/calidad.py --solo-gold
+        run: python python/calidad.py --solo-modelos
 
       - name: Commit de los modelos (si cambiaron)
         if: always() && steps.calidad.outcome == 'success'
         run: |
           git config user.name "GitHub Action"
           git config user.email "action@github.com"
+          estimado_sobre=$(git rev-parse HEAD)
           git add public/data/gold/modelos
           if git diff --staged --quiet; then
             echo "Sin cambios en los modelos."
           else
             git commit -m "modelos: actualización automática"
             git pull --rebase origin main
-            # Si entró otro commit con el rebase, se vuelve a revisar que gold esté bien formado.
-            python python/calidad.py --solo-gold
+            # Si mientras se estimaba la sincronización publicó indicadores nuevos, el pronóstico se hizo con
+            # los datos anteriores: se estima de nuevo sobre los nuevos antes de publicar.
+            if ! git diff --quiet "$estimado_sobre" HEAD -- public/data/gold/indicadores; then
+              echo "Entraron datos nuevos mientras se estimaba: se estima de nuevo."
+              python python/estimar_modelos.py
+              git add public/data/gold/modelos
+              git diff --staged --quiet || git commit -m "modelos: actualización automática (datos nuevos)"
+            fi
+            python python/calidad.py --solo-modelos
             git push
           fi

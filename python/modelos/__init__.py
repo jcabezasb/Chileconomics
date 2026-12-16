@@ -7,16 +7,30 @@ modelo vive en su propio archivo (arima.py) con una función
 `estimar(config_modelo, valores, fechas_futuras, bandas) -> {especificacion, pronostico}`.
 """
 
-from config import cargar
+from config import ErrorDeConfiguracion, cargar
 from modelos import arima
 from modelos.series import fechas_siguientes, muestra
+
+TIPOS = {"arima": arima.estimar}
+
+
+def validar(variables):
+    """Error al cargar si una combinación de config/modelos.yaml no se puede estimar."""
+    for variable in variables:
+        for modelo in variable["modelos"]:
+            if modelo["tipo"] == "arima" and modelo["constante"] and modelo["max_d"] > 1:
+                # Con d = 2, statsmodels solo acepta tendencias de orden 2 o más (una cuadrática, sin sentido
+                # económico aquí): todos los candidatos fallarían.
+                raise ErrorDeConfiguracion(
+                    f"config/modelos.yaml, {variable['id']}/{modelo['id']}: con constante: true, max_d puede ser "
+                    "0 o 1 (con d = 2 no se puede estimar una deriva)")
+    return variables
+
 
 _CONFIG = cargar("modelos")
 NOTA = _CONFIG["nota"]
 BANDAS = _CONFIG["bandas"]
-VARIABLES = _CONFIG["variables"]
-
-TIPOS = {"arima": arima.estimar}
+VARIABLES = validar(_CONFIG["variables"])
 
 
 def estimar_variable(variable, indicador, bandas=BANDAS):

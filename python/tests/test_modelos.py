@@ -8,6 +8,7 @@ import pytest
 import construir_gold as gold
 import estimar_modelos
 import modelos
+from config import ErrorDeConfiguracion
 from lago import silver
 from modelos import arima, series
 
@@ -174,6 +175,15 @@ def test_configuracion_de_modelos_coherente():
             if modelo["tipo"] == "arima":
                 assert modelo["criterio"] in arima.CRITERIOS and modelo["prueba"] in arima.PRUEBAS
                 assert 0 < modelo["significancia"] < 1 and modelo["max_d"] in (0, 1, 2)
+
+
+def test_constante_con_max_d_dos_se_rechaza_al_cargar():
+    # Con d = 2, statsmodels no acepta una tendencia lineal: todos los candidatos fallarían.
+    con_dos = VARIABLE | {"modelos": [ARIMA | {"max_d": 2}]}
+    with pytest.raises(ErrorDeConfiguracion, match="max_d"):
+        modelos.validar([con_dos])
+    modelos.validar([VARIABLE | {"modelos": [ARIMA | {"max_d": 2, "constante": False}]}])
+    modelos.validar(modelos.VARIABLES)
 
 
 # --- Gold ------------------------------------------------------------------------------------------
