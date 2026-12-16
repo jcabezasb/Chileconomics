@@ -29,16 +29,14 @@ Al subir la rama pasan dos cosas automáticamente:
    Solo la puede ver quien tenga sesión en la cuenta de Vercel. La URL aparece en GitHub junto al
    commit (el check "Vercel") y en el panel de Vercel.
 
-Cuando el CI está en verde y la vista previa se ve bien:
+Después:
 
-```bash
-git switch main && git pull
-git merge --no-ff mejora-algo         # 7. llevar el cambio a producción
-git push                              # 8. Vercel publica chileconomics.cl en ~1 minuto
-```
-
-(También se puede hacer con un *Pull Request* en GitHub: muestra el CI y la vista previa en una
-sola página y tiene un botón para hacer el merge.)
+7. **Abrir un *Pull Request*** de la rama hacia `main` en GitHub. En una sola página muestra el CI,
+   la vista previa y la revisión automática de **CodeRabbit** (`.coderabbit.yaml`), que comenta
+   posibles problemas: se corrige lo que sea real en la misma rama y se explica lo que no.
+8. **Merge**, cuando el CI y CodeRabbit están en verde y la vista previa se ve bien. Lo aprueba el
+   dueño del sitio, porque publica en producción: Vercel actualiza chileconomics.cl en ~1 minuto.
+   Después, revisar en el sitio que el cambio funcione.
 
 ## Qué es CI/CD
 

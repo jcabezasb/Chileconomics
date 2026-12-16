@@ -23,7 +23,9 @@ español, y preferir soluciones simples y legibles.
   chileconomics.cl que el cambio funcione.
 - **Verificar de verdad, no solo con pruebas:** si el cambio se ve en el sitio, abrirlo en un
   navegador (`npm run build` y `npx vite preview`) y revisar el caso que se cambió y los vecinos. Si
-  algo no se pudo verificar, decirlo.
+  algo no se pudo verificar, decirlo. En local el chat no aparece (`/api/chat` es una función de
+  Vercel): para revisar su interfaz, simular la API como explica `docs/chatbot.md` ("Ver la
+  interfaz del chat en local").
 - **Primero la causa, después el arreglo:** ante un error, reproducirlo y entender por qué pasa antes
   de cambiar código; agregar una prueba que falle sin el arreglo.
 - El asistente de producción tiene un cupo de preguntas al día para todo el sitio: probarlo en
