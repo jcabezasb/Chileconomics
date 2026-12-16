@@ -4,7 +4,7 @@ import { formatearPeriodo, formatearValor, prepararSemaforo } from './semaforoVi
 
 const ITEM = {
     id: 'inflacion', nombre: 'Inflación', color: 'amarillo', valor: 4.83, unidad: '%', fecha: '2026-11-01',
-    frecuencia: 'M', atrasado: false, resumen: 'último dato', medida: 'Inflación anual (IPC)', ficha: 'ipc',
+    frecuencia: 'M', maximo_dias: 120, resumen: 'último dato', medida: 'Inflación anual (IPC)', ficha: 'ipc',
     regla: 'Verde entre 2% y 4%; amarillo entre 1% y 5%; rojo fuera de esos rangos.', fundamento: 'Meta de 3%.'
 };
 
@@ -34,7 +34,7 @@ describe('formatearPeriodo', () => {
 
 describe('prepararSemaforo', () => {
     it('arma lo que se muestra de cada criterio', () => {
-        const { items, nota } = prepararSemaforo({ nota: 'Propuesta', items: [ITEM] });
+        const { items, nota } = prepararSemaforo({ nota: 'Propuesta', items: [ITEM] }, new Date(2026, 11, 16));
         expect(nota).toBe('Propuesta');
         expect(items[0]).toMatchObject({
             id: 'inflacion', nombre: 'Inflación', color: 'amarillo', estado: 'En observación', valor: '4,8%',
@@ -57,8 +57,16 @@ describe('prepararSemaforo', () => {
         expect(prepararSemaforo({ items: [{ ...ITEM, ficha: 'fiscal' }] }).items[0].enlace).toBe('/datos#fiscal');
     });
 
-    it('marca el dato atrasado', () => {
-        expect(prepararSemaforo({ items: [{ ...ITEM, atrasado: true }] }).items[0].atrasado).toBe(true);
+    // El plazo viene de gold y se compara con la fecha de hoy, así el aviso no depende de que la
+    // sincronización haya vuelto a armar gold.
+    it('marca el dato atrasado cuando pasa el plazo', () => {
+        const hoy = new Date(2026, 11, 16);
+        const conFecha = (fecha) => prepararSemaforo({ items: [{ ...ITEM, fecha }] }, hoy).items[0].atrasado;
+        expect(conFecha('2026-11-01')).toBe(false);
+        expect(conFecha('2026-08-18')).toBe(false); // 120 días justos
+        expect(conFecha('2026-08-17')).toBe(true);
+        expect(prepararSemaforo({ items: [{ ...ITEM, fecha: '2020-01-01', maximo_dias: null }] }, hoy).items[0].atrasado)
+            .toBe(false);
     });
 
     it('un archivo mal formado no se muestra', () => {

@@ -34,7 +34,7 @@ const Criterio = ({ item, abierto, onAlternar }) => (
             </span>
             {item.atrasado ? (
                 <span className="semaforo-atrasado">
-                    <Clock size={13} aria-hidden="true" /> Dato atrasado: la fuente no ha publicado uno nuevo
+                    <Clock size={13} aria-hidden="true" /> Dato atrasado: ya debería haber uno más reciente
                 </span>
             ) : null}
         </button>

@@ -73,7 +73,8 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
   - `semaforo.json`: verde, amarillo o rojo para inflación, actividad, desempleo, dólar y balance
     fiscal. El color sale de reglas fijas de `python/semaforo.py` con los umbrales de `config/semaforo.yaml` (propuestos, para revisar),
     con la regla y su fundamento en palabras simples. Cada criterio trae también su ficha en el sitio
-    (`ficha`) y si el dato está atrasado (`atrasado`, con los mismos plazos de `config/calidad.yaml`).
+    (`ficha`) y el plazo para darlo por atrasado (`maximo_dias`, de `config/calidad.yaml`; el sitio lo
+    compara con la fecha de hoy, como en Fuentes).
     Lo muestra el bloque "¿Cómo está la economía?" de la portada (`src/features/semaforo/`).
   - `catalogo.json` (series e indicadores) y `fuentes.json` (último día en que se revisó cada fuente).
 

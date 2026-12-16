@@ -1,8 +1,10 @@
-// Semáforo de la economía para la portada. El color, el valor y si el dato está atrasado vienen de gold
-// (python/semaforo.py, con las reglas de config/semaforo.yaml); aquí solo se les da formato.
+// Semáforo de la economía para la portada. El color, el valor y el plazo para dar un dato por atrasado
+// vienen de gold (python/semaforo.py, con las reglas de config/semaforo.yaml); aquí solo se les da formato
+// y se compara la fecha del dato con hoy, como en Fuentes.
 import { MONTHS_SHORT } from '../../shared/utils/dates';
 import { formatNumber } from '../../shared/utils/format';
 import { DATOS_SECTIONS } from '../datos/datosSections';
+import { daysSince } from '../fuentes/sourcesView';
 import { FICHAS_INDICADORES } from '../overview/useIndicadorEnUrl';
 
 // Cómo se lee cada color. "sin_datos" es el estado vacío: nunca se muestra un color sin dato.
@@ -37,7 +39,14 @@ export const formatearPeriodo = (fecha, frecuencia) => {
     return frecuencia === 'D' && dia ? `${dia} ${mesCorto} ${anio}` : `${mesCorto} ${anio}`;
 };
 
-const prepararItem = (item) => {
+// Atrasado si el dato tiene más días que el plazo de gold (los de config/calidad.yaml).
+const estaAtrasado = (fecha, maximoDias, hoy) => {
+    if (!Number.isFinite(maximoDias)) return false;
+    const dias = daysSince(fecha, hoy);
+    return dias !== null && dias > maximoDias;
+};
+
+const prepararItem = (item, hoy) => {
     const valor = formatearValor(item.valor, item.unidad);
     const color = valor !== null && ESTADOS[item.color] && item.color !== 'sin_datos' ? item.color : 'sin_datos';
     return {
@@ -49,7 +58,7 @@ const prepararItem = (item) => {
         periodo: color === 'sin_datos' ? '' : formatearPeriodo(item.fecha, item.frecuencia),
         medida: item.medida || '',
         resumen: item.resumen || '',
-        atrasado: color !== 'sin_datos' && item.atrasado === true,
+        atrasado: color !== 'sin_datos' && estaAtrasado(item.fecha, item.maximo_dias, hoy),
         regla: item.regla || '',
         fundamento: item.fundamento || '',
         enlace: DESTINOS.has(item.ficha) ? `/datos#${item.ficha}` : null
@@ -58,9 +67,9 @@ const prepararItem = (item) => {
 
 // semaforo.json -> { nota, items } listo para mostrar, o null si el archivo no sirve (la portada
 // muestra entonces su estado vacío).
-export const prepararSemaforo = (payload) => {
+export const prepararSemaforo = (payload, hoy = new Date()) => {
     const items = payload?.items;
     if (!Array.isArray(items) || !items.length) return null;
     if (!items.every((item) => item && typeof item.id === 'string' && typeof item.nombre === 'string')) return null;
-    return { nota: typeof payload.nota === 'string' ? payload.nota : '', items: items.map(prepararItem) };
+    return { nota: typeof payload.nota === 'string' ? payload.nota : '', items: items.map((item) => prepararItem(item, hoy)) };
 };
