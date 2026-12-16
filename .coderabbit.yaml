@@ -39,7 +39,7 @@ reviews:
     - "!package-lock.json"
     - "!dist/**"
 
-  # Reglas del proyecto (ver CLAUDE.md y docs/).
+  # Reglas del proyecto (ver AGENTS.md y docs/).
   path_instructions:
     # Criterio general: comentar problemas reales, no casos teóricos.
     - path: "**/*"

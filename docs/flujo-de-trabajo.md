@@ -1,5 +1,8 @@
 # Flujo de trabajo y CI/CD
 
+Las reglas para trabajar en el repositorio con un agente de IA (Claude, Codex, Cursor, Copilot,
+Gemini) están en `AGENTS.md`, en la raíz: es el único archivo de instrucciones y todos lo leen.
+
 ## Las dos ramas importantes
 
 - **`main`** es producción: lo que está en `main` es lo que se ve en chileconomics.cl.
