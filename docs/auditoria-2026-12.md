@@ -79,7 +79,7 @@ anteriores.
 | `/robots.txt` y `/sitemap.xml` devuelven la página HTML (el rewrite de `vercel.json` manda todo a `index.html`): Google lee un robots.txt inválido y Search Console marca el sitemap con error | `public/robots.txt` y `public/sitemap.xml` (Vercel sirve los archivos de `public/` antes de aplicar los rewrites); una prueba revisa que el sitemap calce con las páginas del sitio |
 | Todas las páginas con el mismo título y descripción | Título, descripción y dirección canónica propios por página (`src/app/pageMeta.js` y `useDocumentMeta`) |
 | Cualquier dirección inventada (`/xyz`) muestra la portada con código 200: el buscador la puede indexar como copia | Esas direcciones llevan `noindex` y canónica a la portada |
-| Sin `canonical`, Open Graph ni tarjeta para redes sociales en `index.html`: al compartir el link no sale imagen ni descripción | Metadatos de la portada en `index.html` e imagen `public/og-image.png` (captura de la portada, 1200×630) |
+| Sin `canonical`, Open Graph ni tarjeta para redes sociales en `index.html`: al compartir el link no sale imagen ni descripción | Título, descripción, Open Graph e imagen `public/og-image.png` (captura de la portada, 1200×630) en `index.html`; la canónica la pone cada página, porque el mismo `index.html` se entrega en todas las rutas |
 
 ## Lo que se dejó como está, a propósito
 

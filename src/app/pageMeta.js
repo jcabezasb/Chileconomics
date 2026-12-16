@@ -1,6 +1,7 @@
 // Título, descripción y dirección canónica de cada página, para buscadores y redes sociales.
-// index.html trae los de la portada (lo primero que lee un buscador); useDocumentMeta los cambia al
-// navegar. Las páginas de SITEMAP_PATHS deben estar también en public/sitemap.xml (lo revisa la prueba).
+// index.html trae el título y la descripción de la portada (y nada propio de una página: se entrega en
+// todas las rutas); useDocumentMeta pone los de cada página, con su canónica, al cargar y al navegar.
+// Las páginas de SITEMAP_PATHS deben estar también en public/sitemap.xml (lo revisa la prueba).
 import { BLOG_POST_PATHS, SECTION_PATHS, normalizePath } from './routes';
 
 export const SITE_URL = 'https://chileconomics.cl';

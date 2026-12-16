@@ -36,11 +36,12 @@ describe('archivos para buscadores', () => {
         expect(publicFile('robots.txt')).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
     });
 
-    it('index.html trae los metadatos de la portada', () => {
+    it('index.html trae los metadatos de la portada, pero nada propio de una página', () => {
+        // El mismo index.html se entrega en todas las rutas: una canónica fija diría que /datos es la portada.
         const html = publicFile('../index.html');
         const landing = pageMeta('/');
         expect(html).toContain(`<title>${landing.title}</title>`);
-        expect(html).toContain(`<link rel="canonical" href="${landing.url}" />`);
         expect(html).toContain(`content="${landing.description}"`);
+        expect(html).not.toMatch(/rel="canonical"|name="robots"|property="og:url"/);
     });
 });
