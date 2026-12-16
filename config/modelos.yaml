@@ -1,46 +1,61 @@
-# Modelos de series de tiempo y pronóstico (python/modelos/ -> public/data/gold/modelos/<id>.json). Issue #56.
+# Modelos de series de tiempo y pronóstico (python/modelos/ -> public/data/gold/modelos/<variable>.json). Issue #56.
 #
-# Es un EJERCICIO ACADÉMICO: sirve para aprender cómo funcionan estos modelos y, más adelante, medir qué tan
-# bien predicen. No es un pronóstico oficial. LA ESPECIFICACIÓN ES UNA PROPUESTA: está aquí para ajustarla
-# sin tocar el código.
+# Es un EJERCICIO ACADÉMICO: sirve para aprender cómo funcionan estos modelos y medir qué tan bien predicen.
+# No es un pronóstico oficial. LA ESPECIFICACIÓN ES UNA PROPUESTA: está aquí para ajustarla sin tocar el código.
 #
-#   nota        texto que acompaña a cada modelo en gold (y, más adelante, en el sitio)
+# Se ordena POR VARIABLE: cada variable que se pronostica tiene su lista de modelos, que compiten entre sí.
+# Ningún modelo queda fijo: en cada sincronización se vuelve a buscar la mejor especificación con estas reglas.
+#
+#   nota        texto que acompaña a cada variable en gold (y, más adelante, en el sitio)
 #   bandas      niveles de confianza de las bandas del pronóstico, en %, de menor a mayor
-#   modelos     lista de modelos. Cada uno:
+#   variables   lista de variables. Cada una:
 #     id                    nombre del archivo en gold (modelos/<id>.json)
 #     nombre                cómo se muestra
-#     tipo                  arima (por ahora el único)
-#     indicador             id del indicador de gold que se modela (public/data/gold/indicadores/<id>.json)
+#     indicador             id del indicador de gold que se pronostica (public/data/gold/indicadores/<id>.json)
 #     desde                 primer dato de la muestra (YYYY-MM-DD)
 #     minimo_observaciones  con menos datos no se estima (y queda el archivo anterior)
 #     horizontes            a cuántos períodos se mira el pronóstico; se pronostica hasta el mayor
-#     d                     cuántas veces se diferencia la serie antes de estimar (0: se modela el nivel)
-#     constante             true: el modelo tiene media (con d = 0) o tendencia (con d = 1)
-#     max_p, max_q          rezagos máximos de la parte AR (p) y MA (q). Se estiman todas las combinaciones
-#                           de 0 a max_p y de 0 a max_q, y se elige la de menor criterio
-#     criterio              aic o bic (el BIC castiga más los parámetros extra y suele elegir modelos más chicos)
-#     explicacion           la especificación en palabras simples
+#     modelos               los modelos que compiten. Cada uno:
+#       id, nombre, explicacion   identificador, cómo se muestra y qué hace, en palabras simples
+#       tipo                      arima (por ahora el único)
+#
+# Campos del tipo arima (búsqueda automática):
+#   max_d           cuántas veces se puede diferenciar la serie como máximo. La diferenciación (d) se elige con
+#                   una prueba de raíz unitaria: se usa el menor d con el que la serie resulta estacionaria
+#                   (max_d: 0 obliga a modelar el nivel)
+#   prueba          kpss (supone que la serie es estacionaria y busca evidencia en contra) o adf (supone que
+#                   tiene raíz unitaria y busca evidencia en contra)
+#   significancia   nivel de la prueba (0.05 = 5%)
+#   constante       true: el modelo tiene media (si d = 0) o deriva, una tendencia (si d = 1)
+#   max_p, max_q    rezagos máximos de la parte AR (p) y MA (q). Se estiman todas las combinaciones de 0 a max_p
+#                   y de 0 a max_q, y se elige la de menor criterio
+#   criterio        aic o bic (el BIC castiga más los parámetros extra y suele elegir modelos más chicos)
 
 nota: Ejercicio académico de Chileconomics para aprender cómo funcionan los modelos de series de tiempo. No es un
   pronóstico oficial. Para eso están las proyecciones del Banco Central, el FMI y la Encuesta de Expectativas.
 bandas: [68, 95]
-modelos:
-- id: arima_inflacion
-  nombre: ARIMA de la inflación anual
-  tipo: arima
+variables:
+- id: inflacion
+  nombre: Inflación anual
   indicador: inflacion
   # Desde 2001 rige la meta de inflación de 3% (rango de 2% a 4%), con tipo de cambio flotante desde 1999.
   # Antes la inflación venía bajando con otra política, y mezclar ambos períodos cambiaría la media del modelo.
   desde: '2001-01-01'
   minimo_observaciones: 60
   horizontes: [1, 3, 6, 12]
-  d: 0
-  constante: true
-  max_p: 3
-  max_q: 3
-  criterio: aic
-  explicacion: La inflación de cada mes se explica por la de los meses anteriores (parte AR, de autorregresiva)
-    y por las sorpresas de los meses anteriores (parte MA, de media móvil). El modelo supone que, sin sorpresas
-    nuevas, la inflación vuelve de a poco a su promedio de la muestra. Se prueban todas las combinaciones de
-    hasta 3 rezagos en cada parte y se queda la de menor AIC, un criterio que premia el buen ajuste y castiga
-    los parámetros de más.
+  modelos:
+  - id: arima_automatico
+    nombre: ARIMA automático
+    tipo: arima
+    max_d: 1
+    prueba: kpss
+    significancia: 0.05
+    constante: true
+    max_p: 6
+    max_q: 6
+    criterio: aic
+    explicacion: La inflación de cada mes se explica por la de los meses anteriores (parte AR, de autorregresiva)
+      y por las sorpresas de los meses anteriores (parte MA, de media móvil). Primero una prueba estadística decide
+      si se modela la inflación tal cual o su cambio mes a mes. Después se prueban todas las combinaciones de hasta
+      6 rezagos en cada parte y se queda la de menor AIC, un criterio que premia el buen ajuste y castiga los
+      parámetros de más. Todo se repite con cada dato nuevo.

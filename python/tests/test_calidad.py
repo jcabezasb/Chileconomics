@@ -151,12 +151,16 @@ def test_unsorted_dates_nan_and_missing_files_are_errors(lago):
 
 def test_pronostico_de_un_modelo_mal_formado_es_error(lago):
     _gold_minimo()
-    escribir_json(rutas.GOLD / "modelos/m.json", {"pronostico": [{"date": "2027-01-01", "value": 3.0}]})
+    bien = {"id": "a", "pronostico": [{"date": "2027-01-01", "value": 3.0}]}
+    escribir_json(rutas.GOLD / "modelos/v.json", {"modelos": [bien]})
     assert calidad.revisar_gold() == []
-    escribir_json(rutas.GOLD / "modelos/m.json", {"pronostico": [{"date": "2027-02-01", "value": 3.0},
-                                                               {"date": "2027-01-01", "value": None}]})
+    mal = {"id": "b", "pronostico": [{"date": "2027-02-01", "value": 3.0}, {"date": "2027-01-01", "value": None}]}
+    escribir_json(rutas.GOLD / "modelos/v.json", {"modelos": [bien, mal]})
+    escribir_json(rutas.GOLD / "modelos/w.json", {"sin": "modelos"})
     errores = calidad.revisar_gold()
-    assert [(e["tipo"], e["clave"]) for e in errores] == [("serie_invalida", "modelos/m.json")]
+    assert [(e["tipo"], e["clave"]) for e in errores] == [("serie_invalida", "modelos/v.json"),
+                                                         ("serie_invalida", "modelos/w.json")]
+    assert "modelo b" in errores[0]["detalle"]
 
 
 def test_main_does_not_write_gold_when_it_is_broken(lago, monkeypatch, tmp_path):

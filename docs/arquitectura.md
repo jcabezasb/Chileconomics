@@ -73,14 +73,16 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
   - `semaforo.json`: verde, amarillo o rojo para inflación, actividad, desempleo, dólar y balance
     fiscal. El color sale de reglas fijas de `python/semaforo.py` con los umbrales de `config/semaforo.yaml` (propuestos, para revisar),
     con la regla y su fundamento en palabras simples.
-  - `modelos/<id>.json`: modelos de series de tiempo, como ejercicio académico (no son pronósticos
-    oficiales; issue #56). `python/modelos/` estima cada modelo con `statsmodels` sobre un indicador de
-    gold, con la configuración de `config/modelos.yaml`: un ARIMA de la inflación anual que prueba
-    todas las combinaciones de rezagos de la grilla y se queda con la de menor AIC. El archivo trae la
-    especificación (orden, coeficientes con su error estándar, AIC y BIC de cada candidato), la muestra
-    y el pronóstico con bandas de 68% y 95%. No tiene fecha de cálculo: solo cambia si cambian los datos
-    o la configuración. Si un modelo no se puede estimar, queda su archivo anterior. Las versiones de
-    `statsmodels`, `numpy`, `scipy` y `pandas` van fijas en `requirements.txt`.
+  - `modelos/<variable>.json`: modelos de series de tiempo, como ejercicio académico (no son
+    pronósticos oficiales; issue #56). Se ordena por variable: cada una (por ahora, la inflación) tiene
+    en `config/modelos.yaml` su muestra, sus horizontes y una lista de modelos que compiten. Ninguno
+    queda fijo: `python/modelos/` vuelve a buscar la especificación en cada sincronización, con
+    `statsmodels`. El ARIMA automático elige la diferenciación (d) con una prueba de raíz unitaria
+    (KPSS o ADF) y después los rezagos (p y q, hasta 6 cada uno) por AIC. El archivo trae, por modelo,
+    la especificación (pruebas de raíz unitaria, orden, coeficientes con su error estándar, AIC y BIC de
+    cada candidato) y el pronóstico con bandas de 68% y 95%. No tiene fecha de cálculo: solo cambia si
+    cambian los datos o la configuración. Si una variable no se puede estimar, queda su archivo
+    anterior. Las versiones de `statsmodels`, `numpy`, `scipy` y `pandas` van fijas en `requirements.txt`.
   - `catalogo.json` (series e indicadores) y `fuentes.json` (último día en que se revisó cada fuente).
 
 Piezas:

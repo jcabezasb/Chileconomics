@@ -16,10 +16,10 @@
   semaforo.json
       verde, amarillo o rojo para inflación, actividad, desempleo, dólar y balance fiscal, con la regla y
       su fundamento (criterios en semaforo.py)
-  modelos/<id>.json
-      modelos de series de tiempo (ejercicio académico): especificación, muestra y pronóstico con bandas
-      (python/modelos/, configuración en config/modelos.yaml). Si un modelo no se puede estimar, queda su
-      archivo anterior
+  modelos/<variable>.json
+      modelos de series de tiempo (ejercicio académico): por variable, la muestra y, de cada modelo que
+      compite, su especificación y su pronóstico con bandas (python/modelos/, configuración en
+      config/modelos.yaml). Si una variable no se puede estimar, queda su archivo anterior
 
 Si a una fuente le falta silver, su archivo de gold no se toca (queda el anterior).
 
@@ -394,9 +394,9 @@ def construir_gold():
     print("Semáforo: " + ", ".join(f"{item['nombre']} {item['color']}" for item in luces["items"]))
     for ident, salida in modelos.construir(leer_indicador).items():
         escribir_json(_gold(f"modelos/{ident}.json"), salida, compacto=False)
-        especificacion = salida["especificacion"]
-        print(f"Modelo {ident}: {especificacion['modelo']}{tuple(especificacion['orden'])} con "
-              f"{salida['muestra']['observaciones']} datos")
+        elegidos = ", ".join(f"{m['especificacion']['modelo']}{tuple(m['especificacion']['orden'])}"
+                             for m in salida["modelos"])
+        print(f"Modelos de {ident}: {elegidos}, con {salida['muestra']['observaciones']} datos")
     series = catalogo.escribir_catalogo()
     escribir_json(_gold("catalogo.json"), {"series": series, "indicadores": indicadores}, compacto=False)
     print(f"Catálogo: {len(series)} series y {len(indicadores)} indicadores")

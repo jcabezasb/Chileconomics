@@ -104,12 +104,17 @@ def revisar_gold(carpeta=None):
             if problema:
                 errores.append(_aviso("error", "serie_invalida", f"{archivo}, serie {clave}: {problema}", clave))
     for nombre, contenido in contenidos.items():
-        # Indicadores: su serie; modelos (modelos/<id>.json): el pronóstico.
-        campo = "datos" if nombre.startswith("indicadores/") else "pronostico" if nombre.startswith("modelos/") else None
-        if campo:
-            problema = problemas_de_serie((contenido or {}).get(campo), permitir_nulos=False)
+        series = []
+        if nombre.startswith("indicadores/"):
+            series = [(nombre, (contenido or {}).get("datos"))]
+        elif nombre.startswith("modelos/"):  # el pronóstico de cada modelo de la variable
+            modelos = (contenido or {}).get("modelos")
+            series = ([(f"{nombre}, modelo {(m or {}).get('id')}", (m or {}).get("pronostico")) for m in modelos]
+                      if isinstance(modelos, list) else [(nombre, None)])
+        for detalle, puntos in series:
+            problema = problemas_de_serie(puntos, permitir_nulos=False)
             if problema:
-                errores.append(_aviso("error", "serie_invalida", f"{nombre}: {problema}", nombre))
+                errores.append(_aviso("error", "serie_invalida", f"{detalle}: {problema}", nombre))
     for indicador in (contenidos.get("catalogo.json") or {}).get("indicadores", []):
         if indicador.get("archivo") not in contenidos:
             errores.append(_aviso("error", "gold_falta", f"el catálogo menciona {indicador.get('archivo')}, que no "

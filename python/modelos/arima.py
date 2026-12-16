@@ -1,10 +1,15 @@
-"""ARIMA: estimación, elección de rezagos y pronóstico con bandas, con statsmodels.
+"""ARIMA automático: elige la diferenciación, los rezagos y pronostica con bandas, con statsmodels.
 
 Un ARIMA(p, d, q) explica el valor de cada período con sus p valores anteriores (parte AR) y con las
-q sorpresas anteriores (parte MA), después de diferenciar la serie d veces. Aquí se estiman todas las
-combinaciones de p y q hasta el máximo de config/modelos.yaml y se elige la de menor criterio (AIC o
-BIC). El resultado no tiene fecha de cálculo: el archivo de gold solo cambia si cambian los datos o la
-configuración.
+q sorpresas anteriores (parte MA), después de diferenciar la serie d veces. Nada queda fijo:
+
+  1. d: una prueba de raíz unitaria (KPSS o ADF) decide si la serie es estacionaria; si no lo es, se
+     diferencia y se vuelve a probar, hasta max_d. Va primero y por separado porque el AIC de modelos
+     con distinto d no se puede comparar (miden el ajuste de series distintas).
+  2. p y q: se estiman todas las combinaciones hasta max_p y max_q y se elige la de menor criterio.
+
+Las reglas están en config/modelos.yaml. El resultado no tiene fecha de cálculo: el archivo de gold
+solo cambia si cambian los datos o la configuración.
 """
 
 import itertools
@@ -12,39 +17,40 @@ import warnings
 
 import numpy as np
 from statsmodels.tsa.arima.model import ARIMA
+from statsmodels.tsa.stattools import adfuller, kpss
+
+from modelos.series import camino, redondear
 
 CRITERIOS = ("aic", "bic")
-MESES_POR_PERIODO = {"M": 1, "T": 3}
-DECIMALES = 4
+PRUEBAS = ("kpss", "adf")
 
 
-def fechas_siguientes(ultima, pasos, frecuencia):
-    """Las `pasos` fechas que siguen a `ultima` ('YYYY-MM-01'), mensuales ("M") o trimestrales ("T")."""
-    salto = MESES_POR_PERIODO[frecuencia]
-    anio, mes = int(ultima[:4]), int(ultima[5:7])
-    fechas = []
-    for _ in range(pasos):
-        indice = anio * 12 + (mes - 1) + salto
-        anio, mes = indice // 12, indice % 12 + 1
-        fechas.append(f"{anio}-{mes:02d}-01")
-    return fechas
+def _prueba(valores, prueba, significancia):
+    """{estadistico, p_valor, estacionaria} de la prueba de raíz unitaria sobre `valores`."""
+    with warnings.catch_warnings():
+        # KPSS avisa cuando el p-valor cae fuera de su tabla (entre 0,01 y 0,10) y lo deja en el borde.
+        warnings.simplefilter("ignore")
+        if prueba == "kpss":
+            # Hipótesis nula: la serie es estacionaria (alrededor de una media).
+            estadistico, p_valor = kpss(valores, regression="c", nlags="auto")[:2]
+            estacionaria = p_valor > significancia
+        else:
+            # Hipótesis nula: la serie tiene raíz unitaria (no es estacionaria).
+            estadistico, p_valor = adfuller(valores, autolag="AIC")[:2]
+            estacionaria = p_valor < significancia
+    return {"estadistico": redondear(estadistico), "p_valor": redondear(p_valor), "estacionaria": bool(estacionaria)}
 
 
-def muestra(datos, desde, frecuencia):
-    """(fechas, valores) desde `desde`, sin los vacíos de las puntas. Un vacío o un período que falta en
-    medio es un error: el modelo supone que los datos son seguidos."""
-    puntos = [p for p in datos if p["date"] >= desde]
-    while puntos and puntos[0]["value"] is None:
-        puntos.pop(0)
-    while puntos and puntos[-1]["value"] is None:
-        puntos.pop()
-    for anterior, actual in zip(puntos, puntos[1:], strict=False):
-        if actual["value"] is None:
-            raise ValueError(f"dato vacío en {actual['date']}")
-        esperada = fechas_siguientes(anterior["date"], 1, frecuencia)[0]
-        if actual["date"] != esperada:
-            raise ValueError(f"falta el dato de {esperada}")
-    return [p["date"] for p in puntos], [float(p["value"]) for p in puntos]
+def elegir_d(valores, config):
+    """(d, pruebas): el menor d hasta max_d con el que la serie diferenciada resulta estacionaria
+    (max_d si ninguna lo es) y el resultado de cada prueba hecha."""
+    pruebas = []
+    for d in range(config["max_d"] + 1):
+        resultado = {"d": d, **_prueba(np.diff(valores, n=d), config["prueba"], config["significancia"])}
+        pruebas.append(resultado)
+        if resultado["estacionaria"]:
+            return d, pruebas
+    return config["max_d"], pruebas
 
 
 def _tendencia(d, constante):
@@ -66,17 +72,17 @@ def _ajustar(valores, orden, constante):
     return resultado if resultado.mle_retvals.get("converged", True) else None
 
 
-def elegir(valores, config):
-    """(modelo elegido, candidatos): estima cada (p, q) de la grilla y elige el de menor criterio.
-    A igual criterio gana el modelo más chico."""
-    d, criterio = config["d"], config["criterio"]
+def elegir(valores, d, config):
+    """(modelo elegido, candidatos): estima cada (p, q) de la grilla con el d dado y elige el de menor
+    criterio. A igual criterio gana el modelo más chico."""
+    criterio = config["criterio"]
     estimados, candidatos = [], []
     for p, q in itertools.product(range(config["max_p"] + 1), range(config["max_q"] + 1)):
         resultado = _ajustar(valores, (p, d, q), config["constante"])
         if resultado is None:
             candidatos.append({"orden": [p, d, q], "convergio": False})
             continue
-        aic, bic = round(float(resultado.aic), DECIMALES), round(float(resultado.bic), DECIMALES)
+        aic, bic = redondear(resultado.aic), redondear(resultado.bic)
         candidatos.append({"orden": [p, d, q], "convergio": True, "aic": aic, "bic": bic})
         estimados.append(({"aic": aic, "bic": bic}[criterio], p + q, p, resultado))
     if not estimados:
@@ -84,47 +90,29 @@ def elegir(valores, config):
     return min(estimados, key=lambda e: e[:3])[3], candidatos
 
 
-def _redondear(x):
-    return round(float(x), DECIMALES)
-
-
-def estimar(config, indicador, bandas):
-    """Estima el modelo de `config` (una entrada de config/modelos.yaml) sobre el indicador de gold
-    ({"unidad", "frecuencia", "datos"}) y devuelve especificación, muestra y pronóstico con bandas."""
-    frecuencia = indicador["frecuencia"]
-    fechas, valores = muestra(indicador["datos"], config["desde"], frecuencia)
-    if len(valores) < config["minimo_observaciones"]:
-        raise ValueError(f"hay {len(valores)} datos desde {config['desde']} y se piden al menos "
-                         f"{config['minimo_observaciones']}")
-    resultado, candidatos = elegir(valores, config)
-    errores = np.asarray(resultado.bse)
-
-    pasos = max(config["horizontes"])
-    pronostico = resultado.get_forecast(pasos)
+def estimar(config, valores, fechas_futuras, bandas):
+    """Busca y estima el ARIMA de `config` (un modelo de config/modelos.yaml) sobre `valores` y
+    pronostica en `fechas_futuras`. Devuelve {especificacion, pronostico}."""
+    d, pruebas = elegir_d(valores, config)
+    resultado, candidatos = elegir(valores, d, config)
+    pronostico = resultado.get_forecast(len(fechas_futuras))
     media = np.asarray(pronostico.predicted_mean)
     intervalos = {nivel: np.asarray(pronostico.conf_int(alpha=1 - nivel / 100)) for nivel in bandas}
-    camino = [{"date": fecha, "horizonte": h + 1, "value": _redondear(media[h]),
-               "bandas": {str(nivel): [_redondear(intervalos[nivel][h][0]), _redondear(intervalos[nivel][h][1])]
-                          for nivel in bandas}}
-              for h, fecha in enumerate(fechas_siguientes(fechas[-1], pasos, frecuencia))]
-
+    coeficientes = zip(resultado.param_names, resultado.params, np.asarray(resultado.bse), strict=True)
     return {
-        "serie": {"indicador": config["indicador"], "unidad": indicador.get("unidad"), "frecuencia": frecuencia},
-        "muestra": {"desde": fechas[0], "hasta": fechas[-1], "observaciones": len(valores)},
-        "ultimo_dato": {"date": fechas[-1], "value": valores[-1]},
         "especificacion": {
             "modelo": "ARIMA",
             "orden": list(resultado.model.order),
             "constante": config["constante"],
+            "diferenciacion": {"prueba": config["prueba"], "significancia": config["significancia"],
+                               "max_d": config["max_d"], "pruebas": pruebas},
             "criterio": config["criterio"],
-            "explicacion": config["explicacion"],
-            "coeficientes": [{"nombre": nombre, "valor": _redondear(valor), "error_estandar": _redondear(error)}
-                             for nombre, valor, error in zip(resultado.param_names, resultado.params, errores, strict=True)],
-            "aic": _redondear(resultado.aic),
-            "bic": _redondear(resultado.bic),
+            "coeficientes": [{"nombre": nombre, "valor": redondear(valor), "error_estandar": redondear(error)}
+                             for nombre, valor, error in coeficientes],
+            "aic": redondear(resultado.aic),
+            "bic": redondear(resultado.bic),
             "candidatos": candidatos,
         },
-        "horizontes": config["horizontes"],
-        "bandas": bandas,
-        "pronostico": camino,
+        "pronostico": camino(fechas_futuras, media, intervalos),
     }
+
