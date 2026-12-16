@@ -7,13 +7,15 @@ import { formatGrowth, productColor } from './projectionsView';
 const axisPct = (value) => `${formatNumber(value, Number.isInteger(value) ? 0 : 1)}%`;
 const TICK = { fill: 'var(--text-secondary)', fontSize: 12 };
 
-const YearTooltip = ({ active, payload, label, products, editions }) => {
+// El año se lee de la fila y no de `label`: con dos ejes X (efectivo y proyecciones), Recharts 3
+// entrega en `label` la posición de la fila en vez del año.
+const YearTooltip = ({ active, payload, products, editions }) => {
     if (!active || !payload?.length) return null;
     const row = payload[0].payload;
     const entries = products.filter((product) => row[`${product.id}Range`]);
     return (
         <div className="proj-tooltip">
-            <strong>{label}</strong>
+            <strong>{row.year}</strong>
             {Number.isFinite(row.actual) ? (
                 <span>
                     <i className="is-actual" aria-hidden="true" />
@@ -92,7 +94,7 @@ const ProjectionsYearChart = ({ rows, products, editions, hoveredId }) => {
                             isAnimationActive={false}
                         >
                             {product.id === 'ipom' ? (
-                                <ErrorBar dataKey="ipomError" width={6} strokeWidth={2} stroke="var(--text-primary)" direction="y" />
+                                <ErrorBar dataKey="ipomError" width={6} strokeWidth={2} stroke="var(--text-primary)" direction="y" isAnimationActive={false} />
                             ) : null}
                         </Bar>
                     ))}

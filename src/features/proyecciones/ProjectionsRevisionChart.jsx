@@ -148,7 +148,7 @@ const ProjectionsRevisionChart = ({ series, target, actual, hoveredId }) => {
                                 isAnimationActive={false}
                             >
                                 {entry.id === 'ipom' ? (
-                                    <ErrorBar dataKey="error" direction="y" width={0} strokeWidth={2} stroke={color} />
+                                    <ErrorBar dataKey="error" direction="y" width={0} strokeWidth={2} stroke={color} isAnimationActive={false} />
                                 ) : null}
                             </Scatter>
                         );
