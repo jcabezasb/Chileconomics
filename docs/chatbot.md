@@ -51,6 +51,9 @@ esconde el chat si esa dirección no responde. Para revisar la interfaz en un na
 cupo, se simula la API con Playwright: `GET` dice que está activo y `POST` responde como el servidor
 (una línea JSON por evento).
 
+Playwright no es dependencia del proyecto. Se instala una vez en el computador, sin tocar
+`package.json`: `npm install --no-save playwright` y después `npx playwright install chromium`.
+
 ```js
 // node chat-simulado.cjs  (con `npm run build && npx vite preview --port 4173` corriendo)
 const { chromium } = require('playwright');
