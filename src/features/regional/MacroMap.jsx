@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
-import { ComposableMap, Geographies, Geography, ZoomableGroup } from "react-simple-maps";
+import { ComposableMap, Geographies, ZoomableGroup } from "react-simple-maps";
+import MapRegion from "./MapRegion";
 
 // URL for Chile TopoJSON (16 Regions)
 import chileTopo from "../../assets/chile.json";
@@ -98,7 +99,7 @@ const MacroMap = ({ onRegionSelect, selectedRegion, choropleth }) => {
                                         const stroke = isSelected ? 'var(--text-primary)' : 'var(--map-invert-stroke, var(--map-stroke))';
                                         const strokeWidth = isSelected ? 1.6 : 0.8;
                                         return (
-                                            <Geography
+                                            <MapRegion
                                                 key={geo.rsmKey}
                                                 geography={geo}
                                                 onClick={() => {
@@ -113,7 +114,7 @@ const MacroMap = ({ onRegionSelect, selectedRegion, choropleth }) => {
                                         );
                                     }
                                     return (
-                                        <Geography
+                                        <MapRegion
                                             key={geo.rsmKey}
                                             geography={geo}
                                             onMouseEnter={() => {
