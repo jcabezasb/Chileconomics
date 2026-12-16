@@ -33,7 +33,7 @@
     "d3-geo": "^3.1.2",
     "lucide-react": "^1.93.0",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0",
+    "react-dom": "^19.3.1",
     "react-simple-maps": "^5.0.6",
     "recharts": "^3.11.3",
     "redis": "^5.12.5",
@@ -43,7 +43,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@types/react": "^18.2.56",
-    "@types/react-dom": "^18.2.19",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^9.39.5",
     "eslint-plugin-react": "^7.37.5",
