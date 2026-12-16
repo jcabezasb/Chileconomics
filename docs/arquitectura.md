@@ -82,7 +82,14 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     la especificación (pruebas de raíz unitaria, orden, coeficientes con su error estándar, AIC y BIC de
     cada candidato) y el pronóstico con bandas de 68% y 95%. No tiene fecha de cálculo: solo cambia si
     cambian los datos o la configuración. Si una variable no se puede estimar, queda su archivo
-    anterior. Las versiones de `statsmodels`, `numpy`, `scipy` y `pandas` van fijas en `requirements.txt`.
+    anterior.
+
+    **La estimación es un proceso aparte de la sincronización**: no la hace `construir_gold.py` sino
+    `python/estimar_modelos.py` (`npm run modelos`), que lee los indicadores ya armados en gold. Corre en
+    su propio flujo de GitHub (`.github/workflows/modelos.yml`), después de cada sincronización, así los
+    datos se publican sin esperar a los modelos y una estimación pesada (como la evaluación fuera de
+    muestra) no atrasa la sincronización. Sus dependencias van aparte, en `requirements-modelos.txt`,
+    con versiones fijas de `statsmodels`, `numpy`, `scipy` y `pandas`.
   - `catalogo.json` (series e indicadores) y `fuentes.json` (último día en que se revisó cada fuente).
 
 Piezas:

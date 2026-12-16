@@ -6,6 +6,7 @@ import random
 import pytest
 
 import construir_gold as gold
+import estimar_modelos
 import modelos
 from lago import silver
 from modelos import arima, series
@@ -185,11 +186,13 @@ def _ipc_desde_inflacion(inflaciones):
     return _mensual(ipc, desde=(2000, 1))
 
 
-def test_construir_gold_publica_la_inflacion(lago, monkeypatch):
+def test_estimar_modelos_publica_la_inflacion(lago, monkeypatch):
     # Grilla chica para que la prueba sea rápida; la configuración real se revisa arriba.
     monkeypatch.setattr(modelos, "VARIABLES", [VARIABLE])
     silver.escribir("bcch", "ipc_general.json", {"clave": "ipc_general", "datos": _ipc_desde_inflacion(_ar1(150))})
     assert gold.construir_gold() == 0
+    assert not (lago / "gold" / "modelos").exists()  # la sincronización ya no estima modelos
+    assert estimar_modelos.main() == 0
     salida = json.loads((lago / "gold" / "modelos" / "inflacion.json").read_text(encoding="utf-8"))
     assert salida["serie"]["indicador"] == "inflacion"
     assert salida["muestra"]["observaciones"] == 150
@@ -197,10 +200,11 @@ def test_construir_gold_publica_la_inflacion(lago, monkeypatch):
     assert "académico" in salida["nota"]
 
 
-def test_construir_gold_conserva_el_archivo_anterior_si_no_se_puede_estimar(lago):
+def test_estimar_modelos_conserva_el_archivo_anterior_y_avisa_si_no_se_puede_estimar(lago):
     anterior = lago / "gold" / "modelos" / "inflacion.json"
     anterior.parent.mkdir(parents=True)
     anterior.write_text('{"antes": true}', encoding="utf-8")
     silver.escribir("bcch", "ipc_general.json", {"clave": "ipc_general", "datos": _ipc_desde_inflacion(_ar1(20))})
     assert gold.construir_gold() == 0
+    assert estimar_modelos.main() == 1
     assert json.loads(anterior.read_text(encoding="utf-8")) == {"antes": True}
