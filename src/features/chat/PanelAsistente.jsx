@@ -30,7 +30,7 @@ const Grafico = ({ grafico, theme, onVerEnSitio }) => {
                     {grafico.unidad ? <span className="asistente-grafico-unidad">({grafico.unidad})</span> : null}
                     {grafico.agrupacion ? <span className="asistente-grafico-unidad">· {grafico.agrupacion}</span> : null}
                 </div>
-                <button type="button" className="asistente-enlace" onClick={() => onVerEnSitio(grafico.seccion)}>
+                <button type="button" className="asistente-enlace" onClick={() => onVerEnSitio(grafico)}>
                     Ver en el sitio <ArrowRight size={14} aria-hidden="true" />
                 </button>
             </figcaption>
@@ -115,9 +115,9 @@ const PanelAsistente = ({ theme, onVerEnSitio }) => {
         enviar(texto);
         setBorrador('');
     };
-    const verEnSitio = (seccion) => {
+    const verEnSitio = (grafico) => {
         cerrar();
-        onVerEnSitio(seccion);
+        onVerEnSitio(grafico);
     };
 
     return (

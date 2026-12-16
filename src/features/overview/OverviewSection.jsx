@@ -2,11 +2,20 @@ import { useCallback, useState } from 'react';
 import DataReveal from '../../shared/components/DataReveal';
 import IndicatorCard from './IndicatorCard';
 import IndicatorModal from './IndicatorModal';
+import useIndicadorEnUrl from './useIndicadorEnUrl';
 
 // Grilla principal: IMACEC destacado a la izquierda y 4 indicadores (2x2) a la derecha.
 const OverviewSection = ({ sectionRef, theme, loading, chartIndicators, imacecIndicator }) => {
     const [activeIndicator, setActiveIndicator] = useState(null);
-    const closeModal = useCallback(() => setActiveIndicator(null), []);
+    // La ficha también se puede abrir desde la URL (/datos#ipc), como hace "Ver en el sitio" del asistente.
+    const [pedido, limpiarPedido] = useIndicadorEnUrl();
+    const shown = activeIndicator
+        || [imacecIndicator, ...chartIndicators].find((indicator) => indicator?.id === pedido)
+        || null;
+    const closeModal = useCallback(() => {
+        setActiveIndicator(null);
+        limpiarPedido();
+    }, [limpiarPedido]);
 
     return (
         <section
@@ -25,8 +34,8 @@ const OverviewSection = ({ sectionRef, theme, loading, chartIndicators, imacecIn
                     ))}
                 </div>
             </DataReveal>
-            {activeIndicator ? (
-                <IndicatorModal indicator={activeIndicator} theme={theme} onClose={closeModal} />
+            {shown ? (
+                <IndicatorModal indicator={shown} theme={theme} onClose={closeModal} />
             ) : null}
         </section>
     );
