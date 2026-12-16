@@ -72,6 +72,7 @@ docs/           Arquitectura y flujo de trabajo
 
 - [docs/arquitectura.md](docs/arquitectura.md): cómo está armado el código y por qué.
 - [docs/flujo-de-trabajo.md](docs/flujo-de-trabajo.md): ramas, CI/CD, vistas previas y cómo publicar.
+- [AGENTS.md](AGENTS.md): reglas y mapa del código para agentes de IA (Claude, Codex, Cursor, Copilot, Gemini).
 
 ## Licencia
 

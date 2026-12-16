@@ -44,6 +44,42 @@ responde todo junto al final, como antes.
 
 Las pruebas (`api/_lib/chat.test.js`) usan datos de ejemplo y un modelo simulado: no gastan en la API.
 
+### Ver la interfaz del chat en local
+
+Con `npm run dev` o `npx vite preview` no existe `/api/chat` (es una función de Vercel), y el sitio
+esconde el chat si esa dirección no responde. Para revisar la interfaz en un navegador sin gastar el
+cupo, se simula la API con Playwright: `GET` dice que está activo y `POST` responde como el servidor
+(una línea JSON por evento).
+
+Playwright no es dependencia del proyecto. Se instala una vez en el computador, sin tocar
+`package.json`: `npm install --no-save playwright` y después `npx playwright install chromium`.
+
+```js
+// node chat-simulado.cjs  (con `npm run build && npx vite preview --port 4173` corriendo)
+const { chromium } = require('playwright');
+(async () => {
+    const browser = await chromium.launch({ headless: false });
+    const page = await browser.newPage();
+    await page.route('**/api/chat', (route) => {
+        if (route.request().method() === 'GET') return route.fulfill({ json: { activo: true } });
+        const eventos = [
+            { tipo: 'paso', texto: 'Buscando datos: Inflación anual (IPC)' },
+            { tipo: 'fin', respuesta: 'La inflación fue **4,8%** a noviembre.', consultas: [], graficos: [] }
+        ];
+        return route.fulfill({
+            headers: { 'content-type': 'application/x-ndjson' },
+            body: eventos.map((e) => JSON.stringify(e)).join('\n') + '\n'
+        });
+    });
+    await page.goto('http://localhost:4173/');
+})();
+```
+
+Para probar un gráfico, se agrega en `graficos` un objeto como los que arma `api/_lib/graficos.js`
+(`clave`, `titulo`, `unidad`, `seccion`, `indicador`, `puntos`). Para probar "Detener", el `POST` no
+responde (se omite el `route.fulfill`). Contra el modelo real, en cambio, se prueba en la vista
+previa de Vercel o en producción, y cada pregunta gasta cupo.
+
 ### Herramientas
 
 | Herramienta | Qué hace |
