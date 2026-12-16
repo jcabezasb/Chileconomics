@@ -12,6 +12,7 @@ Todo lo que se puede querer cambiar **sin tocar el código** vive en esta carpet
 | `series/tablas.yaml` | Textos del catálogo de las tablas (IED por país, proyecciones) | `catalogo.py` |
 | `dipres.yaml` | Partidas de finanzas públicas: de qué fila del Excel de la DIPRES sale cada una | `import_dipres.py` y `catalogo.py` |
 | `semaforo.yaml` | Criterios y umbrales del semáforo | `semaforo.py` |
+| `modelos.yaml` | Modelos de series de tiempo (ejercicio académico): qué indicador, muestra, rezagos que se prueban, horizontes y bandas del pronóstico | `python/modelos/` |
 | `calidad.yaml` | Umbrales de los avisos de datos: días máximos sin dato nuevo por frecuencia, recortes, revisiones masivas y saltos | `calidad.py` |
 
 ## Qué NO va aquí

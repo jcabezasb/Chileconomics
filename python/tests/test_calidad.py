@@ -149,6 +149,16 @@ def test_unsorted_dates_nan_and_missing_files_are_errors(lago):
     assert all(e["nivel"] == "error" for e in errores)
 
 
+def test_pronostico_de_un_modelo_mal_formado_es_error(lago):
+    _gold_minimo()
+    escribir_json(rutas.GOLD / "modelos/m.json", {"pronostico": [{"date": "2027-01-01", "value": 3.0}]})
+    assert calidad.revisar_gold() == []
+    escribir_json(rutas.GOLD / "modelos/m.json", {"pronostico": [{"date": "2027-02-01", "value": 3.0},
+                                                               {"date": "2027-01-01", "value": None}]})
+    errores = calidad.revisar_gold()
+    assert [(e["tipo"], e["clave"]) for e in errores] == [("serie_invalida", "modelos/m.json")]
+
+
 def test_main_does_not_write_gold_when_it_is_broken(lago, monkeypatch, tmp_path):
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     escribir_json(rutas.SILVER / "catalogo.json", {"series": []})

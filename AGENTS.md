@@ -124,6 +124,8 @@ python -m pytest python/tests
   `python/config.py` (lee `config/*.yaml`), `python/catalogo.py` (catálogo de series),
   `python/construir_gold.py`, `python/calculos.py` (todas las fórmulas de gold), `python/semaforo.py`
   (semáforo; umbrales propuestos en `config/semaforo.yaml`),
+  `python/modelos/` (modelos de series de tiempo, ejercicio académico: ARIMA de la inflación con
+  bandas; configuración en `config/modelos.yaml`; salida en gold `modelos/<id>.json`),
   `python/revisar_fuentes.py` (aviso de fuentes atrasadas), `python/calidad.py` (guardrails: gold bien
   formado, series atrasadas, recortes y saltos; issue "Avisos de datos"; umbrales en `config/calidad.yaml`), `python/documentar_catalogo.py`,
   `python/lago_cambios.py`, `python/lago_revisiones.py`.
