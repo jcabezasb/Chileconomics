@@ -1,5 +1,5 @@
 # Dependencias de los scripts de datos (python/). Las de desarrollo están en requirements-dev.txt.
 requests>=2.31
-PyYAML>=6.0
+PyYAML>=6.0.4
 python-dotenv>=1.0
 openpyxl>=3.1
