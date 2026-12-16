@@ -91,6 +91,18 @@ anteriores.
 - **Límites del chat** (preguntas por hora, largo de los mensajes): constantes con nombre en
   `api/_lib/`; el tope diario y los modelos ya se cambian por variables de entorno.
 
+## Actualización de librerías (después de la auditoría)
+
+Se revisaron y aplicaron todos los PRs de Dependabot, uno por uno, comparando el sitio antes y
+después (capturas pixel a pixel, tooltips, mapa, detalle de indicadores, chat):
+
+- Python: requests, PyYAML, python-dotenv, openpyxl, pytest y ruff a sus versiones actuales.
+- GitHub Actions: checkout, setup-python, setup-node y artifacts a sus versiones actuales.
+- Herramientas: Vite 8, Vitest 5, plugin de React 6 y ESLint 9 (configuración en `eslint.config.js`).
+  ESLint 10 queda fuera hasta que `eslint-plugin-react` lo admita (regla en `.github/dependabot.yml`).
+- Sitio: React 19, Recharts 3, react-simple-maps 5 (con `MapRegion.jsx` para los estilos al pasar el
+  mouse), lucide-react 1 (seis íconos con nombre nuevo), métricas de Vercel 2 y redis 6 (cupo del chat).
+
 ## Pendientes sugeridos (no incluidos)
 
 - Mostrar los avisos de `calidad.json` en la sección Fuentes del sitio.
