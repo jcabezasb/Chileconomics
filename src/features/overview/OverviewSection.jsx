@@ -9,6 +9,12 @@ const OverviewSection = ({ sectionRef, theme, loading, chartIndicators, imacecIn
     const [activeIndicator, setActiveIndicator] = useState(null);
     // La ficha también se puede abrir desde la URL (/datos#ipc), como hace "Ver en el sitio" del asistente.
     const [pedido, limpiarPedido] = useIndicadorEnUrl();
+    // Un pedido nuevo por URL manda sobre la ficha que se había abierto a mano.
+    const [pedidoVisto, setPedidoVisto] = useState(pedido);
+    if (pedido !== pedidoVisto) {
+        setPedidoVisto(pedido);
+        setActiveIndicator(null);
+    }
     const shown = activeIndicator
         || [imacecIndicator, ...chartIndicators].find((indicator) => indicator?.id === pedido)
         || null;
@@ -35,7 +41,8 @@ const OverviewSection = ({ sectionRef, theme, loading, chartIndicators, imacecIn
                 </div>
             </DataReveal>
             {shown ? (
-                <IndicatorModal indicator={shown} theme={theme} onClose={closeModal} />
+                // key: al cambiar de indicador la ficha parte de cero, sin datos del anterior.
+                <IndicatorModal key={shown.id} indicator={shown} theme={theme} onClose={closeModal} />
             ) : null}
         </section>
     );
