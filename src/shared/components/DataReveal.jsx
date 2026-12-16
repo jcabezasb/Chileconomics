@@ -16,12 +16,15 @@ const DataReveal = ({ loading = false, replayOn = [], className = '', children }
 
     // El efecto parte dos cuadros después de dibujar los datos: si arranca en el mismo cuadro pesado
     // de los gráficos, la librería lo salta (protección para equipos lentos).
+    // Al volver a cargar se reinicia (durante el render, comparando con el valor anterior de `loading`).
     const [settled, setSettled] = useState(false);
+    const [wasLoading, setWasLoading] = useState(loading);
+    if (wasLoading !== loading) {
+        setWasLoading(loading);
+        if (loading) setSettled(false);
+    }
     useEffect(() => {
-        if (loading) {
-            setSettled(false);
-            return undefined;
-        }
+        if (loading) return undefined;
         let frame = requestAnimationFrame(() => {
             frame = requestAnimationFrame(() => setSettled(true));
         });

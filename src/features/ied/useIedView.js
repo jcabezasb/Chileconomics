@@ -109,22 +109,20 @@ const useIedView = () => {
     const lastYear = years[years.length - 1] ?? null;
     const currentYear = years.includes(year) ? year : lastYear;
 
-    // Reproducción: avanza un año cada PLAY_STEP_MS y se detiene en el último.
+    // Reproducción: avanza un año cada PLAY_STEP_MS y se detiene en el último (al llegar ahí ya no
+    // cuenta como "reproduciendo", sin tener que guardar ese cambio en el estado).
+    const playIndex = years.indexOf(currentYear);
+    const isPlaying = playing && playIndex >= 0 && playIndex < years.length - 1;
     useEffect(() => {
-        if (!playing) return undefined;
-        const index = years.indexOf(currentYear);
-        if (index < 0 || index >= years.length - 1) {
-            setPlaying(false);
-            return undefined;
-        }
-        const timer = setTimeout(() => setYear(years[index + 1]), PLAY_STEP_MS);
+        if (!isPlaying) return undefined;
+        const timer = setTimeout(() => setYear(years[playIndex + 1]), PLAY_STEP_MS);
         return () => clearTimeout(timer);
-    }, [playing, currentYear, years]);
+    }, [isPlaying, playIndex, years]);
 
     const togglePlay = useCallback(() => {
-        if (!playing && currentYear === lastYear) setYear(years[0]);
-        setPlaying(!playing);
-    }, [playing, currentYear, lastYear, years]);
+        if (!isPlaying && currentYear === lastYear) setYear(years[0]);
+        setPlaying(!isPlaying);
+    }, [isPlaying, currentYear, lastYear, years]);
 
     const chooseYear = useCallback((value) => {
         setPlaying(false);
@@ -219,7 +217,7 @@ const useIedView = () => {
         years,
         year: currentYear,
         chooseYear,
-        playing,
+        playing: isPlaying,
         togglePlay,
         regional,
         countries,

@@ -1,7 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { formatNumber } from '../../shared/utils/format';
+
+// Id único y estable de un elemento SVG o de una animación CSS. useId trae caracteres como ":" que
+// CSS no acepta en un nombre de animación, por eso se dejan solo letras, números, "_" y "-".
+const useSvgId = (prefix) => `${prefix}-${useId().replace(/[^\w-]/g, '')}`;
 
 const demandRows = [
     { price: 1, quantity: 9 },
@@ -724,7 +728,7 @@ const EquilibriumBlock = ({ demand, supply }) => {
 const ShiftPanel = ({ title, moving, demand, supply, shift }) => {
     const movingSupply = moving === 'supply';
     const baseRows = movingSupply ? supply : demand;
-    const clipIdRef = useRef(`shift-clip-${Math.random().toString(36).slice(2, 10)}`);
+    const clipId = useSvgId('shift-clip');
     const shiftRows = (rows, delta) => rows.map((row) => ({
         ...row,
         quantity: Math.max(0, row.quantity + delta)
@@ -795,7 +799,7 @@ const ShiftPanel = ({ title, moving, demand, supply, shift }) => {
                 aria-label={`Desplazamiento de ${title.toLowerCase()}`}
             >
                 <defs>
-                    <clipPath id={clipIdRef.current} clipPathUnits="userSpaceOnUse">
+                    <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
                         <rect
                             x={demandLayout.padding}
                             y={demandLayout.padding}
@@ -818,7 +822,7 @@ const ShiftPanel = ({ title, moving, demand, supply, shift }) => {
                     y2={demandLayout.height - demandLayout.padding}
                     className="shift-axis"
                 />
-                <g clipPath={`url(#${clipIdRef.current})`}>
+                <g clipPath={`url(#${clipId})`}>
                     <path
                         d={demandLayout.path}
                         className="shift-demand-line"
@@ -958,9 +962,9 @@ const MarketShiftBlock = ({ demand, supply, shift = 3 }) => {
 
 const DollarExampleBlock = ({ demand, supply }) => {
     const [sectionRef, isTriggered] = useScrollTrigger(0.3);
-    const marketClipId = useRef(`dollar-market-${Math.random().toString(36).slice(2, 10)}`);
-    const seriesClipId = useRef(`dollar-series-${Math.random().toString(36).slice(2, 10)}`);
-    const demandAnimName = useRef(`dollar-demand-${Math.random().toString(36).slice(2, 10)}`);
+    const marketClipId = useSvgId('dollar-market');
+    const seriesClipId = useSvgId('dollar-series');
+    const demandAnimName = useSvgId('dollar-demand');
 
     const dollarSeries = useMemo(
         () => [820, 860, 840, 900, 950, 910, 980, 930, 990, 960, 1020, 980],
@@ -1054,8 +1058,8 @@ const DollarExampleBlock = ({ demand, supply }) => {
             const shift = (ratio - 0.5) * 2 * shiftRange;
             return `${percent.toFixed(2)}% { transform: translateX(${shift.toFixed(2)}px); }`;
         });
-        return `@keyframes ${demandAnimName.current} { ${frames.join(' ')} }`;
-    }, [dollarSeries, marketLayout]);
+        return `@keyframes ${demandAnimName} { ${frames.join(' ')} }`;
+    }, [dollarSeries, marketLayout, demandAnimName]);
 
     const sectionStyle = {
         '--plot-width': `${seriesLayout.width - seriesLayout.padding * 2}px`
@@ -1080,7 +1084,7 @@ const DollarExampleBlock = ({ demand, supply }) => {
                         aria-label="Oferta y demanda del dólar"
                     >
                         <defs>
-                            <clipPath id={marketClipId.current} clipPathUnits="userSpaceOnUse">
+                            <clipPath id={marketClipId} clipPathUnits="userSpaceOnUse">
                                 <rect
                                     x={marketLayout.padding}
                                     y={marketLayout.padding}
@@ -1103,11 +1107,11 @@ const DollarExampleBlock = ({ demand, supply }) => {
                             y2={marketLayout.height - marketLayout.padding}
                             className="dollar-axis"
                         />
-                        <g clipPath={`url(#${marketClipId.current})`}>
+                        <g clipPath={`url(#${marketClipId})`}>
                             <path d={marketLayout.supplyPath} className="dollar-supply" />
                             <g
                                 className="dollar-demand-shift"
-                                style={{ animationName: demandAnimName.current }}
+                                style={{ animationName: demandAnimName }}
                             >
                                 <path d={marketLayout.demandPath} className="dollar-demand" />
                             </g>
@@ -1123,7 +1127,7 @@ const DollarExampleBlock = ({ demand, supply }) => {
                         aria-label="Serie de tiempo del precio del dólar"
                     >
                         <defs>
-                            <clipPath id={seriesClipId.current} clipPathUnits="userSpaceOnUse">
+                            <clipPath id={seriesClipId} clipPathUnits="userSpaceOnUse">
                                 <rect
                                     x={seriesLayout.padding}
                                     y={seriesLayout.padding}
@@ -1146,7 +1150,7 @@ const DollarExampleBlock = ({ demand, supply }) => {
                             y2={seriesLayout.height - seriesLayout.padding}
                             className="dollar-axis"
                         />
-                        <g clipPath={`url(#${seriesClipId.current})`}>
+                        <g clipPath={`url(#${seriesClipId})`}>
                             <path d={seriesLayout.path} className="dollar-series-line" />
                             <line
                                 x1={seriesLayout.padding}

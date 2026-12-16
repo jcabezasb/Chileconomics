@@ -12,11 +12,18 @@ const useIndicatorSeries = (indicatorId, { allowYoY = false } = {}) => {
     const [customRange, setCustomRange] = useState({ start: '', end: '' });
     const [showYoY, setShowYoY] = useState(false);
 
-    useEffect(() => {
-        let isActive = true;
+    // Al cambiar de indicador se vuelve al rango y opciones por defecto. Se hace durante el render
+    // (comparando con el indicador anterior) y no en un efecto, para no dibujar dos veces.
+    const [shownId, setShownId] = useState(indicatorId);
+    if (shownId !== indicatorId) {
+        setShownId(indicatorId);
         setTimeRange(DEFAULT_RANGE);
         setCustomRange({ start: '', end: '' });
         setShowYoY(false);
+    }
+
+    useEffect(() => {
+        let isActive = true;
         getChartData(indicatorId).then((data) => {
             if (isActive) setChartData(data);
         });

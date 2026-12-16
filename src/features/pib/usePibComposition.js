@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { INDICATORS, loadIndicators } from '../../data/gold/indicators';
 import { SERIES } from '../../data/bcch/seriesKeys';
 import { formatNumber } from '../../shared/utils/format';
@@ -47,33 +47,37 @@ const componentAt = (levels, gold, key, date) => {
     };
 };
 
+const lastQuarter = (quarters) => quarters[quarters.length - 1] ?? '';
+
 // Selector de año/trimestre + composición del PIB nominal en ese trimestre.
 const usePibComposition = (nominalSeries, availablePeriods) => {
-    const [selectedYear, setSelectedYear] = useState('');
-    const [selectedQuarter, setSelectedQuarter] = useState('');
+    // Lo que eligió la persona ('' al comienzo). Si no hay elección válida, se muestra el último año
+    // y su último trimestre disponible; se calcula al dibujar, sin efectos que corrijan el estado.
+    const [chosenYear, setChosenYear] = useState('');
+    const [chosenQuarter, setSelectedQuarter] = useState('');
 
     const periodYears = useMemo(() => (
         Array.from(new Set(availablePeriods.map((period) => period.year)))
             .sort((a, b) => Number(b) - Number(a))
     ), [availablePeriods]);
+    const selectedYear = periodYears.includes(chosenYear) ? chosenYear : (periodYears[0] ?? '');
 
-    const periodQuarters = useMemo(() => (
+    const quartersOf = useCallback((year) => (
         Array.from(new Set(
             availablePeriods
-                .filter((period) => period.year === selectedYear)
+                .filter((period) => period.year === year)
                 .map((period) => period.quarter)
         )).sort((a, b) => QUARTER_ORDER.indexOf(a) - QUARTER_ORDER.indexOf(b))
-    ), [availablePeriods, selectedYear]);
+    ), [availablePeriods]);
+    const periodQuarters = useMemo(() => quartersOf(selectedYear), [quartersOf, selectedYear]);
+    const selectedQuarter = periodQuarters.includes(chosenQuarter) ? chosenQuarter : lastQuarter(periodQuarters);
 
-    // Por defecto: el último año y su último trimestre disponible.
-    useEffect(() => {
-        if (periodYears.length && !periodYears.includes(selectedYear)) setSelectedYear(periodYears[0]);
-    }, [periodYears, selectedYear]);
-    useEffect(() => {
-        if (periodQuarters.length && !periodQuarters.includes(selectedQuarter)) {
-            setSelectedQuarter(periodQuarters[periodQuarters.length - 1]);
-        }
-    }, [periodQuarters, selectedQuarter]);
+    // Al cambiar de año se conserva el trimestre si existe en ese año; si no, el último del año.
+    const setSelectedYear = useCallback((year) => {
+        const quarters = quartersOf(year);
+        setChosenYear(year);
+        setSelectedQuarter(quarters.includes(selectedQuarter) ? selectedQuarter : lastQuarter(quarters));
+    }, [quartersOf, selectedQuarter]);
 
     const selectedDate = useMemo(() => (
         availablePeriods.find((period) => period.year === selectedYear && period.quarter === selectedQuarter)?.date

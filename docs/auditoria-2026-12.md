@@ -96,6 +96,4 @@ anteriores.
 - Mostrar los avisos de `calidad.json` en la sección Fuentes del sitio.
 - Fijar versiones exactas de Python (`requirements.lock` con `pip-compile`) si alguna actualización
   llega a romper la sincronización.
-- Migrar ESLint 8 (sin soporte) a ESLint 9, y Vite y Vitest a versiones actuales (cambios mayores,
-  conviene hacerlo en un PR propio); eso resuelve los avisos de `npm audit` que quedan en desarrollo.
 - Prerenderizar las páginas principales para que los buscadores vean contenido sin ejecutar JavaScript.
