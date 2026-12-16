@@ -72,11 +72,14 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     variación real, el puesto de cada región y cuántas veces el promedio regional.
   - `semaforo.json`: verde, amarillo o rojo para inflación, actividad, desempleo, dólar y balance
     fiscal. El color sale de reglas fijas de `python/semaforo.py` con los umbrales de `config/semaforo.yaml` (propuestos, para revisar),
-    con la regla y su fundamento en palabras simples.
+    con la regla y su fundamento en palabras simples. Cada criterio trae también su ficha en el sitio
+    (`ficha`) y el plazo para darlo por atrasado (`maximo_dias`, de `config/calidad.yaml`; el sitio lo
+    compara con la fecha de hoy, como en Fuentes).
+    Lo muestra el bloque "¿Cómo está la economía?" de la portada (`src/features/semaforo/`).
   - `modelos/<variable>.json`: modelos de series de tiempo, como ejercicio académico (no son
     pronósticos oficiales; issue #56). Se ordena por variable: cada una (por ahora, la inflación) tiene
     en `config/modelos.yaml` su muestra, sus horizontes y una lista de modelos que compiten. Ninguno
-    queda fijo: `python/modelos/` vuelve a buscar la especificación en cada sincronización, con
+    queda fijo: `python/modelos/` vuelve a buscar la especificación cada vez que corre, con
     `statsmodels`. El ARIMA automático elige la diferenciación (d) con una prueba de raíz unitaria
     (KPSS o ADF) y después los rezagos (p y q, hasta 6 cada uno) por AIC. El archivo trae, por modelo,
     la especificación (pruebas de raíz unitaria, orden, coeficientes con su error estándar, AIC y BIC de

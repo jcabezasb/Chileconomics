@@ -8,8 +8,12 @@
    "valor": 4.83,
    "unidad": "%",
    "fecha": "2026-11-01",
+   "frecuencia": "M",
+   "maximo_dias": 120,
    "resumen": "último dato",
    "indicador": "inflacion",
+   "medida": "Inflación anual (IPC)",
+   "ficha": "ipc",
    "regla": "Verde entre 2% y 4%; amarillo entre 1% y 5%; rojo fuera de esos rangos.",
    "umbrales": {
     "verde": [
@@ -30,8 +34,12 @@
    "valor": 3.37,
    "unidad": "%",
    "fecha": "2026-11-01",
+   "frecuencia": "M",
+   "maximo_dias": 120,
    "resumen": "último dato",
    "indicador": "inflacion_subyacente",
+   "medida": "Inflación subyacente anual (IPC sin volátiles)",
+   "ficha": "ipc",
    "regla": "Verde entre 2% y 4%; amarillo entre 1% y 5%; rojo fuera de esos rangos.",
    "umbrales": {
     "verde": [
@@ -52,8 +60,12 @@
    "valor": -1.04,
    "unidad": "%",
    "fecha": "2026-10-01",
+   "frecuencia": "M",
+   "maximo_dias": 120,
    "resumen": "promedio de los últimos 3 datos",
    "indicador": "imacec_var12m",
+   "medida": "IMACEC: variación en 12 meses",
+   "ficha": "imacec",
    "regla": "Verde desde 2%; amarillo desde 0%; rojo fuera de esos rangos.",
    "umbrales": {
     "verde": [
@@ -74,8 +86,12 @@
    "valor": 1.53,
    "unidad": "puntos porcentuales",
    "fecha": "2026-10-01",
+   "frecuencia": "M",
+   "maximo_dias": 120,
    "resumen": "último dato",
    "indicador": "desempleo_dif12m",
+   "medida": "Desempleo: cambio en 12 meses",
+   "ficha": "desempleo",
    "regla": "Verde hasta 0,3 pp; amarillo hasta 1 pp; rojo fuera de esos rangos.",
    "umbrales": {
     "verde": [
@@ -96,8 +112,12 @@
    "valor": 12.26,
    "unidad": "%",
    "fecha": "2026-12-16",
+   "frecuencia": "D",
+   "maximo_dias": 7,
    "resumen": "último dato",
    "indicador": "dolar_var12m",
+   "medida": "Dólar observado: variación en 12 meses",
+   "ficha": "dolar",
    "regla": "Verde entre -10% y 10%; amarillo entre -20% y 20%; rojo fuera de esos rangos.",
    "umbrales": {
     "verde": [
@@ -118,8 +138,12 @@
    "valor": -2.8,
    "unidad": "%",
    "fecha": "2025-01-01",
+   "frecuencia": "A",
+   "maximo_dias": 800,
    "resumen": "último dato",
    "indicador": "balance_fiscal_pib",
+   "medida": "Balance fiscal (% del PIB)",
+   "ficha": "fiscal",
    "regla": "Verde desde -1%; amarillo desde -3%; rojo fuera de esos rangos.",
    "umbrales": {
     "verde": [

@@ -109,6 +109,8 @@ python -m pytest python/tests
 - `src/features/fuentes/`: sección Fuentes. Qué es cada fuente en `sourcesCatalog.js`; las fechas
   (último dato y `checked_at`, día en que se revisó la fuente) se leen de los JSON en `sourcesView.js`,
   que marca como atrasada una fuente con más de `maximo_dias_sin_revisar` días sin revisarse (de gold `fuentes.json`).
+- `src/features/semaforo/`: bloque "¿Cómo está la economía?" de la portada. Lee `semaforo.json` de gold
+  (color, valor, regla, fundamento y plazo de atraso) y le da formato en `semaforoView.js`.
 - `src/features/chat/`: asistente de datos (aparece solo si `/api/chat` está activo): panel central con
   pasos en vivo y gráficos, barra en la portada, "Explícame esto" en las tarjetas y atajo Ctrl+K.
 - `api/chat.js`: función de Vercel del chatbot; herramientas, instrucciones y ciclo con el modelo en
@@ -126,7 +128,7 @@ python -m pytest python/tests
   `python/construir_gold.py`, `python/calculos.py` (todas las fórmulas de gold), `python/semaforo.py`
   (semáforo; umbrales propuestos en `config/semaforo.yaml`),
   `python/modelos/` (modelos de series de tiempo, ejercicio académico: por variable, modelos que
-  compiten y se vuelven a especificar solos en cada sincronización, como el ARIMA automático;
+  compiten y se vuelven a especificar solos cada vez que corren, como el ARIMA automático;
   configuración en `config/modelos.yaml`; los estima `python/estimar_modelos.py` en su propio flujo,
   `modelos.yml`, aparte de la sincronización; salida en gold `modelos/<variable>.json`),
   `python/revisar_fuentes.py` (aviso de fuentes atrasadas), `python/calidad.py` (guardrails: gold bien

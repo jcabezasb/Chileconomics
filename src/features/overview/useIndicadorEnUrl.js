@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
+// Tarjetas de Indicadores cuya ficha se puede abrir desde la URL (/datos#ipc): las de getKeyIndicators.
+export const FICHAS_INDICADORES = ['imacec', 'ipc', 'dolar', 'cobre', 'desempleo'];
+
 // '#ipc' -> 'ipc'. Lo usa "Ver en el sitio" del asistente para abrir directo la ficha de un indicador
 // (/datos#ipc). Si el texto no es una ficha, simplemente no se abre ninguna.
 export const indicadorDesdeHash = (hash) => decodeURIComponent(String(hash || '').replace(/^#/, '')).toLowerCase();
