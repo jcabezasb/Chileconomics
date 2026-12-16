@@ -132,5 +132,9 @@ gratuito falla, la pregunta se cobra al precio del pagado.
 - Las herramientas solo leen gold, no escriben nada, y solo aceptan claves del catálogo.
 - Si el modelo escribe mal los datos de una herramienta, recibe un error y puede corregirse; si el
   proveedor filtra la pregunta, el chat responde con un aviso.
-- Cada pregunta tiene hasta 50 segundos; si se pasa, el chat avisa que tardó demasiado.
+- Cada pregunta tiene hasta 280 segundos (Vercel corta la función a los 300, el máximo de
+  `maxDuration` en `vercel.json`); si se pasa, el chat avisa que tardó demasiado. Es holgado porque
+  los modelos gratuitos a veces tardan más de 30 segundos en una sola llamada. Mientras espera, la
+  persona puede detener la respuesta (el botón de enviar pasa a ser ■) o empezar una conversación
+  nueva; en ambos casos la función deja de esperar al modelo.
 - El texto del modelo se muestra como texto (párrafos, listas y negritas), nunca como HTML.

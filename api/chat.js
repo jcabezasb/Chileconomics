@@ -66,6 +66,11 @@ export default async function handler(req, res) {
     const { mensajes, error } = validarMensajes(req.body?.mensajes);
     if (error) return responder(res, 400, { error });
 
+    // Si la persona detiene la pregunta o cierra la página, no se empieza o se deja de esperar al
+    // modelo (sin esto, la función seguiría ocupada hasta el plazo, que es de varios minutos).
+    const persona = new AbortController();
+    res.on('close', () => { if (!res.writableEnded) persona.abort(); });
+
     // El tope del día se revisa al final, para no gastar cupo en peticiones que igual se rechazan.
     const hoy = fechaDeChile();
     const cupo = await quedaCupo({ contar: contador.contar, dia: hoy, tope: topeDesde(process.env.CHAT_PREGUNTAS_DIARIAS) });
@@ -75,6 +80,9 @@ export default async function handler(req, res) {
     if (cupo === 'falla') {
         return responder(res, 503, { error: 'El asistente no está disponible en este momento. Intenta en unos minutos.' });
     }
+
+    // Se fue mientras se revisaba el cupo: no hay a quién responderle.
+    if (persona.signal.aborted) return res.end();
 
     const inicio = Date.now();
     const enVivo = String(req.headers.accept || '').includes('application/x-ndjson');
@@ -92,7 +100,8 @@ export default async function handler(req, res) {
             mensajes,
             hoy,
             resumen: armarResumen(fuente),
-            avisar: enVivo ? enviar : undefined
+            avisar: enVivo ? enviar : undefined,
+            cancelada: persona.signal
         });
         // Queda en los registros de Vercel qué modelo respondió (útil si la calidad cambia).
         console.log('Chat: respondió', modelo || '(sin modelo)', 'con', consultas.length, 'consultas', `(${Date.now() - inicio} ms)`);
@@ -100,6 +109,10 @@ export default async function handler(req, res) {
         enviar({ tipo: 'fin', respuesta, consultas, graficos });
         return res.end();
     } catch (err) {
+        if (persona.signal.aborted) {
+            console.log('Chat: la persona detuvo la pregunta', `(${Date.now() - inicio} ms)`);
+            return res.end();
+        }
         console.error('Chat: error', err?.estado || err?.name, err?.message, `(${Date.now() - inicio} ms)`);
         const [estado, texto] = mensajeDeError(err);
         if (!enVivo) return responder(res, estado, { error: texto });

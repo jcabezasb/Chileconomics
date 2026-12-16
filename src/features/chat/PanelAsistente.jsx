@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowUp, Check, Sparkles, X } from 'lucide-react';
+import { ArrowRight, ArrowUp, Check, Sparkles, Square, X } from 'lucide-react';
 import TrendChart from '../../shared/components/TrendChart';
 import { formatNumber } from '../../shared/utils/format';
 import { EJEMPLOS, useAsistente } from './asistenteContexto';
@@ -68,7 +68,7 @@ const Pasos = ({ pasos }) => {
 
 // Panel del asistente: aparece al centro de la pantalla, sobre el sitio, al estilo de un buscador.
 const PanelAsistente = ({ theme, onVerEnSitio }) => {
-    const { activo, abierto, cerrar, mensajes, cargando, pasos, error, enviar, reiniciar } = useAsistente();
+    const { activo, abierto, cerrar, mensajes, cargando, pasos, error, enviar, detener, reiniciar } = useAsistente();
     const [borrador, setBorrador] = useState('');
     const finRef = useRef(null);
     const entradaRef = useRef(null);
@@ -130,7 +130,7 @@ const PanelAsistente = ({ theme, onVerEnSitio }) => {
                     </div>
                     <div className="asistente-acciones">
                         {mensajes.length ? (
-                            <button type="button" className="asistente-pildora" onClick={reiniciar} disabled={cargando}>Nueva conversación</button>
+                            <button type="button" className="asistente-pildora" onClick={reiniciar}>Nueva conversación</button>
                         ) : null}
                         <kbd className="asistente-tecla">Esc</kbd>
                         <button type="button" className="asistente-cerrar" onClick={cerrar} aria-label="Cerrar">
@@ -199,9 +199,16 @@ const PanelAsistente = ({ theme, onVerEnSitio }) => {
                         maxLength={1000}
                         aria-label="Tu pregunta"
                     />
-                    <button type="submit" className="asistente-enviar" disabled={cargando || !borrador.trim()} aria-label="Enviar">
-                        <ArrowUp size={18} aria-hidden="true" />
-                    </button>
+                    {/* Mientras responde, el botón de enviar pasa a ser el de detener. */}
+                    {cargando ? (
+                        <button type="button" className="asistente-enviar" onClick={detener} aria-label="Detener la respuesta" title="Detener">
+                            <Square size={14} fill="currentColor" aria-hidden="true" />
+                        </button>
+                    ) : (
+                        <button type="submit" className="asistente-enviar" disabled={!borrador.trim()} aria-label="Enviar">
+                            <ArrowUp size={18} aria-hidden="true" />
+                        </button>
+                    )}
                 </form>
                 <p className="asistente-aviso">
                     Respuestas generadas con IA a partir de los datos del sitio; pueden tener errores. Las preguntas se envían a un

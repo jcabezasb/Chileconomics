@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { conversar, MAX_VUELTAS } from './conversar';
+import { readFileSync } from 'node:fs';
+import { conversar, MAX_VUELTAS, PLAZO_MS } from './conversar';
 import { crearLlamada, ErrorDelModelo, MODELOS_POR_DEFECTO, modelosDesde } from './openrouter';
 import { crearFuente } from './datos';
 import { ejecutarHerramienta } from './herramientas';
@@ -188,6 +189,28 @@ describe('conversar', () => {
         expect(respuesta).toBe('Listo');
         expect(llamar).toHaveBeenCalledTimes(MAX_VUELTAS);
         expect(llamar.mock.calls[MAX_VUELTAS - 1][0].tool_choice).toBe('none');
+    });
+
+    it('deja de esperar al modelo si la persona se va', async () => {
+        // Un modelo que nunca responde: solo termina si se corta la espera.
+        const llamar = vi.fn((cuerpo, signal) => new Promise((_, rechazar) => {
+            signal.addEventListener('abort', () => rechazar(signal.reason));
+        }));
+        const persona = new AbortController();
+        const pendiente = conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06', cancelada: persona.signal });
+        persona.abort();
+        await expect(pendiente).rejects.toMatchObject({ name: 'AbortError' });
+        expect(llamar).toHaveBeenCalledTimes(1);
+    });
+
+    it('el plazo de una pregunta termina antes de que Vercel corte la función', () => {
+        const vercel = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
+        const maximoMs = vercel.functions['api/chat.js'].maxDuration * 1000;
+        // Al menos 10 segundos de margen para alcanzar a responder el error.
+        expect(PLAZO_MS).toBeLessThanOrEqual(maximoMs - 10000);
+        // Los modelos gratuitos pueden tardar más de 30 segundos por llamada: con menos de 2 minutos
+        // las preguntas de 3 vueltas se cortan.
+        expect(PLAZO_MS).toBeGreaterThanOrEqual(120000);
     });
 });
 

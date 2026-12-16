@@ -7,6 +7,8 @@ const ERROR_GENERICO = 'El chat no pudo responder. Intenta de nuevo.';
 
 // Estado del chat: si está disponible (la función responde y tiene clave), los mensajes, el envío y
 // los pasos que el servidor va contando mientras trabaja ("Buscando datos: Dólar observado").
+// Una respuesta puede tardar minutos (los modelos gratuitos son lentos), así que se puede detener:
+// `detener` corta la petición y saca la pregunta sin responder; `reiniciar` además borra todo.
 const useChat = () => {
     const [activo, setActivo] = useState(false);
     const [mensajes, setMensajes] = useState([]);
@@ -14,6 +16,8 @@ const useChat = () => {
     const [pasos, setPasos] = useState([]);
     const [error, setError] = useState('');
     const ocupado = useRef(false);
+    // La petición en curso, para poder cortarla.
+    const enCurso = useRef(null);
 
     useEffect(() => {
         let vigente = true;
@@ -28,6 +32,8 @@ const useChat = () => {
         const pregunta = String(texto || '').trim();
         if (!pregunta || ocupado.current) return;
         ocupado.current = true;
+        const controlador = new AbortController();
+        enCurso.current = controlador;
         const conversacion = [...mensajes, { rol: 'usuario', texto: pregunta }];
         setMensajes(conversacion);
         setCargando(true);
@@ -39,7 +45,8 @@ const useChat = () => {
                 headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
                 body: JSON.stringify({
                     mensajes: conversacion.slice(-MAX_HISTORIA).map(({ rol, texto: t }) => ({ rol, texto: t }))
-                })
+                }),
+                signal: controlador.signal
             });
             if (!respuesta.ok) {
                 const datos = await respuesta.json().catch(() => ({}));
@@ -61,21 +68,37 @@ const useChat = () => {
                 rol: 'asistente', texto: final.respuesta, consultas: final.consultas, graficos: final.graficos || [], nuevo: true
             }]);
         } catch (err) {
-            setError(err.message || ERROR_GENERICO);
+            // Si la persona la detuvo, no es un error: `detener` ya dejó todo como antes.
+            if (!controlador.signal.aborted) setError(err.message || ERROR_GENERICO);
         } finally {
-            ocupado.current = false;
-            setCargando(false);
+            // Solo si sigue siendo la petición en curso (al detenerla, se libera de inmediato).
+            if (enCurso.current === controlador) {
+                enCurso.current = null;
+                ocupado.current = false;
+                setCargando(false);
+            }
         }
     }, [mensajes]);
 
+    // Corta la petición en curso, saca la pregunta que quedó sin respuesta y libera el chat.
+    const detener = useCallback(() => {
+        if (!enCurso.current) return;
+        enCurso.current.abort();
+        enCurso.current = null;
+        ocupado.current = false;
+        setCargando(false);
+        setPasos([]);
+        setMensajes((actuales) => (actuales.at(-1)?.rol === 'usuario' ? actuales.slice(0, -1) : actuales));
+    }, []);
+
     const reiniciar = useCallback(() => {
-        if (ocupado.current) return;
+        detener();
         setMensajes([]);
         setPasos([]);
         setError('');
-    }, []);
+    }, [detener]);
 
-    return { activo, mensajes, cargando, pasos, error, enviar, reiniciar };
+    return { activo, mensajes, cargando, pasos, error, enviar, detener, reiniciar };
 };
 
 export default useChat;

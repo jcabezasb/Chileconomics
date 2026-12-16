@@ -12,8 +12,11 @@ import { textoDePaso } from './pasos.js';
 // serie y responder. Así una pregunta gasta como máximo 3 llamadas.
 export const MAX_VUELTAS = 3;
 const MAX_TOKENS = 1500;
-// Vercel corta la función a los 60 segundos; se deja margen para responder un error ordenado.
-const PLAZO_MS = 50000;
+// Tiempo máximo de una pregunta. Los modelos gratuitos son lentos (una sola llamada puede tardar más
+// de 30 segundos), así que se usa casi todo lo que Vercel permite: la función se corta a los
+// `maxDuration` segundos de vercel.json (300, el máximo) y se dejan 20 de margen para responder un
+// error ordenado. Si se cambia uno, cambiar el otro (una prueba lo revisa).
+export const PLAZO_MS = 280000;
 
 const NO_PUEDO = 'No puedo responder esa pregunta. Prueba preguntando por algún dato de la economía chilena.';
 const SIN_RESPUESTA = 'No alcancé a armar una respuesta. Prueba con una pregunta más concreta.';
@@ -58,9 +61,10 @@ const resultadoHerramienta = (llamada, fuente) => {
  * @param {string}   [opciones.resumen] últimos datos de gold (armarResumen), para ahorrar llamadas
  * @param {Function} [opciones.avisar]  recibe cada paso ({ tipo: 'paso', texto }) para mostrarlo en vivo
  * @param {number}   [opciones.plazoMs] tiempo máximo total
+ * @param {AbortSignal} [opciones.cancelada] se activa si la persona se fue (detuvo o cerró la página)
  * @returns {Promise<{respuesta: string, consultas: Array, graficos: Array, modelo?: string}>}
  */
-export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', avisar = () => {}, plazoMs = PLAZO_MS }) => {
+export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', avisar = () => {}, plazoMs = PLAZO_MS, cancelada }) => {
     const terminar = (respuesta, modelo) => ({ respuesta, consultas, graficos: armarGraficos(consultas, fuente), modelo });
     const historial = [
         { role: 'system', content: `${INSTRUCCIONES}${resumen ? `\n\n${resumen}` : ''}\n\nHoy es ${hoy}.` },
@@ -83,7 +87,7 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', a
             max_tokens: MAX_TOKENS,
             // Respuestas de datos: poca creatividad.
             temperature: 0.2
-        }, AbortSignal.timeout(restante));
+        }, cancelada ? AbortSignal.any([AbortSignal.timeout(restante), cancelada]) : AbortSignal.timeout(restante));
 
         const eleccion = datos.choices?.[0];
         const mensaje = eleccion?.message;
