@@ -141,7 +141,7 @@ Las fechas son texto `YYYY-MM-DD`. Las series mensuales y trimestrales vienen co
 
 | Carpeta | Contenido |
 |---|---|
-| `app/` | `App.jsx` (elige la vista según la URL), `routes.js`, hooks `useRoute`, `useTheme`, `useRevealOnScroll` y la navegación (`shell/`) |
+| `app/` | `App.jsx` (elige la vista según la URL), `routes.js`, `pageMeta.js` (título, descripción y canónica de cada página, para buscadores; `public/robots.txt` y `public/sitemap.xml` van a la par), hooks `useRoute`, `useTheme`, `useRevealOnScroll`, `useDocumentMeta` y la navegación (`shell/`) |
 | `features/datos/` | `DatosPage`: arma la página /datos. Un menú fijo arriba (`datosSections.js`) elige qué sección se muestra; la elegida queda en la URL (`/datos#proyecciones`, ver `useDatosSection`) y solo esa se monta |
 | `features/mercados/` | Tasas y mercados: Chile vs. EE.UU. en los mismos plazos. Pestañas Tasas (curvas del día, tasas de política, diferencial a 2, 5 o 10 años), Tasas reales e inflación (bonos en UF vs. TIPS, compensación inflacionaria) y Monedas y materias primas. Diferenciales, compensación inflacionaria y variaciones en 12 meses vienen de gold; `mercadosView.js` (funciones puras) arma las curvas del día y pasa las series a semanal; estado en `useMercadosView`. Los datos de EE.UU. vienen de `data/mercados/client.js`. |
 | `features/proyecciones/` | Proyecciones de crecimiento del PIB: Banco Central (EEE e IPoM) y FMI (WEO). `projectionsView.js` (funciones puras) arma las ediciones de cada fuente, el crecimiento efectivo y las dos vistas: `ProjectionsYearChart` (por año) y `ProjectionsRevisionChart` (cómo cambió lo proyectado para un año). Estado en `useProjectionsView` |

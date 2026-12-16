@@ -1,0 +1,8 @@
+# https://chileconomics.cl/robots.txt
+# Todo el sitio se puede indexar. /api/ es el asistente de datos (solo responde a POST).
+# /data/ no se bloquea: el sitio se arma en el navegador con esos JSON y Google los necesita para verlo.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://chileconomics.cl/sitemap.xml

@@ -21,7 +21,8 @@ principales eran de **orden y operación**:
    pero no si una serie dejaba de actualizarse (por ejemplo, una serie que el Banco Central descontinúa),
    si llegaba recortada, si un valor saltaba de forma imposible o si una revisión cambiaba media historia.
 4. **SEO roto.** `/robots.txt` y `/sitemap.xml` no existen: el sitio responde con la página HTML
-   (código 200), así que los buscadores reciben HTML donde esperan texto.
+   (código 200), así que los buscadores reciben HTML donde esperan texto. Además todas las páginas
+   tenían el mismo título y no había metadatos para compartir en redes.
 
 ## Hallazgos y PRs
 
@@ -58,7 +59,7 @@ anteriores.
 | Sincronización una vez al día, en un horario que GitHub posterga horas | Varias corridas al día en minutos "no redondos" (el repositorio es público: los minutos de Actions son gratis) |
 | Workflows sin `timeout-minutes` (un paso colgado consume hasta 6 horas) | Límite de tiempo en cada job |
 | Sin lint de Python | `ruff` en el CI, configurado en `pyproject.toml` (junto con pytest) |
-| Dependencias sin actualizaciones automáticas; `npm audit` con avisos en dependencias de producción (lodash, d3-color) | Dependabot (npm, pip, Actions) agrupado por semana; `npm audit fix` sin cambios mayores |
+| Dependencias sin actualizaciones automáticas; `npm audit` con avisos en dependencias de producción (lodash, d3-color) | Dependabot (npm, pip, Actions) agrupado por semana; `npm audit fix` sin cambios mayores y override de `d3-color`: 0 avisos en producción. Quedan 11 en herramientas de desarrollo (Vite, Vitest, ESLint), que no llegan al sitio publicado y requieren cambios mayores (ver pendientes) |
 | `bcchapi`, `pandas` y `numpy` instalados en cada corrida solo para `check_connection.py`, que repite lo que hace `buscar_series.py` | Eliminados: instalaciones más rápidas |
 | Versión de Python distinta en README (3.10+) y CI (3.12) | `.python-version` y README alineados |
 
@@ -75,8 +76,10 @@ anteriores.
 
 | Hallazgo | Arreglo |
 |---|---|
-| `/robots.txt` y `/sitemap.xml` devuelven la página HTML | `public/robots.txt` y `public/sitemap.xml` (Vercel sirve los archivos de `public/` antes de aplicar los rewrites) |
-| Sin `canonical`, Open Graph ni tarjeta para redes sociales en `index.html` | Metadatos básicos |
+| `/robots.txt` y `/sitemap.xml` devuelven la página HTML (el rewrite de `vercel.json` manda todo a `index.html`): Google lee un robots.txt inválido y Search Console marca el sitemap con error | `public/robots.txt` y `public/sitemap.xml` (Vercel sirve los archivos de `public/` antes de aplicar los rewrites); una prueba revisa que el sitemap calce con las páginas del sitio |
+| Todas las páginas con el mismo título y descripción | Título, descripción y dirección canónica propios por página (`src/app/pageMeta.js` y `useDocumentMeta`) |
+| Cualquier dirección inventada (`/xyz`) muestra la portada con código 200: el buscador la puede indexar como copia | Esas direcciones llevan `noindex` y canónica a la portada |
+| Sin `canonical`, Open Graph ni tarjeta para redes sociales en `index.html`: al compartir el link no sale imagen ni descripción | Título, descripción, Open Graph e imagen `public/og-image.png` (captura de la portada, 1200×630) en `index.html`; la canónica la pone cada página, porque el mismo `index.html` se entrega en todas las rutas |
 
 ## Lo que se dejó como está, a propósito
 
@@ -93,6 +96,6 @@ anteriores.
 - Mostrar los avisos de `calidad.json` en la sección Fuentes del sitio.
 - Fijar versiones exactas de Python (`requirements.lock` con `pip-compile`) si alguna actualización
   llega a romper la sincronización.
-- Migrar ESLint 8 (sin soporte) a ESLint 9 y Vitest 2 a una versión actual (cambios mayores, conviene
-  hacerlo en un PR propio).
+- Migrar ESLint 8 (sin soporte) a ESLint 9, y Vite y Vitest a versiones actuales (cambios mayores,
+  conviene hacerlo en un PR propio); eso resuelve los avisos de `npm audit` que quedan en desarrollo.
 - Prerenderizar las páginas principales para que los buscadores vean contenido sin ejecutar JavaScript.

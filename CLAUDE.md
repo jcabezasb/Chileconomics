@@ -58,6 +58,8 @@ python -m pytest python/tests
 ## Mapa del código
 
 - `src/app/`: `App.jsx` elige la vista según la URL (`routes.js`); hooks de ruta, tema y animaciones.
+  Título, descripción y canónica de cada página en `pageMeta.js` (`useDocumentMeta`); una página nueva
+  va también en `public/sitemap.xml` (la prueba `pageMeta.test.js` lo exige).
 - `src/data/gold/loadGold.js`: único cargador de `public/data/gold` (cada archivo una vez, en caché;
   null si falla). `src/data/gold/indicators.js`: indicadores ya calculados. `src/data/bcch/`: `client.js`
   (series del Banco Central), `indicators.js` (tarjetas y series de detalle), `useBcchData.js` (página Datos).
