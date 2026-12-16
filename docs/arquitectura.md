@@ -92,7 +92,11 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     su propio flujo de GitHub (`.github/workflows/modelos.yml`), después de cada sincronización, así los
     datos se publican sin esperar a los modelos y una estimación pesada (como la evaluación fuera de
     muestra) no atrasa la sincronización. Sus dependencias van aparte, en `requirements-modelos.txt`,
-    con versiones fijas de `statsmodels`, `numpy`, `scipy` y `pandas`.
+    con versiones fijas de `statsmodels`, `numpy`, `scipy` y `pandas`. Cada proceso revisa lo suyo: la
+    sincronización, el gold de los datos (`calidad.py --solo-gold`), y el flujo de los modelos,
+    `gold/modelos/` (`calidad.py --solo-modelos`), así un modelo roto no frena la publicación de los
+    datos. Si la sincronización publica indicadores nuevos mientras se estima, el flujo estima de nuevo
+    antes de publicar.
   - `catalogo.json` (series e indicadores) y `fuentes.json` (último día en que se revisó cada fuente).
 
 Piezas:
