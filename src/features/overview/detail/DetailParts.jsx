@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, LineChart, Table2 } from 'lucide-react';
+import { ChartLine, Download, Table2 } from 'lucide-react';
 import { IconButton } from '../../../shared/components/controls';
 import SeriesTable from '../../../shared/components/SeriesTable';
 
@@ -76,7 +76,7 @@ export const DetailPanel = ({
                 <div className="detail-panel-actions">
                     {table ? (
                         <IconButton
-                            icon={showTable ? LineChart : Table2}
+                            icon={showTable ? ChartLine : Table2}
                             label={showTable ? 'Ver gráfico' : 'Ver tabla'}
                             onClick={() => setShowTable((prev) => !prev)}
                         />

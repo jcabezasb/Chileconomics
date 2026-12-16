@@ -1,12 +1,12 @@
-import { BarChart3, Construction, Home, Mail, Moon, Newspaper, PlayCircle, Sparkles, Sun } from 'lucide-react';
+import { ChartColumn, CirclePlay, Construction, House, Mail, Moon, Newspaper, Sparkles, Sun } from 'lucide-react';
 import { ATAJO, useAsistente } from '../../features/chat/asistenteContexto';
 
 // `shortLabel` se usa en celular, donde cada pestaña tiene poco ancho.
 const SECTIONS = [
-    { id: 'landing', label: 'Inicio', icon: Home },
-    { id: 'datos', label: 'Datos', icon: BarChart3 },
+    { id: 'landing', label: 'Inicio', icon: House },
+    { id: 'datos', label: 'Datos', icon: ChartColumn },
     { id: 'blog', label: 'Blog', icon: Newspaper },
-    { id: 'videos', label: 'Videos', icon: PlayCircle },
+    { id: 'videos', label: 'Videos', icon: CirclePlay },
     { id: 'contacto', label: 'Contacto', icon: Mail },
     { id: 'desarrollo', label: 'En desarrollo', shortLabel: 'Próximo', icon: Construction }
 ];
