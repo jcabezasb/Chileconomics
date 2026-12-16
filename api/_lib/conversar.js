@@ -12,8 +12,11 @@ import { textoDePaso } from './pasos.js';
 // serie y responder. Así una pregunta gasta como máximo 3 llamadas.
 export const MAX_VUELTAS = 3;
 const MAX_TOKENS = 1500;
-// Vercel corta la función a los 60 segundos; se deja margen para responder un error ordenado.
-const PLAZO_MS = 50000;
+// Tiempo máximo de una pregunta. Los modelos gratuitos son lentos (una sola llamada puede tardar más
+// de 30 segundos), así que se usa casi todo lo que Vercel permite: la función se corta a los
+// `maxDuration` segundos de vercel.json (300, el máximo) y se dejan 20 de margen para responder un
+// error ordenado. Si se cambia uno, cambiar el otro (una prueba lo revisa).
+export const PLAZO_MS = 280000;
 
 const NO_PUEDO = 'No puedo responder esa pregunta. Prueba preguntando por algún dato de la economía chilena.';
 const SIN_RESPUESTA = 'No alcancé a armar una respuesta. Prueba con una pregunta más concreta.';
