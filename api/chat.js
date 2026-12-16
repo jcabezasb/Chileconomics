@@ -77,6 +77,10 @@ export default async function handler(req, res) {
     }
 
     const inicio = Date.now();
+    // Si la persona detiene la pregunta o cierra la página, se deja de esperar al modelo (sin esto, la
+    // función seguiría ocupada hasta el plazo, que es de varios minutos).
+    const persona = new AbortController();
+    res.on('close', () => { if (!res.writableEnded) persona.abort(); });
     const enVivo = String(req.headers.accept || '').includes('application/x-ndjson');
     const enviar = (evento) => res.write(`${JSON.stringify(evento)}\n`);
     if (enVivo) {
@@ -92,7 +96,8 @@ export default async function handler(req, res) {
             mensajes,
             hoy,
             resumen: armarResumen(fuente),
-            avisar: enVivo ? enviar : undefined
+            avisar: enVivo ? enviar : undefined,
+            cancelada: persona.signal
         });
         // Queda en los registros de Vercel qué modelo respondió (útil si la calidad cambia).
         console.log('Chat: respondió', modelo || '(sin modelo)', 'con', consultas.length, 'consultas', `(${Date.now() - inicio} ms)`);
@@ -100,6 +105,10 @@ export default async function handler(req, res) {
         enviar({ tipo: 'fin', respuesta, consultas, graficos });
         return res.end();
     } catch (err) {
+        if (persona.signal.aborted) {
+            console.log('Chat: la persona detuvo la pregunta', `(${Date.now() - inicio} ms)`);
+            return res.end();
+        }
         console.error('Chat: error', err?.estado || err?.name, err?.message, `(${Date.now() - inicio} ms)`);
         const [estado, texto] = mensajeDeError(err);
         if (!enVivo) return responder(res, estado, { error: texto });

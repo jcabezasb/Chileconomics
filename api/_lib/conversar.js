@@ -61,9 +61,10 @@ const resultadoHerramienta = (llamada, fuente) => {
  * @param {string}   [opciones.resumen] últimos datos de gold (armarResumen), para ahorrar llamadas
  * @param {Function} [opciones.avisar]  recibe cada paso ({ tipo: 'paso', texto }) para mostrarlo en vivo
  * @param {number}   [opciones.plazoMs] tiempo máximo total
+ * @param {AbortSignal} [opciones.cancelada] se activa si la persona se fue (detuvo o cerró la página)
  * @returns {Promise<{respuesta: string, consultas: Array, graficos: Array, modelo?: string}>}
  */
-export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', avisar = () => {}, plazoMs = PLAZO_MS }) => {
+export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', avisar = () => {}, plazoMs = PLAZO_MS, cancelada }) => {
     const terminar = (respuesta, modelo) => ({ respuesta, consultas, graficos: armarGraficos(consultas, fuente), modelo });
     const historial = [
         { role: 'system', content: `${INSTRUCCIONES}${resumen ? `\n\n${resumen}` : ''}\n\nHoy es ${hoy}.` },
@@ -86,7 +87,7 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', a
             max_tokens: MAX_TOKENS,
             // Respuestas de datos: poca creatividad.
             temperature: 0.2
-        }, AbortSignal.timeout(restante));
+        }, cancelada ? AbortSignal.any([AbortSignal.timeout(restante), cancelada]) : AbortSignal.timeout(restante));
 
         const eleccion = datos.choices?.[0];
         const mensaje = eleccion?.message;
