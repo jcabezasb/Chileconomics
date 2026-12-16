@@ -66,6 +66,11 @@ export default async function handler(req, res) {
     const { mensajes, error } = validarMensajes(req.body?.mensajes);
     if (error) return responder(res, 400, { error });
 
+    // Si la persona detiene la pregunta o cierra la página, no se empieza o se deja de esperar al
+    // modelo (sin esto, la función seguiría ocupada hasta el plazo, que es de varios minutos).
+    const persona = new AbortController();
+    res.on('close', () => { if (!res.writableEnded) persona.abort(); });
+
     // El tope del día se revisa al final, para no gastar cupo en peticiones que igual se rechazan.
     const hoy = fechaDeChile();
     const cupo = await quedaCupo({ contar: contador.contar, dia: hoy, tope: topeDesde(process.env.CHAT_PREGUNTAS_DIARIAS) });
@@ -76,11 +81,10 @@ export default async function handler(req, res) {
         return responder(res, 503, { error: 'El asistente no está disponible en este momento. Intenta en unos minutos.' });
     }
 
+    // Se fue mientras se revisaba el cupo: no hay a quién responderle.
+    if (persona.signal.aborted) return res.end();
+
     const inicio = Date.now();
-    // Si la persona detiene la pregunta o cierra la página, se deja de esperar al modelo (sin esto, la
-    // función seguiría ocupada hasta el plazo, que es de varios minutos).
-    const persona = new AbortController();
-    res.on('close', () => { if (!res.writableEnded) persona.abort(); });
     const enVivo = String(req.headers.accept || '').includes('application/x-ndjson');
     const enviar = (evento) => res.write(`${JSON.stringify(evento)}\n`);
     if (enVivo) {
