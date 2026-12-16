@@ -76,9 +76,11 @@ function App() {
         );
     }
 
-    // "Ver en el sitio" del asistente: abre la sección de Datos donde está la serie (/datos#mercados).
-    const verEnSitio = (seccion) => {
-        const hash = seccion && seccion !== 'indicadores' ? `#${seccion}` : '';
+    // "Ver en el sitio" del asistente: abre la ficha del indicador (/datos#ipc) o, si la serie no tiene
+    // ficha, la sección de Datos donde está (/datos#mercados).
+    const verEnSitio = ({ seccion, indicador } = {}) => {
+        const destino = indicador || (seccion && seccion !== 'indicadores' ? seccion : '');
+        const hash = destino ? `#${destino}` : '';
         window.history.pushState({}, '', `/datos${hash}`);
         navigate('datos');
         window.dispatchEvent(new HashChangeEvent('hashchange'));

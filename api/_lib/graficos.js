@@ -10,11 +10,27 @@ const ANIOS_POR_DEFECTO = 5;
 
 // Sección de /datos donde se ve la serie (para el botón "Ver en el sitio").
 export const seccionDe = (clave, archivo = '') => {
-    if (/^(tpm|bcp_|bcu_|diferencial_|compensacion_)/.test(clave) || archivo.startsWith('mercados_eeuu')) return 'mercados';
-    if (/^(pib_reg_|labor_|pob_reg_|pib_per_capita_|desempleo_regiones|ocupados_regiones|fuerza_de_trabajo_regiones)/.test(clave)) return 'regiones';
+    if (/^(tpm|bcp_|bcu_|diferencial_|compensacion_|dolar_global|vix|petroleo_)/.test(clave) || archivo.startsWith('mercados_eeuu')) return 'mercados';
+    if (/^(eee_|proyecciones_)/.test(clave)) return 'proyecciones';
+    if (/^ied_/.test(clave)) return 'ied';
+    if (/^(pib_reg_|labor_|pob_|pib_per_capita|desempleo_regiones|ocupados_regiones|fuerza_de_trabajo_regiones)/.test(clave)) return 'regiones';
     if (/^dipres_|_fiscal|fiscales_/.test(clave)) return 'fiscal';
-    if (/^(consumo_privado|inversion|gasto_gob|exportaciones|importaciones|peso_pib_|existencias)/.test(clave)) return 'pib';
+    if (/^(pib_|consumo_privado|inversion|gasto_gob|exportaciones|importaciones|peso_pib_|existencias)/.test(clave)) return 'pib';
     return 'indicadores';
+};
+
+// Ficha de la sección Indicadores que muestra la serie o su desglose (para abrirla directo con
+// "Ver en el sitio": /datos#ipc). Las demás series no tienen ficha y se abre solo su sección.
+const FICHAS = [
+    ['ipc', /^(inflacion|ipc_)/],
+    ['imacec', /^imacec/],
+    ['dolar', /^(dolar(_var12m)?$|tc_|tcr)/],
+    ['cobre', /^cobre/],
+    ['desempleo', /^desempleo/]
+];
+export const indicadorDe = (clave, archivo = '') => {
+    if (seccionDe(clave, archivo) !== 'indicadores') return null;
+    return FICHAS.find(([, patron]) => patron.test(clave))?.[0] ?? null;
 };
 
 const NOMBRE_AGRUPACION = { mes: 'promedio mensual', trimestre: 'promedio trimestral', anio: 'promedio anual' };
@@ -67,7 +83,8 @@ export const armarGraficos = (consultas, fuente) => {
         if (puntos.length < 2) continue;
         vistos.add(clave);
         graficos.push({
-            clave, titulo: meta.nombre, unidad: meta.unidad || '', seccion: seccionDe(clave, meta.archivo), puntos,
+            clave, titulo: meta.nombre, unidad: meta.unidad || '', seccion: seccionDe(clave, meta.archivo),
+            indicador: indicadorDe(clave, meta.archivo), puntos,
             ...(agrupacion ? { agrupacion } : {})
         });
         if (graficos.length >= MAX_GRAFICOS) break;

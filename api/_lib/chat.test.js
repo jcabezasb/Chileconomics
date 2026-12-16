@@ -7,7 +7,7 @@ import { ejecutarHerramienta } from './herramientas';
 import { limitar, MAX_PREGUNTAS, VENTANA_MS } from './limites';
 import { contadorDesdeEntorno, contadorEnMemoria, contadorRedis, contadorUpstash, PREGUNTAS_DIARIAS, quedaCupo, topeDesde } from './cupoDiario';
 import { armarResumen } from './resumen';
-import { armarGraficos, seccionDe } from './graficos';
+import { armarGraficos, indicadorDe, seccionDe } from './graficos';
 import { textoDePaso } from './pasos';
 import { validarMensajes } from './mensajes';
 
@@ -362,7 +362,7 @@ describe('pasos en vivo y gráficos', () => {
         const { graficos } = await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06', avisar: (e) => avisos.push(e.texto) });
         expect(avisos).toEqual(['Leyendo tu pregunta', 'Revisando la historia: Tasa de desempleo', 'Analizando los datos']);
         expect(graficos).toHaveLength(1);
-        expect(graficos[0]).toMatchObject({ clave: 'desempleo', titulo: 'Tasa de desempleo', unidad: '%', seccion: 'indicadores' });
+        expect(graficos[0]).toMatchObject({ clave: 'desempleo', titulo: 'Tasa de desempleo', unidad: '%', seccion: 'indicadores', indicador: 'desempleo' });
         expect(graficos[0].puntos.map((p) => p.value)).toEqual([8, 8.5, 9]);
     });
 
@@ -393,6 +393,32 @@ describe('pasos en vivo y gráficos', () => {
         expect(seccionDe('dipres_balance')).toBe('fiscal');
         expect(seccionDe('consumo_privado_var12m')).toBe('pib');
         expect(seccionDe('inflacion')).toBe('indicadores');
+        expect(seccionDe('dolar_global_var12m')).toBe('mercados');
+        expect(seccionDe('vix_var12m')).toBe('mercados');
+        expect(seccionDe('petroleo_wti')).toBe('mercados');
+        expect(seccionDe('pib_total_var12m')).toBe('pib');
+        expect(seccionDe('pib_per_capita_RM')).toBe('regiones');
+        expect(seccionDe('pob_total')).toBe('regiones');
+        expect(seccionDe('ied_paises')).toBe('ied');
+        expect(seccionDe('eee_pib_2026')).toBe('proyecciones');
+        expect(seccionDe('proyecciones_fmi')).toBe('proyecciones');
+    });
+
+    it('elige la ficha de indicador que se abre (la que muestra esa serie o su desglose)', () => {
+        expect(indicadorDe('inflacion_subyacente')).toBe('ipc');
+        expect(indicadorDe('ipc_core')).toBe('ipc');
+        expect(indicadorDe('inflacion')).toBe('ipc');
+        expect(indicadorDe('imacec_mineria_var12m')).toBe('imacec');
+        expect(indicadorDe('tc_eur')).toBe('dolar');
+        expect(indicadorDe('tcr_5_var12m')).toBe('dolar');
+        expect(indicadorDe('cobre')).toBe('cobre');
+        expect(indicadorDe('desempleo_dif12m')).toBe('desempleo');
+        // Sin ficha propia: se abre solo la sección.
+        expect(indicadorDe('desempleo_regiones')).toBeNull();
+        expect(indicadorDe('tpm')).toBeNull();
+        expect(indicadorDe('petroleo_wti')).toBeNull();
+        expect(indicadorDe('dolar_global_var12m')).toBeNull();
+        expect(indicadorDe('dolar_var12m')).toBe('dolar');
     });
 
     it('describe cada herramienta en palabras', () => {
