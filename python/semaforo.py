@@ -8,6 +8,9 @@ LOS UMBRALES SON UNA PROPUESTA y están en config/semaforo.yaml, para que un eco
 tocar el código (ahí se explica cada campo: indicador, resumen, verde, amarillo y fundamento).
 """
 
+from datetime import date
+
+from calidad import maximo_dias
 from config import cargar
 
 _CONFIG = cargar("semaforo")
@@ -15,6 +18,10 @@ PROPUESTA = _CONFIG["nota"]
 CRITERIOS = _CONFIG["criterios"]
 
 RESUMENES = {"ultimo": "último dato", "promedio_3": "promedio de los últimos 3 datos"}
+
+# Días que puede tener el último dato antes de contarse como atrasado: los mismos plazos de los avisos de
+# calidad (config/calidad.yaml), para que el sitio y los avisos digan lo mismo.
+FRESCURA = cargar("calidad")["frescura"]
 
 
 def _dentro(valor, rango):
@@ -59,10 +66,21 @@ def resumir(datos, resumen):
     return None, None
 
 
-def evaluar(criterio, indicador):
-    """Un criterio contra su indicador de gold ({"unidad", "datos"} o None) -> entrada del semáforo."""
-    unidad = (indicador or {}).get("unidad", "")
-    valor, fecha = resumir((indicador or {}).get("datos"), criterio["resumen"])
+def atrasado(fecha, frecuencia, clave, hoy):
+    """True si el último dato tiene más días de los que acepta calidad.yaml para su frecuencia."""
+    if not fecha:
+        return False
+    limite = maximo_dias({"clave": clave, "frecuencia": frecuencia}, FRESCURA)
+    return limite is not None and (hoy - date.fromisoformat(fecha)).days > limite
+
+
+def evaluar(criterio, indicador, hoy=None):
+    """Un criterio contra su indicador de gold ({"nombre", "unidad", "frecuencia", "datos"} o None) ->
+    entrada del semáforo. hoy (por defecto, la fecha de hoy) decide si el dato está atrasado."""
+    indicador = indicador or {}
+    unidad = indicador.get("unidad", "")
+    frecuencia = indicador.get("frecuencia")
+    valor, fecha = resumir(indicador.get("datos"), criterio["resumen"])
     return {
         "id": criterio["id"],
         "nombre": criterio["nombre"],
@@ -70,17 +88,21 @@ def evaluar(criterio, indicador):
         "valor": None if valor is None else round(valor, 2),
         "unidad": unidad,
         "fecha": fecha,
+        "frecuencia": frecuencia,
+        "atrasado": atrasado(fecha, frecuencia, criterio["indicador"], hoy or date.today()),
         "resumen": RESUMENES[criterio["resumen"]],
         "indicador": criterio["indicador"],
+        "medida": indicador.get("nombre"),
+        "ficha": criterio["ficha"],
         "regla": regla_en_texto(criterio, unidad),
         "umbrales": {"verde": list(criterio["verde"]), "amarillo": list(criterio["amarillo"])},
         "fundamento": criterio["fundamento"],
     }
 
 
-def construir(leer_indicador):
+def construir(leer_indicador, hoy=None):
     """Semáforo completo. leer_indicador(id) devuelve el JSON del indicador de gold (o None).
     Cada entrada trae la fecha de su dato; no hay fecha de cálculo, así el archivo solo cambia si
-    cambian los datos o los criterios."""
+    cambian los datos, los criterios o si un dato pasa a estar atrasado."""
     return {"nota": PROPUESTA,
-            "items": [evaluar(criterio, leer_indicador(criterio["indicador"])) for criterio in CRITERIOS]}
+            "items": [evaluar(criterio, leer_indicador(criterio["indicador"]), hoy) for criterio in CRITERIOS]}

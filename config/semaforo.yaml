@@ -12,6 +12,11 @@
 #   amarillo    [mínimo, máximo]: rango "en observación" (contiene al verde); fuera de él, rojo.
 #               null en un extremo = sin límite por ese lado.
 #   fundamento  de dónde sale el criterio, en palabras simples
+#   ficha       dónde se ve en el sitio: la ficha de un indicador (ipc, imacec, dolar, desempleo) o una
+#               sección de Datos (fiscal). El bloque de la portada enlaza a /datos#<ficha>.
+#
+# Si el último dato es más viejo que lo que acepta config/calidad.yaml (frescura), el sitio lo marca como
+# atrasado.
 
 nota: Criterios propuestos, pendientes de revisión por el equipo de Chileconomics. El color sale de reglas fijas
   (no de una IA).
@@ -19,6 +24,7 @@ criterios:
 - id: inflacion
   nombre: Inflación
   indicador: inflacion
+  ficha: ipc
   resumen: ultimo
   verde: [2, 4]
   amarillo: [1, 5]
@@ -27,6 +33,7 @@ criterios:
 - id: inflacion_subyacente
   nombre: Inflación subyacente
   indicador: inflacion_subyacente
+  ficha: ipc
   resumen: ultimo
   verde: [2, 4]
   amarillo: [1, 5]
@@ -35,6 +42,7 @@ criterios:
 - id: actividad
   nombre: Crecimiento de la actividad
   indicador: imacec_var12m
+  ficha: imacec
   resumen: promedio_3
   verde: [2, null]
   amarillo: [0, null]
@@ -44,6 +52,7 @@ criterios:
 - id: desempleo
   nombre: Desempleo
   indicador: desempleo_dif12m
+  ficha: desempleo
   resumen: ultimo
   verde: [null, 0.3]
   amarillo: [null, 1.0]
@@ -52,6 +61,7 @@ criterios:
 - id: dolar
   nombre: Dólar
   indicador: dolar_var12m
+  ficha: dolar
   resumen: ultimo
   verde: [-10, 10]
   amarillo: [-20, 20]
@@ -61,6 +71,7 @@ criterios:
 - id: balance_fiscal
   nombre: Balance fiscal
   indicador: balance_fiscal_pib
+  ficha: fiscal
   resumen: ultimo
   verde: [-1, null]
   amarillo: [-3, null]

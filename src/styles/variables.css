@@ -68,6 +68,8 @@
   --growth-neg: #dc2626;
   --growth-neg-soft: rgba(220, 38, 38, 0.2);
   --growth-neg-fade: rgba(220, 38, 38, 0.05);
+  /* Semáforo de la portada: el amarillo (verde y rojo usan --growth-pos y --growth-neg) */
+  --semaforo-amarillo: #d97706;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -119,6 +121,7 @@
   --growth-neg: #ff4a7a;
   --growth-neg-soft: rgba(255, 45, 94, 0.55);
   --growth-neg-fade: rgba(255, 45, 94, 0.08);
+  --semaforo-amarillo: #ffc83d;
   --bg-hover: rgba(255, 255, 255, 0.06);
   /* Dark mode subtle white */
 
@@ -156,4 +159,6 @@
   --growth-neg: #dc2626;
   --growth-neg-soft: rgba(220, 38, 38, 0.2);
   --growth-neg-fade: rgba(220, 38, 38, 0.05);
+  /* Semáforo de la portada: el amarillo (verde y rojo usan --growth-pos y --growth-neg) */
+  --semaforo-amarillo: #d97706;
 }

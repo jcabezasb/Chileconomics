@@ -1,0 +1,238 @@
+/* Semáforo de la economía en la portada (src/features/semaforo). Verde y rojo usan los colores de
+   crecimiento del sitio; el amarillo, --semaforo-amarillo (variables.css). */
+
+.semaforo {
+  width: min(960px, 92vw);
+  margin: 0 auto;
+  padding: 1rem 0 4.5rem;
+  --luz: var(--trend-neutral);
+}
+
+.semaforo-encabezado {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.semaforo-encabezado h2 {
+  margin: 0;
+  font: 700 clamp(1.4rem, 3vw, 1.9rem) var(--font-display);
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
+}
+
+.semaforo-encabezado p {
+  max-width: 600px;
+  margin: 0.6rem auto 0;
+  color: var(--text-secondary);
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+.semaforo-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.semaforo-criterio {
+  --luz: var(--trend-neutral);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--luz);
+  border-radius: 14px;
+  background: var(--bg-card);
+  box-shadow: 0 10px 28px -24px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.semaforo-criterio.is-verde { --luz: var(--growth-pos); }
+.semaforo-criterio.is-amarillo { --luz: var(--semaforo-amarillo); }
+.semaforo-criterio.is-rojo { --luz: var(--growth-neg); }
+
+.semaforo-criterio:hover,
+.semaforo-criterio.is-open {
+  border-color: color-mix(in srgb, var(--luz) 45%, var(--border));
+  border-top-color: var(--luz);
+  box-shadow: 0 14px 30px -24px color-mix(in srgb, var(--luz) 70%, transparent);
+}
+
+.semaforo-cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0.95rem 1.05rem 1rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.semaforo-cabecera:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: 12px;
+}
+
+.semaforo-fila {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.semaforo-luz {
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--luz);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--luz) 18%, transparent);
+}
+
+.is-sin_datos .semaforo-luz {
+  background: transparent;
+  border: 2px dashed var(--trend-neutral);
+  box-shadow: none;
+}
+
+.semaforo-nombre {
+  flex: 1;
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--text-primary);
+}
+
+.semaforo-flecha {
+  flex: none;
+  color: var(--text-secondary);
+  transition: transform 0.2s ease;
+}
+
+.is-open .semaforo-flecha {
+  transform: rotate(180deg);
+}
+
+.semaforo-fila-dato {
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 0.15rem;
+}
+
+.semaforo-valor {
+  font-size: 1.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.semaforo-estado {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--luz) 14%, transparent);
+  color: color-mix(in srgb, var(--luz) 75%, var(--text-primary));
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.semaforo-medida {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+
+.semaforo-atrasado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--semaforo-amarillo);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.semaforo-detalle {
+  --luz: var(--trend-neutral);
+  grid-column: 1 / -1;
+  padding: 1.1rem 1.25rem 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--luz) 40%, var(--border));
+  border-left: 3px solid var(--luz);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--luz) 5%, var(--bg-card));
+}
+
+.semaforo-detalle.is-verde { --luz: var(--growth-pos); }
+.semaforo-detalle.is-amarillo { --luz: var(--semaforo-amarillo); }
+.semaforo-detalle.is-rojo { --luz: var(--growth-neg); }
+
+.semaforo-detalle dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.5rem;
+  margin: 0;
+}
+
+.semaforo-detalle-ancho {
+  grid-column: 1 / -1;
+}
+
+.semaforo-detalle dt {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.semaforo-detalle dd {
+  margin: 0.25rem 0 0;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.semaforo-enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.95rem;
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.semaforo-enlace:hover {
+  text-decoration: underline;
+}
+
+.semaforo-nota,
+.semaforo-vacio {
+  margin: 1.1rem auto 0;
+  max-width: 640px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 860px) {
+  .semaforo-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .semaforo-lista {
+    grid-template-columns: 1fr;
+  }
+
+  .semaforo-detalle dl {
+    grid-template-columns: 1fr;
+  }
+}

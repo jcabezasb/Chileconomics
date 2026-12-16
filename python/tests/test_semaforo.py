@@ -1,5 +1,7 @@
 """Pruebas del semáforo: el color sale de reglas fijas, y sin datos no se inventa un color."""
 
+from datetime import date
+
 import pytest
 
 import construir_gold as gold
@@ -47,3 +49,37 @@ def test_cada_criterio_usa_un_indicador_de_gold_y_rangos_coherentes():
         (vmin, vmax), (amin, amax) = criterio["verde"], criterio["amarillo"]
         # El amarillo contiene al verde.
         assert (amin is None or (vmin is not None and amin <= vmin)) and (amax is None or (vmax is not None and amax >= vmax))
+
+
+# --- Lo que necesita el sitio para mostrarlo (#58) ----------------------------------------------------
+
+def _inflacion():
+    return next(c for c in semaforo.CRITERIOS if c["id"] == "inflacion")
+
+
+def test_evaluar_trae_lo_que_muestra_el_sitio():
+    indicador = {"nombre": "Inflación anual (IPC)", "unidad": "%", "frecuencia": "M",
+                 "datos": [{"date": "2026-10-01", "value": 4.5}]}
+    item = semaforo.evaluar(_inflacion(), indicador, hoy=date(2026, 12, 16))
+    assert item["medida"] == "Inflación anual (IPC)"
+    assert item["frecuencia"] == "M"
+    assert item["ficha"] == "ipc"
+    assert item["atrasado"] is False
+
+
+def test_dato_atrasado_segun_los_plazos_de_calidad():
+    # Mensual: calidad.yaml acepta hasta 120 días entre el último dato y hoy.
+    indicador = {"unidad": "%", "frecuencia": "M", "datos": [{"date": "2026-06-01", "value": 3.0}]}
+    item = semaforo.evaluar(_inflacion(), indicador, hoy=date(2026, 12, 16))
+    assert item["atrasado"] is True
+    # El color se mantiene (sale del dato, aunque sea viejo): el sitio avisa que está atrasado.
+    assert item["color"] == "verde"
+
+
+def test_sin_datos_no_esta_atrasado():
+    assert semaforo.evaluar(_inflacion(), None, hoy=date(2026, 12, 16))["atrasado"] is False
+
+
+def test_cada_criterio_dice_donde_verlo_en_el_sitio():
+    for criterio in semaforo.CRITERIOS:
+        assert isinstance(criterio.get("ficha"), str) and criterio["ficha"], criterio["id"]
