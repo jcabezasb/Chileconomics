@@ -15,6 +15,7 @@ import BlogSection from '../features/blog/BlogSection';
 import ChatProvider from '../features/chat/ChatProvider';
 import PanelAsistente from '../features/chat/PanelAsistente';
 import BarraPregunta from '../features/chat/BarraPregunta';
+import SemaforoPortada from '../features/semaforo/SemaforoPortada';
 
 // Las vistas pesadas (gráficos, mapa, artículos) se descargan solo cuando se visitan.
 const DatosPage = lazy(() => import('../features/datos/DatosPage'));
@@ -76,14 +77,18 @@ function App() {
         );
     }
 
+    // Abre Datos en una ficha (/datos#ipc) o una sección (/datos#mercados) sin recargar la página.
+    const irADatos = (enlace = '/datos') => {
+        window.history.pushState({}, '', enlace);
+        navigate('datos');
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+    };
+
     // "Ver en el sitio" del asistente: abre la ficha del indicador (/datos#ipc) o, si la serie no tiene
     // ficha, la sección de Datos donde está (/datos#mercados).
     const verEnSitio = ({ seccion, indicador } = {}) => {
         const destino = indicador || (seccion && seccion !== 'indicadores' ? seccion : '');
-        const hash = destino ? `#${destino}` : '';
-        window.history.pushState({}, '', `/datos${hash}`);
-        navigate('datos');
-        window.dispatchEvent(new HashChangeEvent('hashchange'));
+        irADatos(destino ? `/datos#${destino}` : '/datos');
     };
 
     return (
@@ -107,6 +112,7 @@ function App() {
                         onSelectSection={navigate}
                         sectionRef={registerLandingReveal(0)}
                     />
+                    <SemaforoPortada sectionRef={registerLandingReveal(1)} onIrADatos={irADatos} />
                 </>
             ) : null}
 

@@ -47,3 +47,37 @@ def test_cada_criterio_usa_un_indicador_de_gold_y_rangos_coherentes():
         (vmin, vmax), (amin, amax) = criterio["verde"], criterio["amarillo"]
         # El amarillo contiene al verde.
         assert (amin is None or (vmin is not None and amin <= vmin)) and (amax is None or (vmax is not None and amax >= vmax))
+
+
+# --- Lo que necesita el sitio para mostrarlo (#58) ----------------------------------------------------
+
+def _inflacion():
+    return next(c for c in semaforo.CRITERIOS if c["id"] == "inflacion")
+
+
+def test_evaluar_trae_lo_que_muestra_el_sitio():
+    indicador = {"nombre": "Inflación anual (IPC)", "unidad": "%", "frecuencia": "M",
+                 "datos": [{"date": "2026-10-01", "value": 4.5}]}
+    item = semaforo.evaluar(_inflacion(), indicador)
+    assert item["medida"] == "Inflación anual (IPC)"
+    assert item["frecuencia"] == "M"
+    assert item["ficha"] == "ipc"
+
+
+@pytest.mark.parametrize("frecuencia, dias", [("M", 120), ("D", 7), ("A", 800)])
+def test_plazo_para_dato_atrasado_sale_de_calidad(frecuencia, dias):
+    # Gold publica el plazo y el sitio lo compara con la fecha de hoy (como en Fuentes): así el aviso
+    # sigue siendo correcto aunque la sincronización deje de correr y gold no se vuelva a armar.
+    indicador = {"unidad": "%", "frecuencia": frecuencia, "datos": [{"date": "2026-06-01", "value": 3.0}]}
+    item = semaforo.evaluar(_inflacion(), indicador)
+    assert item["maximo_dias"] == dias
+    assert "atrasado" not in item
+
+
+def test_sin_frecuencia_no_hay_plazo():
+    assert semaforo.evaluar(_inflacion(), None)["maximo_dias"] is None
+
+
+def test_cada_criterio_dice_donde_verlo_en_el_sitio():
+    for criterio in semaforo.CRITERIOS:
+        assert isinstance(criterio.get("ficha"), str) and criterio["ficha"], criterio["id"]

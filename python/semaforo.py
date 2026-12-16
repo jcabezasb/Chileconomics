@@ -8,6 +8,7 @@ LOS UMBRALES SON UNA PROPUESTA y están en config/semaforo.yaml, para que un eco
 tocar el código (ahí se explica cada campo: indicador, resumen, verde, amarillo y fundamento).
 """
 
+from calidad import maximo_dias
 from config import cargar
 
 _CONFIG = cargar("semaforo")
@@ -15,6 +16,12 @@ PROPUESTA = _CONFIG["nota"]
 CRITERIOS = _CONFIG["criterios"]
 
 RESUMENES = {"ultimo": "último dato", "promedio_3": "promedio de los últimos 3 datos"}
+
+# Días que puede tener el último dato antes de contarse como atrasado: los mismos plazos de los avisos de
+# calidad (config/calidad.yaml), para que el sitio y los avisos digan lo mismo. Gold publica el plazo y
+# el sitio lo compara con la fecha de hoy (como en Fuentes): así el aviso sigue siendo correcto aunque la
+# sincronización deje de correr.
+FRESCURA = cargar("calidad")["frescura"]
 
 
 def _dentro(valor, rango):
@@ -59,10 +66,20 @@ def resumir(datos, resumen):
     return None, None
 
 
+def plazo(frecuencia, clave):
+    """Días que puede tener el último dato según calidad.yaml, o None si no hay plazo."""
+    if not frecuencia:
+        return None
+    return maximo_dias({"clave": clave, "frecuencia": frecuencia}, FRESCURA)
+
+
 def evaluar(criterio, indicador):
-    """Un criterio contra su indicador de gold ({"unidad", "datos"} o None) -> entrada del semáforo."""
-    unidad = (indicador or {}).get("unidad", "")
-    valor, fecha = resumir((indicador or {}).get("datos"), criterio["resumen"])
+    """Un criterio contra su indicador de gold ({"nombre", "unidad", "frecuencia", "datos"} o None) ->
+    entrada del semáforo."""
+    indicador = indicador or {}
+    unidad = indicador.get("unidad", "")
+    frecuencia = indicador.get("frecuencia")
+    valor, fecha = resumir(indicador.get("datos"), criterio["resumen"])
     return {
         "id": criterio["id"],
         "nombre": criterio["nombre"],
@@ -70,8 +87,12 @@ def evaluar(criterio, indicador):
         "valor": None if valor is None else round(valor, 2),
         "unidad": unidad,
         "fecha": fecha,
+        "frecuencia": frecuencia,
+        "maximo_dias": plazo(frecuencia, criterio["indicador"]),
         "resumen": RESUMENES[criterio["resumen"]],
         "indicador": criterio["indicador"],
+        "medida": indicador.get("nombre"),
+        "ficha": criterio["ficha"],
         "regla": regla_en_texto(criterio, unidad),
         "umbrales": {"verde": list(criterio["verde"]), "amarillo": list(criterio["amarillo"])},
         "fundamento": criterio["fundamento"],
