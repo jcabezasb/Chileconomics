@@ -1,7 +1,7 @@
 {
  "note": "Crecimiento anual del PIB de Chile proyectado (%). IPoM: rango [mín, máx] del Banco Central; WEO: proyección puntual del FMI.",
  "ipom": {
-  "source": "https://www.bcentral.cl/documents/33528/8620949/Proyecciones%20IPoM%202010-2028%20Septiembre%202026.xlsx/aac0d12c-2c18-90f0-8b07-6c894e0497e7",
+  "source": "https://www.bcentral.cl/documents/33528/8929749/Proyecciones%20IPoM%202010-2028%20Diciembre%202026.xlsx/becf2f2a-bac3-6487-f8ec-2c904ddb839c",
   "vintages": [
    {
     "date": "2009-09-01",
@@ -1058,6 +1058,24 @@
      "2028": [
       2.25,
       3.25
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "label": "IPoM diciembre 2026",
+    "values": {
+     "2026": [
+      -0.5,
+      -0.5
+     ],
+     "2027": [
+      1.75,
+      2.75
+     ],
+     "2028": [
+      2.5,
+      3.5
      ]
     }
    }
