@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, LineChart, Table2, X } from 'lucide-react';
+import { ChartLine, Download, Table2, X } from 'lucide-react';
 import TrendChart from '../../../shared/components/TrendChart';
 import SeriesTable from '../../../shared/components/SeriesTable';
 import { downloadCsv } from '../../../shared/utils/download';
@@ -34,7 +34,7 @@ const UNIT_OPTIONS = [
     { id: 'yoy', label: 'Var. 12 meses', title: 'Variación porcentual respecto a 12 meses antes' }
 ];
 const VIEW_OPTIONS = [
-    { id: 'chart', label: 'Gráfico', icon: LineChart },
+    { id: 'chart', label: 'Gráfico', icon: ChartLine },
     { id: 'table', label: 'Tabla', icon: Table2 }
 ];
 const PERIOD_LABELS = {

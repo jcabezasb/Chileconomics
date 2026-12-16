@@ -1,5 +1,5 @@
 import {
-    BedDouble, Briefcase, Building2, Circle, Factory, HardHat, Landmark, Mountain, RadioTower, ShoppingCart, Sprout, Truck, Zap
+    BedDouble, Briefcase, BuildingComplex, Circle, Factory, HardHat, Landmark, Mountain, RadioTower, ShoppingCart, Sprout, Truck, Zap
 } from 'lucide-react';
 
 // Sectores económicos en que el Banco Central publica el stock de IED (hoja "Sector" del Excel,
@@ -16,7 +16,7 @@ const SECTORS = {
     'Transporte y Almacenaje': { short: 'Transporte', icon: Truck },
     'Comunicaciones': { short: 'Comunicaciones', icon: RadioTower },
     'Servicios financieros': { short: 'Servicios financieros', icon: Landmark },
-    'Inmobiliarios y servicios empresariales': { short: 'Inmobiliarios y empresariales', icon: Building2 },
+    'Inmobiliarios y servicios empresariales': { short: 'Inmobiliarios y empresariales', icon: BuildingComplex },
     'Otros servicios': { short: 'Otros servicios', icon: Briefcase }
 };
 
