@@ -87,10 +87,20 @@ def _por_mes(puntos):
     return [{"date": f"{mes}-01", "value": valor} for mes, valor in ultimos.items()]
 
 
+# Meses entre un período y el siguiente según la frecuencia (las diarias tienen historia mensual).
+MESES_POR_PERIODO = {"A": 12, "T": 3}
+
+
+def _seguidos(puntos, paso):
+    """True si los puntos son períodos consecutivos, sin huecos entre ellos."""
+    return all(_mes(b["date"]) - _mes(a["date"]) == paso for a, b in zip(puntos, puntos[1:], strict=False))
+
+
 def historia(criterio, indicador):
     """Color de cada período de los últimos MESES_HISTORIA meses, con la regla de hoy: lista de
     {"fecha", "valor", "color"}. Las series diarias se miran al último dato de cada mes; con
-    "promedio_3", cada mes usa el promedio de ese mes y los dos anteriores."""
+    "promedio_3", cada mes usa el promedio de ese mes y los dos anteriores (si falta uno de ellos, ese mes
+    queda sin color: no se promedian meses separados por un hueco)."""
     indicador = indicador or {}
     puntos = [p for p in indicador.get("datos") or [] if isinstance(p.get("value"), (int, float))]
     if indicador.get("frecuencia") == "D":
@@ -98,19 +108,20 @@ def historia(criterio, indicador):
     if not puntos:
         return []
     ventana = 3 if criterio["resumen"] == "promedio_3" else 1
+    paso = MESES_POR_PERIODO.get(indicador.get("frecuencia"), 1)
     limite = _mes(puntos[-1]["date"]) - MESES_HISTORIA
     resultado = []
     for i in range(ventana - 1, len(puntos)):
         fecha = puntos[i]["date"]
         if _mes(fecha) <= limite:
             continue
-        valor = sum(p["value"] for p in puntos[i - ventana + 1:i + 1]) / ventana
+        tramo = puntos[i - ventana + 1:i + 1]
+        if not _seguidos(tramo, paso):
+            continue
+        valor = sum(p["value"] for p in tramo) / ventana
         resultado.append({"fecha": fecha, "valor": round(valor, 2),
                           "color": color(valor, criterio["verde"], criterio["amarillo"])})
     return resultado
-
-
-MESES_POR_PERIODO = {"A": 12, "T": 3}
 
 
 def cambio(puntos, frecuencia="M"):
@@ -119,7 +130,7 @@ def cambio(puntos, frecuencia="M"):
     None y "desde" es solo un límite ("desde al menos")."""
     if not puntos:
         return None
-    paso = MESES_POR_PERIODO.get(frecuencia, 1)  # las diarias tienen historia mensual
+    paso = MESES_POR_PERIODO.get(frecuencia, 1)
     actual = puntos[-1]["color"]
     inicio = len(puntos) - 1
     while inicio > 0:

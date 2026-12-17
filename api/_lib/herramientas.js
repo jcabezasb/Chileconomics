@@ -298,7 +298,7 @@ const desdeCuando = (item) => {
         periodo_historia: periodo,
         color_desde_nota: item.cambio.anterior
             ? `Es el primer ${periodo} con el color actual; antes era ${item.cambio.anterior}. Calculado con las reglas de hoy sobre los datos ya revisados.`
-            : `No hay un cambio de color observado antes de ese ${periodo} (comienzo de la historia guardada o un período sin dato): el color rige desde al menos esa fecha.`
+            : `No hay un cambio de color observado antes de ese ${periodo} (comienzo de la historia guardada o un período sin dato): el color rige desde al menos esa fecha. Calculado con las reglas de hoy sobre los datos ya revisados.`
     };
 };
 

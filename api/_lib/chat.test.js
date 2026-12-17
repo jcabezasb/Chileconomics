@@ -135,7 +135,7 @@ describe('herramientas', () => {
         expect(correr('semaforo', {}).resultado.items[0].color_desde_nota).toMatch(/primer mes/);
         // Sin cambio dentro de la historia guardada, la fecha es solo un límite: "desde al menos".
         expect(correr('semaforo', {}).resultado.items[1]).toMatchObject({ color_anterior: null, periodo_historia: 'año' });
-        expect(correr('semaforo', {}).resultado.items[1].color_desde_nota).toMatch(/al menos/);
+        expect(correr('semaforo', {}).resultado.items[1].color_desde_nota).toMatch(/al menos.*reglas de hoy/);
     });
 
     it('una herramienta que no existe es un error, no una excepción', () => {

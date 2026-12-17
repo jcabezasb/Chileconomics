@@ -108,6 +108,15 @@ def test_historia_con_promedio_de_3_usa_los_3_datos_anteriores_de_cada_mes():
     assert [(p["fecha"], p["valor"]) for p in historia] == [("2026-03-01", 1.0), ("2026-04-01", 2.0)]
 
 
+def test_historia_con_promedio_de_3_no_promedia_meses_separados_por_un_hueco():
+    actividad = next(c for c in semaforo.CRITERIOS if c["resumen"] == "promedio_3")
+    # Falta marzo: abril y mayo no tienen los 3 meses seguidos que pide la regla, junio sí.
+    datos = [{"date": f"2026-{mes:02d}-01", "value": valor}
+             for mes, valor in [(1, 9.0), (2, 0.0), (4, 3.0), (5, 3.0), (6, 3.0)]]
+    historia = semaforo.historia(actividad, {"frecuencia": "M", "datos": datos})
+    assert [(p["fecha"], p["valor"]) for p in historia] == [("2026-06-01", 3.0)]
+
+
 def test_historia_de_una_serie_diaria_toma_el_ultimo_dato_de_cada_mes():
     dolar = next(c for c in semaforo.CRITERIOS if c["id"] == "dolar")
     datos = [{"date": "2026-01-05", "value": 1.0}, {"date": "2026-01-30", "value": 15.0},
