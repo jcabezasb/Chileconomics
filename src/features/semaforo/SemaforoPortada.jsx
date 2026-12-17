@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import { ArrowRight, ChevronDown, Clock } from 'lucide-react';
+import HistoriaFranja from './HistoriaFranja';
 import useColumnas from './useColumnas';
 import useSemaforo from './useSemaforo';
 
@@ -32,6 +33,7 @@ const Criterio = ({ item, abierto, onAlternar }) => (
             <span className="semaforo-medida">
                 {item.medida}{item.periodo ? ` · ${item.periodo}` : ''}
             </span>
+            {item.cambio ? <span className="semaforo-desde">{item.cambio}</span> : null}
             {item.atrasado ? (
                 <span className="semaforo-atrasado">
                     <Clock size={13} aria-hidden="true" /> Dato atrasado: ya debería haber uno más reciente
@@ -68,6 +70,7 @@ const Detalle = ({ item, onIrADatos }) => {
                     <dd>{item.fundamento}</dd>
                 </div>
             </dl>
+            {item.historia ? <HistoriaFranja key={item.id} nombre={item.nombre} historia={item.historia} /> : null}
             {item.enlace ? (
                 <a className="semaforo-enlace" href={item.enlace} onClick={irADatos}>
                     Ver {item.nombre.toLowerCase()} en Datos <ArrowRight size={14} aria-hidden="true" />

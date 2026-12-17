@@ -55,7 +55,14 @@ const GOLD = {
     },
     'proyecciones.json': { ipom: { vintages: [{ date: '2026-09-01', label: 'IPoM septiembre 2026', values: { 2027: [2, 3] } }] } },
     'semaforo.json': { nota: 'Propuesta', items: [{ nombre: 'Inflación', color: 'amarillo', valor: 4.5, unidad: '%',
-        fecha: '2026-10-01', resumen: 'último dato', indicador: 'inflacion', regla: 'Verde entre 2% y 4%', fundamento: 'Meta 3%' }] }
+        fecha: '2026-10-01', resumen: 'último dato', indicador: 'inflacion', regla: 'Verde entre 2% y 4%', fundamento: 'Meta 3%',
+        frecuencia: 'M', cambio: { desde: '2026-08-01', anterior: 'verde' } },
+        { nombre: 'Balance fiscal', color: 'amarillo', valor: -2.8, unidad: '%', fecha: '2025-01-01', frecuencia: 'A',
+            resumen: 'último dato', indicador: 'balance_fiscal_pib', regla: 'Verde desde -1%', fundamento: 'Deuda',
+            cambio: { desde: '2016-01-01', anterior: null } },
+        { nombre: 'Crecimiento', color: 'verde', valor: 2.1, unidad: '%', fecha: '2026-07-01', frecuencia: 'T',
+            resumen: 'último dato', indicador: 'pib_crecimiento', regla: 'Verde desde 1%', fundamento: 'Tendencia',
+            cambio: { desde: '2025-10-01', anterior: 'amarillo' } }] }
 };
 const fuente = crearFuente((nombre) => GOLD[nombre] ?? null);
 const correr = (nombre, entrada) => ejecutarHerramienta(nombre, entrada, fuente);
@@ -126,7 +133,15 @@ describe('herramientas', () => {
         expect(correr('proyecciones_crecimiento', { anio: '2027' }).resultado.banco_central_ipom)
             .toEqual([{ edicion: 'IPoM septiembre 2026', fecha: '2026-09-01', minimo: 2, maximo: 3 }]);
         expect(correr('proyecciones_crecimiento', { anio: '1990' }).ok).toBe(false);
-        expect(correr('semaforo', {}).resultado.items[0]).toMatchObject({ tema: 'Inflación', color: 'amarillo' });
+        expect(correr('semaforo', {}).resultado.items[0]).toMatchObject({
+            tema: 'Inflación', color: 'amarillo', color_desde: '2026-08-01', color_anterior: 'verde', periodo_historia: 'mes' });
+        expect(correr('semaforo', {}).resultado.items[0].color_desde_nota).toMatch(/primer mes/);
+        // Sin cambio dentro de la historia guardada, la fecha es solo un límite: "desde al menos".
+        expect(correr('semaforo', {}).resultado.items[1]).toMatchObject({ color_anterior: null, periodo_historia: 'año' });
+        expect(correr('semaforo', {}).resultado.items[1].color_desde_nota).toMatch(/al menos.*reglas de hoy/);
+        // Una serie trimestral cuenta trimestres, no meses.
+        expect(correr('semaforo', {}).resultado.items[2]).toMatchObject({ periodo_historia: 'trimestre' });
+        expect(correr('semaforo', {}).resultado.items[2].color_desde_nota).toMatch(/primer trimestre/);
     });
 
     it('una herramienta que no existe es un error, no una excepción', () => {

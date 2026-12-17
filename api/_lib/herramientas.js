@@ -287,6 +287,22 @@ const estadisticas = {
     }
 };
 
+// Desde cuándo un criterio tiene su color, con lo necesario para leer bien la fecha: la historia es
+// mensual (anual o trimestral si la serie lo es; las diarias, mensual) y se calcula con las reglas de hoy.
+const PERIODO_HISTORIA = { A: 'año', T: 'trimestre' };
+const desdeCuando = (item) => {
+    const periodo = PERIODO_HISTORIA[item.frecuencia] ?? 'mes';
+    if (!item.cambio) return { color_desde: null, color_anterior: null };
+    return {
+        color_desde: item.cambio.desde,
+        color_anterior: item.cambio.anterior ?? null,
+        periodo_historia: periodo,
+        color_desde_nota: item.cambio.anterior
+            ? `Es el primer ${periodo} con el color actual; antes era ${item.cambio.anterior}. Calculado con las reglas de hoy sobre los datos ya revisados.`
+            : `No hay un cambio de color observado antes de ese ${periodo} (comienzo de la historia guardada o un período sin dato): el color rige desde al menos esa fecha. Calculado con las reglas de hoy sobre los datos ya revisados.`
+    };
+};
+
 const semaforo = {
     definicion: {
         name: 'semaforo',
@@ -302,7 +318,8 @@ const semaforo = {
             nota: luces.nota,
             items: luces.items.map((i) => ({
                 tema: i.nombre, color: i.color, valor: i.valor, unidad: i.unidad, fecha: i.fecha,
-                se_mira: i.resumen, indicador: i.indicador, regla: i.regla, fundamento: i.fundamento
+                se_mira: i.resumen, indicador: i.indicador, regla: i.regla, fundamento: i.fundamento,
+                ...desdeCuando(i)
             }))
         };
     }

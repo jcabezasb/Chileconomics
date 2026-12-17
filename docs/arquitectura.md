@@ -75,7 +75,9 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     con la regla y su fundamento en palabras simples. Cada criterio trae también su ficha en el sitio
     (`ficha`) y el plazo para darlo por atrasado (`maximo_dias`, de `config/calidad.yaml`; el sitio lo
     compara con la fecha de hoy, como en Fuentes).
-    Lo muestra el bloque "¿Cómo está la economía?" de la portada (`src/features/semaforo/`).
+    Además trae su historia (`historia`: el color de cada mes de los últimos `historia_meses`, con las
+    reglas de hoy) y desde cuándo tiene su color actual (`cambio`). Lo muestra el bloque "¿Cómo está la
+    economía?" de la portada (`src/features/semaforo/`).
   - `modelos/<variable>.json`: modelos de series de tiempo, como ejercicio académico (no son
     pronósticos oficiales; issue #56). Se ordena por variable: cada una (por ahora, la inflación) tiene
     en `config/modelos.yaml` su muestra, sus horizontes y una lista de modelos que compiten. Ninguno

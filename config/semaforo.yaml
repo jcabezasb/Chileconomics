@@ -18,6 +18,9 @@
 # Si el último dato es más viejo que lo que acepta config/calidad.yaml (frescura), el sitio lo marca como
 # atrasado.
 
+# Cuántos meses de historia guarda cada criterio (la franja de colores de la portada). La historia aplica
+# las reglas de HOY a cada mes del pasado, con los datos ya revisados: no es lo que se habría dicho entonces.
+historia_meses: 120
 nota: Criterios propuestos, pendientes de revisión por el equipo de Chileconomics. El color sale de reglas fijas
   (no de una IA).
 criterios:
