@@ -59,7 +59,10 @@ const GOLD = {
         frecuencia: 'M', cambio: { desde: '2026-08-01', anterior: 'verde' } },
         { nombre: 'Balance fiscal', color: 'amarillo', valor: -2.8, unidad: '%', fecha: '2025-01-01', frecuencia: 'A',
             resumen: 'último dato', indicador: 'balance_fiscal_pib', regla: 'Verde desde -1%', fundamento: 'Deuda',
-            cambio: { desde: '2016-01-01', anterior: null } }] }
+            cambio: { desde: '2016-01-01', anterior: null } },
+        { nombre: 'Crecimiento', color: 'verde', valor: 2.1, unidad: '%', fecha: '2026-07-01', frecuencia: 'T',
+            resumen: 'último dato', indicador: 'pib_crecimiento', regla: 'Verde desde 1%', fundamento: 'Tendencia',
+            cambio: { desde: '2025-10-01', anterior: 'amarillo' } }] }
 };
 const fuente = crearFuente((nombre) => GOLD[nombre] ?? null);
 const correr = (nombre, entrada) => ejecutarHerramienta(nombre, entrada, fuente);
@@ -136,6 +139,9 @@ describe('herramientas', () => {
         // Sin cambio dentro de la historia guardada, la fecha es solo un límite: "desde al menos".
         expect(correr('semaforo', {}).resultado.items[1]).toMatchObject({ color_anterior: null, periodo_historia: 'año' });
         expect(correr('semaforo', {}).resultado.items[1].color_desde_nota).toMatch(/al menos.*reglas de hoy/);
+        // Una serie trimestral cuenta trimestres, no meses.
+        expect(correr('semaforo', {}).resultado.items[2]).toMatchObject({ periodo_historia: 'trimestre' });
+        expect(correr('semaforo', {}).resultado.items[2].color_desde_nota).toMatch(/primer trimestre/);
     });
 
     it('una herramienta que no existe es un error, no una excepción', () => {

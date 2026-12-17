@@ -288,9 +288,10 @@ const estadisticas = {
 };
 
 // Desde cuándo un criterio tiene su color, con lo necesario para leer bien la fecha: la historia es
-// mensual (anual en el balance fiscal) y se calcula con las reglas de hoy.
+// mensual (anual o trimestral si la serie lo es; las diarias, mensual) y se calcula con las reglas de hoy.
+const PERIODO_HISTORIA = { A: 'año', T: 'trimestre' };
 const desdeCuando = (item) => {
-    const periodo = item.frecuencia === 'A' ? 'año' : 'mes';
+    const periodo = PERIODO_HISTORIA[item.frecuencia] ?? 'mes';
     if (!item.cambio) return { color_desde: null, color_anterior: null };
     return {
         color_desde: item.cambio.desde,

@@ -151,13 +151,16 @@ def evaluar(criterio, indicador):
     frecuencia = indicador.get("frecuencia")
     valor, fecha = resumir(indicador.get("datos"), criterio["resumen"])
     puntos = historia(criterio, indicador)
-    # "Desde cuándo" solo vale si la historia llega al período del dato de hoy: si el último mes no tiene
-    # color (por ejemplo, el promedio de 3 con un mes faltante), su racha no es la del color actual.
-    al_dia = bool(puntos) and fecha is not None and _mes(puntos[-1]["fecha"]) == _mes(fecha)
+    estado = "sin_datos" if valor is None else color(valor, criterio["verde"], criterio["amarillo"])
+    # "Desde cuándo" solo vale si la historia termina en el mes del dato de hoy y con su mismo color: si el
+    # último mes no tiene color (el promedio de 3 con un mes faltante) o se calcula distinto (una serie
+    # diaria con promedio de 3), su racha no es la del color actual.
+    al_dia = (bool(puntos) and fecha is not None and _mes(puntos[-1]["fecha"]) == _mes(fecha)
+              and puntos[-1]["color"] == estado)
     return {
         "id": criterio["id"],
         "nombre": criterio["nombre"],
-        "color": "sin_datos" if valor is None else color(valor, criterio["verde"], criterio["amarillo"]),
+        "color": estado,
         "valor": None if valor is None else round(valor, 2),
         "unidad": unidad,
         "fecha": fecha,
