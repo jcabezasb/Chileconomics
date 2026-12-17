@@ -302,7 +302,8 @@ const semaforo = {
             nota: luces.nota,
             items: luces.items.map((i) => ({
                 tema: i.nombre, color: i.color, valor: i.valor, unidad: i.unidad, fecha: i.fecha,
-                se_mira: i.resumen, indicador: i.indicador, regla: i.regla, fundamento: i.fundamento
+                se_mira: i.resumen, color_desde: i.cambio?.desde ?? null, color_anterior: i.cambio?.anterior ?? null,
+                indicador: i.indicador, regla: i.regla, fundamento: i.fundamento
             }))
         };
     }

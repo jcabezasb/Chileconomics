@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { formatearPeriodo, formatearValor, prepararSemaforo } from './semaforoView';
+import { formatearCambio, formatearPeriodo, formatearValor, prepararHistoria, prepararSemaforo } from './semaforoView';
 
 const ITEM = {
     id: 'inflacion', nombre: 'Inflación', color: 'amarillo', valor: 4.83, unidad: '%', fecha: '2026-11-01',
@@ -84,5 +84,72 @@ describe('prepararSemaforo', () => {
             expect(item.enlace, item.id).toMatch(/^\/datos#/);
             expect(item.periodo, item.id).not.toBe('');
         }
+    });
+});
+
+describe('historia', () => {
+    const HISTORIA = [
+        { fecha: '2026-01-01', valor: 3.0, color: 'verde' },
+        { fecha: '2026-02-01', valor: 3.5, color: 'verde' },
+        { fecha: '2026-03-01', valor: 4.5, color: 'amarillo' },
+        { fecha: '2026-04-01', valor: 6.1, color: 'rojo' }
+    ];
+
+    it('dice desde cuándo tiene su color y cuál tenía antes', () => {
+        expect(formatearCambio({ desde: '2026-08-01', anterior: 'amarillo' }, 'rojo', 'M')).toBe('Rojo desde ago 2026 · antes amarillo');
+        expect(formatearCambio({ desde: '2016-12-01', anterior: null }, 'verde', 'M')).toBe('Verde desde al menos dic 2016');
+        expect(formatearCambio({ desde: '2023-01-01', anterior: 'verde' }, 'amarillo', 'A')).toBe('Amarillo desde 2023 · antes verde');
+        // La serie diaria tiene historia mensual.
+        expect(formatearCambio({ desde: '2026-11-01', anterior: 'verde' }, 'amarillo', 'D')).toBe('Amarillo desde nov 2026 · antes verde');
+        expect(formatearCambio(null, 'rojo', 'M')).toBe('');
+        expect(formatearCambio({ desde: '2026-01-01', anterior: null }, 'sin_datos', 'M')).toBe('');
+    });
+
+    it('ubica cada mes en la franja y agrupa los tramos del mismo color', () => {
+        const historia = prepararHistoria(HISTORIA, 'M', '%');
+        expect(historia.meses).toBe(4);
+        expect(historia.puntos[2]).toEqual({
+            fecha: '2026-03-01', periodo: 'mar 2026', valor: '4,5%', color: 'amarillo', estado: 'En observación', inicio: 2, largo: 1
+        });
+        expect(historia.tramos.map(({ color, inicio, largo, desde, hasta }) => [color, inicio, largo, desde, hasta])).toEqual([
+            ['verde', 0, 2, 'ene 2026', 'feb 2026'],
+            ['amarillo', 2, 1, 'mar 2026', 'mar 2026'],
+            ['rojo', 3, 1, 'abr 2026', 'abr 2026']
+        ]);
+    });
+
+    it('un año ocupa 12 meses y un hueco corta el tramo', () => {
+        const anual = prepararHistoria([
+            { fecha: '2023-01-01', valor: -2, color: 'amarillo' },
+            { fecha: '2024-01-01', valor: -2.5, color: 'amarillo' }
+        ], 'A', '%');
+        expect(anual.meses).toBe(24);
+        expect(anual.tramos).toHaveLength(1);
+        expect(anual.tramos[0]).toMatchObject({ inicio: 0, largo: 24, desde: '2023', hasta: '2024' });
+
+        const conHueco = prepararHistoria([HISTORIA[0], { ...HISTORIA[1], fecha: '2026-03-01' }], 'M', '%');
+        expect(conHueco.meses).toBe(3);
+        expect(conHueco.tramos.map((t) => [t.inicio, t.largo])).toEqual([[0, 1], [2, 1]]);
+    });
+
+    it('marca los años en la franja', () => {
+        const historia = prepararHistoria([
+            { fecha: '2025-11-01', valor: 3, color: 'verde' },
+            { fecha: '2025-12-01', valor: 3, color: 'verde' },
+            { fecha: '2026-01-01', valor: 3, color: 'verde' }
+        ], 'M', '%');
+        expect(historia.anios).toEqual([{ anio: 2026, inicio: 2 }]);
+    });
+
+    it('descarta puntos mal formados y sin historia devuelve null', () => {
+        expect(prepararHistoria([{ fecha: 'x', valor: 1, color: 'verde' }, { fecha: '2026-01-01', valor: 1, color: 'morado' }], 'M', '%')).toBeNull();
+        expect(prepararHistoria(undefined, 'M', '%')).toBeNull();
+    });
+
+    it('prepararSemaforo incluye el cambio y la historia de cada criterio', () => {
+        const { items } = prepararSemaforo({ items: [{ ...ITEM, cambio: { desde: '2026-08-01', anterior: 'verde' }, historia: HISTORIA }] },
+            new Date(2026, 11, 16));
+        expect(items[0].cambio).toBe('Amarillo desde ago 2026 · antes verde');
+        expect(items[0].historia.puntos).toHaveLength(4);
     });
 });

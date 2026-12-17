@@ -93,6 +93,7 @@ def test_dipres_tree_ids_are_unique_and_rows_are_complete():
 
 def test_traffic_light_criteria_are_consistent():
     indicadores = {definicion[0] for definicion in construir_gold._definiciones()}
+    assert isinstance(semaforo.MESES_HISTORIA, int) and semaforo.MESES_HISTORIA >= 12
     for criterio in semaforo.CRITERIOS:
         assert criterio["indicador"] in indicadores, criterio["id"]
         assert criterio["resumen"] in semaforo.RESUMENES, criterio["id"]

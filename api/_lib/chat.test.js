@@ -55,7 +55,8 @@ const GOLD = {
     },
     'proyecciones.json': { ipom: { vintages: [{ date: '2026-09-01', label: 'IPoM septiembre 2026', values: { 2027: [2, 3] } }] } },
     'semaforo.json': { nota: 'Propuesta', items: [{ nombre: 'Inflación', color: 'amarillo', valor: 4.5, unidad: '%',
-        fecha: '2026-10-01', resumen: 'último dato', indicador: 'inflacion', regla: 'Verde entre 2% y 4%', fundamento: 'Meta 3%' }] }
+        fecha: '2026-10-01', resumen: 'último dato', indicador: 'inflacion', regla: 'Verde entre 2% y 4%', fundamento: 'Meta 3%',
+        cambio: { desde: '2026-08-01', anterior: 'verde' } }] }
 };
 const fuente = crearFuente((nombre) => GOLD[nombre] ?? null);
 const correr = (nombre, entrada) => ejecutarHerramienta(nombre, entrada, fuente);
@@ -126,7 +127,8 @@ describe('herramientas', () => {
         expect(correr('proyecciones_crecimiento', { anio: '2027' }).resultado.banco_central_ipom)
             .toEqual([{ edicion: 'IPoM septiembre 2026', fecha: '2026-09-01', minimo: 2, maximo: 3 }]);
         expect(correr('proyecciones_crecimiento', { anio: '1990' }).ok).toBe(false);
-        expect(correr('semaforo', {}).resultado.items[0]).toMatchObject({ tema: 'Inflación', color: 'amarillo' });
+        expect(correr('semaforo', {}).resultado.items[0]).toMatchObject({
+            tema: 'Inflación', color: 'amarillo', color_desde: '2026-08-01', color_anterior: 'verde' });
     });
 
     it('una herramienta que no existe es un error, no una excepción', () => {

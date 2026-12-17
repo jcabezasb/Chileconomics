@@ -14,6 +14,7 @@ from config import cargar
 _CONFIG = cargar("semaforo")
 PROPUESTA = _CONFIG["nota"]
 CRITERIOS = _CONFIG["criterios"]
+MESES_HISTORIA = _CONFIG["historia_meses"]
 
 RESUMENES = {"ultimo": "último dato", "promedio_3": "promedio de los últimos 3 datos"}
 
@@ -73,6 +74,54 @@ def plazo(frecuencia, clave):
     return maximo_dias({"clave": clave, "frecuencia": frecuencia}, FRESCURA)
 
 
+def _mes(fecha):
+    """'2026-10-15' -> número de mes (año * 12 + mes), para medir distancias en meses."""
+    return int(fecha[:4]) * 12 + int(fecha[5:7]) - 1
+
+
+def _por_mes(puntos):
+    """Serie diaria -> último dato de cada mes, fechado el primer día del mes."""
+    ultimos = {}
+    for punto in puntos:
+        ultimos[punto["date"][:7]] = punto["value"]
+    return [{"date": f"{mes}-01", "value": valor} for mes, valor in ultimos.items()]
+
+
+def historia(criterio, indicador):
+    """Color de cada período de los últimos MESES_HISTORIA meses, con la regla de hoy: lista de
+    {"fecha", "valor", "color"}. Las series diarias se miran al último dato de cada mes; con
+    "promedio_3", cada mes usa el promedio de ese mes y los dos anteriores."""
+    indicador = indicador or {}
+    puntos = [p for p in indicador.get("datos") or [] if isinstance(p.get("value"), (int, float))]
+    if indicador.get("frecuencia") == "D":
+        puntos = _por_mes(puntos)
+    if not puntos:
+        return []
+    ventana = 3 if criterio["resumen"] == "promedio_3" else 1
+    limite = _mes(puntos[-1]["date"]) - MESES_HISTORIA
+    resultado = []
+    for i in range(ventana - 1, len(puntos)):
+        fecha = puntos[i]["date"]
+        if _mes(fecha) <= limite:
+            continue
+        valor = sum(p["value"] for p in puntos[i - ventana + 1:i + 1]) / ventana
+        resultado.append({"fecha": fecha, "valor": round(valor, 2),
+                          "color": color(valor, criterio["verde"], criterio["amarillo"])})
+    return resultado
+
+
+def cambio(puntos):
+    """Desde cuándo el criterio tiene su color actual y qué color tenía antes (None si no cambió
+    dentro de la historia: entonces "desde" es el primer período guardado)."""
+    if not puntos:
+        return None
+    actual = puntos[-1]["color"]
+    inicio = len(puntos) - 1
+    while inicio > 0 and puntos[inicio - 1]["color"] == actual:
+        inicio -= 1
+    return {"desde": puntos[inicio]["fecha"], "anterior": puntos[inicio - 1]["color"] if inicio else None}
+
+
 def evaluar(criterio, indicador):
     """Un criterio contra su indicador de gold ({"nombre", "unidad", "frecuencia", "datos"} o None) ->
     entrada del semáforo."""
@@ -80,6 +129,7 @@ def evaluar(criterio, indicador):
     unidad = indicador.get("unidad", "")
     frecuencia = indicador.get("frecuencia")
     valor, fecha = resumir(indicador.get("datos"), criterio["resumen"])
+    puntos = historia(criterio, indicador)
     return {
         "id": criterio["id"],
         "nombre": criterio["nombre"],
@@ -96,6 +146,8 @@ def evaluar(criterio, indicador):
         "regla": regla_en_texto(criterio, unidad),
         "umbrales": {"verde": list(criterio["verde"]), "amarillo": list(criterio["amarillo"])},
         "fundamento": criterio["fundamento"],
+        "cambio": cambio(puntos),
+        "historia": puntos,
     }
 
 

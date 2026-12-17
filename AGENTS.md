@@ -109,7 +109,8 @@ python -m pytest python/tests
   (último dato y `checked_at`, día en que se revisó la fuente) se leen de los JSON en `sourcesView.js`,
   que marca como atrasada una fuente con más de `maximo_dias_sin_revisar` días sin revisarse (de gold `fuentes.json`).
 - `src/features/semaforo/`: bloque "¿Cómo está la economía?" de la portada. Lee `semaforo.json` de gold
-  (color, valor, regla, fundamento y plazo de atraso) y le da formato en `semaforoView.js`.
+  (color, valor, regla, fundamento, plazo de atraso e historia) y le da formato en `semaforoView.js`;
+  la franja de colores de la historia en `HistoriaFranja.jsx`.
 - `src/features/chat/`: asistente de datos (aparece solo si `/api/chat` está activo): panel central con
   pasos en vivo y gráficos, barra en la portada, "Explícame esto" en las tarjetas y atajo Ctrl+K.
 - `api/chat.js`: función de Vercel del chatbot; herramientas, instrucciones y ciclo con el modelo en

@@ -81,3 +81,73 @@ def test_sin_frecuencia_no_hay_plazo():
 def test_cada_criterio_dice_donde_verlo_en_el_sitio():
     for criterio in semaforo.CRITERIOS:
         assert isinstance(criterio.get("ficha"), str) and criterio["ficha"], criterio["id"]
+
+
+# --- Historia de cada criterio (#58, etapa 3) ---------------------------------------------------------
+
+def _mensual(valores, desde=(2026, 1)):
+    anio, mes = desde
+    datos = []
+    for valor in valores:
+        datos.append({"date": f"{anio}-{mes:02d}-01", "value": valor})
+        anio, mes = (anio + 1, 1) if mes == 12 else (anio, mes + 1)
+    return datos
+
+
+def test_historia_aplica_la_regla_de_hoy_a_cada_mes():
+    historia = semaforo.historia(_inflacion(), {"frecuencia": "M", "datos": _mensual([3.0, 4.5, 6.0])})
+    assert historia == [{"fecha": "2026-01-01", "valor": 3.0, "color": "verde"},
+                        {"fecha": "2026-02-01", "valor": 4.5, "color": "amarillo"},
+                        {"fecha": "2026-03-01", "valor": 6.0, "color": "rojo"}]
+
+
+def test_historia_con_promedio_de_3_usa_los_3_datos_anteriores_de_cada_mes():
+    actividad = next(c for c in semaforo.CRITERIOS if c["resumen"] == "promedio_3")
+    historia = semaforo.historia(actividad, {"frecuencia": "M", "datos": _mensual([3.0, 0.0, 0.0, 6.0])})
+    # Los dos primeros meses no tienen 3 datos: no hay color.
+    assert [(p["fecha"], p["valor"]) for p in historia] == [("2026-03-01", 1.0), ("2026-04-01", 2.0)]
+
+
+def test_historia_de_una_serie_diaria_toma_el_ultimo_dato_de_cada_mes():
+    dolar = next(c for c in semaforo.CRITERIOS if c["id"] == "dolar")
+    datos = [{"date": "2026-01-05", "value": 1.0}, {"date": "2026-01-30", "value": 15.0},
+             {"date": "2026-02-02", "value": 25.0}]
+    historia = semaforo.historia(dolar, {"frecuencia": "D", "datos": datos})
+    assert historia == [{"fecha": "2026-01-01", "valor": 15.0, "color": "amarillo"},
+                        {"fecha": "2026-02-01", "valor": 25.0, "color": "rojo"}]
+
+
+def test_historia_guarda_solo_los_ultimos_meses_configurados():
+    datos = _mensual([3.0] * (semaforo.MESES_HISTORIA + 24), desde=(2010, 1))
+    historia = semaforo.historia(_inflacion(), {"frecuencia": "M", "datos": datos})
+    assert len(historia) == semaforo.MESES_HISTORIA
+    assert historia[-1]["fecha"] == datos[-1]["date"]
+
+
+def test_historia_anual_cubre_los_mismos_anios():
+    fiscal = next(c for c in semaforo.CRITERIOS if c["id"] == "balance_fiscal")
+    datos = [{"date": f"{anio}-01-01", "value": -2.0} for anio in range(2000, 2026)]
+    historia = semaforo.historia(fiscal, {"frecuencia": "A", "datos": datos})
+    assert len(historia) == semaforo.MESES_HISTORIA // 12
+    assert historia[-1]["fecha"] == "2025-01-01"
+
+
+def test_cambio_dice_desde_cuando_tiene_su_color_y_cual_tenia_antes():
+    historia = [{"fecha": "2026-01-01", "color": "verde"}, {"fecha": "2026-02-01", "color": "amarillo"},
+                {"fecha": "2026-03-01", "color": "rojo"}, {"fecha": "2026-04-01", "color": "rojo"}]
+    assert semaforo.cambio(historia) == {"desde": "2026-03-01", "anterior": "amarillo"}
+
+
+def test_cambio_sin_cambios_en_la_historia():
+    historia = [{"fecha": "2026-01-01", "color": "verde"}, {"fecha": "2026-02-01", "color": "verde"}]
+    assert semaforo.cambio(historia) == {"desde": "2026-01-01", "anterior": None}
+    assert semaforo.cambio([]) is None
+
+
+def test_evaluar_trae_historia_y_cambio_coherentes_con_el_color_actual():
+    indicador = {"unidad": "%", "frecuencia": "M", "datos": _mensual([3.0, 3.5, 4.5])}
+    item = semaforo.evaluar(_inflacion(), indicador)
+    assert item["historia"][-1]["color"] == item["color"] == "amarillo"
+    assert item["cambio"] == {"desde": "2026-03-01", "anterior": "verde"}
+    sin_datos = semaforo.evaluar(_inflacion(), None)
+    assert (sin_datos["historia"], sin_datos["cambio"]) == ([], None)

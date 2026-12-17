@@ -46,6 +46,69 @@ const estaAtrasado = (fecha, maximoDias, hoy) => {
     return dias !== null && dias > maximoDias;
 };
 
+// --- Historia ------------------------------------------------------------------------------------------
+
+const MESES_POR_PERIODO = { A: 12, T: 3 };
+// Las series diarias tienen historia mensual (gold toma el último dato de cada mes).
+const frecuenciaDeHistoria = (frecuencia) => (frecuencia === 'D' ? 'M' : frecuencia);
+const COLORES_HISTORIA = new Set(['verde', 'amarillo', 'rojo']);
+const mesDe = (fecha) => Number(fecha.slice(0, 4)) * 12 + Number(fecha.slice(5, 7)) - 1;
+const esFecha = (fecha) => typeof fecha === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(fecha);
+const mayuscula = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
+
+// { desde: '2026-08-01', anterior: 'amarillo' } -> 'Rojo desde ago 2026 · antes amarillo'. Sin cambio dentro
+// de la historia guardada: 'Verde desde al menos dic 2016'.
+export const formatearCambio = (cambio, color, frecuencia) => {
+    if (!cambio || !esFecha(cambio.desde) || !COLORES_HISTORIA.has(color)) return '';
+    const desde = formatearPeriodo(cambio.desde, frecuenciaDeHistoria(frecuencia));
+    if (!COLORES_HISTORIA.has(cambio.anterior)) return `${mayuscula(color)} desde al menos ${desde}`;
+    return `${mayuscula(color)} desde ${desde} · antes ${cambio.anterior}`;
+};
+
+// Historia de gold -> posiciones en la franja, contadas en meses desde el primer período:
+// { meses, puntos: [{ fecha, periodo, valor, color, estado, inicio, largo }], tramos, anios }.
+// Un tramo junta períodos seguidos del mismo color (un hueco sin dato lo corta). null si no hay historia.
+export const prepararHistoria = (historia, frecuencia, unidad) => {
+    const frecuenciaHistoria = frecuenciaDeHistoria(frecuencia);
+    const largo = MESES_POR_PERIODO[frecuenciaHistoria] || 1;
+    const validos = (Array.isArray(historia) ? historia : [])
+        .filter((punto) => esFecha(punto?.fecha) && COLORES_HISTORIA.has(punto.color));
+    if (!validos.length) return null;
+
+    const primero = mesDe(validos[0].fecha);
+    const puntos = validos.map((punto) => ({
+        fecha: punto.fecha,
+        periodo: formatearPeriodo(punto.fecha, frecuenciaHistoria),
+        valor: formatearValor(punto.valor, unidad),
+        color: punto.color,
+        estado: ESTADOS[punto.color],
+        inicio: mesDe(punto.fecha) - primero,
+        largo
+    }));
+
+    const tramos = [];
+    for (const punto of puntos) {
+        const ultimo = tramos[tramos.length - 1];
+        if (ultimo && ultimo.color === punto.color && ultimo.inicio + ultimo.largo === punto.inicio) {
+            ultimo.largo += punto.largo;
+            ultimo.hasta = punto.periodo;
+        } else {
+            tramos.push({ color: punto.color, estado: punto.estado, inicio: punto.inicio, largo: punto.largo,
+                desde: punto.periodo, hasta: punto.periodo });
+        }
+    }
+
+    const fin = puntos[puntos.length - 1];
+    const meses = fin.inicio + fin.largo;
+    const primerAnio = Number(validos[0].fecha.slice(0, 4));
+    const anios = [];
+    for (let anio = primerAnio + 1; anio * 12 - primero < meses; anio += 1) {
+        anios.push({ anio, inicio: anio * 12 - primero });
+    }
+    if (validos[0].fecha.slice(5, 7) === '01') anios.unshift({ anio: primerAnio, inicio: 0 });
+    return { meses, puntos, tramos, anios };
+};
+
 const prepararItem = (item, hoy) => {
     const valor = formatearValor(item.valor, item.unidad);
     const color = valor !== null && ESTADOS[item.color] && item.color !== 'sin_datos' ? item.color : 'sin_datos';
@@ -61,7 +124,9 @@ const prepararItem = (item, hoy) => {
         atrasado: color !== 'sin_datos' && estaAtrasado(item.fecha, item.maximo_dias, hoy),
         regla: item.regla || '',
         fundamento: item.fundamento || '',
-        enlace: DESTINOS.has(item.ficha) ? `/datos#${item.ficha}` : null
+        enlace: DESTINOS.has(item.ficha) ? `/datos#${item.ficha}` : null,
+        cambio: color === 'sin_datos' ? '' : formatearCambio(item.cambio, color, item.frecuencia),
+        historia: prepararHistoria(item.historia, item.frecuencia, item.unidad)
     };
 };
 
