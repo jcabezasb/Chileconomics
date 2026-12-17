@@ -1,0 +1,231 @@
+"""Pruebas de los modelos de series de tiempo (python/modelos/, config/modelos.yaml)."""
+
+import json
+import random
+
+import pytest
+
+import construir_gold as gold
+import estimar_modelos
+import modelos
+from config import ErrorDeConfiguracion
+from lago import silver
+from modelos import arima, series
+
+
+def _mensual(valores, desde=(2001, 1)):
+    anio, mes = desde
+    datos = []
+    for valor in valores:
+        datos.append({"date": f"{anio}-{mes:02d}-01", "value": valor})
+        anio, mes = (anio + 1, 1) if mes == 12 else (anio, mes + 1)
+    return datos
+
+
+def _ar1(n, phi=0.7, media=3.0, semilla=7):
+    """Un AR(1) simulado: x_t = media + phi (x_{t-1} − media) + e_t, con semilla fija."""
+    azar = random.Random(semilla)
+    x, valores = media, []
+    for _ in range(n):
+        x = media + phi * (x - media) + azar.gauss(0, 0.3)
+        valores.append(round(x, 6))
+    return valores
+
+
+def _paseo_aleatorio(n, semilla=3):
+    """x_t = x_{t-1} + e_t: no vuelve a ninguna media (tiene raíz unitaria)."""
+    azar = random.Random(semilla)
+    x, valores = 100.0, []
+    for _ in range(n):
+        x += azar.gauss(0, 1)
+        valores.append(round(x, 6))
+    return valores
+
+
+ARIMA = {"id": "arima_automatico", "nombre": "ARIMA automático", "tipo": "arima", "max_d": 1, "prueba": "kpss",
+         "significancia": 0.05, "constante": True, "max_p": 2, "max_q": 1, "criterio": "aic", "explicacion": "Texto."}
+VARIABLE = {"id": "inflacion", "nombre": "Inflación anual", "indicador": "inflacion", "desde": "2001-01-01",
+            "minimo_observaciones": 60, "horizontes": [1, 3, 6, 12], "modelos": [ARIMA]}
+
+
+# --- Piezas comunes --------------------------------------------------------------------------------
+
+def test_fechas_siguientes_cruza_el_anio():
+    assert series.fechas_siguientes("2026-11-01", 3, "M") == ["2026-12-01", "2027-01-01", "2027-02-01"]
+    assert series.fechas_siguientes("2026-07-01", 2, "T") == ["2026-10-01", "2027-01-01"]
+
+
+def test_muestra_filtra_desde_y_quita_vacios_del_final():
+    datos = _mensual([1.0, 2.0, 3.0, None], desde=(2000, 11))
+    fechas, valores = series.muestra(datos, "2000-12-01", "M")
+    assert fechas == ["2000-12-01", "2001-01-01"] and valores == [2.0, 3.0]
+
+
+def test_muestra_rechaza_meses_faltantes():
+    datos = _mensual([1.0, 2.0, 3.0])
+    del datos[1]
+    with pytest.raises(ValueError, match="falta"):
+        series.muestra(datos, "2001-01-01", "M")
+    with pytest.raises(ValueError, match="vacío"):
+        series.muestra(_mensual([1.0, None, 3.0]), "2001-01-01", "M")
+
+
+# --- Diferenciación (d) ----------------------------------------------------------------------------
+
+@pytest.mark.parametrize("prueba", arima.PRUEBAS)
+def test_serie_estacionaria_no_se_diferencia(prueba):
+    d, pruebas = arima.elegir_d(_ar1(300), ARIMA | {"prueba": prueba})
+    assert d == 0
+    assert [p["d"] for p in pruebas] == [0] and pruebas[0]["estacionaria"]
+
+
+@pytest.mark.parametrize("prueba", arima.PRUEBAS)
+def test_paseo_aleatorio_se_diferencia_una_vez(prueba):
+    d, pruebas = arima.elegir_d(_paseo_aleatorio(300), ARIMA | {"prueba": prueba})
+    assert d == 1
+    assert [(p["d"], p["estacionaria"]) for p in pruebas] == [(0, False), (1, True)]
+
+
+def test_max_d_cero_obliga_a_modelar_el_nivel():
+    d, pruebas = arima.elegir_d(_paseo_aleatorio(300), ARIMA | {"max_d": 0})
+    assert d == 0 and len(pruebas) == 1 and not pruebas[0]["estacionaria"]
+
+
+# --- Estimación ------------------------------------------------------------------------------------
+
+def test_ar1_simulado_recupera_el_modelo_y_las_bandas_se_abren():
+    futuras = series.fechas_siguientes("2025-12-01", 12, "M")
+    salida = arima.estimar(ARIMA, _ar1(300), futuras, [68, 95])
+    esp = salida["especificacion"]
+    assert esp["orden"] == [1, 0, 0]
+    coeficientes = {c["nombre"]: c["valor"] for c in esp["coeficientes"]}
+    assert coeficientes["ar.L1"] == pytest.approx(0.7, abs=0.1)
+    assert coeficientes["const"] == pytest.approx(3.0, abs=0.2)
+    # Se probaron todas las combinaciones de la grilla, y la elegida es la de menor AIC.
+    assert len(esp["candidatos"]) == 3 * 2
+    assert min(c["aic"] for c in esp["candidatos"] if c["convergio"]) == esp["aic"]
+    assert esp["diferenciacion"]["prueba"] == "kpss"
+
+    pronostico = salida["pronostico"]
+    assert [p["horizonte"] for p in pronostico] == list(range(1, 13))
+    assert [p["date"] for p in pronostico] == futuras
+    for p in pronostico:
+        (bajo68, alto68), (bajo95, alto95) = p["bandas"]["68"], p["bandas"]["95"]
+        assert bajo95 < bajo68 < p["value"] < alto68 < alto95
+    anchos = [p["bandas"]["95"][1] - p["bandas"]["95"][0] for p in pronostico]
+    assert anchos == sorted(anchos)
+    # A 12 meses, un AR(1) con phi = 0,7 ya volvió casi a su media.
+    assert pronostico[-1]["value"] == pytest.approx(3.0, abs=0.3)
+
+
+def test_paseo_aleatorio_se_estima_en_diferencias():
+    salida = arima.estimar(ARIMA | {"constante": False}, _paseo_aleatorio(300), ["2026-01-01"], [95])
+    assert salida["especificacion"]["orden"][1] == 1
+
+
+def test_criterio_bic_elige_entre_los_mismos_candidatos():
+    salida = arima.estimar(ARIMA | {"criterio": "bic"}, _ar1(300), ["2026-01-01"], [95])
+    esp = salida["especificacion"]
+    assert min(c["bic"] for c in esp["candidatos"] if c["convergio"]) == esp["bic"]
+
+
+# --- Una variable con sus modelos ------------------------------------------------------------------
+
+def test_variable_completa_y_reproducible():
+    indicador = {"unidad": "%", "frecuencia": "M", "datos": _mensual(_ar1(120))}
+    salida = modelos.estimar_variable(VARIABLE, indicador, [68, 95])
+    assert salida == modelos.estimar_variable(VARIABLE, indicador, [68, 95])
+    json.dumps(salida, allow_nan=False)  # sin NaN: gold no los acepta
+    assert salida["muestra"] == {"desde": "2001-01-01", "hasta": "2010-12-01", "observaciones": 120}
+    assert salida["ultimo_dato"] == indicador["datos"][-1]
+    assert salida["horizontes"] == [1, 3, 6, 12] and salida["bandas"] == [68, 95]
+    assert salida["serie"] == {"indicador": "inflacion", "unidad": "%", "frecuencia": "M"}
+    assert [m["id"] for m in salida["modelos"]] == ["arima_automatico"]
+    assert salida["modelos"][0]["pronostico"][0]["date"] == "2011-01-01"
+    assert len(salida["modelos"][0]["pronostico"]) == 12
+
+
+def test_pocos_datos_no_estima():
+    indicador = {"unidad": "%", "frecuencia": "M", "datos": _mensual(_ar1(40))}
+    with pytest.raises(ValueError, match="40 datos"):
+        modelos.estimar_variable(VARIABLE, indicador, [68, 95])
+
+
+def test_construir_sin_indicador_no_publica_nada():
+    assert modelos.construir(lambda ident: None) == {}
+
+
+# --- Configuración ---------------------------------------------------------------------------------
+
+def test_configuracion_de_modelos_coherente():
+    indicadores = {d[0] for d in gold._definiciones()}
+    assert modelos.NOTA and modelos.BANDAS == sorted(modelos.BANDAS)
+    assert all(0 < b < 100 for b in modelos.BANDAS)
+    ids = [v["id"] for v in modelos.VARIABLES]
+    assert len(ids) == len(set(ids))
+    for variable in modelos.VARIABLES:
+        assert variable["indicador"] in indicadores, variable["id"]
+        assert variable["horizontes"] == sorted(variable["horizontes"]) and variable["horizontes"][0] >= 1
+        assert variable["modelos"], variable["id"]
+        ids_modelos = [m["id"] for m in variable["modelos"]]
+        assert len(ids_modelos) == len(set(ids_modelos)), variable["id"]
+        for modelo in variable["modelos"]:
+            assert modelo["tipo"] in modelos.TIPOS, modelo["id"]
+            assert modelo["explicacion"].strip()
+            if modelo["tipo"] == "arima":
+                assert modelo["criterio"] in arima.CRITERIOS and modelo["prueba"] in arima.PRUEBAS
+                assert 0 < modelo["significancia"] < 1 and modelo["max_d"] in (0, 1, 2)
+
+
+def test_constante_con_max_d_dos_se_rechaza_al_cargar():
+    # Con d = 2, statsmodels no acepta una tendencia lineal: todos los candidatos fallarían.
+    con_dos = VARIABLE | {"modelos": [ARIMA | {"max_d": 2}]}
+    with pytest.raises(ErrorDeConfiguracion, match="max_d"):
+        modelos.validar([con_dos])
+    modelos.validar([VARIABLE | {"modelos": [ARIMA | {"max_d": 2, "constante": False}]}])
+    modelos.validar(modelos.VARIABLES)
+
+
+# --- Gold ------------------------------------------------------------------------------------------
+
+def _ipc_desde_inflacion(inflaciones):
+    """Un IPC cuyo indicador de inflación anual da exactamente esas tasas (12 meses de base en 100)."""
+    ipc = [100.0] * 12
+    for tasa in inflaciones:
+        ipc.append(ipc[-12] * (1 + tasa / 100))
+    return _mensual(ipc, desde=(2000, 1))
+
+
+def test_estimar_modelos_publica_la_inflacion(lago, monkeypatch):
+    # Grilla chica para que la prueba sea rápida; la configuración real se revisa arriba.
+    monkeypatch.setattr(modelos, "VARIABLES", [VARIABLE])
+    silver.escribir("bcch", "ipc_general.json", {"clave": "ipc_general", "datos": _ipc_desde_inflacion(_ar1(150))})
+    assert gold.construir_gold() == 0
+    assert not (lago / "gold" / "modelos").exists()  # la sincronización ya no estima modelos
+    assert estimar_modelos.main() == 0
+    salida = json.loads((lago / "gold" / "modelos" / "inflacion.json").read_text(encoding="utf-8"))
+    assert salida["serie"]["indicador"] == "inflacion"
+    assert salida["muestra"]["observaciones"] == 150
+    assert len(salida["modelos"][0]["pronostico"]) == max(salida["horizontes"])
+    assert "académico" in salida["nota"]
+
+
+def test_estimar_modelos_conserva_el_archivo_anterior_y_avisa_si_no_se_puede_estimar(lago):
+    anterior = lago / "gold" / "modelos" / "inflacion.json"
+    anterior.parent.mkdir(parents=True)
+    anterior.write_text('{"antes": true}', encoding="utf-8")
+    silver.escribir("bcch", "ipc_general.json", {"clave": "ipc_general", "datos": _ipc_desde_inflacion(_ar1(20))})
+    assert gold.construir_gold() == 0
+    assert estimar_modelos.main() == 1
+    assert json.loads(anterior.read_text(encoding="utf-8")) == {"antes": True}
+
+
+def test_estimar_modelos_borra_las_variables_que_ya_no_estan_en_la_configuracion(lago, monkeypatch):
+    monkeypatch.setattr(modelos, "VARIABLES", [VARIABLE])
+    vieja = lago / "gold" / "modelos" / "inflacion_antigua.json"  # por ejemplo, una variable renombrada
+    vieja.parent.mkdir(parents=True)
+    vieja.write_text('{"antes": true}', encoding="utf-8")
+    silver.escribir("bcch", "ipc_general.json", {"clave": "ipc_general", "datos": _ipc_desde_inflacion(_ar1(150))})
+    assert gold.construir_gold() == 0
+    assert estimar_modelos.main() == 0
+    assert sorted(p.name for p in (lago / "gold" / "modelos").iterdir()) == ["inflacion.json"]

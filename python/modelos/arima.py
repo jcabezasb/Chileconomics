@@ -1,0 +1,118 @@
+"""ARIMA automático: elige la diferenciación, los rezagos y pronostica con bandas, con statsmodels.
+
+Un ARIMA(p, d, q) explica el valor de cada período con sus p valores anteriores (parte AR) y con las
+q sorpresas anteriores (parte MA), después de diferenciar la serie d veces. Nada queda fijo:
+
+  1. d: una prueba de raíz unitaria (KPSS o ADF) decide si la serie es estacionaria; si no lo es, se
+     diferencia y se vuelve a probar, hasta max_d. Va primero y por separado porque el AIC de modelos
+     con distinto d no se puede comparar (miden el ajuste de series distintas).
+  2. p y q: se estiman todas las combinaciones hasta max_p y max_q y se elige la de menor criterio.
+
+Las reglas están en config/modelos.yaml. El resultado no tiene fecha de cálculo: el archivo de gold
+solo cambia si cambian los datos o la configuración.
+"""
+
+import itertools
+import warnings
+
+import numpy as np
+from statsmodels.tsa.arima.model import ARIMA
+from statsmodels.tsa.stattools import adfuller, kpss
+
+from modelos.series import camino, redondear
+
+CRITERIOS = ("aic", "bic")
+PRUEBAS = ("kpss", "adf")
+
+
+def _prueba(valores, prueba, significancia):
+    """{estadistico, p_valor, estacionaria} de la prueba de raíz unitaria sobre `valores`."""
+    with warnings.catch_warnings():
+        # KPSS avisa cuando el p-valor cae fuera de su tabla (entre 0,01 y 0,10) y lo deja en el borde.
+        warnings.simplefilter("ignore")
+        if prueba == "kpss":
+            # Hipótesis nula: la serie es estacionaria (alrededor de una media).
+            estadistico, p_valor = kpss(valores, regression="c", nlags="auto")[:2]
+            estacionaria = p_valor > significancia
+        else:
+            # Hipótesis nula: la serie tiene raíz unitaria (no es estacionaria).
+            estadistico, p_valor = adfuller(valores, autolag="AIC")[:2]
+            estacionaria = p_valor < significancia
+    return {"estadistico": redondear(estadistico), "p_valor": redondear(p_valor), "estacionaria": bool(estacionaria)}
+
+
+def elegir_d(valores, config):
+    """(d, pruebas): el menor d hasta max_d con el que la serie diferenciada resulta estacionaria
+    (max_d si ninguna lo es) y el resultado de cada prueba hecha."""
+    pruebas = []
+    for d in range(config["max_d"] + 1):
+        resultado = {"d": d, **_prueba(np.diff(valores, n=d), config["prueba"], config["significancia"])}
+        pruebas.append(resultado)
+        if resultado["estacionaria"]:
+            return d, pruebas
+    return config["max_d"], pruebas
+
+
+def _tendencia(d, constante):
+    """Término determinístico de statsmodels: media con d = 0, deriva (tendencia) con d = 1, nada sin constante."""
+    if not constante:
+        return "n"
+    return "c" if d == 0 else "t"
+
+
+def _ajustar(valores, orden, constante):
+    """Modelo estimado, o None si la optimización no convergió."""
+    with warnings.catch_warnings():
+        # Avisos de los valores iniciales de la optimización: no cambian el resultado; la convergencia se revisa abajo.
+        warnings.simplefilter("ignore")
+        try:
+            resultado = ARIMA(np.asarray(valores), order=orden, trend=_tendencia(orden[1], constante)).fit()
+        except (np.linalg.LinAlgError, ValueError):
+            return None
+    return resultado if resultado.mle_retvals.get("converged", True) else None
+
+
+def elegir(valores, d, config):
+    """(modelo elegido, candidatos): estima cada (p, q) de la grilla con el d dado y elige el de menor
+    criterio. A igual criterio gana el modelo más chico."""
+    criterio = config["criterio"]
+    estimados, candidatos = [], []
+    for p, q in itertools.product(range(config["max_p"] + 1), range(config["max_q"] + 1)):
+        resultado = _ajustar(valores, (p, d, q), config["constante"])
+        if resultado is None:
+            candidatos.append({"orden": [p, d, q], "convergio": False})
+            continue
+        aic, bic = redondear(resultado.aic), redondear(resultado.bic)
+        candidatos.append({"orden": [p, d, q], "convergio": True, "aic": aic, "bic": bic})
+        estimados.append(({"aic": aic, "bic": bic}[criterio], p + q, p, resultado))
+    if not estimados:
+        raise ValueError("ninguna combinación de rezagos convergió")
+    return min(estimados, key=lambda e: e[:3])[3], candidatos
+
+
+def estimar(config, valores, fechas_futuras, bandas):
+    """Busca y estima el ARIMA de `config` (un modelo de config/modelos.yaml) sobre `valores` y
+    pronostica en `fechas_futuras`. Devuelve {especificacion, pronostico}."""
+    d, pruebas = elegir_d(valores, config)
+    resultado, candidatos = elegir(valores, d, config)
+    pronostico = resultado.get_forecast(len(fechas_futuras))
+    media = np.asarray(pronostico.predicted_mean)
+    intervalos = {nivel: np.asarray(pronostico.conf_int(alpha=1 - nivel / 100)) for nivel in bandas}
+    coeficientes = zip(resultado.param_names, resultado.params, np.asarray(resultado.bse), strict=True)
+    return {
+        "especificacion": {
+            "modelo": "ARIMA",
+            "orden": list(resultado.model.order),
+            "constante": config["constante"],
+            "diferenciacion": {"prueba": config["prueba"], "significancia": config["significancia"],
+                               "max_d": config["max_d"], "pruebas": pruebas},
+            "criterio": config["criterio"],
+            "coeficientes": [{"nombre": nombre, "valor": redondear(valor), "error_estandar": redondear(error)}
+                             for nombre, valor, error in coeficientes],
+            "aic": redondear(resultado.aic),
+            "bic": redondear(resultado.bic),
+            "candidatos": candidatos,
+        },
+        "pronostico": camino(fechas_futuras, media, intervalos),
+    }
+

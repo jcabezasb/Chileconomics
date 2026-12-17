@@ -54,10 +54,17 @@ En este proyecto:
 | Vista previa | Vercel | Cada push a una rama que no sea `main` |
 | Producción | Vercel | Cada push a `main` |
 | Datos (Banco Central, DIPRES, FMI, EE.UU.) | GitHub Actions (`data-sync.yml`) | Cuatro veces al día (ver los horarios en el archivo), al hacer merge a `main` y a mano (*Actions → Data Sync → Run workflow*) |
+| Modelos de series de tiempo (#56) | GitHub Actions (`modelos.yml`) | Después de cada sincronización, al cambiar en `main` su configuración o su código, y a mano (*Actions → Modelos → Run workflow*) |
 
 La sincronización de datos hace commit en `main` solo si los datos cambiaron, y ese commit dispara
 la publicación. Las credenciales del Banco Central están como *secrets* del repositorio
 (`BCCH_USER`, `BCCH_PASSWORD`).
+
+Los modelos de series de tiempo son un proceso aparte: la sincronización publica los datos sin esperarlos
+y después `modelos.yml` estima con el gold nuevo (con sus propias dependencias,
+`requirements-modelos.txt`). También hace commit solo si un modelo cambió. Si una variable no se puede
+estimar, queda su archivo anterior y la corrida queda en rojo. Como los dos flujos publican en `main`,
+cada uno reintenta el push hasta 3 veces si el otro publicó justo antes.
 
 ## Agregar una serie nueva
 
