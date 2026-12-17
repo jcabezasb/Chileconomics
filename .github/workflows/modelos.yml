@@ -75,15 +75,25 @@ jobs:
             echo "Sin cambios en los modelos."
           else
             git commit -m "modelos: actualización automática"
-            git pull --rebase origin main
-            # Si mientras se estimaba la sincronización publicó indicadores nuevos, el pronóstico se hizo con
-            # los datos anteriores: se estima de nuevo sobre los nuevos antes de publicar.
-            if ! git diff --quiet "$estimado_sobre" HEAD -- public/data/gold/indicadores; then
-              echo "Entraron datos nuevos mientras se estimaba: se estima de nuevo."
-              python python/estimar_modelos.py
-              git add public/data/gold/modelos
-              git diff --staged --quiet || git commit -m "modelos: actualización automática (datos nuevos)"
-            fi
-            python python/calidad.py --solo-modelos
-            git push
+            # Hasta 3 intentos: si la sincronización publica en main justo entre el rebase y el push, el push
+            # se rechaza y se vuelve a intentar sobre el main nuevo.
+            for intento in 1 2 3; do
+              git pull --rebase origin main
+              # Si mientras se estimaba la sincronización publicó indicadores nuevos, el pronóstico se hizo con
+              # los datos anteriores: se estima de nuevo sobre los nuevos antes de publicar.
+              if ! git diff --quiet "$estimado_sobre" HEAD -- public/data/gold/indicadores; then
+                echo "Entraron datos nuevos mientras se estimaba: se estima de nuevo."
+                python python/estimar_modelos.py
+                git add public/data/gold/modelos
+                git diff --staged --quiet || git commit -m "modelos: actualización automática (datos nuevos)"
+                estimado_sobre=$(git rev-parse HEAD)
+              fi
+              python python/calidad.py --solo-modelos
+              if git push; then
+                exit 0
+              fi
+              echo "main cambió justo antes del push: se intenta de nuevo ($intento de 3)."
+              sleep $((intento * 5))
+            done
+            exit 1
           fi

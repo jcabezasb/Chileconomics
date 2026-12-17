@@ -63,7 +63,8 @@ la publicación. Las credenciales del Banco Central están como *secrets* del re
 Los modelos de series de tiempo son un proceso aparte: la sincronización publica los datos sin esperarlos
 y después `modelos.yml` estima con el gold nuevo (con sus propias dependencias,
 `requirements-modelos.txt`). También hace commit solo si un modelo cambió. Si una variable no se puede
-estimar, queda su archivo anterior y la corrida queda en rojo.
+estimar, queda su archivo anterior y la corrida queda en rojo. Como los dos flujos publican en `main`,
+cada uno reintenta el push hasta 3 veces si el otro publicó justo antes.
 
 ## Agregar una serie nueva
 

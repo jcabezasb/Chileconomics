@@ -218,3 +218,14 @@ def test_estimar_modelos_conserva_el_archivo_anterior_y_avisa_si_no_se_puede_est
     assert gold.construir_gold() == 0
     assert estimar_modelos.main() == 1
     assert json.loads(anterior.read_text(encoding="utf-8")) == {"antes": True}
+
+
+def test_estimar_modelos_borra_las_variables_que_ya_no_estan_en_la_configuracion(lago, monkeypatch):
+    monkeypatch.setattr(modelos, "VARIABLES", [VARIABLE])
+    vieja = lago / "gold" / "modelos" / "inflacion_antigua.json"  # por ejemplo, una variable renombrada
+    vieja.parent.mkdir(parents=True)
+    vieja.write_text('{"antes": true}', encoding="utf-8")
+    silver.escribir("bcch", "ipc_general.json", {"clave": "ipc_general", "datos": _ipc_desde_inflacion(_ar1(150))})
+    assert gold.construir_gold() == 0
+    assert estimar_modelos.main() == 0
+    assert sorted(p.name for p in (lago / "gold" / "modelos").iterdir()) == ["inflacion.json"]

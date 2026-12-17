@@ -96,7 +96,9 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     sincronización, el gold de los datos (`calidad.py --solo-gold`), y el flujo de los modelos,
     `gold/modelos/` (`calidad.py --solo-modelos`), así un modelo roto no frena la publicación de los
     datos. Si la sincronización publica indicadores nuevos mientras se estima, el flujo estima de nuevo
-    antes de publicar.
+    antes de publicar. Los dos flujos publican en `main`: si uno publica justo antes que el otro, el
+    segundo vuelve a intentarlo sobre el `main` nuevo (hasta 3 veces). El archivo de una variable que
+    se sacó de `config/modelos.yaml` (por ejemplo, porque se renombró) se borra en la corrida siguiente.
   - `catalogo.json` (series e indicadores) y `fuentes.json` (último día en que se revisó cada fuente).
 
 Piezas:

@@ -6,7 +6,7 @@ Es un proceso aparte de la sincronización de datos: corre en su propio flujo de
 hay que armar gold. Cada variable de config/modelos.yaml se estima de nuevo con sus reglas; si una no se
 puede estimar, queda su archivo anterior y el script termina con error (código 1) después de escribir las
 demás, para que la corrida quede en rojo y GitHub avise. El archivo solo cambia si cambian los datos o la
-configuración.
+configuración. Los archivos de variables que ya no están en la configuración se borran.
 
 Uso: npm run modelos
 """
@@ -31,6 +31,13 @@ def main():
                              for m in salida["modelos"])
         print(f"{ident}: {elegidos}, con {salida['muestra']['observaciones']} datos "
               f"({'actualizado' if cambio else 'sin cambios'})")
+    # Un archivo de una variable que ya no está en config/modelos.yaml (por ejemplo, porque se renombró) se
+    # borra: si no, quedaría publicado para siempre. El de una variable que falló sí está, y se conserva.
+    vigentes = {f"{v['id']}.json" for v in modelos.VARIABLES}
+    for archivo in sorted(_gold("modelos").glob("*.json")):
+        if archivo.name not in vigentes:
+            archivo.unlink()
+            print(f"{archivo.stem}: ya no está en config/modelos.yaml, se borra su archivo")
     faltan = [v["id"] for v in modelos.VARIABLES if v["id"] not in salidas]
     if faltan:
         print(f"Sin estimar: {', '.join(faltan)}")
