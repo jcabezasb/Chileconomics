@@ -76,6 +76,29 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     (`ficha`) y el plazo para darlo por atrasado (`maximo_dias`, de `config/calidad.yaml`; el sitio lo
     compara con la fecha de hoy, como en Fuentes).
     Lo muestra el bloque "¿Cómo está la economía?" de la portada (`src/features/semaforo/`).
+  - `modelos/<variable>.json`: modelos de series de tiempo, como ejercicio académico (no son
+    pronósticos oficiales; issue #56). Se ordena por variable: cada una (por ahora, la inflación) tiene
+    en `config/modelos.yaml` su muestra, sus horizontes y una lista de modelos que compiten. Ninguno
+    queda fijo: `python/modelos/` vuelve a buscar la especificación cada vez que corre, con
+    `statsmodels`. El ARIMA automático elige la diferenciación (d) con una prueba de raíz unitaria
+    (KPSS o ADF) y después los rezagos (p y q, hasta 6 cada uno) por AIC. El archivo trae, por modelo,
+    la especificación (pruebas de raíz unitaria, orden, coeficientes con su error estándar, AIC y BIC de
+    cada candidato) y el pronóstico con bandas de 68% y 95%. No tiene fecha de cálculo: solo cambia si
+    cambian los datos o la configuración. Si una variable no se puede estimar, queda su archivo
+    anterior.
+
+    **La estimación es un proceso aparte de la sincronización**: no la hace `construir_gold.py` sino
+    `python/estimar_modelos.py` (`npm run modelos`), que lee los indicadores ya armados en gold. Corre en
+    su propio flujo de GitHub (`.github/workflows/modelos.yml`), después de cada sincronización, así los
+    datos se publican sin esperar a los modelos y una estimación pesada (como la evaluación fuera de
+    muestra) no atrasa la sincronización. Sus dependencias van aparte, en `requirements-modelos.txt`,
+    con versiones fijas de `statsmodels`, `numpy`, `scipy` y `pandas`. Cada proceso revisa lo suyo: la
+    sincronización, el gold de los datos (`calidad.py --solo-gold`), y el flujo de los modelos,
+    `gold/modelos/` (`calidad.py --solo-modelos`), así un modelo roto no frena la publicación de los
+    datos. Si la sincronización publica indicadores nuevos mientras se estima, el flujo estima de nuevo
+    antes de publicar. Los dos flujos publican en `main`: si uno publica justo antes que el otro, el
+    segundo vuelve a intentarlo sobre el `main` nuevo (hasta 3 veces). El archivo de una variable que
+    se sacó de `config/modelos.yaml` (por ejemplo, porque se renombró) se borra en la corrida siguiente.
   - `catalogo.json` (series e indicadores) y `fuentes.json` (último día en que se revisó cada fuente).
 
 Piezas:

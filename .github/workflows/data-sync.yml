@@ -110,10 +110,19 @@ jobs:
             echo "Sin cambios en los datos."
           else
             git commit -m "data: actualización automática"
-            git pull --rebase origin main
-            # Si entró otro commit con el rebase, se vuelve a revisar que gold esté bien formado.
-            python python/calidad.py --solo-gold
-            git push
+            # Hasta 3 intentos: si otro flujo (por ejemplo, el de los modelos) publica en main justo entre el
+            # rebase y el push, el push se rechaza y se vuelve a intentar sobre el main nuevo.
+            for intento in 1 2 3; do
+              git pull --rebase origin main
+              # Si entró otro commit con el rebase, se vuelve a revisar que gold esté bien formado.
+              python python/calidad.py --solo-gold
+              if git push; then
+                exit 0
+              fi
+              echo "main cambió justo antes del push: se intenta de nuevo ($intento de 3)."
+              sleep $((intento * 5))
+            done
+            exit 1
           fi
 
       # Aviso de fuentes atrasadas: si una fuente lleva más de 3 días sin revisarse con éxito (su paso

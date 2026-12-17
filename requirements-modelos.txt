@@ -1,0 +1,10 @@
+# Dependencias de los modelos de series de tiempo (python/modelos/, python/estimar_modelos.py). Van aparte
+# porque la estimación corre en su propio flujo (.github/workflows/modelos.yml), separada de la
+# sincronización de datos, que no las necesita.
+# Versiones fijas: así los resultados se pueden reproducir, y un cambio en un pronóstico viene de los datos
+# o de config/modelos.yaml, no de una librería nueva.
+-r requirements.txt
+statsmodels==0.15.0
+numpy==2.5.3
+scipy==1.18.1
+pandas==3.0.5

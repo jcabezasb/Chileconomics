@@ -12,6 +12,7 @@ Todo lo que se puede querer cambiar **sin tocar el código** vive en esta carpet
 | `series/tablas.yaml` | Textos del catálogo de las tablas (IED por país, proyecciones) | `catalogo.py` |
 | `dipres.yaml` | Partidas de finanzas públicas: de qué fila del Excel de la DIPRES sale cada una | `import_dipres.py` y `catalogo.py` |
 | `semaforo.yaml` | Criterios y umbrales del semáforo | `semaforo.py` |
+| `modelos.yaml` | Modelos de series de tiempo (ejercicio académico), por variable: indicador, muestra, horizontes, bandas y los modelos que compiten, con las reglas de su búsqueda automática (prueba de raíz unitaria, rezagos máximos, criterio) | `python/modelos/` |
 | `calidad.yaml` | Umbrales de los avisos de datos: días máximos sin dato nuevo por frecuencia, recortes, revisiones masivas y saltos | `calidad.py` |
 
 ## Qué NO va aquí
@@ -29,6 +30,7 @@ Todo lo que se puede querer cambiar **sin tocar el código** vive en esta carpet
 ```bash
 python -m pytest python/tests     # test_config.py revisa que cada archivo esté completo y sea coherente
 npm run construir-gold            # rehace public/data/gold con la configuración nueva
+npm run modelos                   # si cambió modelos.yaml: estima de nuevo (pip install -r requirements-modelos.txt)
 ```
 
 Si un archivo tiene un error de formato, el script termina con un mensaje que dice cuál

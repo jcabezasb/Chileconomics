@@ -70,6 +70,7 @@ npm run import-proyecciones             # IPoM y FMI (también corre solo en la 
 npm run import-mercados-eeuu            # tasas y mercados de EE.UU. (también corre solo)
 npm run construir-gold                  # arma public/data/gold desde silver (también corre solo)
 npm run calidad                         # avisos de calidad: series atrasadas, recortes, saltos (también corre solo)
+npm run modelos                         # estima los modelos de series de tiempo desde gold (corre solo, en su propio flujo)
 npm run catalogo:documento              # regenera docs/catalogo.md (también corre solo)
 npm run lago:cambios -- dipres          # qué cambió en cada versión guardada de una fuente
 npm run lago:revisiones -- bcch pib_total # cada dato revisado; con --al YYYY-MM-DD, la serie como estaba ese día
@@ -126,6 +127,10 @@ python -m pytest python/tests
   `python/config.py` (lee `config/*.yaml`), `python/catalogo.py` (catálogo de series),
   `python/construir_gold.py`, `python/calculos.py` (todas las fórmulas de gold), `python/semaforo.py`
   (semáforo; umbrales propuestos en `config/semaforo.yaml`),
+  `python/modelos/` (modelos de series de tiempo, ejercicio académico: por variable, modelos que
+  compiten y se vuelven a especificar solos cada vez que corren, como el ARIMA automático;
+  configuración en `config/modelos.yaml`; los estima `python/estimar_modelos.py` en su propio flujo,
+  `modelos.yml`, aparte de la sincronización; salida en gold `modelos/<variable>.json`),
   `python/revisar_fuentes.py` (aviso de fuentes atrasadas), `python/calidad.py` (guardrails: gold bien
   formado, series atrasadas, recortes y saltos; issue "Avisos de datos"; umbrales en `config/calidad.yaml`), `python/documentar_catalogo.py`,
   `python/lago_cambios.py`, `python/lago_revisiones.py`.

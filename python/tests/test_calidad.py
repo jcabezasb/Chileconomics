@@ -149,6 +149,26 @@ def test_unsorted_dates_nan_and_missing_files_are_errors(lago):
     assert all(e["nivel"] == "error" for e in errores)
 
 
+def test_pronostico_de_un_modelo_mal_formado_es_error_solo_para_los_modelos(lago):
+    _gold_minimo()
+    bien = {"id": "a", "pronostico": [{"date": "2027-01-01", "value": 3.0}]}
+    escribir_json(rutas.GOLD / "modelos/v.json", {"modelos": [bien]})
+    assert calidad.revisar_modelos() == []
+    mal = {"id": "b", "pronostico": [{"date": "2027-02-01", "value": 3.0}, {"date": "2027-01-01", "value": None}]}
+    escribir_json(rutas.GOLD / "modelos/v.json", {"modelos": [bien, mal]})
+    escribir_json(rutas.GOLD / "modelos/w.json", {"sin": "modelos"})
+    (rutas.GOLD / "modelos/x.json").write_text('{"modelos": NaN}', encoding="utf-8")
+    errores = calidad.revisar_modelos()
+    assert [(e["tipo"], e["clave"]) for e in errores] == [("gold_invalido", "modelos/x.json"),
+                                                         ("serie_invalida", "modelos/v.json"),
+                                                         ("serie_invalida", "modelos/w.json")]
+    assert "modelo b" in errores[1]["detalle"]
+    # Son procesos separados: un modelo roto no frena la publicación de los datos, y viceversa.
+    assert calidad.revisar_gold() == []
+    assert calidad.main(["--solo-gold"]) == 0
+    assert calidad.main(["--solo-modelos"]) == 1
+
+
 def test_main_does_not_write_gold_when_it_is_broken(lago, monkeypatch, tmp_path):
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     escribir_json(rutas.SILVER / "catalogo.json", {"series": []})
