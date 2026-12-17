@@ -110,16 +110,26 @@ def historia(criterio, indicador):
     return resultado
 
 
-def cambio(puntos):
-    """Desde cuándo el criterio tiene su color actual y qué color tenía antes (None si no cambió
-    dentro de la historia: entonces "desde" es el primer período guardado)."""
+MESES_POR_PERIODO = {"A": 12, "T": 3}
+
+
+def cambio(puntos, frecuencia="M"):
+    """Desde cuándo el criterio tiene su color actual y qué color tenía antes. La racha se corta en un
+    período sin dato (igual que la franja del sitio); si no hay un cambio observado antes, "anterior" es
+    None y "desde" es solo un límite ("desde al menos")."""
     if not puntos:
         return None
+    paso = MESES_POR_PERIODO.get(frecuencia, 1)  # las diarias tienen historia mensual
     actual = puntos[-1]["color"]
     inicio = len(puntos) - 1
-    while inicio > 0 and puntos[inicio - 1]["color"] == actual:
+    while inicio > 0:
+        previo = puntos[inicio - 1]
+        if _mes(puntos[inicio]["fecha"]) - _mes(previo["fecha"]) != paso:
+            return {"desde": puntos[inicio]["fecha"], "anterior": None}
+        if previo["color"] != actual:
+            return {"desde": puntos[inicio]["fecha"], "anterior": previo["color"]}
         inicio -= 1
-    return {"desde": puntos[inicio]["fecha"], "anterior": puntos[inicio - 1]["color"] if inicio else None}
+    return {"desde": puntos[0]["fecha"], "anterior": None}
 
 
 def evaluar(criterio, indicador):
@@ -146,7 +156,7 @@ def evaluar(criterio, indicador):
         "regla": regla_en_texto(criterio, unidad),
         "umbrales": {"verde": list(criterio["verde"]), "amarillo": list(criterio["amarillo"])},
         "fundamento": criterio["fundamento"],
-        "cambio": cambio(puntos),
+        "cambio": cambio(puntos, frecuencia),
         "historia": puntos,
     }
 

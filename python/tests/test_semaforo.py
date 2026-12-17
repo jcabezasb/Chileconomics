@@ -151,3 +151,16 @@ def test_evaluar_trae_historia_y_cambio_coherentes_con_el_color_actual():
     assert item["cambio"] == {"desde": "2026-03-01", "anterior": "verde"}
     sin_datos = semaforo.evaluar(_inflacion(), None)
     assert (sin_datos["historia"], sin_datos["cambio"]) == ([], None)
+
+
+def test_cambio_se_corta_en_un_hueco_sin_datos():
+    # Falta marzo: el rojo de abril no se puede unir con el de febrero (la franja también lo corta).
+    historia = [{"fecha": "2026-01-01", "color": "verde"}, {"fecha": "2026-02-01", "color": "rojo"},
+                {"fecha": "2026-04-01", "color": "rojo"}, {"fecha": "2026-05-01", "color": "rojo"}]
+    assert semaforo.cambio(historia, "M") == {"desde": "2026-04-01", "anterior": None}
+
+
+def test_cambio_anual_cuenta_años_seguidos():
+    historia = [{"fecha": "2022-01-01", "color": "verde"}, {"fecha": "2023-01-01", "color": "amarillo"},
+                {"fecha": "2024-01-01", "color": "amarillo"}]
+    assert semaforo.cambio(historia, "A") == {"desde": "2023-01-01", "anterior": "verde"}
