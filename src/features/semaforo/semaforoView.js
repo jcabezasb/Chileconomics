@@ -109,6 +109,15 @@ export const prepararHistoria = (historia, frecuencia, unidad) => {
     return { meses, puntos, tramos, anios };
 };
 
+const COLORES = ['verde', 'amarillo', 'rojo'];
+
+// Rangos de gold ({ verde, amarillo, rojo }, en texto con sus números) -> lista en orden, con el color de
+// hoy marcado. Si falta alguno, null: mejor no mostrar una regla a medias.
+const prepararRangos = (rangos, colorActual) => {
+    if (!rangos || !COLORES.every((color) => typeof rangos[color] === 'string' && rangos[color])) return null;
+    return COLORES.map((color) => ({ color, estado: ESTADOS[color], texto: rangos[color], actual: color === colorActual }));
+};
+
 const prepararItem = (item, hoy) => {
     const valor = formatearValor(item.valor, item.unidad);
     const color = valor !== null && ESTADOS[item.color] && item.color !== 'sin_datos' ? item.color : 'sin_datos';
@@ -123,6 +132,7 @@ const prepararItem = (item, hoy) => {
         resumen: item.resumen || '',
         atrasado: color !== 'sin_datos' && estaAtrasado(item.fecha, item.maximo_dias, hoy),
         regla: item.regla || '',
+        rangos: prepararRangos(item.rangos, color),
         fundamento: item.fundamento || '',
         enlace: DESTINOS.has(item.ficha) ? `/datos#${item.ficha}` : null,
         cambio: color === 'sin_datos' ? '' : formatearCambio(item.cambio, color, item.frecuencia),

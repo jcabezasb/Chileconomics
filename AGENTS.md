@@ -127,7 +127,7 @@ python -m pytest python/tests
   revisado en `data/revisiones/` y reconstrucción de versiones pasadas; rutas).
   `python/config.py` (lee `config/*.yaml`), `python/catalogo.py` (catálogo de series),
   `python/construir_gold.py`, `python/calculos.py` (todas las fórmulas de gold), `python/semaforo.py`
-  (semáforo; umbrales propuestos en `config/semaforo.yaml`),
+  (semáforo; umbrales en `config/semaforo.yaml`),
   `python/modelos/` (modelos de series de tiempo, ejercicio académico: por variable, modelos que
   compiten y se vuelven a especificar solos cada vez que corren, como el ARIMA automático;
   configuración en `config/modelos.yaml`; los estima `python/estimar_modelos.py` en su propio flujo,

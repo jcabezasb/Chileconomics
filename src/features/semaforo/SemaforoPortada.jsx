@@ -43,6 +43,20 @@ const Criterio = ({ item, abierto, onAlternar }) => (
     </li>
 );
 
+// El rango de cada color con sus números (de gold), con el de hoy marcado. Sin rangos, la regla en texto.
+const Rangos = ({ item }) => (item.rangos ? (
+    <ul className="semaforo-rangos">
+        {item.rangos.map((rango) => (
+            <li key={rango.color} className={`is-${rango.color}${rango.actual ? ' is-actual' : ''}`}>
+                <span className="semaforo-luz" aria-hidden="true" />
+                <span className="semaforo-rango-estado">{rango.estado}</span>
+                <span className="semaforo-rango-texto">{rango.texto}</span>
+                {rango.actual ? <span className="semaforo-rango-hoy">hoy</span> : null}
+            </li>
+        ))}
+    </ul>
+) : item.regla);
+
 // La regla, qué dato se mira, el fundamento y el enlace a su ficha en Datos.
 const Detalle = ({ item, onIrADatos }) => {
     const irADatos = (event) => {
@@ -57,7 +71,7 @@ const Detalle = ({ item, onIrADatos }) => {
             <dl>
                 <div>
                     <dt>Regla</dt>
-                    <dd>{item.regla}</dd>
+                    <dd><Rangos item={item} /></dd>
                 </div>
                 {item.resumen ? (
                     <div>
@@ -77,6 +91,46 @@ const Detalle = ({ item, onIrADatos }) => {
                 </a>
             ) : null}
         </li>
+    );
+};
+
+// Todos los criterios con el rango de cada color, para ver de una vez cómo se decide el semáforo.
+const TablaCriterios = ({ items }) => {
+    const conRangos = items.filter((item) => item.rangos);
+    if (!conRangos.length) return null;
+    return (
+        <details className="semaforo-criterios">
+            <summary>Cómo se decide cada color</summary>
+            <div className="semaforo-tabla-marco">
+                <table className="semaforo-tabla">
+                    <thead>
+                        <tr>
+                            <th scope="col">Criterio</th>
+                            <th scope="col">Qué se mira</th>
+                            {conRangos[0].rangos.map((rango) => (
+                                <th key={rango.color} scope="col" className={`is-${rango.color}`}>
+                                    <span className="semaforo-luz" aria-hidden="true" /> {rango.estado}
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {conRangos.map((item) => (
+                            <tr key={item.id}>
+                                <th scope="row">{item.nombre}</th>
+                                <td>{item.medida ? `${item.medida}, ${item.resumen}` : item.resumen}</td>
+                                {item.rangos.map((rango) => (
+                                    <td key={rango.color} className={rango.actual ? 'is-actual' : undefined}>
+                                        {rango.texto}
+                                        {rango.actual ? <span className="semaforo-rango-hoy">hoy</span> : null}
+                                    </td>
+                                ))}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </details>
     );
 };
 
@@ -113,6 +167,7 @@ const SemaforoPortada = ({ sectionRef, onIrADatos }) => {
                             </Fragment>
                         ))}
                     </ul>
+                    <TablaCriterios items={items} />
                     {semaforo.nota ? <p className="semaforo-nota">{semaforo.nota}</p> : null}
                 </>
             ) : null}

@@ -29,8 +29,31 @@ def test_evaluar_explica_la_regla():
     criterio = next(c for c in semaforo.CRITERIOS if c["id"] == "inflacion")
     item = semaforo.evaluar(criterio, {"unidad": "%", "datos": [{"date": "2026-10-01", "value": 4.523}]})
     assert (item["color"], item["valor"], item["fecha"]) == ("amarillo", 4.52, "2026-10-01")
-    assert item["regla"] == "Verde entre 2% y 4%; amarillo entre 1% y 5%; rojo fuera de esos rangos."
+    assert item["rangos"] == {"verde": "entre 2% y 4%", "amarillo": "entre 1% y 2%, o entre 4% y 5%",
+                              "rojo": "menos de 1%, o más de 5%"}
+    assert item["regla"] == ("Verde: entre 2% y 4%. Amarillo: entre 1% y 2%, o entre 4% y 5%. "
+                             "Rojo: menos de 1%, o más de 5%.")
     assert item["fundamento"]
+
+
+@pytest.mark.parametrize("verde, amarillo, unidad, esperado", [
+    # Actividad: solo un límite inferior.
+    ((2, None), (0, None), "%", {"verde": "2% o más", "amarillo": "entre 0% y 2%", "rojo": "menos de 0%"}),
+    # Balance fiscal: rojo es un déficit de más de 3% del PIB.
+    ((-1, None), (-3, None), "%", {"verde": "-1% o más", "amarillo": "entre -3% y -1%", "rojo": "menos de -3%"}),
+    # Desempleo: solo un límite superior, en puntos porcentuales.
+    ((None, 0.3), (None, 1.0), "puntos porcentuales",
+     {"verde": "+0,3 pp o menos", "amarillo": "entre +0,3 pp y +1 pp", "rojo": "más de +1 pp"}),
+])
+def test_cada_color_dice_su_rango(verde, amarillo, unidad, esperado):
+    criterio = {"verde": verde, "amarillo": amarillo}
+    assert semaforo.rangos_en_texto(criterio, unidad) == esperado
+
+
+@pytest.mark.parametrize("criterio", semaforo.CRITERIOS, ids=lambda c: c["id"])
+def test_cada_criterio_configurado_tiene_texto_para_los_tres_colores(criterio):
+    rangos = semaforo.rangos_en_texto(criterio, "%")
+    assert set(rangos) == {"verde", "amarillo", "rojo"} and all(rangos.values())
 
 
 def test_sin_datos_no_hay_color():

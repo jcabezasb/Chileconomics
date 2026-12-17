@@ -52,7 +52,8 @@ Las descripciones las redactó Claude y conviene que las valide un economista, s
 4. **Indicadores calculados.** ¿Las fórmulas son las que usarías? (inflación por rezago de 12
    observaciones, crecimiento del PIB contra el mismo trimestre, PIB per cápita con la suma de 4
    trimestres).
-5. **Semáforo.** Los umbrales (al final de este documento) son una propuesta: ¿son los que usarías?
+5. **Semáforo.** Los umbrales (al final de este documento) ya están revisados; si cambian, se ajustan en
+   `config/semaforo.yaml`.
 6. **Series sin datos.** Algunas series están configuradas pero el Banco Central no publica datos
    (marcadas «sin datos» abajo): minería en regiones donde casi no hay, y la expectativa del PIB de
    un año que la encuesta aún no pregunta.
@@ -132,11 +133,14 @@ def documento():
                   "el PIB per cápita del último año móvil (nacional y ranking de regiones).\n\n"
                   + _tabla(["Id", "Nombre", "Unidad", "Frecuencia", "Fórmula", "Descripción"], filas) + "\n")
     unidades = {d[0]: d[4] for d in construir_gold._definiciones()}
-    filas = [[c["nombre"], f"`{c['indicador']}`", semaforo.RESUMENES[c["resumen"]],
-              semaforo.regla_en_texto(c, unidades[c["indicador"]]), c["fundamento"]] for c in semaforo.CRITERIOS]
-    partes.append("## Semáforo (criterios propuestos)\n\nEl color lo decide una regla fija de `python/semaforo.py`; "
-                  "los umbrales son una propuesta para revisar y ajustar ahí mismo.\n\n"
-                  + _tabla(["Tema", "Indicador", "Se mira", "Regla", "Fundamento"], filas) + "\n")
+    filas = []
+    for c in semaforo.CRITERIOS:
+        rangos = semaforo.rangos_en_texto(c, unidades[c["indicador"]])
+        filas.append([c["nombre"], f"`{c['indicador']}`", semaforo.RESUMENES[c["resumen"]],
+                      rangos["verde"], rangos["amarillo"], rangos["rojo"], c["fundamento"]])
+    partes.append("## Semáforo\n\nEl color lo decide una regla fija de `python/semaforo.py` con los umbrales de "
+                  "`config/semaforo.yaml`. Un valor justo en un límite cuenta para el mejor de los dos colores.\n\n"
+                  + _tabla(["Tema", "Indicador", "Se mira", "Verde", "Amarillo", "Rojo", "Fundamento"], filas) + "\n")
     return "\n".join(partes)
 
 
