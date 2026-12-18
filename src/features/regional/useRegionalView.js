@@ -29,9 +29,9 @@ const NATIONAL_LABOR = {
 const EMPTY_LABOR = { ftr: [], ocu: [], des: [] };
 
 const LABOR_CARDS = [
-    { id: 'labor-ftr', field: 'ftr', title: 'Fuerza de trabajo', color: '#38bdf8', unit: 'personas', thousands: true },
-    { id: 'labor-ocu', field: 'ocu', title: 'Ocupados', color: '#22c55e', unit: 'personas', thousands: true },
-    { id: 'labor-des', field: 'des', title: 'Tasa de desocupación', color: '#facc15', unit: '%', thousands: false }
+    { id: 'labor-ftr', field: 'ftr', title: 'Fuerza de trabajo', color: 'var(--accent)', unit: 'personas', thousands: true },
+    { id: 'labor-ocu', field: 'ocu', title: 'Ocupados', color: 'var(--accent)', unit: 'personas', thousands: true },
+    { id: 'labor-des', field: 'des', title: 'Tasa de desocupación', color: 'var(--accent)', unit: '%', thousands: false }
 ];
 
 const useRegionalView = ({ regionalData, realPibData, populationData }) => {

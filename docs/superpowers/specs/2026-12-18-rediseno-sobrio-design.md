@@ -173,3 +173,14 @@ borde fino y sin tintes; el hover se marca con el acento. `LandingRibbons` pasa 
 - Llamadas del agente (no las decidió el dueño): mantener los nombres de variables antiguos como
   alias; el brillo solo en modo oscuro; el amarillo del semáforo como único color fuera de la escala
   verde, gris y rojo.
+- Llamadas del agente en la etapa 2 (gráficos):
+  - Un gráfico con una sola serie usa el acento, aunque antes tuviera un color propio (cada moneda,
+    cada actividad del PIB regional, una partida fiscal sola).
+  - Las líneas de la IED (hasta seis) usan solo tres tonos (acento, neutro fuerte y gris medio) y
+    repiten esos tonos en trazo discontinuo de la cuarta a la sexta: los grises más claros no se ven
+    sobre la tarjeta oscura.
+  - El quinto componente del PIB (importaciones) va en un gris intermedio entre la serie 2 y la 3,
+    por la misma razón.
+  - El texto que nombra una serie (promedio, tooltip) usa `colorDeTexto`: el acento pasa a
+    `--accent-text` y los grises claros a `--text-secondary`, para cumplir 4,5:1.
+  - El brillo de la línea queda solo en la primera serie de cada gráfico (antes estaba en todas).

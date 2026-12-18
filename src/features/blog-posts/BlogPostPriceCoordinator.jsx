@@ -565,7 +565,7 @@ const EquilibriumBlock = ({ demand, supply }) => {
                                 />
                             </svg>
                         </div>
-                        <div className="equilibrium-card" style={{ '--curve-color': '#facc15' }}>
+                        <div className="equilibrium-card" style={{ '--curve-color': 'var(--serie-2)' }}>
                             <div className="equilibrium-card-title">Oferta</div>
                             <svg
                                 className="equilibrium-chart"
@@ -786,7 +786,7 @@ const ShiftPanel = ({ title, moving, demand, supply, shift }) => {
 
     const panelStyle = {
         '--shift-x': `${shiftX}px`,
-        '--move-color': movingSupply ? '#facc15' : 'var(--chart-neon)'
+        '--move-color': movingSupply ? 'var(--serie-2)' : 'var(--chart-neon)'
     };
 
     return (
@@ -1397,7 +1397,7 @@ const BlogPostPriceCoordinator = () => {
                     description="A mayor precio, mayor cantidad ofrecida. La relación directa se observa en una tabla y luego se convierte en curva."
                     quantityLabel="Cantidad Ofertada"
                     curveTitle="Curva de oferta"
-                    curveColor="#facc15"
+                    curveColor="var(--serie-2)"
                 />
             <EquilibriumBlock demand={demandRows} supply={supplyRows} />
             <MarketShiftBlock demand={demandRows} supply={supplyRows} shift={3} />

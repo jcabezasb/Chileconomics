@@ -1,12 +1,13 @@
 import { memo } from 'react';
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatNumber } from '../../shared/utils/format';
+import { iedLineStyle, iedSwatchBackground } from './iedSeries';
 
-// Colores categóricos en orden fijo (validados para daltonismo en claro y oscuro; ver ied.css).
-const seriesColor = (index) => `var(--ied-series-${index + 1})`;
 const thousands = (value) => formatNumber(value / 1000, 0);
 
-const LinesTooltip = ({ active, payload, label }) => {
+// La muestra de cada fila sale del estilo de su serie (Recharts no pasa el trazo discontinuo al
+// tooltip). Se busca por el id, porque las filas se ordenan por valor.
+const LinesTooltip = ({ active, payload, label, series }) => {
     if (!active || !payload?.length) return null;
     const rows = [...payload].sort((a, b) => b.value - a.value);
     return (
@@ -14,7 +15,7 @@ const LinesTooltip = ({ active, payload, label }) => {
             <strong>{label}</strong>
             {rows.map((row) => (
                 <span key={row.dataKey}>
-                    <i style={{ background: row.color }} aria-hidden="true" />
+                    <i style={{ background: iedSwatchBackground(iedLineStyle(series.findIndex((entry) => entry.id === row.dataKey))) }} aria-hidden="true" />
                     {row.name}
                     <b>{formatNumber(row.value, 0)}</b>
                 </span>
@@ -38,7 +39,7 @@ const IedLinesChart = ({ series, rows, year, activeId, onHover, onSelect, onChoo
                     onMouseLeave={() => onHover(null)}
                     onClick={() => onSelect(entry.id)}
                 >
-                    <i style={{ background: seriesColor(index) }} aria-hidden="true" />
+                    <i style={{ background: iedSwatchBackground(iedLineStyle(index)) }} aria-hidden="true" />
                     {entry.label}
                 </button>
             ))}
@@ -63,14 +64,15 @@ const IedLinesChart = ({ series, rows, year, activeId, onHover, onSelect, onChoo
                         label={{ value: 'miles de millones de US$', angle: -90, position: 'insideLeft', offset: 8, fill: 'var(--text-secondary)', fontSize: 11 }}
                     />
                     <ReferenceLine x={year} stroke="var(--text-secondary)" strokeDasharray="3 3" />
-                    <Tooltip content={<LinesTooltip />} cursor={{ stroke: 'var(--text-secondary)', strokeOpacity: 0.4 }} />
+                    <Tooltip content={<LinesTooltip series={series} />} cursor={{ stroke: 'var(--text-secondary)', strokeOpacity: 0.4 }} />
                     {series.map((entry, index) => (
                         <Line
                             key={entry.id}
                             type="monotone"
                             dataKey={entry.id}
                             name={entry.label}
-                            stroke={seriesColor(index)}
+                            stroke={iedLineStyle(index).color}
+                            strokeDasharray={iedLineStyle(index).dash}
                             strokeWidth={activeId === entry.id ? 3 : 2}
                             strokeOpacity={activeId && activeId !== entry.id ? 0.2 : 1}
                             dot={false}

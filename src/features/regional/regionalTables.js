@@ -45,8 +45,8 @@ export const populationTable = ({ population, selectedRegion, regionId }) => {
             data,
             columns: [
                 { key: 'total', label: 'Total', format: persons },
-                { key: 'hombres', label: 'Hombres', color: '#3b82f6', format: persons },
-                { key: 'mujeres', label: 'Mujeres', color: '#ec4899', format: persons }
+                { key: 'hombres', label: 'Hombres', color: 'var(--serie-1)', format: persons },
+                { key: 'mujeres', label: 'Mujeres', color: 'var(--serie-2)', format: persons }
             ],
             filename: `poblacion-${regionId || 'nacional'}.csv`
         }

@@ -5,13 +5,14 @@ import { getSeriesMap } from '../../data/bcch/client';
 import { PIB_ACTIVITIES, regionalKey } from '../../data/bcch/seriesKeys';
 import { formatNumber } from '../../shared/utils/format';
 
-const ACTIVITY_META = {
-    bienes: { label: 'Producción de bienes', color: '#3b82f6' },
-    mineria: { label: 'Minería', color: '#ef4444' },
-    industria: { label: 'Industria', color: '#f59e0b' },
-    resto: { label: 'Resto de bienes', color: '#8b5cf6' },
-    comercio: { label: 'Comercio', color: '#10b981' },
-    servicios: { label: 'Servicios', color: '#06b6d4' }
+// Cada actividad va en su propio gráfico chico, así que todas usan el acento (una serie por gráfico).
+const ACTIVITY_LABELS = {
+    bienes: 'Producción de bienes',
+    mineria: 'Minería',
+    industria: 'Industria',
+    resto: 'Resto de bienes',
+    comercio: 'Comercio',
+    servicios: 'Servicios'
 };
 
 // PIB de una región por actividad económica (últimos 20 trimestres).
@@ -63,18 +64,18 @@ const PibActivitiesModal = ({ regionId, regionName, theme, onClose }) => {
                         {PIB_ACTIVITIES.map((activity) => {
                             const entries = series[activity];
                             const latest = entries[entries.length - 1];
-                            const { label, color } = ACTIVITY_META[activity];
+                            const label = ACTIVITY_LABELS[activity];
                             return (
                                 <div key={activity} className="activity-card">
                                     <div className="activity-card-header">
-                                        <span className="activity-card-label" style={{ color }}>{label}</span>
+                                        <span className="activity-card-label">{label}</span>
                                         <span className="activity-card-value">
                                             {latest ? `${formatNumber(latest.value, 1)} MM` : '--'}
                                         </span>
                                     </div>
                                     <TrendChart
                                         data={entries.slice(-20)}
-                                        color={color}
+                                        color="var(--accent)"
                                         height={60}
                                         valueFormatter={(value) => formatNumber(value, 1)}
                                         theme={theme}

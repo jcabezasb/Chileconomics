@@ -25,34 +25,15 @@
     color: var(--text-secondary);
 }
 
-/* Colores categóricos de las líneas (orden fijo; validados para daltonismo en claro y oscuro). */
+/* Líneas de la vista tradicional: el acento para la primera, la serie neutra fuerte y el gris medio
+   para las dos siguientes, y las mismas tres en trazo discontinuo para las otras tres
+   (iedLineStyle en iedSeries.js). Solo tres tonos, porque los grises más claros casi no se ven. */
 .ied-section {
-    --ied-series-1: #2a78d6;
-    --ied-series-2: #eb6834;
-    --ied-series-3: #1baf7a;
-    --ied-series-4: #eda100;
-    --ied-series-5: #e87ba4;
-    --ied-series-6: #008300;
-}
-
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .ied-section {
-        --ied-series-1: #3987e5;
-        --ied-series-2: #d95926;
-        --ied-series-3: #199e70;
-        --ied-series-4: #c98500;
-        --ied-series-5: #d55181;
-        --ied-series-6: #008300;
-    }
-}
-
-[data-theme="dark"] .ied-section {
-    --ied-series-1: #3987e5;
-    --ied-series-2: #d95926;
-    --ied-series-3: #199e70;
-    --ied-series-4: #c98500;
-    --ied-series-5: #d55181;
-    --ied-series-6: #008300;
+    /* Mapa, globo y flujos: todo en gris y el acento solo para lo que se elige o se señala. */
+    --ied-neutro: var(--serie-3);
+    --ied-series-1: var(--serie-1);
+    --ied-series-2: var(--serie-2);
+    --ied-series-3: var(--serie-3);
 }
 
 /* Controles */
@@ -141,13 +122,14 @@
 }
 
 .ied-globe-dot {
-    fill: var(--accent);
+    fill: var(--text-secondary);
     stroke: var(--bg-card);
     stroke-width: 1;
     cursor: pointer;
 }
 
 .ied-globe-dot.is-leader {
+    fill: var(--accent);
     stroke: var(--text-primary);
     stroke-width: 1.5;
 }
@@ -163,7 +145,7 @@
 }
 
 .ied-ribbon {
-    fill: var(--accent);
+    fill: var(--ied-neutro);
     fill-opacity: 0.26;
     stroke: var(--bg-card);
     stroke-width: 1;
@@ -189,11 +171,16 @@
 }
 
 .ied-segment {
-    fill: var(--accent);
+    fill: var(--ied-neutro);
     fill-opacity: 0.85;
     cursor: pointer;
     outline: none;
     transition: fill-opacity 0.2s ease;
+}
+
+.ied-segment.is-active,
+.ied-segment.is-chile {
+    fill: var(--accent);
 }
 
 .ied-segment.is-unassigned {
@@ -217,7 +204,7 @@
 }
 
 .ied-region {
-    fill: color-mix(in srgb, var(--map-fill-selected) 55%, var(--map-fill));
+    fill: color-mix(in srgb, var(--ied-neutro) 45%, var(--map-fill));
     stroke: var(--map-stroke);
     stroke-width: 0.8;
     cursor: pointer;
@@ -225,7 +212,7 @@
 }
 
 .ied-region.is-source {
-    fill: color-mix(in srgb, var(--map-fill-selected) 70%, var(--map-fill));
+    fill: color-mix(in srgb, var(--ied-neutro) 70%, var(--map-fill));
 }
 
 .ied-region.is-active {
@@ -308,7 +295,8 @@
 }
 
 .ied-layers.has-active .ied-ribbon.is-active {
-    fill-opacity: 0.62;
+    fill: var(--accent);
+    fill-opacity: 0.5;
 }
 
 .ied-layers.has-active .ied-ribbon.is-country:not(.is-active) {

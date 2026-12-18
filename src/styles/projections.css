@@ -3,29 +3,13 @@
 
 .proj-section {
     --proj-stage-h: clamp(300px, calc(100vh - 300px), 520px);
-    /* Colores categóricos en orden fijo (validados para daltonismo en claro y oscuro); el efectivo es
-       neutro para que las proyecciones resalten. */
-    --proj-eee: #2a78d6;
-    --proj-ipom: #eb6834;
-    --proj-weo: #1baf7a;
-    --proj-actual: #a3adbb;
+    /* Las proyecciones en orden fijo: EEE con el acento, IPoM en la serie neutra fuerte y el FMI en
+       gris. El efectivo (lo que pasó) va en el gris más claro para que las proyecciones resalten. */
+    --proj-eee: var(--serie-1);
+    --proj-ipom: var(--serie-2);
+    --proj-weo: var(--serie-3);
+    --proj-actual: var(--serie-4);
     padding: 2rem 0;
-}
-
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .proj-section {
-        --proj-eee: #3987e5;
-        --proj-ipom: #d95926;
-        --proj-weo: #199e70;
-        --proj-actual: #5b6678;
-    }
-}
-
-[data-theme="dark"] .proj-section {
-    --proj-eee: #3987e5;
-    --proj-ipom: #d95926;
-    --proj-weo: #199e70;
-    --proj-actual: #5b6678;
 }
 
 .regional-card.proj-card {

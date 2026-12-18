@@ -1,4 +1,5 @@
 import { Bar, CartesianGrid, Cell, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { colorDeTexto } from '../../shared/utils/chartColors';
 import { FISCAL_COLORS as COLORS, niceTicks } from './fiscalFormat';
 
 const ChartTooltip = ({ active, payload, label, series }) => {
@@ -9,7 +10,7 @@ const ChartTooltip = ({ active, payload, label, series }) => {
             <p className="fiscal-tooltip-title">{row.partial ? `${label.replace('*', '')} (${row.period.short})` : label}</p>
             {series.map((item) => (
                 <div key={item.key} className="fiscal-tooltip-row">
-                    <span style={{ color: item.color }}>{item.name}</span>
+                    <span style={{ color: colorDeTexto(item.color) }}>{item.name}</span>
                     <strong>{item.format(row[item.key])}</strong>
                 </div>
             ))}
