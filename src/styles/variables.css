@@ -20,7 +20,7 @@
 
   /* Alias antiguos (se resuelven con el tema activo) */
   --font-display: var(--font-sans);
-  --color-accent: var(--accent);
+  --color-accent: var(--accent-text);
   --chart-neon: var(--accent);
   --chart-neon-soft: color-mix(in srgb, var(--accent) 14%, transparent);
   --map-fill: var(--bg-chip);
@@ -45,7 +45,7 @@
   --shadow-sm: none;
   --shadow-md: none;
   /* Solo para modales */
-  --shadow-lg: 0 12px 32px color-mix(in srgb, var(--text-primary) 14%, transparent);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.14);
   --chart-fill-opacity: 0.08;
 
   /* Tema claro por defecto */
@@ -94,6 +94,7 @@
     --serie-3: #7d8286;
     --serie-4: #4d5357;
     --serie-5: #2a2e31;
+    --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.5);
   }
 }
 
@@ -118,6 +119,7 @@
   --serie-3: #7d8286;
   --serie-4: #4d5357;
   --serie-5: #2a2e31;
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.5);
 }
 
 [data-theme="light"] {

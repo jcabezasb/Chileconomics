@@ -71,9 +71,15 @@ describe('variables.css', () => {
         });
     });
 
+    it('el :root repite el tema claro', () => {
+        TOKENS_POR_TEMA.forEach((token) => {
+            expect(valor(raiz, token), token).toBe(valor(claro, token));
+        });
+    });
+
     it('los alias antiguos existen y apuntan a tokens nuevos', () => {
         const alias = {
-            '--color-accent': 'var(--accent)',
+            '--color-accent': 'var(--accent-text)',
             '--chart-neon': 'var(--accent)',
             '--map-fill-hover': 'var(--accent)',
             '--map-fill-selected': 'var(--accent)',
@@ -100,7 +106,7 @@ describe('variables.css', () => {
         Object.entries(alias).forEach(([nombre, destino]) => {
             expect(valor(raiz, nombre), nombre).toBe(destino);
         });
-        expect(valor(raiz, '--shadow-lg')).toContain('var(--');
+        expect(valor(raiz, '--shadow-lg')).toContain('rgb(0 0 0');
         expect(valor(raiz, '--chart-fill-opacity')).toBe('0.08');
     });
 

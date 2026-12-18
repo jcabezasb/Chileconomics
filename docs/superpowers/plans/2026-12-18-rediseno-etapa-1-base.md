@@ -25,8 +25,8 @@ tengan colores fijos ni píldoras; esa lista crece en cada etapa.
   `#ff6b6b`, series `#3dffb0`, `#e6e6e6`, `#7d8286`, `#4d5357`, `#2a2e31`.
 - Tokens claro: fondo `#fafafa`, superficie `#ffffff`, superficie activa `#f0f0f0`, línea `#e6e6e6`,
   línea fuerte `#cfcfcf`, texto `#0a0a0a`, texto secundario `#6b6b6b`, acento `#00a86b`, texto de
-  acento `#00875a`, texto sobre acento `#ffffff`, sube `#00875a`, baja `#d64545`, semáforo `#00875a`
-  / `#b58100` / `#d64545`, series `#00a86b`, `#0a0a0a`, `#8c8c8c`, `#bdbdbd`, `#e0e0e0`.
+  acento `#007a52`, texto sobre acento `#ffffff`, sube `#007a52`, baja `#c93c3c`, semáforo `#007a52`
+  / `#8f6600` / `#c93c3c` (oscurecidos respecto del spec para cumplir contraste AA), series `#00a86b`, `#0a0a0a`, `#8c8c8c`, `#bdbdbd`, `#e0e0e0`.
 - Fuentes: Geist (300, 400, 500, 600) y Geist Mono (400, 500) desde Google Fonts; sin Source Sans 3.
 - Radios: `--radius-sm: 3px`, `--radius: 4px`, `--radius-lg: 6px`. Píldoras (999 px) solo en el
   interruptor de tema.
@@ -95,7 +95,7 @@ tengan colores fijos ni píldoras; esa lista crece en cada etapa.
   - `define los tokens en cada tema`: para `[data-theme="dark"]` y `[data-theme="light"]`, cada token
     por tema de la lista Produces existe.
   - `usa los valores del spec`: oscuro `--accent` `#3dffb0`, `--accent-text` `#3dffb0`, `--bg-primary` `#08090a`; claro
-    `--accent` `#00a86b`, `--accent-text` `#00875a`, `--bg-primary` `#fafafa`, `--serie-2` `#0a0a0a`.
+    `--accent` `#00a86b`, `--accent-text` `#007a52` (oscurecido para contraste AA; antes `#00875a`), `--bg-primary` `#fafafa`, `--serie-2` `#0a0a0a`.
   - `el bloque prefers-color-scheme repite el tema oscuro`: el `:root` dentro de
     `@media (prefers-color-scheme: dark)` tiene los mismos tokens y valores que `[data-theme="dark"]`.
   - `los alias antiguos existen y apuntan a tokens nuevos`: en `:root`, cada alias de la lista de
