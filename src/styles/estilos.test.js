@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const leer = (ruta) => fs.readFileSync(new URL(ruta, import.meta.url), 'utf8');
@@ -172,7 +173,8 @@ describe('colores de los gráficos', () => {
     });
 
     it('los componentes usan variables de la paleta, no colores fijos', () => {
-        const src = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
+        // fileURLToPath (no .pathname) para que una ruta con espacios o tildes no quede con %20.
+        const src = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
         const conColor = archivosJs(src)
             .map((ruta) => ruta.slice(src.length + 1))
             .filter((ruta) => !JS_PENDIENTES.includes(ruta))

@@ -5,7 +5,9 @@ import { iedLineStyle, iedSwatchBackground } from './iedSeries';
 
 const thousands = (value) => formatNumber(value / 1000, 0);
 
-const LinesTooltip = ({ active, payload, label }) => {
+// La muestra de cada fila sale del estilo de su serie (Recharts no pasa el trazo discontinuo al
+// tooltip). Se busca por el id, porque las filas se ordenan por valor.
+const LinesTooltip = ({ active, payload, label, series }) => {
     if (!active || !payload?.length) return null;
     const rows = [...payload].sort((a, b) => b.value - a.value);
     return (
@@ -13,7 +15,7 @@ const LinesTooltip = ({ active, payload, label }) => {
             <strong>{label}</strong>
             {rows.map((row) => (
                 <span key={row.dataKey}>
-                    <i style={{ background: iedSwatchBackground({ color: row.color, dash: row.strokeDasharray }) }} aria-hidden="true" />
+                    <i style={{ background: iedSwatchBackground(iedLineStyle(series.findIndex((entry) => entry.id === row.dataKey))) }} aria-hidden="true" />
                     {row.name}
                     <b>{formatNumber(row.value, 0)}</b>
                 </span>
@@ -62,7 +64,7 @@ const IedLinesChart = ({ series, rows, year, activeId, onHover, onSelect, onChoo
                         label={{ value: 'miles de millones de US$', angle: -90, position: 'insideLeft', offset: 8, fill: 'var(--text-secondary)', fontSize: 11 }}
                     />
                     <ReferenceLine x={year} stroke="var(--text-secondary)" strokeDasharray="3 3" />
-                    <Tooltip content={<LinesTooltip />} cursor={{ stroke: 'var(--text-secondary)', strokeOpacity: 0.4 }} />
+                    <Tooltip content={<LinesTooltip series={series} />} cursor={{ stroke: 'var(--text-secondary)', strokeOpacity: 0.4 }} />
                     {series.map((entry, index) => (
                         <Line
                             key={entry.id}
