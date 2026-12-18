@@ -5,7 +5,7 @@ const leer = (ruta) => fs.readFileSync(new URL(ruta, import.meta.url), 'utf8');
 const variables = leer('./variables.css');
 
 // Archivos CSS ya migrados al rediseño; cada etapa amplía esta lista.
-const MIGRADOS = ['base.css', 'controls.css', 'common.css'];
+const MIGRADOS = ['base.css', 'controls.css', 'common.css', 'shell.css', 'shell-responsive.css'];
 
 // Texto entre la llave que sigue al selector y su llave de cierre. Ignora comentarios y exige
 // que el selector vaya seguido de `{` (así una mención en un comentario no cuenta).
