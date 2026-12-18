@@ -76,14 +76,24 @@
     outline-offset: 2px;
 }
 
+/* El foco del segmento se dibuja hacia adentro: el grupo recorta lo que sobra */
+.detail-segment:focus-visible {
+    outline-offset: -2px;
+}
+
 /* En celular: botones más altos para tocarlos con el dedo sin errores */
 @media (max-width: 768px) {
     .detail-segmented {
         flex-wrap: wrap;
         max-width: 100%;
+        gap: 4px;
+        border: 0;
+        overflow: visible;
     }
 
     .detail-segment {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
         min-height: 34px;
         padding: 0.4rem 0.8rem;
         font-size: 0.76rem;
