@@ -12,6 +12,9 @@ const MIGRADOS = [
     'indicatorCard.css', 'overview.css', 'indicatorModal.css', 'regional.css', 'regional-extra.css',
     'mercados.css', 'projections.css', 'ied.css', 'pibModal.css', 'fiscal.css', 'dataTable.css',
     'seriesTable.css', 'sources.css',
+    // Etapa 4: portada, semáforo, blog, páginas informativas, chat y móvil
+    'semaforo.css', 'blog.css', 'chat.css', 'placeholder.css', 'development.css', 'responsive.css',
+    'motion.css', 'dataReveal.css',
 ];
 
 // Texto entre la llave que sigue al selector y su llave de cierre. Ignora comentarios y exige
@@ -84,37 +87,27 @@ describe('variables.css', () => {
         });
     });
 
-    it('los alias antiguos existen y apuntan a tokens nuevos', () => {
-        const alias = {
-            '--color-accent': 'var(--accent-text)',
-            '--chart-neon': 'var(--accent)',
+    it('los tokens derivados (mapa y hover) apuntan a tokens nuevos', () => {
+        const derivados = {
             '--map-fill-hover': 'var(--accent)',
             '--map-fill-selected': 'var(--accent)',
-            '--chart-neon-soft': 'color-mix(in srgb, var(--accent) 14%, transparent)',
-            '--growth-pos': 'var(--trend-up)',
-            '--growth-neg': 'var(--trend-down)',
-            '--growth-pos-soft': 'color-mix(in srgb, var(--trend-up) 35%, transparent)',
-            '--growth-neg-soft': 'color-mix(in srgb, var(--trend-down) 35%, transparent)',
-            '--growth-pos-fade': 'color-mix(in srgb, var(--trend-up) 6%, transparent)',
-            '--growth-neg-fade': 'color-mix(in srgb, var(--trend-down) 6%, transparent)',
-            '--trend-up-neon': 'var(--trend-up)',
-            '--trend-down-neon': 'var(--trend-down)',
-            '--trend-neutral': 'var(--text-secondary)',
-            '--text-muted': 'var(--text-secondary)',
             '--map-fill': 'var(--bg-chip)',
             '--map-stroke': 'var(--bg-card)',
             '--bg-hover': 'color-mix(in srgb, var(--text-primary) 5%, transparent)',
-            '--font-display': 'var(--font-sans)',
-            '--map-glow-filter': 'none',
-            '--map-hover-filter': 'none',
-            '--shadow-sm': 'none',
-            '--shadow-md': 'none',
         };
-        Object.entries(alias).forEach(([nombre, destino]) => {
+        Object.entries(derivados).forEach(([nombre, destino]) => {
             expect(valor(raiz, nombre), nombre).toBe(destino);
         });
         expect(valor(raiz, '--shadow-lg')).toContain('rgb(0 0 0');
-        expect(valor(raiz, '--chart-fill-opacity')).toBe('0.08');
+    });
+
+    it('los alias antiguos ya no existen', () => {
+        [
+            '--color-accent', '--chart-neon', '--chart-neon-soft', '--growth-pos', '--growth-neg',
+            '--growth-pos-soft', '--growth-neg-soft', '--growth-pos-fade', '--growth-neg-fade',
+            '--trend-up-neon', '--trend-down-neon', '--trend-neutral', '--text-muted', '--font-display',
+            '--map-glow-filter', '--map-hover-filter', '--shadow-sm', '--shadow-md', '--chart-fill-opacity',
+        ].forEach((nombre) => expect(valor(variables, nombre), nombre).toBeUndefined());
     });
 
     it('fuentes y radios', () => {
@@ -157,8 +150,8 @@ describe('archivos migrados', () => {
 // estas hojas también están en MIGRADOS (sin píldoras); la lista queda como guarda de los gráficos.
 const SIN_COLORES_FIJOS = ['mercados.css', 'projections.css', 'ied.css', 'fiscal.css', 'pibModal.css', 'regional.css'];
 
-// Componentes con colores fijos que todavía faltan (se migran en la etapa 4, con la portada).
-const JS_PENDIENTES = ['app/shell/LandingRibbons.jsx'];
+// Componentes con colores fijos que todavía faltan (desde la etapa 4, ninguno).
+const JS_PENDIENTES = [];
 
 const archivosJs = (carpeta) => fs.readdirSync(carpeta, { withFileTypes: true }).flatMap((entrada) => {
     const ruta = `${carpeta}/${entrada.name}`;

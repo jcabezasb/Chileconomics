@@ -536,7 +536,7 @@ const EquilibriumBlock = ({ demand, supply }) => {
             <div className="equilibrium-stage" ref={stageRef}>
                 <div className="equilibrium-grid">
                     <div className="equilibrium-left">
-                        <div className="equilibrium-card" style={{ '--curve-color': 'var(--chart-neon)' }}>
+                        <div className="equilibrium-card" style={{ '--curve-color': 'var(--accent)' }}>
                             <div className="equilibrium-card-title">Demanda</div>
                             <svg
                                 className="equilibrium-chart"
@@ -786,7 +786,7 @@ const ShiftPanel = ({ title, moving, demand, supply, shift }) => {
 
     const panelStyle = {
         '--shift-x': `${shiftX}px`,
-        '--move-color': movingSupply ? 'var(--serie-2)' : 'var(--chart-neon)'
+        '--move-color': movingSupply ? 'var(--serie-2)' : 'var(--accent)'
     };
 
     return (

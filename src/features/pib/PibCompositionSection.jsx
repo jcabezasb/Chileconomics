@@ -125,7 +125,7 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
                                                 <path
                                                     d={buildSparklinePaths(row.history, 40, 16).linePath}
                                                     fill="none"
-                                                    stroke={sparklineTrend(row.history) === 'up' ? 'var(--trend-up-neon)' : 'var(--trend-down-neon)'}
+                                                    stroke={sparklineTrend(row.history) === 'up' ? 'var(--trend-up)' : 'var(--trend-down)'}
                                                     strokeWidth="2"
                                                 />
                                             </svg>

@@ -27,7 +27,7 @@
 .pib-modal-label {
     font-family: var(--font-mono);
     font-size: 0.66rem;
-    color: var(--text-muted);
+    color: var(--text-secondary);
     font-weight: 500;
 }
 

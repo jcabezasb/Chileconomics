@@ -61,7 +61,7 @@
 }
 
 .fiscal-kpi:focus-visible {
-    outline: 2px solid var(--map-fill-hover);
+    outline: 2px solid var(--accent-text);
     outline-offset: 2px;
 }
 
@@ -96,12 +96,12 @@
 
 .fiscal-kpi.is-deficit .fiscal-kpi-value,
 .fiscal-kpi.is-deficit .fiscal-kpi-label em {
-    color: var(--growth-neg);
+    color: var(--trend-down);
 }
 
 .fiscal-kpi.is-surplus .fiscal-kpi-value,
 .fiscal-kpi.is-surplus .fiscal-kpi-label em {
-    color: var(--growth-pos);
+    color: var(--trend-up);
 }
 
 .fiscal-kpi-meta {
@@ -232,7 +232,7 @@
 
 .fiscal-toggle:focus-visible,
 .fiscal-row-label:focus-visible {
-    outline: 2px solid var(--map-fill-hover);
+    outline: 2px solid var(--accent-text);
     outline-offset: 1px;
     border-radius: var(--radius-sm);
 }
@@ -262,11 +262,11 @@
 }
 
 .fiscal-change.is-up {
-    color: var(--growth-pos);
+    color: var(--trend-up);
 }
 
 .fiscal-change.is-down {
-    color: var(--growth-neg);
+    color: var(--trend-down);
 }
 
 /* Evolución de la partida elegida */

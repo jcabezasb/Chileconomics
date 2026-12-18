@@ -16,21 +16,23 @@
     }
 
     .hero-title {
-        font-size: clamp(2.1rem, 8vw, 3.2rem);
+        font-size: clamp(1.9rem, 7.4vw, 3rem);
         letter-spacing: 0.12em;
     }
 
     .hero-subtitle {
-        font-size: 1.1rem;
+        font-size: 0.8rem;
+        letter-spacing: 0.24em;
         max-width: 26rem;
-        margin-top: 1.5rem;
+        margin-top: 1.1rem;
     }
 
     .overview-section {
         padding-top: 0.9rem;
     }
 
-    /* Navegación: barra de pestañas fija abajo, a todo el ancho, con íconos y botones grandes */
+    /* Navegación: barra de pestañas fija abajo, a todo el ancho, con íconos y botones grandes.
+       Fondo opaco (no se ve el contenido que pasa por debajo) y línea fina arriba. */
     .container:not(.is-landing) {
         padding-bottom: calc(64px + env(safe-area-inset-bottom));
     }
@@ -40,9 +42,7 @@
         left: 0;
         width: 100%;
         transform: translateY(100%);
-        background: color-mix(in srgb, var(--bg-card) 92%, transparent);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
+        background: var(--bg-card);
         border-top: 1px solid var(--border);
         padding-bottom: env(safe-area-inset-bottom);
     }
@@ -132,8 +132,8 @@
     }
 
     .blog-kicker {
-        font-size: 1.3rem;
-        letter-spacing: 0.2em;
+        font-size: 0.8rem;
+        letter-spacing: 0.24em;
     }
 
     .blog-title {
@@ -216,7 +216,7 @@
 
     .blog-story {
         padding: 1.4rem;
-        border-radius: 16px;
+        border-radius: var(--radius-lg);
     }
 
     .blog-story-grid {
@@ -226,7 +226,7 @@
     .blog-block {
         grid-template-columns: 1fr;
         padding: 1.35rem;
-        border-radius: 16px;
+        border-radius: var(--radius-lg);
     }
 
     .blog-block-visual {

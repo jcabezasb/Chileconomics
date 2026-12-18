@@ -1,4 +1,15 @@
-/* Blog y artículo "El precio como coordinador" (gráficos animados y quiz) */
+/* Blog y artículo "El precio como coordinador" (gráficos animados y quiz).
+   Demanda en el acento y oferta en la serie neutra fuerte (--serie-2). El brillo queda solo en las
+   curvas de demanda y solo en modo oscuro, como la línea principal de los gráficos del sitio. */
+
+.blog-section,
+.blog-post {
+    --blog-glow: none;
+}
+
+[data-theme="dark"] .blog-post {
+    --blog-glow: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 35%, transparent));
+}
 
 .blog-section {
     padding: 6.5rem 0 5.5rem;
@@ -12,16 +23,20 @@
     max-width: 760px;
 }
 
+/* Línea de marca en mono y debajo el título en Geist (como en Datos) */
 .blog-kicker {
-    font-size: 1.7rem;
-    font-weight: 700;
-    letter-spacing: 0.25em;
-    color: var(--chart-neon);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    color: var(--text-secondary);
     text-transform: uppercase;
 }
 
 .blog-title {
     font-size: clamp(2.2rem, 4.4vw, 3.1rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
     margin-top: 0.6rem;
     margin-bottom: 0.6rem;
 }
@@ -45,21 +60,23 @@
 }
 
 .blog-link:focus-visible {
-    outline: 2px solid var(--chart-neon);
+    outline: 2px solid var(--accent-text);
     outline-offset: 4px;
 }
 
 .blog-link-meta {
     display: flex;
     gap: 0.75rem;
-    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
     color: var(--text-secondary);
     text-transform: uppercase;
-    letter-spacing: 0.18em;
-    font-weight: 700;
+    letter-spacing: 0.12em;
+    font-weight: 500;
 }
 
 .blog-link-title {
+    font-weight: 500;
     margin-top: 0.65rem;
     margin-bottom: 0.4rem;
 }
@@ -74,8 +91,10 @@
 .blog-link-cta {
     display: inline-block;
     margin-top: 0.6rem;
-    font-size: 0.75rem;
-    letter-spacing: 0.18em;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--accent-text);
 }
@@ -102,9 +121,10 @@
 }
 
 .blog-post-back {
+    font-family: var(--font-mono);
     font-size: 0.7rem;
     text-transform: uppercase;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.12em;
     color: var(--text-secondary);
     text-decoration: none;
     align-self: flex-start;
@@ -127,6 +147,8 @@
 
 .blog-post-title {
     font-size: clamp(2.4rem, 4.8vw, 3.4rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
     margin: 0;
 }
 
@@ -176,7 +198,7 @@
     flex-direction: column;
     justify-content: space-between;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: 0.85rem 0.95rem;
 }
 
@@ -189,10 +211,11 @@
     grid-template-columns: 1fr 1fr;
     border-bottom: 1px solid var(--border);
     padding-bottom: 0.45rem;
-    font-size: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    font-weight: 700;
+    font-weight: 500;
 }
 
 .blog-post .blog-table-header span:first-child,
@@ -233,8 +256,8 @@
 .blog-post .blog-table-price,
 .blog-post .blog-table-qty {
     font-size: 1.05rem;
-    font-weight: 600;
-    font-family: monospace;
+    font-weight: 500;
+    font-family: var(--font-mono);
     line-height: 1;
 }
 
@@ -251,7 +274,7 @@
 }
 
 .blog-demand {
-    --curve-color: var(--chart-neon);
+    --curve-color: var(--accent);
 }
 
 .equilibrium-block {
@@ -300,11 +323,12 @@
 }
 
 .equilibrium-card-title {
-    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
     text-transform: uppercase;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     color: var(--text-secondary);
-    font-weight: 700;
+    font-weight: 500;
     margin-bottom: 0.35rem;
     opacity: 0;
 }
@@ -342,20 +366,19 @@
 
 .equilibrium-line {
     fill: none;
-    stroke: var(--curve-color, var(--chart-neon));
+    stroke: var(--curve-color, var(--accent));
     stroke-width: 2.4;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--curve-color, var(--chart-neon)) 35%, transparent));
 }
 
 .equilibrium-line-demand {
-    --curve-color: var(--chart-neon);
+    --curve-color: var(--accent);
+    filter: var(--blog-glow);
 }
 
+/* La oferta va en la serie neutra fuerte y sin brillo: el brillo queda solo para el acento. */
 .equilibrium-line-supply {
-    /* La oferta va en la serie neutra fuerte y sin brillo: el brillo queda solo para el acento. */
     --curve-color: var(--serie-2);
-    filter: none;
 }
 
 .equilibrium-price-line {
@@ -396,11 +419,12 @@
 }
 
 .shift-panel-title {
-    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
     text-transform: uppercase;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     color: var(--text-secondary);
-    font-weight: 700;
+    font-weight: 500;
 }
 
 .shift-panel-chart {
@@ -422,11 +446,10 @@
 
 .shift-demand-line {
     fill: none;
-    stroke: var(--chart-neon);
+    stroke: var(--accent);
     stroke-width: 2.4;
     stroke-linecap: round;
     opacity: 0.55;
-    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--chart-neon) 30%, transparent));
 }
 
 .shift-supply-line {
@@ -454,10 +477,14 @@
 
 .shift-moving-line {
     fill: none;
-    stroke: var(--move-color, var(--chart-neon));
+    stroke: var(--move-color, var(--accent));
     stroke-width: 2.6;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 7px color-mix(in srgb, var(--move-color, var(--chart-neon)) 40%, transparent));
+}
+
+/* Solo la curva de demanda que se mueve lleva brillo (en oscuro); la oferta, ninguno */
+.shift-panel.demand .shift-moving-line {
+    filter: var(--blog-glow);
 }
 
 .shift-eq-line {
@@ -574,11 +601,12 @@
 }
 
 .dollar-title {
-    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
     text-transform: uppercase;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     color: var(--text-secondary);
-    font-weight: 700;
+    font-weight: 500;
 }
 
 .dollar-chart,
@@ -601,10 +629,10 @@
 
 .dollar-demand {
     fill: none;
-    stroke: var(--chart-neon);
+    stroke: var(--accent);
     stroke-width: 2.4;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--chart-neon) 35%, transparent));
+    filter: var(--blog-glow);
 }
 
 .dollar-demand-shift {
@@ -617,13 +645,13 @@
 
 .dollar-series-line {
     fill: none;
-    stroke: color-mix(in srgb, var(--chart-neon) 70%, transparent);
+    stroke: color-mix(in srgb, var(--accent) 70%, transparent);
     stroke-width: 2.2;
     stroke-linecap: round;
 }
 
 .dollar-series-scan {
-    stroke: var(--chart-neon);
+    stroke: var(--accent);
     stroke-width: 1.4;
     opacity: 0.75;
     transform: translateX(0);
@@ -656,7 +684,7 @@
 
 .quiz-card {
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     padding: 1rem 1.1rem;
     background: transparent;
     animation: quizFade 0.35s ease both;
@@ -677,7 +705,7 @@
 .quiz-option {
     text-align: left;
     padding: 0.6rem 0.75rem;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border);
     background: transparent;
     color: var(--text-primary);
@@ -686,7 +714,8 @@
 }
 
 .quiz-option:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--chart-neon) 55%, var(--border));
+    border-color: var(--border-strong);
+    background: var(--bg-chip);
 }
 
 .quiz-option:disabled {
@@ -694,18 +723,19 @@
 }
 
 .quiz-option.is-selected {
-    border-color: var(--chart-neon);
-    background: color-mix(in srgb, var(--chart-neon) 12%, transparent);
+    border-color: var(--text-secondary);
+    background: var(--bg-chip);
 }
 
+/* Correcta e incorrecta: borde del color y una línea gruesa a la izquierda, sin fondo teñido */
 .quiz-option.is-correct {
     border-color: var(--trend-up);
-    background: color-mix(in srgb, var(--trend-up) 14%, transparent);
+    box-shadow: inset 3px 0 0 var(--trend-up);
 }
 
 .quiz-option.is-wrong {
     border-color: var(--trend-down);
-    background: color-mix(in srgb, var(--trend-down) 14%, transparent);
+    box-shadow: inset 3px 0 0 var(--trend-down);
 }
 
 .quiz-answer {
@@ -734,10 +764,10 @@
 
 .quiz-demand {
     fill: none;
-    stroke: var(--chart-neon);
+    stroke: var(--accent);
     stroke-width: 2.2;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--chart-neon) 35%, transparent));
+    filter: var(--blog-glow);
 }
 
 .quiz-supply {
@@ -851,7 +881,7 @@
 }
 
 .equilibrium-move-demand {
-    --curve-color: var(--chart-neon);
+    --curve-color: var(--accent);
 }
 
 .equilibrium-move-supply {
@@ -865,10 +895,14 @@
 
 .equilibrium-move-path {
     fill: none;
-    stroke: var(--curve-color, var(--chart-neon));
+    stroke: var(--curve-color, var(--accent));
     stroke-width: 2.4;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--curve-color, var(--chart-neon)) 35%, transparent));
+}
+
+/* La curva de oferta que se mueve va sin brillo; la de demanda, con el brillo del modo oscuro */
+.equilibrium-move-demand .equilibrium-move-path {
+    filter: var(--blog-glow);
 }
 
 .equilibrium-card-title,
@@ -1047,8 +1081,8 @@
 
 .demand-animate-label {
     font-size: 1.05rem;
-    font-weight: 600;
-    font-family: monospace;
+    font-weight: 500;
+    font-family: var(--font-mono);
     color: var(--text-primary);
     line-height: 1;
     left: var(--start-x);
@@ -1059,8 +1093,7 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: var(--curve-color, var(--chart-neon));
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--curve-color, var(--chart-neon)) 18%, transparent);
+    background: var(--curve-color, var(--accent));
     left: var(--merge-x);
     top: var(--merge-y);
     opacity: 0;
@@ -1141,32 +1174,21 @@
 .blog-story {
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     padding: 2rem;
-    box-shadow: var(--shadow-sm);
     position: relative;
     overflow: hidden;
-}
-
-.blog-story::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 4px;
-    background: linear-gradient(90deg, var(--chart-neon), var(--trend-up));
-    opacity: 0.65;
 }
 
 .blog-story-meta {
     display: flex;
     gap: 0.75rem;
+    font-family: var(--font-mono);
     font-size: 0.7rem;
     color: var(--text-secondary);
     text-transform: uppercase;
-    letter-spacing: 0.18em;
-    font-weight: 700;
+    letter-spacing: 0.12em;
+    font-weight: 500;
 }
 
 .blog-tag {
@@ -1186,9 +1208,9 @@
 }
 
 .blog-story-card {
-    background: color-mix(in srgb, var(--bg-card) 92%, var(--chart-neon-soft));
+    background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     padding: 1rem 1.1rem;
 }
 
@@ -1209,36 +1231,25 @@
     align-items: stretch;
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     padding: 1.8rem;
-    box-shadow: var(--shadow-sm);
     position: relative;
     overflow: hidden;
 }
 
-.blog-block::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 180px;
-    height: 180px;
-    background: radial-gradient(circle, color-mix(in srgb, var(--chart-neon) 18%, transparent) 0%, transparent 70%);
-    opacity: 0.35;
-}
-
 .blog-block-eyebrow {
-    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
     text-transform: uppercase;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.12em;
     color: var(--text-secondary);
-    font-weight: 700;
+    font-weight: 500;
 }
 
 .blog-table {
     margin-top: 0.6rem;
-    background: color-mix(in srgb, var(--bg-card) 90%, var(--chart-neon-soft));
-    border-radius: 14px;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
     border: 1px solid var(--border);
     padding: 0.9rem 1rem;
 }
@@ -1246,11 +1257,12 @@
 .blog-table-header {
     display: flex;
     justify-content: space-between;
+    font-family: var(--font-mono);
     font-size: 0.65rem;
     text-transform: uppercase;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.1em;
     color: var(--text-secondary);
-    font-weight: 700;
+    font-weight: 500;
     padding-bottom: 0.5rem;
     border-bottom: 1px solid var(--border);
 }
@@ -1274,12 +1286,12 @@
 
 .blog-table-price,
 .blog-table-qty {
-    font-family: monospace;
+    font-family: var(--font-mono);
 }
 
 .blog-block-visual {
-    background: color-mix(in srgb, var(--bg-card) 88%, var(--chart-neon-soft));
-    border-radius: 16px;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
     border: 1px solid var(--border);
     padding: 1rem;
     display: flex;
@@ -1291,15 +1303,17 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
     text-transform: uppercase;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.1em;
     color: var(--text-secondary);
-    font-weight: 700;
+    font-weight: 500;
 }
 
 .blog-visual-header strong {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 500;
     color: var(--text-primary);
 }
 
@@ -1323,7 +1337,7 @@
 
 .demand-line {
     fill: none;
-    stroke: var(--curve-color, var(--chart-neon));
+    stroke: var(--curve-color, var(--accent));
     stroke-width: 2.4;
     stroke-linecap: round;
     stroke-dasharray: 1000;
@@ -1334,7 +1348,7 @@
 
 .demand-point {
     fill: var(--bg-card);
-    stroke: var(--curve-color, var(--chart-neon));
+    stroke: var(--curve-color, var(--accent));
     stroke-width: 2;
     opacity: 0;
     transform: scale(0.65);

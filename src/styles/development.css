@@ -15,19 +15,18 @@
     align-items: center;
     gap: 0.6rem;
     padding: 0.6rem 0.75rem;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--border);
     background: var(--bg-card);
     color: var(--text-primary);
     font-size: 0.85rem;
-    font-weight: 600;
-    box-shadow: var(--shadow-sm);
+    font-weight: 500;
 }
 
 .development-item input {
     width: 16px;
     height: 16px;
-    accent-color: var(--chart-neon);
+    accent-color: var(--accent);
 }
 
 .development-item.is-done {

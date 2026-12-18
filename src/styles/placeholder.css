@@ -12,16 +12,20 @@
     max-width: 720px;
 }
 
+/* Línea de marca en mono (como "DATOS") y debajo el título en Geist */
 .placeholder-kicker {
-    font-size: 1.7rem;
-    font-weight: 700;
-    letter-spacing: 0.25em;
-    color: var(--chart-neon);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    color: var(--text-secondary);
     text-transform: uppercase;
 }
 
 .placeholder-title {
     font-size: clamp(1.7rem, 4vw, 2.6rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
     margin-top: 0.6rem;
     margin-bottom: 0.6rem;
 }
@@ -41,25 +45,12 @@
 .placeholder-card {
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     padding: 1.1rem;
-    box-shadow: var(--shadow-sm);
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
     position: relative;
-    overflow: hidden;
-}
-
-.placeholder-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 3px;
-    background: linear-gradient(90deg, var(--chart-neon), var(--trend-up));
-    opacity: 0.75;
 }
 
 .placeholder-card-header {
@@ -71,11 +62,12 @@
 
 .placeholder-card-title {
     font-size: 0.95rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text-primary);
 }
 
 .placeholder-card-meta {
+    font-family: var(--font-mono);
     font-size: 0.7rem;
     color: var(--text-secondary);
 }
@@ -87,19 +79,29 @@
 }
 
 .placeholder-email {
+    width: fit-content;
     font-size: 0.95rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--text-primary);
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+
+.placeholder-email:hover {
+    text-decoration-color: var(--text-primary);
 }
 
 .placeholder-badge {
+    flex: none;
+    font-family: var(--font-mono);
     font-size: 0.6rem;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     padding: 0.15rem 0.45rem;
-    border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--chart-neon) 45%, var(--border));
-    color: var(--accent-text);
-    font-weight: 700;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+    font-weight: 500;
 }

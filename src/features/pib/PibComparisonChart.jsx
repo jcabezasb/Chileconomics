@@ -90,7 +90,7 @@ const PibComparisonChart = ({ data }) => {
                         tick={{ fill: 'var(--text-secondary)', fontSize: 11, dx: -12 }}
                     />
                     <Tooltip content={<CustomTooltip />} cursor={{ fill: 'transparent' }} />
-                    <ReferenceLine y={0} stroke="var(--text-muted)" strokeWidth={2} />
+                    <ReferenceLine y={0} stroke="var(--text-secondary)" strokeWidth={2} />
 
                     {/* Components - Recharts stacks positives on top and negatives on bottom automatically */}
                     <Bar dataKey="consumo" stackId="pib" name="Consumo" fill={colors.consumo} stroke={colors.consumo} strokeWidth={0.8} />
