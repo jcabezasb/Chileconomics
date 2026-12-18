@@ -61,6 +61,7 @@ def test_cada_criterio_configurado_tiene_texto_para_los_tres_colores(criterio):
     (4.03, 2, 4.03),     # con un decimal sería 4,0% (verde), pero es amarillo
     (4.004, 3, 4.004),   # ni con dos decimales alcanza (4,00%)
     (4.0, 1, 4.0),       # justo en el límite cuenta como verde, y 4,0% también
+    (1.949, 2, 1.95),    # se publica 1,95: con un decimal el sitio podría mostrar "2,0%" (verde)
 ])
 def test_el_valor_publicado_no_contradice_su_color(valor, decimales, publicado):
     criterio = next(c for c in semaforo.CRITERIOS if c["id"] == "inflacion")
@@ -74,6 +75,17 @@ def test_la_historia_dice_sus_decimales_solo_cuando_hacen_falta():
     historia = semaforo.historia(_inflacion(), {"frecuencia": "M", "datos": _mensual([3.0, 4.03])})
     assert "decimales" not in historia[0]
     assert historia[1]["decimales"] == 2
+
+
+def test_el_promedio_de_3_no_arrastra_ruido_de_decimales():
+    # (-0,1 + 0,3 - 0,2) / 3 da -0,00000000000000000925 en el computador, que sería rojo (bajo 0%). El
+    # promedio es 0%, que está justo en el límite y cuenta como amarillo.
+    actividad = next(c for c in semaforo.CRITERIOS if c["resumen"] == "promedio_3")
+    datos = _mensual([-0.1, 0.3, -0.2])
+    assert semaforo.resumir(datos, "promedio_3") == (0.0, datos[-1]["date"])
+    item = semaforo.evaluar(actividad, {"unidad": "%", "frecuencia": "M", "datos": datos})
+    assert (item["valor"], item["color"]) == (0.0, "amarillo")
+    assert (item["historia"][-1]["valor"], item["historia"][-1]["color"]) == (0.0, "amarillo")
 
 
 def test_sin_datos_no_hay_color():

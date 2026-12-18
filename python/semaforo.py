@@ -9,6 +9,8 @@ campo: indicador, resumen, verde, amarillo y fundamento). El sitio muestra el ra
 números (rangos_en_texto).
 """
 
+from decimal import ROUND_HALF_UP, Decimal
+
 from calidad import maximo_dias
 from config import cargar
 
@@ -38,19 +40,33 @@ def color(valor, verde, amarillo):
     return "amarillo" if _dentro(valor, amarillo) else "rojo"
 
 
-def decimales(valor, criterio):
-    """Cuántos decimales hacen falta para mostrar el valor sin contradecir su color: 4,03% es amarillo,
-    pero con un decimal se vería "4,0%", que está en el rango verde. Casi siempre basta uno."""
-    esperado = color(valor, criterio["verde"], criterio["amarillo"])
-    for cuantos in range(1, 6):
-        if color(round(valor, cuantos), criterio["verde"], criterio["amarillo"]) == esperado:
-            return cuantos
-    return 6
+def _redondeos(valor, cuantos):
+    """Las dos formas en que se puede redondear un número al mostrarlo: la de Python (round) y la de
+    "mitad hacia arriba" que usa el navegador. 1,95 a un decimal puede quedar en 1,9 o en 2,0."""
+    mitad_arriba = float(Decimal(repr(valor)).quantize(Decimal(1).scaleb(-cuantos), rounding=ROUND_HALF_UP))
+    return {round(valor, cuantos), mitad_arriba}
 
 
-def _publicado(valor, cuantos):
-    """El valor que va a gold: con al menos 2 decimales y con los que haga falta para su color."""
-    return round(valor, max(2, cuantos))
+def precision(valor, criterio):
+    """(decimales, valor publicado): cuántos decimales hacen falta para mostrar el valor sin contradecir
+    su color, y el valor que va a gold (con al menos 2 decimales). 4,03% es amarillo, pero con un decimal
+    se vería "4,0%", que está en el rango verde. Se revisa el valor ya publicado, que es el que el sitio
+    vuelve a redondear: 1,949 se publica 1,95, y "2,0%" sería verde. Casi siempre basta un decimal."""
+    def color_de(x):
+        return color(x, criterio["verde"], criterio["amarillo"])
+
+    esperado = color_de(valor)
+    for cuantos in range(1, 7):
+        publicado = round(valor, max(2, cuantos))
+        if color_de(publicado) == esperado and all(color_de(x) == esperado for x in _redondeos(publicado, cuantos)):
+            return cuantos, publicado
+    return 6, round(valor, 6)
+
+
+def _promedio(valores):
+    """Promedio sin el ruido de los decimales del computador: (-0,1 + 0,3 - 0,2) / 3 da -0,0000000000000000093
+    y sería rojo bajo 0%; redondeado a 9 decimales es 0, como en la cuenta a mano."""
+    return round(sum(valores) / len(valores), 9)
 
 
 def _numero(x, unidad):
@@ -110,7 +126,7 @@ def resumir(datos, resumen):
     if resumen == "ultimo" and puntos:
         return puntos[-1]["value"], puntos[-1]["date"]
     if resumen == "promedio_3" and len(puntos) >= 3:
-        return sum(p["value"] for p in puntos[-3:]) / 3, puntos[-1]["date"]
+        return _promedio([p["value"] for p in puntos[-3:]]), puntos[-1]["date"]
     return None, None
 
 
@@ -165,9 +181,9 @@ def historia(criterio, indicador):
         tramo = puntos[i - ventana + 1:i + 1]
         if not _seguidos(tramo, paso):
             continue
-        valor = sum(p["value"] for p in tramo) / ventana
-        cuantos = decimales(valor, criterio)
-        punto = {"fecha": fecha, "valor": _publicado(valor, cuantos),
+        valor = _promedio([p["value"] for p in tramo])
+        cuantos, publicado = precision(valor, criterio)
+        punto = {"fecha": fecha, "valor": publicado,
                  "color": color(valor, criterio["verde"], criterio["amarillo"])}
         if cuantos > 1:  # solo cuando hace falta, para no agrandar el archivo
             punto["decimales"] = cuantos
@@ -212,8 +228,8 @@ def evaluar(criterio, indicador):
         "id": criterio["id"],
         "nombre": criterio["nombre"],
         "color": estado,
-        "valor": None if valor is None else _publicado(valor, decimales(valor, criterio)),
-        "decimales": None if valor is None else decimales(valor, criterio),
+        "valor": None if valor is None else precision(valor, criterio)[1],
+        "decimales": None if valor is None else precision(valor, criterio)[0],
         "unidad": unidad,
         "fecha": fecha,
         "frecuencia": frecuencia,
