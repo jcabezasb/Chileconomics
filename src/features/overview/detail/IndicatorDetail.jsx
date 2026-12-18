@@ -148,7 +148,7 @@ const IndicatorDetail = ({ indicator, theme, onClose }) => {
                     ) : (
                         <TrendChart
                             data={displayData}
-                            color="var(--chart-neon)"
+                            color="var(--accent)"
                             height={300}
                             averageFormatter={format}
                             valueFormatter={format}

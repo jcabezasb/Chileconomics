@@ -148,7 +148,7 @@
 .overview-pib-label {
     font-family: var(--font-mono);
     font-size: 0.66rem;
-    color: var(--text-muted);
+    color: var(--text-secondary);
     font-weight: 500;
 }
 
@@ -158,7 +158,7 @@
     padding: 0 0.8rem 0.5rem 0.8rem;
     font-family: var(--font-mono);
     font-size: 0.62rem;
-    color: var(--text-muted);
+    color: var(--text-secondary);
     font-weight: 500;
     text-transform: uppercase;
     border-bottom: 1px solid var(--border);
@@ -246,6 +246,6 @@
 .overview-pib-footnote {
     margin: 1rem 0 0 0;
     font-size: 0.65rem;
-    color: var(--text-muted);
+    color: var(--text-secondary);
     font-style: italic;
 }

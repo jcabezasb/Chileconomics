@@ -197,7 +197,7 @@ const TrendChart = ({
                 borderRadius: '8px',
                 padding: '0.5rem 0.6rem',
                 color: 'var(--text-primary)',
-                boxShadow: 'var(--shadow-md)',
+                boxShadow: 'none',
                 fontSize: '0.75rem'
             }}>
                 <div style={{ fontWeight: 700, marginBottom: '0.25rem' }}>{formattedValue}</div>

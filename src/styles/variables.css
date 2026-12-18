@@ -1,6 +1,7 @@
 /* Tokens de diseño (dirección C: grises neutros y un solo acento menta).
-   Los nombres antiguos quedan como alias de los nuevos para que los componentes
-   aún no migrados tomen la paleta nueva. */
+   Los alias antiguos (--chart-neon, --growth-*, --text-muted...) ya se reemplazaron en los
+   componentes y se eliminaron. Quedan solo los tokens del mapa y el fondo de hover, que
+   derivan de los tokens base. */
 
 :root {
   /* Tipografía */
@@ -15,38 +16,19 @@
   /* Espaciado */
   --spacing-sm: 0.5rem;
   --spacing-md: 1rem;
-  --spacing-lg: 2rem;
-  --spacing-xl: 4rem;
 
-  /* Alias antiguos (se resuelven con el tema activo) */
-  --font-display: var(--font-sans);
-  --color-accent: var(--accent-text);
-  --chart-neon: var(--accent);
-  --chart-neon-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  /* Mapas (regiones e IED): gris de las áreas, borde con el color de la tarjeta y el acento para
+     hover y selección. Las secciones pueden redefinir --map-fill (regional.css). */
   --map-fill: var(--bg-chip);
   --map-fill-hover: var(--accent);
   --map-fill-selected: var(--accent);
   --map-stroke: var(--bg-card);
-  --growth-pos: var(--trend-up);
-  --growth-pos-soft: color-mix(in srgb, var(--trend-up) 35%, transparent);
-  --growth-pos-fade: color-mix(in srgb, var(--trend-up) 6%, transparent);
-  --growth-neg: var(--trend-down);
-  --growth-neg-soft: color-mix(in srgb, var(--trend-down) 35%, transparent);
-  --growth-neg-fade: color-mix(in srgb, var(--trend-down) 6%, transparent);
-  --trend-up-neon: var(--trend-up);
-  --trend-down-neon: var(--trend-down);
-  --trend-neutral: var(--text-secondary);
-  --text-muted: var(--text-secondary);
+
+  /* Fondo translúcido al pasar el cursor por filas y barras (sirve sobre cualquier superficie) */
   --bg-hover: color-mix(in srgb, var(--text-primary) 5%, transparent);
 
-  /* Sin brillos ni sombras en tarjetas y controles */
-  --map-glow-filter: none;
-  --map-hover-filter: none;
-  --shadow-sm: none;
-  --shadow-md: none;
-  /* Solo para modales */
+  /* Sin sombras en tarjetas y controles: solo los elementos flotantes (modales, panel del asistente) */
   --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.14);
-  --chart-fill-opacity: 0.08;
 
   /* Tema claro por defecto */
   --bg-primary: #fafafa;

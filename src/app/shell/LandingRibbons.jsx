@@ -1,31 +1,10 @@
-
-
+// Accesos de la portada: todos con el mismo estilo neutro (shell.css); el acento solo marca el hover.
 const RIBBONS = [
-    {
-        id: 'datos',
-        title: 'Datos',
-        accent: 'var(--chart-neon)'
-    },
-    {
-        id: 'blog',
-        title: 'Blog',
-        accent: 'var(--trend-up)'
-    },
-    {
-        id: 'videos',
-        title: 'Videos',
-        accent: '#f59e0b'
-    },
-    {
-        id: 'contacto',
-        title: 'Contacto',
-        accent: 'var(--map-fill-selected)'
-    },
-    {
-        id: 'desarrollo',
-        title: 'Otros',
-        accent: 'var(--trend-neutral)'
-    }
+    { id: 'datos', title: 'Datos' },
+    { id: 'blog', title: 'Blog' },
+    { id: 'videos', title: 'Videos' },
+    { id: 'contacto', title: 'Contacto' },
+    { id: 'desarrollo', title: 'Otros' }
 ];
 
 const LandingRibbons = ({ activeSection, onSelectSection, sectionRef }) => (
@@ -42,7 +21,6 @@ const LandingRibbons = ({ activeSection, onSelectSection, sectionRef }) => (
                         key={ribbon.id}
                         type="button"
                         className={`landing-ribbon ${isActive ? 'is-active' : ''}`}
-                        style={{ '--ribbon-accent': ribbon.accent }}
                         onClick={() => onSelectSection(ribbon.id)}
                         aria-current={isActive ? 'page' : undefined}
                     >

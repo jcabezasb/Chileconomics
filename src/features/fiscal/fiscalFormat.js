@@ -41,6 +41,6 @@ export const FISCAL_COLORS = {
     gastos: 'var(--serie-3)',
     partida: 'var(--accent)',
     balance: 'var(--text-primary)',
-    up: 'var(--growth-pos)',
-    down: 'var(--growth-neg)'
+    up: 'var(--trend-up)',
+    down: 'var(--trend-down)'
 };

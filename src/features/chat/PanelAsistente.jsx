@@ -36,7 +36,7 @@ const Grafico = ({ grafico, theme, onVerEnSitio }) => {
             </figcaption>
             <TrendChart
                 data={grafico.puntos}
-                color="var(--chart-neon)"
+                color="var(--accent)"
                 height={190}
                 detailed
                 theme={theme}

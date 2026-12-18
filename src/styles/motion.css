@@ -44,17 +44,14 @@
 @keyframes neonPulse {
     0% {
         fill: var(--map-fill);
-        filter: none;
     }
 
     50% {
         fill: var(--map-fill-hover);
-        filter: var(--map-glow-filter);
     }
 
     100% {
         fill: var(--map-fill);
-        filter: none;
     }
 }
 

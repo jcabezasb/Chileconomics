@@ -133,7 +133,6 @@ const MacroMap = ({ onRegionSelect, selectedRegion, choropleth }) => {
                                                     strokeWidth: 0.8,
                                                     outline: "none",
                                                     transition: "fill 0.2s ease, stroke 0.2s ease",
-                                                    filter: isSelected ? "var(--map-hover-filter)" : "none",
                                                     animation: isPulseActive ? `neonPulse 1.2s ease-in-out` : 'none'
                                                 },
                                                 hover: {
@@ -141,13 +140,11 @@ const MacroMap = ({ onRegionSelect, selectedRegion, choropleth }) => {
                                                     stroke: "var(--map-invert-stroke, var(--map-stroke))",
                                                     strokeWidth: 0.8,
                                                     outline: "none",
-                                                    cursor: "pointer",
-                                                    filter: "var(--map-hover-filter)" // Neon glow effect only in dark mode
+                                                    cursor: "pointer"
                                                 },
                                                 pressed: {
                                                     fill: "var(--map-invert-selected, var(--map-fill-selected))",
-                                                    outline: "none",
-                                                    filter: "var(--map-hover-filter)"
+                                                    outline: "none"
                                                 }
                                             }}
                                         />

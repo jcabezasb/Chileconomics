@@ -78,7 +78,7 @@ const IndicatorCard = ({ indicator, theme, onOpen, featured = false }) => {
             <div className="indicator-card-chart">
                 <TrendChart
                     data={displayData}
-                    color="var(--chart-neon)"
+                    color="var(--accent)"
                     height={featured ? 260 : 110}
                     averageFormatter={format}
                     valueFormatter={format}
