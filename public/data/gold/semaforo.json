@@ -6,6 +6,7 @@
    "nombre": "Inflación",
    "color": "amarillo",
    "valor": 4.83,
+   "decimales": 1,
    "unidad": "%",
    "fecha": "2026-11-01",
    "frecuencia": "M",
@@ -178,8 +179,9 @@
     },
     {
      "fecha": "2019-04-01",
-     "valor": 2.0,
-     "color": "amarillo"
+     "valor": 1.997,
+     "color": "amarillo",
+     "decimales": 3
     },
     {
      "fecha": "2019-05-01",
@@ -559,7 +561,8 @@
     {
      "fecha": "2025-08-01",
      "valor": 4.03,
-     "color": "amarillo"
+     "color": "amarillo",
+     "decimales": 2
     },
     {
      "fecha": "2025-09-01",
@@ -643,6 +646,7 @@
    "nombre": "Inflación subyacente",
    "color": "verde",
    "valor": 3.37,
+   "decimales": 1,
    "unidad": "%",
    "fecha": "2026-11-01",
    "frecuencia": "M",
@@ -761,7 +765,8 @@
     {
      "fecha": "2018-05-01",
      "valor": 1.96,
-     "color": "amarillo"
+     "color": "amarillo",
+     "decimales": 2
     },
     {
      "fecha": "2018-06-01",
@@ -1151,7 +1156,8 @@
     {
      "fecha": "2024-11-01",
      "valor": 4.03,
-     "color": "amarillo"
+     "color": "amarillo",
+     "decimales": 2
     },
     {
      "fecha": "2024-12-01",
@@ -1280,6 +1286,7 @@
    "nombre": "Crecimiento de la actividad",
    "color": "rojo",
    "valor": -1.04,
+   "decimales": 1,
    "unidad": "%",
    "fecha": "2026-10-01",
    "frecuencia": "M",
@@ -1868,7 +1875,8 @@
     {
      "fecha": "2026-02-01",
      "valor": -0.01,
-     "color": "rojo"
+     "color": "rojo",
+     "decimales": 2
     },
     {
      "fecha": "2026-03-01",
@@ -1917,6 +1925,7 @@
    "nombre": "Desempleo",
    "color": "rojo",
    "valor": 1.53,
+   "decimales": 1,
    "unidad": "puntos porcentuales",
    "fecha": "2026-10-01",
    "frecuencia": "M",
@@ -1955,7 +1964,8 @@
     {
      "fecha": "2016-12-01",
      "valor": 0.33,
-     "color": "amarillo"
+     "color": "amarillo",
+     "decimales": 2
     },
     {
      "fecha": "2017-01-01",
@@ -2004,18 +2014,21 @@
     },
     {
      "fecha": "2017-10-01",
-     "valor": 0.3,
-     "color": "amarillo"
+     "valor": 0.304,
+     "color": "amarillo",
+     "decimales": 3
     },
     {
      "fecha": "2017-11-01",
-     "valor": 0.3,
-     "color": "amarillo"
+     "valor": 0.301,
+     "color": "amarillo",
+     "decimales": 3
     },
     {
      "fecha": "2017-12-01",
      "valor": 0.31,
-     "color": "amarillo"
+     "color": "amarillo",
+     "decimales": 2
     },
     {
      "fecha": "2018-01-01",
@@ -2030,7 +2043,8 @@
     {
      "fecha": "2018-03-01",
      "valor": 0.34,
-     "color": "amarillo"
+     "color": "amarillo",
+     "decimales": 2
     },
     {
      "fecha": "2018-04-01",
@@ -2079,8 +2093,9 @@
     },
     {
      "fecha": "2019-01-01",
-     "valor": 0.3,
-     "color": "amarillo"
+     "valor": 0.304,
+     "color": "amarillo",
+     "decimales": 3
     },
     {
      "fecha": "2019-02-01",
@@ -2140,7 +2155,8 @@
     {
      "fecha": "2020-01-01",
      "valor": 0.31,
-     "color": "amarillo"
+     "color": "amarillo",
+     "decimales": 2
     },
     {
      "fecha": "2020-02-01",
@@ -2330,7 +2346,8 @@
     {
      "fecha": "2023-03-01",
      "valor": 1.01,
-     "color": "rojo"
+     "color": "rojo",
+     "decimales": 2
     },
     {
      "fecha": "2023-04-01",
@@ -2455,7 +2472,8 @@
     {
      "fecha": "2025-04-01",
      "valor": 0.32,
-     "color": "amarillo"
+     "color": "amarillo",
+     "decimales": 2
     },
     {
      "fecha": "2025-05-01",
@@ -2554,6 +2572,7 @@
    "nombre": "Dólar",
    "color": "amarillo",
    "valor": 10.38,
+   "decimales": 1,
    "unidad": "%",
    "fecha": "2026-12-18",
    "frecuencia": "D",
@@ -3191,6 +3210,7 @@
    "nombre": "Balance fiscal",
    "color": "amarillo",
    "valor": -2.8,
+   "decimales": 1,
    "unidad": "%",
    "fecha": "2025-01-01",
    "frecuencia": "A",

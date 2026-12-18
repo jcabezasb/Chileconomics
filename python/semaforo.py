@@ -38,6 +38,21 @@ def color(valor, verde, amarillo):
     return "amarillo" if _dentro(valor, amarillo) else "rojo"
 
 
+def decimales(valor, criterio):
+    """Cuántos decimales hacen falta para mostrar el valor sin contradecir su color: 4,03% es amarillo,
+    pero con un decimal se vería "4,0%", que está en el rango verde. Casi siempre basta uno."""
+    esperado = color(valor, criterio["verde"], criterio["amarillo"])
+    for cuantos in range(1, 6):
+        if color(round(valor, cuantos), criterio["verde"], criterio["amarillo"]) == esperado:
+            return cuantos
+    return 6
+
+
+def _publicado(valor, cuantos):
+    """El valor que va a gold: con al menos 2 decimales y con los que haga falta para su color."""
+    return round(valor, max(2, cuantos))
+
+
 def _numero(x, unidad):
     # Un cambio en puntos porcentuales lleva signo, como en la tarjeta del sitio ("+1,5 pp").
     signo = "+" if unidad == " pp" and x > 0 else ""
@@ -151,8 +166,12 @@ def historia(criterio, indicador):
         if not _seguidos(tramo, paso):
             continue
         valor = sum(p["value"] for p in tramo) / ventana
-        resultado.append({"fecha": fecha, "valor": round(valor, 2),
-                          "color": color(valor, criterio["verde"], criterio["amarillo"])})
+        cuantos = decimales(valor, criterio)
+        punto = {"fecha": fecha, "valor": _publicado(valor, cuantos),
+                 "color": color(valor, criterio["verde"], criterio["amarillo"])}
+        if cuantos > 1:  # solo cuando hace falta, para no agrandar el archivo
+            punto["decimales"] = cuantos
+        resultado.append(punto)
     return resultado
 
 
@@ -193,7 +212,8 @@ def evaluar(criterio, indicador):
         "id": criterio["id"],
         "nombre": criterio["nombre"],
         "color": estado,
-        "valor": None if valor is None else round(valor, 2),
+        "valor": None if valor is None else _publicado(valor, decimales(valor, criterio)),
+        "decimales": None if valor is None else decimales(valor, criterio),
         "unidad": unidad,
         "fecha": fecha,
         "frecuencia": frecuencia,

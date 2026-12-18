@@ -95,7 +95,8 @@
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--luz) 18%, transparent);
 }
 
-.is-sin_datos .semaforo-luz {
+/* Solo la luz de la tarjeta: las luces de los rangos (en el detalle) conservan su color. */
+.semaforo-criterio.is-sin_datos .semaforo-luz {
   background: transparent;
   border: 2px dashed var(--trend-neutral);
   box-shadow: none;
@@ -251,7 +252,10 @@
 
 .semaforo-criterios summary {
   width: fit-content;
+  min-height: 32px;
   margin: 0 auto;
+  padding: 0.35rem 0.6rem;
+  box-sizing: border-box;
   cursor: pointer;
   color: var(--text-primary);
   font-weight: 600;

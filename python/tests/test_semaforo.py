@@ -56,6 +56,26 @@ def test_cada_criterio_configurado_tiene_texto_para_los_tres_colores(criterio):
     assert set(rangos) == {"verde", "amarillo", "rojo"} and all(rangos.values())
 
 
+@pytest.mark.parametrize("valor, decimales, publicado", [
+    (3.27, 1, 3.27),     # lejos de un límite: basta un decimal
+    (4.03, 2, 4.03),     # con un decimal sería 4,0% (verde), pero es amarillo
+    (4.004, 3, 4.004),   # ni con dos decimales alcanza (4,00%)
+    (4.0, 1, 4.0),       # justo en el límite cuenta como verde, y 4,0% también
+])
+def test_el_valor_publicado_no_contradice_su_color(valor, decimales, publicado):
+    criterio = next(c for c in semaforo.CRITERIOS if c["id"] == "inflacion")
+    item = semaforo.evaluar(criterio, {"unidad": "%", "frecuencia": "M",
+                                       "datos": [{"date": "2026-10-01", "value": valor}]})
+    assert (item["decimales"], item["valor"]) == (decimales, publicado)
+    assert semaforo.color(round(item["valor"], item["decimales"]), criterio["verde"], criterio["amarillo"]) == item["color"]
+
+
+def test_la_historia_dice_sus_decimales_solo_cuando_hacen_falta():
+    historia = semaforo.historia(_inflacion(), {"frecuencia": "M", "datos": _mensual([3.0, 4.03])})
+    assert "decimales" not in historia[0]
+    assert historia[1]["decimales"] == 2
+
+
 def test_sin_datos_no_hay_color():
     criterio = semaforo.CRITERIOS[0]
     assert semaforo.evaluar(criterio, None)["color"] == "sin_datos"

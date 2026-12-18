@@ -18,6 +18,21 @@ describe('formatearValor', () => {
         expect(formatearValor(-0.4, 'puntos porcentuales')).toBe('-0,4 pp');
     });
 
+    it('usa los decimales que pide gold para no contradecir el color', () => {
+        expect(formatearValor(4.03, '%', 2)).toBe('4,03%');
+        expect(formatearValor(4.004, '%', 3)).toBe('4,004%');
+        expect(formatearValor(0.304, 'puntos porcentuales', 3)).toBe('+0,304 pp');
+        expect(formatearValor(4.03, '%', null)).toBe('4,0%');
+    });
+
+    it('la tarjeta y la historia muestran esos decimales', () => {
+        const item = { ...ITEM, valor: 4.03, decimales: 2,
+            historia: [{ fecha: '2026-10-01', valor: 3.97, color: 'verde' }, { fecha: '2026-11-01', valor: 4.03, color: 'amarillo', decimales: 2 }] };
+        const [preparado] = prepararSemaforo({ items: [item] }, new Date(2026, 11, 16)).items;
+        expect(preparado.valor).toBe('4,03%');
+        expect(preparado.historia.puntos.map((p) => p.valor)).toEqual(['4,0%', '4,03%']);
+    });
+
     it('sin valor no inventa uno', () => {
         expect(formatearValor(null, '%')).toBeNull();
         expect(formatearValor(Number.NaN, '%')).toBeNull();
