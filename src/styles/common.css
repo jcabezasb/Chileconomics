@@ -23,9 +23,9 @@ p {
     background: var(--bg-card);
     border: 1px solid var(--border);
     color: var(--text-primary);
-    font-size: 0.75rem;
+    font: 400 0.75rem var(--font-mono);
     padding: 0.3rem 0.55rem;
-    border-radius: 7px;
+    border-radius: var(--radius-sm);
     outline: none;
     box-shadow: 0 0 0 1px var(--border) inset;
     background-clip: padding-box;
