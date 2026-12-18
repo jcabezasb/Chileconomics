@@ -25,15 +25,16 @@
 }
 
 .pib-modal-label {
-    font-size: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
     color: var(--text-muted);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .pib-modal-title {
     margin: 0;
     font-size: 1.05rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--text-primary);
 }
 
@@ -48,23 +49,22 @@
     background: var(--bg-card);
     color: var(--text-secondary);
     font-size: 0.7rem;
-    font-weight: 700;
+    font-weight: 500;
     padding: 0.45rem 0.8rem;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    box-shadow: var(--shadow-sm);
 }
 
 .pib-modal-download:hover {
     color: var(--text-primary);
-    border-color: var(--text-secondary);
+    border-color: var(--border-strong);
 }
 
 .pib-modal-chart {
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: var(--radius);
     padding: 0.8rem;
-    background: color-mix(in srgb, var(--bg-card) 92%, transparent);
+    background: var(--bg-card);
     margin-bottom: 1rem;
     overflow-x: auto;
 }
@@ -74,7 +74,7 @@
 }
 
 .pib-modal-scroll {
-    border-top: 1px dashed var(--border);
+    border-top: 1px solid var(--border);
     padding-top: 1rem;
     display: grid;
     gap: 1rem;
@@ -83,7 +83,7 @@
 .pib-modal-section h4 {
     margin: 0 0 0.5rem;
     font-size: 0.85rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--text-primary);
 }
 

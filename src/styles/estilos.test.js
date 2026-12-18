@@ -6,7 +6,13 @@ const leer = (ruta) => fs.readFileSync(new URL(ruta, import.meta.url), 'utf8');
 const variables = leer('./variables.css');
 
 // Archivos CSS ya migrados al rediseño; cada etapa amplía esta lista.
-const MIGRADOS = ['base.css', 'controls.css', 'common.css', 'shell.css', 'shell-responsive.css'];
+const MIGRADOS = [
+    'base.css', 'controls.css', 'common.css', 'shell.css', 'shell-responsive.css',
+    // Etapa 3: secciones de Datos
+    'indicatorCard.css', 'overview.css', 'indicatorModal.css', 'regional.css', 'regional-extra.css',
+    'mercados.css', 'projections.css', 'ied.css', 'pibModal.css', 'fiscal.css', 'dataTable.css',
+    'seriesTable.css', 'sources.css',
+];
 
 // Texto entre la llave que sigue al selector y su llave de cierre. Ignora comentarios y exige
 // que el selector vaya seguido de `{` (así una mención en un comentario no cuenta).
@@ -147,8 +153,8 @@ describe('archivos migrados', () => {
     });
 });
 
-// Etapa 2: los colores de los gráficos salen de la paleta (--serie-*, --accent). Estas hojas aún
-// tienen píldoras y radios de antes (se pulen en la etapa 3), pero ya no colores fijos.
+// Etapa 2: los colores de los gráficos salen de la paleta (--serie-*, --accent). Desde la etapa 3
+// estas hojas también están en MIGRADOS (sin píldoras); la lista queda como guarda de los gráficos.
 const SIN_COLORES_FIJOS = ['mercados.css', 'projections.css', 'ied.css', 'fiscal.css', 'pibModal.css', 'regional.css'];
 
 // Componentes con colores fijos que todavía faltan (se migran en la etapa 4, con la portada).

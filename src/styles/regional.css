@@ -3,9 +3,8 @@
 .regional-card {
     background: var(--bg-card);
     padding: 2rem;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--border);
-    box-shadow: var(--shadow-lg);
 }
 
 .regional-header {
@@ -16,7 +15,8 @@
 .regional-title {
     font-size: 1.6rem;
     margin-bottom: 0.5rem;
-    font-weight: 700;
+    font-weight: 500;
+    letter-spacing: -0.01em;
 }
 
 .regional-subtitle {
@@ -44,7 +44,7 @@
 }
 
 .macro-map-container {
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: var(--bg-card);
     padding: 0.8rem;
     height: 100%;
@@ -63,10 +63,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--map-fill);
-    border-radius: 12px;
-    --map-invert-fill: var(--bg-card);
-    --map-invert-stroke: var(--border);
+    background: transparent;
+    border-radius: var(--radius-lg);
+    /* Regiones en gris visible sobre la tarjeta (en ambos temas), separadas por el color de la
+       tarjeta; hover y selección con el acento (--map-fill-hover / --map-fill-selected). La
+       escala del PIB per cápita y el pulso de entrada parten del mismo gris. */
+    --map-fill: color-mix(in srgb, var(--text-primary) 18%, var(--bg-card));
+    --map-invert-fill: var(--map-fill);
+    --map-invert-stroke: var(--bg-card);
 }
 
 .regional-cards {
@@ -80,8 +84,8 @@
 
 .regional-highlight {
     font-size: 1.3rem;
-    font-weight: 700;
-    color: var(--accent);
+    font-weight: 500;
+    color: var(--accent-text);
     margin-bottom: 0.5rem;
     display: flex;
     align-items: center;
@@ -89,8 +93,8 @@
 }
 
 .regional-dot {
-    width: 12px;
-    height: 12px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     background: var(--accent);
 }
@@ -98,9 +102,8 @@
 .regional-pib-card {
     background: transparent;
     padding: 1.5rem;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--border);
-    box-shadow: var(--shadow-sm);
 }
 
 .regional-pib-header {
@@ -124,14 +127,17 @@
 }
 
 .regional-pib-value {
-    font-size: 2.2rem;
-    font-weight: 800;
+    font-size: 2.3rem;
+    font-weight: 300;
+    letter-spacing: -0.02em;
     margin: 0.2rem 0;
+    font-variant-numeric: tabular-nums;
 }
 
 .regional-pib-trend {
     font-size: 0.95rem;
-    font-weight: 700;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
     display: flex;
     align-items: center;
     gap: 0.4rem;
@@ -150,12 +156,13 @@
 
 .regional-range-button {
     padding: 0.25rem 0.5rem;
+    font-family: var(--font-mono);
     font-size: 0.65rem;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border);
     cursor: pointer;
-    font-weight: 600;
-    transition: all 0.2s;
+    font-weight: 500;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
 }
 
 .regional-download {
@@ -163,22 +170,20 @@
     background: var(--bg-card);
     color: var(--text-secondary);
     font-size: 0.65rem;
-    font-weight: 700;
+    font-weight: 500;
     padding: 0.3rem 0.6rem;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    box-shadow: var(--shadow-sm);
 }
 
 .regional-download:hover {
     color: var(--text-primary);
-    border-color: var(--text-secondary);
+    border-color: var(--border-strong);
 }
 
 .regional-download[disabled] {
     opacity: 0.55;
     cursor: not-allowed;
-    box-shadow: none;
 }
 
 .regional-pib-chart {
@@ -209,7 +214,7 @@
 .regional-pop-total {
     background: transparent;
     padding: 1.2rem;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--border);
     grid-column: span 2;
     display: flex;
@@ -231,8 +236,10 @@
 }
 
 .regional-pop-value {
-    font-size: 1.6rem;
-    font-weight: 800;
+    font-size: 1.7rem;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
 }
 
 .regional-pop-meta {
@@ -240,20 +247,22 @@
 }
 
 .regional-pop-source {
-    font-size: 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
     color: var(--text-muted);
 }
 
 .regional-pop-updated {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--trend-up);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--accent-text);
 }
 
 .regional-pop-card {
     background: transparent;
     padding: 1rem;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--border);
 }
 
@@ -268,7 +277,7 @@
 .regional-labor-card {
     background: transparent;
     padding: 0.85rem 0.95rem;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--border);
     display: flex;
     flex-direction: column;
@@ -284,12 +293,14 @@
 .regional-labor-label {
     font-size: 0.8rem;
     color: var(--text-secondary);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .regional-labor-value {
-    font-size: 1.2rem;
-    font-weight: 800;
+    font-size: 1.3rem;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
     margin-top: 0.35rem;
     display: flex;
     align-items: baseline;
@@ -307,7 +318,7 @@
 .regional-labor-unit {
     font-size: 0.7rem;
     color: var(--text-muted);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .regional-labor-empty {
@@ -320,7 +331,8 @@
     display: flex;
     justify-content: space-between;
     margin-top: 0.25rem;
-    font-size: 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
     color: var(--text-secondary);
 }
 
@@ -345,7 +357,8 @@
 }
 
 .regional-pop-card-value {
-    font-size: 1.1rem;
-    font-weight: 700;
+    font-size: 1.15rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
     margin-top: 0.3rem;
 }

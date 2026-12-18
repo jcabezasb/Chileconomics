@@ -252,7 +252,6 @@
 
     .overview-pib {
         padding: 1rem;
-        border-radius: 10px;
         grid-row: auto;
     }
 
@@ -332,7 +331,6 @@
 
     .regional-card {
         padding: 1rem 0.75rem 1.25rem;
-        border-radius: 14px;
     }
 
     .regional-header {
@@ -380,7 +378,6 @@
 
     .regional-pib-card {
         padding: 1rem;
-        border-radius: 14px;
     }
 
     .regional-pib-header {

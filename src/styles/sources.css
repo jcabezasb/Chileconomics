@@ -32,6 +32,7 @@
 }
 
 .sources-intro b {
+    font-weight: 600;
     color: var(--text-primary);
 }
 
@@ -56,16 +57,17 @@
 }
 
 .sources-table thead th {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     white-space: nowrap;
     color: var(--text-secondary);
 }
 
 .sources-table tbody th {
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .sources-table tbody th small {
@@ -114,11 +116,12 @@
     display: inline-block;
     margin-left: 0.4rem;
     padding: 0.05rem 0.4rem;
-    border-radius: 999px;
-    font-size: 0.7rem;
-    font-weight: 600;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 500;
     color: var(--growth-neg);
-    background: var(--growth-neg-soft);
 }
 
 .sources-footnote {
@@ -129,6 +132,7 @@
 }
 
 .sources-footnote b {
+    font-weight: 600;
     color: var(--text-primary);
 }
 
