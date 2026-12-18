@@ -88,6 +88,20 @@ def test_el_promedio_de_3_no_arrastra_ruido_de_decimales():
     assert (item["historia"][-1]["valor"], item["historia"][-1]["color"]) == (0.0, "amarillo")
 
 
+@pytest.mark.parametrize("valores, color", [
+    ([-0.1, 0.3, -0.200001], "rojo"),     # promedio -0,000000333: con 6 decimales se vería "-0,0" (amarillo)
+    ([2.0, 2.0, 1.999999], "amarillo"),   # promedio 1,999999667: con 6 decimales se vería "2,0" (verde)
+])
+def test_el_valor_publicado_conserva_su_color_aunque_haga_falta_mas_de_6_decimales(valores, color):
+    actividad = next(c for c in semaforo.CRITERIOS if c["resumen"] == "promedio_3")
+    item = semaforo.evaluar(actividad, {"unidad": "%", "frecuencia": "M", "datos": _mensual(valores)})
+    assert item["color"] == color
+    for punto in (item, {**item["historia"][-1], "decimales": item["historia"][-1].get("decimales", 1)}):
+        assert punto["color"] == color
+        mostrados = semaforo._redondeos(punto["valor"], punto["decimales"])
+        assert {semaforo.color(x, actividad["verde"], actividad["amarillo"]) for x in mostrados} == {color}
+
+
 def test_sin_datos_no_hay_color():
     criterio = semaforo.CRITERIOS[0]
     assert semaforo.evaluar(criterio, None)["color"] == "sin_datos"

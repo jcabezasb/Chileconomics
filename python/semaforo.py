@@ -51,16 +51,18 @@ def precision(valor, criterio):
     """(decimales, valor publicado): cuántos decimales hacen falta para mostrar el valor sin contradecir
     su color, y el valor que va a gold (con al menos 2 decimales). 4,03% es amarillo, pero con un decimal
     se vería "4,0%", que está en el rango verde. Se revisa el valor ya publicado, que es el que el sitio
-    vuelve a redondear: 1,949 se publica 1,95, y "2,0%" sería verde. Casi siempre basta un decimal."""
+    vuelve a redondear: 1,949 se publica 1,95, y "2,0%" sería verde. Casi siempre basta un decimal.
+    Se prueba hasta con 9, los mismos del promedio (_promedio): un promedio de 1,999999667 necesita 7
+    para no verse "2,000000" (verde). Si ni así alcanza, se publica el valor tal cual, sin redondear."""
     def color_de(x):
         return color(x, criterio["verde"], criterio["amarillo"])
 
     esperado = color_de(valor)
-    for cuantos in range(1, 7):
+    for cuantos in range(1, 10):
         publicado = round(valor, max(2, cuantos))
         if color_de(publicado) == esperado and all(color_de(x) == esperado for x in _redondeos(publicado, cuantos)):
             return cuantos, publicado
-    return 6, round(valor, 6)
+    return 9, valor
 
 
 def _promedio(valores):
