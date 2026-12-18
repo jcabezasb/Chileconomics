@@ -20,7 +20,7 @@ tengan colores fijos ni píldoras; esa lista crece en cada etapa.
 ## Global Constraints
 
 - Tokens oscuro: fondo `#08090a`, superficie `#0e1011`, superficie activa `#1a1d1f`, línea
-  `#1f2326`, línea fuerte `#33393d`, texto `#ececec`, texto secundario `#85898d`, acento `#3dffb0`,
+  `#1f2326`, línea fuerte `#33393d`, texto `#ececec`, texto secundario `#85898d`, acento `#3dffb0`, texto de acento `#3dffb0`,
   texto sobre acento `#06120d`, sube `#3dffb0`, baja `#ff6b6b`, semáforo `#3dffb0` / `#f2c14e` /
   `#ff6b6b`, series `#3dffb0`, `#e6e6e6`, `#7d8286`, `#4d5357`, `#2a2e31`.
 - Tokens claro: fondo `#fafafa`, superficie `#ffffff`, superficie activa `#f0f0f0`, línea `#e6e6e6`,
@@ -94,7 +94,7 @@ tengan colores fijos ni píldoras; esa lista crece en cada etapa.
   de cierre, y `valor(bloque, nombre)` devuelve el valor recortado de `--nombre:`. Casos:
   - `define los tokens en cada tema`: para `[data-theme="dark"]` y `[data-theme="light"]`, cada token
     por tema de la lista Produces existe.
-  - `usa los valores del spec`: oscuro `--accent` `#3dffb0`, `--bg-primary` `#08090a`; claro
+  - `usa los valores del spec`: oscuro `--accent` `#3dffb0`, `--accent-text` `#3dffb0`, `--bg-primary` `#08090a`; claro
     `--accent` `#00a86b`, `--accent-text` `#00875a`, `--bg-primary` `#fafafa`, `--serie-2` `#0a0a0a`.
   - `el bloque prefers-color-scheme repite el tema oscuro`: el `:root` dentro de
     `@media (prefers-color-scheme: dark)` tiene los mismos tokens y valores que `[data-theme="dark"]`.
@@ -113,8 +113,7 @@ tengan colores fijos ni píldoras; esa lista crece en cada etapa.
   FAIL en tokens, valores, fuentes e index.html.
 - [ ] **Step 3: Reescribir `variables.css`** con este orden: `:root` (fuentes, radios, espaciado,
   alias y tema claro por defecto), `@media (prefers-color-scheme: dark) { :root { …oscuro… } }`,
-  `[data-theme="dark"]` y `[data-theme="light"]`. Los valores son los de Global Constraints. Agregar
-  `--font-mono` y la clase utilitaria no va aquí: el estilo de números va en `base.css`.
+  `[data-theme="dark"]` y `[data-theme="light"]`. Los valores son los de Global Constraints.
 - [ ] **Step 4: `index.html`:** reemplazar la hoja de Source Sans por
   `https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap`
   y poner `theme-color` en `#08090a`.
@@ -178,9 +177,7 @@ tengan colores fijos ni píldoras; esa lista crece en cada etapa.
 - [ ] **Step 5: Navegación (`.top-nav*`):** barra con `border-radius: var(--radius)`, fondo
   `var(--bg-card)` al 85 % con `backdrop-filter`, enlaces en Geist 500 sin píldora, y el activo con
   el texto principal y una línea de acento abajo. En móvil, la barra inferior usa el mismo lenguaje:
-  el ícono activo va con `var(--accent-text)` en claro y `var(--accent)` en oscuro. Para eso, el CSS
-  usa `--accent-text`, que en oscuro se define igual al acento: agregar `--accent-text: #3dffb0` al
-  tema oscuro en `variables.css` y su caso a la prueba de valores.
+  el ícono activo va con `var(--accent-text)`.
 - [ ] **Step 6: Interruptor de tema (`.theme-toggle*`):** pista y perilla con
   `var(--border-strong)`, perilla activa `var(--accent)`, y las dos líneas `999px` marcadas con
   `/* píldora permitida */`.
