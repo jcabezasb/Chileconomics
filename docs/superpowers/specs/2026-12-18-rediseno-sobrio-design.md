@@ -71,12 +71,13 @@ conversación.
 | texto secundario (`--text-secondary`) | `#85898d` | `#6b6b6b` |
 | acento (`--accent`) | `#3dffb0` | `#00a86b` |
 | texto sobre acento (`--text-on-accent`) | `#06120d` | `#ffffff` |
-| sube (`--trend-up`) | `#3dffb0` | `#00875a` |
-| baja (`--trend-down`) | `#ff6b6b` | `#d64545` |
-| semáforo verde / amarillo / rojo | `#3dffb0` / `#f2c14e` / `#ff6b6b` | `#00875a` / `#b58100` / `#d64545` |
+| sube (`--trend-up`) | `#3dffb0` | `#007a52` |
+| baja (`--trend-down`) | `#ff6b6b` | `#c93c3c` |
+| semáforo verde / amarillo / rojo | `#3dffb0` / `#f2c14e` / `#ff6b6b` | `#007a52` / `#8f6600` / `#c93c3c` |
 
-- En modo claro, `#00a86b` sobre blanco no alcanza el contraste AA para texto chico. Se usa en
-  líneas, rellenos y botones, y el texto en color de acento usa `#00875a`.
+- En modo claro, `#00a86b` sobre blanco no alcanza el contraste AA (4,5:1) para texto chico. Se usa en
+  líneas, rellenos y botones; el texto en color de acento usa `#007a52` (5,15:1), y los textos de baja
+  y de semáforo ámbar y rojo se oscurecieron por la misma razón (`#c93c3c`, `#8f6600`).
 - **Paleta de gráficos** `--serie-1` a `--serie-5`: acento, texto casi blanco o negro, y tres grises
   escalonados. Oscuro: `#3dffb0`, `#e6e6e6`, `#7d8286`, `#4d5357`, `#2a2e31`. Claro: `#00a86b`,
   `#0a0a0a`, `#8c8c8c`, `#bdbdbd`, `#e0e0e0`.

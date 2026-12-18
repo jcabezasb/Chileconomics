@@ -60,7 +60,7 @@ describe('variables.css', () => {
         expect(valor(oscuro, '--accent-text')).toBe('#3dffb0');
         expect(valor(oscuro, '--bg-primary')).toBe('#08090a');
         expect(valor(claro, '--accent')).toBe('#00a86b');
-        expect(valor(claro, '--accent-text')).toBe('#00875a');
+        expect(valor(claro, '--accent-text')).toBe('#007a52');
         expect(valor(claro, '--bg-primary')).toBe('#fafafa');
         expect(valor(claro, '--serie-2')).toBe('#0a0a0a');
     });
