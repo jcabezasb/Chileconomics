@@ -7,23 +7,26 @@ const variables = leer('./variables.css');
 // Archivos CSS ya migrados al rediseño; cada etapa amplía esta lista.
 const MIGRADOS = ['base.css'];
 
-// Texto entre la llave que sigue al selector y su llave de cierre.
+// Texto entre la llave que sigue al selector y su llave de cierre. Ignora comentarios y exige
+// que el selector vaya seguido de `{` (así una mención en un comentario no cuenta).
 function bloque(css, selector) {
-    const inicio = css.indexOf(selector);
-    if (inicio === -1) throw new Error(`No se encontró ${selector}`);
-    const abre = css.indexOf('{', inicio);
+    const limpio = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    const escapado = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const m = new RegExp(`${escapado}\\s*\\{`).exec(limpio);
+    if (!m) throw new Error(`No se encontró ${selector}`);
+    const abre = m.index + m[0].length - 1;
     let nivel = 0;
-    for (let i = abre; i < css.length; i += 1) {
-        if (css[i] === '{') nivel += 1;
-        if (css[i] === '}') nivel -= 1;
-        if (nivel === 0) return css.slice(abre + 1, i);
+    for (let i = abre; i < limpio.length; i += 1) {
+        if (limpio[i] === '{') nivel += 1;
+        if (limpio[i] === '}') nivel -= 1;
+        if (nivel === 0) return limpio.slice(abre + 1, i);
     }
     throw new Error(`Llave sin cerrar en ${selector}`);
 }
 
 // Valor recortado de la variable `--nombre:` dentro de un bloque (undefined si no existe).
 function valor(texto, nombre) {
-    const m = texto.match(new RegExp(`${nombre}:\\s*([^;]+);`));
+    const m = texto.match(new RegExp(`(?:^|[\\s;{])${nombre}:\\s*([^;]+);`));
     return m ? m[1].trim() : undefined;
 }
 
@@ -40,6 +43,12 @@ const raiz = bloque(variables, ':root');
 const oscuroSistema = bloque(bloque(variables, '@media (prefers-color-scheme: dark)'), ':root');
 
 describe('variables.css', () => {
+    it('separa el tema oscuro del bloque de media', () => {
+        expect(oscuro).not.toContain('@media');
+        expect(oscuro).not.toBe(oscuroSistema);
+        expect(oscuroSistema).not.toContain('[data-theme');
+    });
+
     it('define los tokens en cada tema', () => {
         [oscuro, claro].forEach((tema) => {
             TOKENS_POR_TEMA.forEach((token) => expect(valor(tema, token), token).toBeDefined());
@@ -63,19 +72,35 @@ describe('variables.css', () => {
     });
 
     it('los alias antiguos existen y apuntan a tokens nuevos', () => {
-        const alias = [
-            '--color-accent', '--chart-neon', '--chart-neon-soft', '--map-fill', '--map-fill-hover',
-            '--map-fill-selected', '--map-stroke', '--growth-pos', '--growth-pos-soft',
-            '--growth-pos-fade', '--growth-neg', '--growth-neg-soft', '--growth-neg-fade',
-            '--trend-up-neon', '--trend-down-neon', '--trend-neutral', '--text-muted', '--bg-hover',
-            '--font-display', '--map-glow-filter', '--map-hover-filter', '--shadow-sm',
-            '--shadow-md', '--shadow-lg',
-        ];
-        alias.forEach((nombre) => {
-            const v = valor(raiz, nombre);
-            expect(v, nombre).toBeDefined();
-            expect(v.includes('var(--') || v === 'none', `${nombre}: ${v}`).toBe(true);
+        const alias = {
+            '--color-accent': 'var(--accent)',
+            '--chart-neon': 'var(--accent)',
+            '--map-fill-hover': 'var(--accent)',
+            '--map-fill-selected': 'var(--accent)',
+            '--chart-neon-soft': 'color-mix(in srgb, var(--accent) 14%, transparent)',
+            '--growth-pos': 'var(--trend-up)',
+            '--growth-neg': 'var(--trend-down)',
+            '--growth-pos-soft': 'color-mix(in srgb, var(--trend-up) 35%, transparent)',
+            '--growth-neg-soft': 'color-mix(in srgb, var(--trend-down) 35%, transparent)',
+            '--growth-pos-fade': 'color-mix(in srgb, var(--trend-up) 6%, transparent)',
+            '--growth-neg-fade': 'color-mix(in srgb, var(--trend-down) 6%, transparent)',
+            '--trend-up-neon': 'var(--trend-up)',
+            '--trend-down-neon': 'var(--trend-down)',
+            '--trend-neutral': 'var(--text-secondary)',
+            '--text-muted': 'var(--text-secondary)',
+            '--map-fill': 'var(--bg-chip)',
+            '--map-stroke': 'var(--bg-card)',
+            '--bg-hover': 'color-mix(in srgb, var(--text-primary) 5%, transparent)',
+            '--font-display': 'var(--font-sans)',
+            '--map-glow-filter': 'none',
+            '--map-hover-filter': 'none',
+            '--shadow-sm': 'none',
+            '--shadow-md': 'none',
+        };
+        Object.entries(alias).forEach(([nombre, destino]) => {
+            expect(valor(raiz, nombre), nombre).toBe(destino);
         });
+        expect(valor(raiz, '--shadow-lg')).toContain('var(--');
         expect(valor(raiz, '--chart-fill-opacity')).toBe('0.08');
     });
 
