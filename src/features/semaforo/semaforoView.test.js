@@ -5,7 +5,9 @@ import { formatearCambio, formatearPeriodo, formatearValor, prepararHistoria, pr
 const ITEM = {
     id: 'inflacion', nombre: 'Inflación', color: 'amarillo', valor: 4.83, unidad: '%', fecha: '2026-11-01',
     frecuencia: 'M', maximo_dias: 120, resumen: 'último dato', medida: 'Inflación anual (IPC)', ficha: 'ipc',
-    regla: 'Verde entre 2% y 4%; amarillo entre 1% y 5%; rojo fuera de esos rangos.', fundamento: 'Meta de 3%.'
+    regla: 'Verde: entre 2% y 4%. Amarillo: entre 1% y 2%, o entre 4% y 5%. Rojo: menos de 1%, o más de 5%.',
+    rangos: { verde: 'entre 2% y 4%', amarillo: 'entre 1% y 2%, o entre 4% y 5%', rojo: 'menos de 1%, o más de 5%' },
+    fundamento: 'Meta de 3%.'
 };
 
 describe('formatearValor', () => {
@@ -14,6 +16,21 @@ describe('formatearValor', () => {
         expect(formatearValor(-2.8, '%')).toBe('-2,8%');
         expect(formatearValor(1.53, 'puntos porcentuales')).toBe('+1,5 pp');
         expect(formatearValor(-0.4, 'puntos porcentuales')).toBe('-0,4 pp');
+    });
+
+    it('usa los decimales que pide gold para no contradecir el color', () => {
+        expect(formatearValor(4.03, '%', 2)).toBe('4,03%');
+        expect(formatearValor(4.004, '%', 3)).toBe('4,004%');
+        expect(formatearValor(0.304, 'puntos porcentuales', 3)).toBe('+0,304 pp');
+        expect(formatearValor(4.03, '%', null)).toBe('4,0%');
+    });
+
+    it('la tarjeta y la historia muestran esos decimales', () => {
+        const item = { ...ITEM, valor: 4.03, decimales: 2,
+            historia: [{ fecha: '2026-10-01', valor: 3.97, color: 'verde' }, { fecha: '2026-11-01', valor: 4.03, color: 'amarillo', decimales: 2 }] };
+        const [preparado] = prepararSemaforo({ items: [item] }, new Date(2026, 11, 16)).items;
+        expect(preparado.valor).toBe('4,03%');
+        expect(preparado.historia.puntos.map((p) => p.valor)).toEqual(['4,0%', '4,03%']);
     });
 
     it('sin valor no inventa uno', () => {
@@ -33,6 +50,21 @@ describe('formatearPeriodo', () => {
 });
 
 describe('prepararSemaforo', () => {
+    it('cada color trae su rango con números, en orden, y marca el de hoy', () => {
+        const { items } = prepararSemaforo({ items: [ITEM] }, new Date(2026, 11, 16));
+        expect(items[0].rangos).toEqual([
+            { color: 'verde', estado: 'Bien', texto: 'entre 2% y 4%', actual: false },
+            { color: 'amarillo', estado: 'En observación', texto: 'entre 1% y 2%, o entre 4% y 5%', actual: true },
+            { color: 'rojo', estado: 'Mal', texto: 'menos de 1%, o más de 5%', actual: false }
+        ]);
+    });
+
+    it('sin los tres rangos no muestra una regla a medias', () => {
+        const incompleto = { ...ITEM, rangos: { verde: 'entre 2% y 4%' } };
+        expect(prepararSemaforo({ items: [incompleto] }).items[0].rangos).toBeNull();
+        expect(prepararSemaforo({ items: [{ ...ITEM, rangos: undefined }] }).items[0].rangos).toBeNull();
+    });
+
     it('arma lo que se muestra de cada criterio', () => {
         const { items, nota } = prepararSemaforo({ nota: 'Propuesta', items: [ITEM] }, new Date(2026, 11, 16));
         expect(nota).toBe('Propuesta');

@@ -18,12 +18,12 @@ export const ESTADOS = {
 // Destinos de "Ver en Datos": la ficha de un indicador (/datos#ipc) o una sección (/datos#fiscal).
 const DESTINOS = new Set([...FICHAS_INDICADORES, ...DATOS_SECTIONS.map((seccion) => seccion.id)]);
 
-const UN_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
-
-// 4.83 '%' -> '4,8%'; 1.53 'puntos porcentuales' -> '+1,5 pp' (un cambio, por eso con signo).
-export const formatearValor = (valor, unidad) => {
+// 4.83 '%' -> '4,8%'; 1.53 'puntos porcentuales' -> '+1,5 pp' (un cambio, por eso con signo). Un decimal,
+// salvo que gold pida más para que el número no contradiga su color (4,03% es amarillo; "4,0%" sería verde).
+export const formatearValor = (valor, unidad, decimales = 1) => {
     if (typeof valor !== 'number' || !Number.isFinite(valor)) return null;
-    const numero = formatNumber(valor, UN_DECIMAL);
+    const cuantos = Number.isInteger(decimales) && decimales > 1 ? decimales : 1;
+    const numero = formatNumber(valor, { minimumFractionDigits: cuantos, maximumFractionDigits: cuantos });
     if (unidad === '%') return `${numero}%`;
     if (unidad === 'puntos porcentuales') return `${valor > 0 ? '+' : ''}${numero} pp`;
     return unidad ? `${numero} ${unidad}` : numero;
@@ -79,7 +79,7 @@ export const prepararHistoria = (historia, frecuencia, unidad) => {
     const puntos = validos.map((punto) => ({
         fecha: punto.fecha,
         periodo: formatearPeriodo(punto.fecha, frecuenciaHistoria),
-        valor: formatearValor(punto.valor, unidad),
+        valor: formatearValor(punto.valor, unidad, punto.decimales),
         color: punto.color,
         estado: ESTADOS[punto.color],
         inicio: mesDe(punto.fecha) - primero,
@@ -109,8 +109,17 @@ export const prepararHistoria = (historia, frecuencia, unidad) => {
     return { meses, puntos, tramos, anios };
 };
 
+const COLORES = ['verde', 'amarillo', 'rojo'];
+
+// Rangos de gold ({ verde, amarillo, rojo }, en texto con sus números) -> lista en orden, con el color de
+// hoy marcado. Si falta alguno, null: mejor no mostrar una regla a medias.
+const prepararRangos = (rangos, colorActual) => {
+    if (!rangos || !COLORES.every((color) => typeof rangos[color] === 'string' && rangos[color])) return null;
+    return COLORES.map((color) => ({ color, estado: ESTADOS[color], texto: rangos[color], actual: color === colorActual }));
+};
+
 const prepararItem = (item, hoy) => {
-    const valor = formatearValor(item.valor, item.unidad);
+    const valor = formatearValor(item.valor, item.unidad, item.decimales);
     const color = valor !== null && ESTADOS[item.color] && item.color !== 'sin_datos' ? item.color : 'sin_datos';
     return {
         id: item.id,
@@ -123,6 +132,7 @@ const prepararItem = (item, hoy) => {
         resumen: item.resumen || '',
         atrasado: color !== 'sin_datos' && estaAtrasado(item.fecha, item.maximo_dias, hoy),
         regla: item.regla || '',
+        rangos: prepararRangos(item.rangos, color),
         fundamento: item.fundamento || '',
         enlace: DESTINOS.has(item.ficha) ? `/datos#${item.ficha}` : null,
         cambio: color === 'sin_datos' ? '' : formatearCambio(item.cambio, color, item.frecuencia),

@@ -25,7 +25,8 @@ Las descripciones las redactó Claude y conviene que las valide un economista, s
 4. **Indicadores calculados.** ¿Las fórmulas son las que usarías? (inflación por rezago de 12
    observaciones, crecimiento del PIB contra el mismo trimestre, PIB per cápita con la suma de 4
    trimestres).
-5. **Semáforo.** Los umbrales (al final de este documento) son una propuesta: ¿son los que usarías?
+5. **Semáforo.** Los umbrales (al final de este documento) ya están revisados; si cambian, se ajustan en
+   `config/semaforo.yaml`.
 6. **Series sin datos.** Algunas series están configuradas pero el Banco Central no publica datos
    (marcadas «sin datos» abajo): minería en regiones donde casi no hay, y la expectativa del PIB de
    un año que la encuesta aún no pregunta.
@@ -293,15 +294,15 @@ Los calcula `python/construir_gold.py` con las fórmulas de `python/calculos.py`
 | `pib_reg_RM_var12m` | Crecimiento del PIB regional, Metropolitana | % | trimestral | Variación % de pib_reg_RM respecto del mismo trimestre del año anterior | Cuánto creció la economía de la región de Metropolitana respecto del mismo trimestre del año anterior. |
 | `pib_per_capita_RM` | PIB per cápita, Metropolitana | pesos por habitante | anual | Suma de los 4 trimestres del PIB regional real × 10⁹ / población regional del año | Lo que produce la región de Metropolitana por habitante en un año (precios encadenados, referencia 2018). |
 
-## Semáforo (criterios propuestos)
+## Semáforo
 
-El color lo decide una regla fija de `python/semaforo.py`; los umbrales son una propuesta para revisar y ajustar ahí mismo.
+El color lo decide una regla fija de `python/semaforo.py` con los umbrales de `config/semaforo.yaml`. Un valor justo en un límite cuenta para el mejor de los dos colores.
 
-| Tema | Indicador | Se mira | Regla | Fundamento |
-|---|---|---|---|---|
-| Inflación | `inflacion` | último dato | Verde entre 2% y 4%; amarillo entre 1% y 5%; rojo fuera de esos rangos. | El Banco Central tiene como meta una inflación de 3% anual, con un rango de tolerancia de 2% a 4%. Fuera de ese rango, los precios suben demasiado rápido (o demasiado lento). |
-| Inflación subyacente | `inflacion_subyacente` | último dato | Verde entre 2% y 4%; amarillo entre 1% y 5%; rojo fuera de esos rangos. | Misma meta de 3% (rango de 2% a 4%), aplicada a la inflación sin alimentos ni energía: muestra si el alza de precios es persistente y no solo un golpe pasajero. |
-| Crecimiento de la actividad | `imacec_var12m` | promedio de los últimos 3 datos | Verde desde 2%; amarillo desde 0%; rojo fuera de esos rangos. | Crecer alrededor de 2% al año es lo que la economía chilena puede sostener según las estimaciones del Banco Central (su crecimiento de tendencia). Bajo 0%, la economía se achica. Se usa el promedio de 3 meses del IMACEC para no reaccionar a un mes aislado. |
-| Desempleo | `desempleo_dif12m` | último dato | Verde hasta 0,3 pp; amarillo hasta 1 pp; rojo fuera de esos rangos. | Se mira cuánto cambió la tasa de desempleo en un año (contra el mismo mes, para no confundirse con la época del año). Un alza de más de 1 punto en 12 meses suele aparecer cuando la economía entra en recesión. |
-| Dólar | `dolar_var12m` | último dato | Verde entre -10% y 10%; amarillo entre -20% y 20%; rojo fuera de esos rangos. | Lo que preocupa es un movimiento brusco en cualquier dirección: un dólar mucho más caro encarece lo importado y empuja la inflación; uno mucho más barato reduce los ingresos de los exportadores. Se mira la variación en 12 meses. |
-| Balance fiscal | `balance_fiscal_pib` | último dato | Verde desde -1%; amarillo desde -3%; rojo fuera de esos rangos. | Un déficit (gastar más de lo que se recauda) se paga con deuda. Déficits sobre 3% del PIB hacen crecer la deuda pública rápido; bajo 1%, son fáciles de sostener. Se mira el último año completo. |
+| Tema | Indicador | Se mira | Verde | Amarillo | Rojo | Fundamento |
+|---|---|---|---|---|---|---|
+| Inflación | `inflacion` | último dato | entre 2% y 4% | entre 1% y 2%, o entre 4% y 5% | menos de 1%, o más de 5% | El Banco Central tiene como meta una inflación de 3% anual, con un rango de tolerancia de 2% a 4%. Fuera de ese rango, los precios suben demasiado rápido (o demasiado lento). |
+| Inflación subyacente | `inflacion_subyacente` | último dato | entre 2% y 4% | entre 1% y 2%, o entre 4% y 5% | menos de 1%, o más de 5% | Misma meta de 3% (rango de 2% a 4%), aplicada a la inflación sin alimentos ni energía: muestra si el alza de precios es persistente y no solo un golpe pasajero. |
+| Crecimiento de la actividad | `imacec_var12m` | promedio de los últimos 3 datos | 2% o más | entre 0% y 2% | menos de 0% | Crecer alrededor de 2% al año es lo que la economía chilena puede sostener según las estimaciones del Banco Central (su crecimiento de tendencia). Bajo 0%, la economía se achica. Se usa el promedio de 3 meses del IMACEC para no reaccionar a un mes aislado. |
+| Desempleo | `desempleo_dif12m` | último dato | +0,3 pp o menos | entre +0,3 pp y +1 pp | más de +1 pp | Se mira cuánto cambió la tasa de desempleo en un año (contra el mismo mes, para no confundirse con la época del año). Un alza de más de 1 punto en 12 meses suele aparecer cuando la economía entra en recesión. |
+| Dólar | `dolar_var12m` | último dato | entre -10% y 10% | entre -20% y -10%, o entre 10% y 20% | menos de -20%, o más de 20% | Lo que preocupa es un movimiento brusco en cualquier dirección: un dólar mucho más caro encarece lo importado y empuja la inflación; uno mucho más barato reduce los ingresos de los exportadores. Se mira la variación en 12 meses. |
+| Balance fiscal | `balance_fiscal_pib` | último dato | -1% o más | entre -3% y -1% | menos de -3% | Un déficit (gastar más de lo que se recauda) se paga con deuda. Déficits sobre 3% del PIB hacen crecer la deuda pública rápido; bajo 1%, son fáciles de sostener. Se mira el último año completo. |

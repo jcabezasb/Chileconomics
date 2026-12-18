@@ -29,8 +29,77 @@ def test_evaluar_explica_la_regla():
     criterio = next(c for c in semaforo.CRITERIOS if c["id"] == "inflacion")
     item = semaforo.evaluar(criterio, {"unidad": "%", "datos": [{"date": "2026-10-01", "value": 4.523}]})
     assert (item["color"], item["valor"], item["fecha"]) == ("amarillo", 4.52, "2026-10-01")
-    assert item["regla"] == "Verde entre 2% y 4%; amarillo entre 1% y 5%; rojo fuera de esos rangos."
+    assert item["rangos"] == {"verde": "entre 2% y 4%", "amarillo": "entre 1% y 2%, o entre 4% y 5%",
+                              "rojo": "menos de 1%, o más de 5%"}
+    assert item["regla"] == ("Verde: entre 2% y 4%. Amarillo: entre 1% y 2%, o entre 4% y 5%. "
+                             "Rojo: menos de 1%, o más de 5%.")
     assert item["fundamento"]
+
+
+@pytest.mark.parametrize("verde, amarillo, unidad, esperado", [
+    # Actividad: solo un límite inferior.
+    ((2, None), (0, None), "%", {"verde": "2% o más", "amarillo": "entre 0% y 2%", "rojo": "menos de 0%"}),
+    # Balance fiscal: rojo es un déficit de más de 3% del PIB.
+    ((-1, None), (-3, None), "%", {"verde": "-1% o más", "amarillo": "entre -3% y -1%", "rojo": "menos de -3%"}),
+    # Desempleo: solo un límite superior, en puntos porcentuales.
+    ((None, 0.3), (None, 1.0), "puntos porcentuales",
+     {"verde": "+0,3 pp o menos", "amarillo": "entre +0,3 pp y +1 pp", "rojo": "más de +1 pp"}),
+])
+def test_cada_color_dice_su_rango(verde, amarillo, unidad, esperado):
+    criterio = {"verde": verde, "amarillo": amarillo}
+    assert semaforo.rangos_en_texto(criterio, unidad) == esperado
+
+
+@pytest.mark.parametrize("criterio", semaforo.CRITERIOS, ids=lambda c: c["id"])
+def test_cada_criterio_configurado_tiene_texto_para_los_tres_colores(criterio):
+    rangos = semaforo.rangos_en_texto(criterio, "%")
+    assert set(rangos) == {"verde", "amarillo", "rojo"} and all(rangos.values())
+
+
+@pytest.mark.parametrize("valor, decimales, publicado", [
+    (3.27, 1, 3.27),     # lejos de un límite: basta un decimal
+    (4.03, 2, 4.03),     # con un decimal sería 4,0% (verde), pero es amarillo
+    (4.004, 3, 4.004),   # ni con dos decimales alcanza (4,00%)
+    (4.0, 1, 4.0),       # justo en el límite cuenta como verde, y 4,0% también
+    (1.949, 2, 1.95),    # se publica 1,95: con un decimal el sitio podría mostrar "2,0%" (verde)
+])
+def test_el_valor_publicado_no_contradice_su_color(valor, decimales, publicado):
+    criterio = next(c for c in semaforo.CRITERIOS if c["id"] == "inflacion")
+    item = semaforo.evaluar(criterio, {"unidad": "%", "frecuencia": "M",
+                                       "datos": [{"date": "2026-10-01", "value": valor}]})
+    assert (item["decimales"], item["valor"]) == (decimales, publicado)
+    assert semaforo.color(round(item["valor"], item["decimales"]), criterio["verde"], criterio["amarillo"]) == item["color"]
+
+
+def test_la_historia_dice_sus_decimales_solo_cuando_hacen_falta():
+    historia = semaforo.historia(_inflacion(), {"frecuencia": "M", "datos": _mensual([3.0, 4.03])})
+    assert "decimales" not in historia[0]
+    assert historia[1]["decimales"] == 2
+
+
+def test_el_promedio_de_3_no_arrastra_ruido_de_decimales():
+    # (-0,1 + 0,3 - 0,2) / 3 da -0,00000000000000000925 en el computador, que sería rojo (bajo 0%). El
+    # promedio es 0%, que está justo en el límite y cuenta como amarillo.
+    actividad = next(c for c in semaforo.CRITERIOS if c["resumen"] == "promedio_3")
+    datos = _mensual([-0.1, 0.3, -0.2])
+    assert semaforo.resumir(datos, "promedio_3") == (0.0, datos[-1]["date"])
+    item = semaforo.evaluar(actividad, {"unidad": "%", "frecuencia": "M", "datos": datos})
+    assert (item["valor"], item["color"]) == (0.0, "amarillo")
+    assert (item["historia"][-1]["valor"], item["historia"][-1]["color"]) == (0.0, "amarillo")
+
+
+@pytest.mark.parametrize("valores, color", [
+    ([-0.1, 0.3, -0.200001], "rojo"),     # promedio -0,000000333: con 6 decimales se vería "-0,0" (amarillo)
+    ([2.0, 2.0, 1.999999], "amarillo"),   # promedio 1,999999667: con 6 decimales se vería "2,0" (verde)
+])
+def test_el_valor_publicado_conserva_su_color_aunque_haga_falta_mas_de_6_decimales(valores, color):
+    actividad = next(c for c in semaforo.CRITERIOS if c["resumen"] == "promedio_3")
+    item = semaforo.evaluar(actividad, {"unidad": "%", "frecuencia": "M", "datos": _mensual(valores)})
+    assert item["color"] == color
+    for punto in (item, {**item["historia"][-1], "decimales": item["historia"][-1].get("decimales", 1)}):
+        assert punto["color"] == color
+        mostrados = semaforo._redondeos(punto["valor"], punto["decimales"])
+        assert {semaforo.color(x, actividad["verde"], actividad["amarillo"]) for x in mostrados} == {color}
 
 
 def test_sin_datos_no_hay_color():

@@ -1,7 +1,8 @@
 # Semáforo de la economía (python/semaforo.py -> public/data/gold/semaforo.json).
 #
 # El color lo deciden siempre estas reglas fijas, nunca la IA: así es predecible y se puede revisar.
-# LOS UMBRALES SON UNA PROPUESTA: están aquí para que un economista los ajuste sin tocar código.
+# Los umbrales los revisó el equipo de Chileconomics (issue #58) y se ajustan aquí, sin tocar código. El
+# sitio muestra el rango de cada color con sus números (python/semaforo.py: rangos_en_texto).
 #
 #   id          identificador del criterio
 #   nombre      cómo se muestra
@@ -21,8 +22,8 @@
 # Cuántos meses de historia guarda cada criterio (la franja de colores de la portada). La historia aplica
 # las reglas de HOY a cada mes del pasado, con los datos ya revisados: no es lo que se habría dicho entonces.
 historia_meses: 120
-nota: Criterios propuestos, pendientes de revisión por el equipo de Chileconomics. El color sale de reglas fijas
-  (no de una IA).
+nota: El color sale de reglas fijas, no de una IA. Un valor justo en un límite cuenta para el mejor de los dos
+  colores.
 criterios:
 - id: inflacion
   nombre: Inflación

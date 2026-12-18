@@ -95,7 +95,8 @@
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--luz) 18%, transparent);
 }
 
-.is-sin_datos .semaforo-luz {
+/* Solo la luz de la tarjeta: las luces de los rangos (en el detalle) conservan su color. */
+.semaforo-criterio.is-sin_datos .semaforo-luz {
   background: transparent;
   border: 2px dashed var(--trend-neutral);
   box-shadow: none;
@@ -198,6 +199,126 @@
   color: var(--text-primary);
   font-size: 0.92rem;
   line-height: 1.55;
+}
+
+/* --- Rango de cada color (detalle y tabla) ------------------------------------------------------- */
+
+.semaforo-rangos .is-verde,
+.semaforo-tabla .is-verde { --luz: var(--growth-pos); }
+.semaforo-rangos .is-amarillo,
+.semaforo-tabla .is-amarillo { --luz: var(--semaforo-amarillo); }
+.semaforo-rangos .is-rojo,
+.semaforo-tabla .is-rojo { --luz: var(--growth-neg); }
+
+.semaforo-rangos {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.semaforo-rangos li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.55rem;
+}
+
+.semaforo-rango-estado {
+  min-width: 7.5rem;
+  font-weight: 600;
+}
+
+.semaforo-rangos .is-actual .semaforo-rango-texto {
+  font-weight: 700;
+}
+
+.semaforo-rango-hoy {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.semaforo-criterios {
+  margin-top: 1.25rem;
+  font-size: 0.88rem;
+}
+
+.semaforo-criterios summary {
+  width: fit-content;
+  min-height: 32px;
+  margin: 0 auto;
+  padding: 0.35rem 0.6rem;
+  box-sizing: border-box;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.semaforo-criterios summary:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.semaforo-tabla-marco {
+  margin-top: 0.8rem;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-card);
+}
+
+.semaforo-tabla {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.semaforo-tabla th,
+.semaforo-tabla td {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.semaforo-tabla tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+.semaforo-tabla thead th {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.semaforo-tabla thead .semaforo-luz {
+  display: inline-block;
+  margin-right: 0.3rem;
+  vertical-align: -0.05rem;
+}
+
+.semaforo-tabla tbody th {
+  font-weight: 700;
+}
+
+.semaforo-tabla tbody td:nth-child(2) {
+  color: var(--text-secondary);
+}
+
+.semaforo-tabla .is-actual {
+  font-weight: 700;
 }
 
 .semaforo-desde {
@@ -409,6 +530,16 @@
 
   .semaforo-detalle dl {
     grid-template-columns: 1fr;
+  }
+
+  /* En el celular, "Qué se mira" ya está en cada tarjeta: la tabla deja espacio para los tres colores. */
+  .semaforo-tabla {
+    min-width: 460px;
+  }
+
+  .semaforo-tabla th:nth-child(2),
+  .semaforo-tabla td:nth-child(2) {
+    display: none;
   }
 
   .semaforo-anios .is-impar {

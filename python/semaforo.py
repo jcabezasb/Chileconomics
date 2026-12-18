@@ -4,15 +4,18 @@
 El color lo decide siempre esta regla, nunca la IA: así es predecible y se puede revisar. La IA solo
 explica el porqué con el valor, la regla y el fundamento de cada criterio.
 
-LOS UMBRALES SON UNA PROPUESTA y están en config/semaforo.yaml, para que un economista los ajuste sin
-tocar el código (ahí se explica cada campo: indicador, resumen, verde, amarillo y fundamento).
+Los umbrales están en config/semaforo.yaml, para ajustarlos sin tocar el código (ahí se explica cada
+campo: indicador, resumen, verde, amarillo y fundamento). El sitio muestra el rango de cada color con sus
+números (rangos_en_texto).
 """
+
+from decimal import ROUND_HALF_UP, Decimal
 
 from calidad import maximo_dias
 from config import cargar
 
 _CONFIG = cargar("semaforo")
-PROPUESTA = _CONFIG["nota"]
+NOTA = _CONFIG["nota"]
 CRITERIOS = _CONFIG["criterios"]
 MESES_HISTORIA = _CONFIG["historia_meses"]
 
@@ -37,24 +40,86 @@ def color(valor, verde, amarillo):
     return "amarillo" if _dentro(valor, amarillo) else "rojo"
 
 
+def _redondeos(valor, cuantos):
+    """Las dos formas en que se puede redondear un número al mostrarlo: la de Python (round) y la de
+    "mitad hacia arriba" que usa el navegador. 1,95 a un decimal puede quedar en 1,9 o en 2,0."""
+    mitad_arriba = float(Decimal(repr(valor)).quantize(Decimal(1).scaleb(-cuantos), rounding=ROUND_HALF_UP))
+    return {round(valor, cuantos), mitad_arriba}
+
+
+def precision(valor, criterio):
+    """(decimales, valor publicado): cuántos decimales hacen falta para mostrar el valor sin contradecir
+    su color, y el valor que va a gold (con al menos 2 decimales). 4,03% es amarillo, pero con un decimal
+    se vería "4,0%", que está en el rango verde. Se revisa el valor ya publicado, que es el que el sitio
+    vuelve a redondear: 1,949 se publica 1,95, y "2,0%" sería verde. Casi siempre basta un decimal.
+    Se prueba hasta con 9, los mismos del promedio (_promedio): un promedio de 1,999999667 necesita 7
+    para no verse "2,000000" (verde). Si ni así alcanza, se publica el valor tal cual, sin redondear."""
+    def color_de(x):
+        return color(x, criterio["verde"], criterio["amarillo"])
+
+    esperado = color_de(valor)
+    for cuantos in range(1, 10):
+        publicado = round(valor, max(2, cuantos))
+        if color_de(publicado) == esperado and all(color_de(x) == esperado for x in _redondeos(publicado, cuantos)):
+            return cuantos, publicado
+    return 9, valor
+
+
+def _promedio(valores):
+    """Promedio sin el ruido de los decimales del computador: (-0,1 + 0,3 - 0,2) / 3 da -0,0000000000000000093
+    y sería rojo bajo 0%; redondeado a 9 decimales es 0, como en la cuenta a mano."""
+    return round(sum(valores) / len(valores), 9)
+
+
 def _numero(x, unidad):
-    return f"{x:g}".replace(".", ",") + unidad
+    # Un cambio en puntos porcentuales lleva signo, como en la tarjeta del sitio ("+1,5 pp").
+    signo = "+" if unidad == " pp" and x > 0 else ""
+    return signo + f"{x:g}".replace(".", ",") + unidad
 
 
-def _rango_en_texto(rango, unidad):
-    minimo, maximo = rango
+def _tramo(minimo, maximo, unidad):
+    """Texto de un tramo entre dos límites (None = sin límite por ese lado)."""
     if minimo is None:
-        return f"hasta {_numero(maximo, unidad)}"
+        return f"menos de {_numero(maximo, unidad)}"
     if maximo is None:
-        return f"desde {_numero(minimo, unidad)}"
+        return f"más de {_numero(minimo, unidad)}"
     return f"entre {_numero(minimo, unidad)} y {_numero(maximo, unidad)}"
 
 
+def _sufijo(unidad):
+    return "%" if unidad == "%" else " pp" if unidad == "puntos porcentuales" else f" {unidad}"
+
+
+def rangos_en_texto(criterio, unidad):
+    """El rango de cada color en palabras, con sus números: {"verde", "amarillo", "rojo"}. Por ejemplo,
+    verde "entre 2% y 4%", amarillo "entre 1% y 2%, o entre 4% y 5%" y rojo "menos de 1%, o más de 5%".
+    Un valor justo en un límite cuenta para el mejor de los dos colores (como en color())."""
+    sufijo = _sufijo(unidad)
+    v_min, v_max = criterio["verde"]
+    a_min, a_max = criterio["amarillo"]
+    if v_min is None:
+        verde = f"{_numero(v_max, sufijo)} o menos"
+    elif v_max is None:
+        verde = f"{_numero(v_min, sufijo)} o más"
+    else:
+        verde = _tramo(v_min, v_max, sufijo)
+    # Amarillo es su rango menos el verde: puede quedar un tramo bajo el verde, otro sobre él, o ambos.
+    amarillo = []
+    if v_min is not None and (a_min is None or a_min < v_min):
+        amarillo.append(_tramo(a_min, v_min, sufijo))
+    if v_max is not None and (a_max is None or a_max > v_max):
+        amarillo.append(_tramo(v_max, a_max, sufijo))
+    # Rojo es todo lo que queda fuera del amarillo.
+    rojo = [_tramo(None, a_min, sufijo)] if a_min is not None else []
+    if a_max is not None:
+        rojo.append(_tramo(a_max, None, sufijo))
+    return {"verde": verde, "amarillo": ", o ".join(amarillo), "rojo": ", o ".join(rojo)}
+
+
 def regla_en_texto(criterio, unidad):
-    """'Verde entre 2% y 4%; amarillo entre 1% y 5%; rojo fuera de ese rango.'"""
-    sufijo = "%" if unidad == "%" else " pp" if unidad == "puntos porcentuales" else f" {unidad}"
-    return (f"Verde {_rango_en_texto(criterio['verde'], sufijo)}; amarillo {_rango_en_texto(criterio['amarillo'], sufijo)}; "
-            "rojo fuera de esos rangos.")
+    """'Verde: entre 2% y 4%. Amarillo: entre 1% y 2%, o entre 4% y 5%. Rojo: menos de 1%, o más de 5%.'"""
+    rangos = rangos_en_texto(criterio, unidad)
+    return " ".join(f"{color.capitalize()}: {texto}." for color, texto in rangos.items())
 
 
 def resumir(datos, resumen):
@@ -63,7 +128,7 @@ def resumir(datos, resumen):
     if resumen == "ultimo" and puntos:
         return puntos[-1]["value"], puntos[-1]["date"]
     if resumen == "promedio_3" and len(puntos) >= 3:
-        return sum(p["value"] for p in puntos[-3:]) / 3, puntos[-1]["date"]
+        return _promedio([p["value"] for p in puntos[-3:]]), puntos[-1]["date"]
     return None, None
 
 
@@ -118,9 +183,13 @@ def historia(criterio, indicador):
         tramo = puntos[i - ventana + 1:i + 1]
         if not _seguidos(tramo, paso):
             continue
-        valor = sum(p["value"] for p in tramo) / ventana
-        resultado.append({"fecha": fecha, "valor": round(valor, 2),
-                          "color": color(valor, criterio["verde"], criterio["amarillo"])})
+        valor = _promedio([p["value"] for p in tramo])
+        cuantos, publicado = precision(valor, criterio)
+        punto = {"fecha": fecha, "valor": publicado,
+                 "color": color(valor, criterio["verde"], criterio["amarillo"])}
+        if cuantos > 1:  # solo cuando hace falta, para no agrandar el archivo
+            punto["decimales"] = cuantos
+        resultado.append(punto)
     return resultado
 
 
@@ -161,7 +230,8 @@ def evaluar(criterio, indicador):
         "id": criterio["id"],
         "nombre": criterio["nombre"],
         "color": estado,
-        "valor": None if valor is None else round(valor, 2),
+        "valor": None if valor is None else precision(valor, criterio)[1],
+        "decimales": None if valor is None else precision(valor, criterio)[0],
         "unidad": unidad,
         "fecha": fecha,
         "frecuencia": frecuencia,
@@ -171,6 +241,7 @@ def evaluar(criterio, indicador):
         "medida": indicador.get("nombre"),
         "ficha": criterio["ficha"],
         "regla": regla_en_texto(criterio, unidad),
+        "rangos": rangos_en_texto(criterio, unidad),
         "umbrales": {"verde": list(criterio["verde"]), "amarillo": list(criterio["amarillo"])},
         "fundamento": criterio["fundamento"],
         "cambio": cambio(puntos, frecuencia) if al_dia else None,
@@ -182,5 +253,5 @@ def construir(leer_indicador):
     """Semáforo completo. leer_indicador(id) devuelve el JSON del indicador de gold (o None).
     Cada entrada trae la fecha de su dato; no hay fecha de cálculo, así el archivo solo cambia si
     cambian los datos o los criterios."""
-    return {"nota": PROPUESTA,
+    return {"nota": NOTA,
             "items": [evaluar(criterio, leer_indicador(criterio["indicador"])) for criterio in CRITERIOS]}
