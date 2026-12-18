@@ -26,15 +26,12 @@ p {
     font: 400 0.75rem var(--font-mono);
     padding: 0.3rem 0.55rem;
     border-radius: var(--radius-sm);
-    outline: none;
-    box-shadow: 0 0 0 1px var(--border) inset;
     background-clip: padding-box;
 }
 
 .period-select:focus,
 .period-select:focus-visible {
     border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent) inset;
 }
 
 .period-select option {

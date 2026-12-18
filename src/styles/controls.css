@@ -21,14 +21,13 @@
     font: 500 0.72rem var(--font-mono);
     padding: 0.32rem 0.75rem;
     border-radius: 0;
-    border-right: 1px solid var(--border);
     cursor: pointer;
     white-space: nowrap;
     transition: background 0.15s ease, color 0.15s ease;
 }
 
-.detail-segment:last-child {
-    border-right: 0;
+.detail-segment:not(:last-child) {
+    border-right: 1px solid var(--border);
 }
 
 .detail-segment:hover {
