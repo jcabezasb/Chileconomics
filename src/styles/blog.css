@@ -77,7 +77,7 @@
     font-size: 0.75rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--chart-neon);
+    color: var(--accent-text);
 }
 
 .blog-link:hover .blog-link-title {
@@ -1171,7 +1171,7 @@
 }
 
 .blog-tag {
-    color: var(--chart-neon);
+    color: var(--accent-text);
 }
 
 .blog-story h2 {

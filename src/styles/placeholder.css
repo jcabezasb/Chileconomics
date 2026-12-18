@@ -100,6 +100,6 @@
     padding: 0.15rem 0.45rem;
     border-radius: 999px;
     border: 1px solid color-mix(in srgb, var(--chart-neon) 45%, var(--border));
-    color: var(--chart-neon);
+    color: var(--accent-text);
     font-weight: 700;
 }

@@ -12,6 +12,7 @@ body {
     color: var(--text-primary);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.005em;
 }
 
 h1,
@@ -20,7 +21,22 @@ h3,
 h4,
 h5,
 h6 {
-    font-weight: 600;
+    font-weight: 500;
+    letter-spacing: -0.015em;
     color: var(--text-primary);
     margin-bottom: var(--spacing-sm);
+}
+
+table,
+.num {
+    font-variant-numeric: tabular-nums;
+}
+
+::selection {
+    background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
 }

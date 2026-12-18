@@ -88,12 +88,11 @@
     border-radius: 14px;
     border: 1px solid color-mix(in srgb, var(--ribbon-accent) 18%, var(--border));
     background:
-        linear-gradient(140deg, color-mix(in srgb, var(--ribbon-accent) 12%, var(--bg-card)) 0%, color-mix(in srgb, var(--bg-card) 96%, #0b1220) 100%);
+        linear-gradient(140deg, color-mix(in srgb, var(--ribbon-accent) 12%, var(--bg-card)) 0%, color-mix(in srgb, var(--bg-card) 96%, var(--bg-primary)) 100%);
     color: var(--text-primary);
     cursor: pointer;
     overflow: hidden;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    box-shadow: 0 10px 28px -22px rgba(0, 0, 0, 0.6);
+    transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .landing-ribbon::before,
@@ -131,9 +130,6 @@
 .landing-ribbon:hover {
     transform: translateY(-2px);
     border-color: color-mix(in srgb, var(--ribbon-accent) 36%, var(--border));
-    box-shadow:
-        0 14px 26px -22px rgba(0, 0, 0, 0.7),
-        0 0 18px -12px color-mix(in srgb, var(--ribbon-accent) 50%, transparent);
 }
 
 .landing-ribbon:hover::after {
@@ -148,7 +144,6 @@
 
 .landing-ribbon.is-active {
     border-color: color-mix(in srgb, var(--ribbon-accent) 55%, var(--border));
-    box-shadow: 0 12px 28px -18px color-mix(in srgb, var(--ribbon-accent) 45%, transparent);
 }
 
 .landing-ribbon-title {
@@ -164,15 +159,18 @@
 }
 
 .data-header {
-    padding: 3.5rem 0 0.6rem;
-    text-align: center;
+    padding: 3rem 0 0.9rem;
+    text-align: left;
 }
 
+/* Línea de marca: el texto es "DATOS"; chica, en mono y espaciada, alineada con el panel */
 .data-title {
     margin: 0;
-    font-size: clamp(2rem, 4.4vw, 3rem);
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    color: var(--text-primary);
 }
 
 /* Menú de secciones de Datos: queda fijo arriba al bajar; debajo se muestra solo la sección elegida. */
@@ -189,48 +187,47 @@
 .datos-menu-track {
     position: relative;
     display: flex;
-    justify-content: center;
-    gap: 0.4rem;
+    justify-content: flex-start;
+    gap: 0.25rem;
     overflow-x: auto;
     scrollbar-width: none;
+    border-bottom: 1px solid var(--border);
 }
 
 .datos-menu-track::-webkit-scrollbar {
     display: none;
 }
 
+/* Pestañas de texto: sin borde ni fondo; el activo lleva una línea de acento por dentro (no mueve el alto) */
 .datos-menu-item {
     display: inline-flex;
     flex: none;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.5rem 0.95rem;
+    padding: 0.55rem 0.95rem;
     font: inherit;
     font-size: 0.88rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text-secondary);
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    box-shadow: var(--shadow-sm);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
     cursor: pointer;
-    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    transition: color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .datos-menu-item:hover {
     color: var(--text-primary);
-    border-color: var(--text-secondary);
 }
 
 .datos-menu-item.is-active {
-    color: var(--accent);
-    border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 10%, var(--bg-card));
+    color: var(--text-primary);
+    box-shadow: inset 0 -2px 0 var(--accent);
 }
 
 .datos-menu-item:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline: 2px solid var(--accent-text);
+    outline-offset: -2px;
 }
 
 /* Al menos una pantalla de alto: así siempre se puede bajar hasta dejar el menú fijo arriba, aunque
@@ -268,7 +265,7 @@
     }
 
     .data-header {
-        padding-top: 2rem;
+        padding-top: 1.5rem;
     }
 
     .datos-menu-item {
@@ -287,17 +284,17 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.4rem 0.7rem;
-    border-radius: 999px;
+    border-radius: 999px; /* píldora permitida */
     border: 1px solid var(--border);
     background: var(--bg-card);
     color: var(--text-secondary);
+    font-family: var(--font-mono);
     font-size: 0.7rem;
     cursor: pointer;
-    box-shadow: var(--shadow-sm);
 }
 
 .theme-toggle-label {
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .theme-toggle-track {
@@ -305,13 +302,9 @@
     display: inline-block;
     width: 30px;
     height: 16px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: rgba(31, 42, 90, 0.16);
-}
-
-.theme-toggle-track.is-dark {
-    background: rgba(168, 85, 247, 0.5);
+    border-radius: 999px; /* píldora permitida */
+    border: 1px solid var(--border-strong);
+    background: var(--bg-chip);
 }
 
 .theme-toggle-thumb {
@@ -321,13 +314,13 @@
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background: var(--chart-neon);
-    transition: left 0.2s ease;
+    background: var(--text-secondary);
+    transition: left 0.2s ease, background 0.2s ease;
 }
 
 .theme-toggle-track.is-dark .theme-toggle-thumb {
     left: 14px;
-    background: #a855f7;
+    background: var(--accent);
 }
 
 /* Íconos, etiquetas cortas y la pestaña de tema solo se ven en celular (responsive.css) */
@@ -360,12 +353,14 @@
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
-    padding: 0;
-    border-radius: 999px;
-    border: none;
-    background: transparent;
-    box-shadow: none;
-    backdrop-filter: none;
+    width: fit-content;
+    margin: 0 auto;
+    padding: 0.35rem 0.6rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg-card) 85%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
 .top-nav-links {
@@ -381,19 +376,28 @@
 }
 
 .top-nav-link {
-    padding: 0.35rem 0.7rem;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: color-mix(in srgb, var(--bg-card) 92%, transparent);
+    padding: 0.4rem 0.75rem;
+    border-radius: 0;
+    border: 0;
+    background: transparent;
     color: var(--text-secondary);
-    font-size: 0.7rem;
-    font-weight: 700;
+    font-size: 0.75rem;
+    font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
+    transition: color 0.15s ease;
+}
+
+/* El foco se dibuja hacia adentro: .top-nav-links tiene overflow-x y recortaría el aro exterior */
+.top-nav-link:focus-visible {
+    outline-offset: -2px;
+}
+
+.top-nav-link:hover {
+    color: var(--text-primary);
 }
 
 .top-nav-link.is-active {
-    background: var(--bg-hover);
-    border-color: color-mix(in srgb, var(--text-primary) 25%, var(--border));
     color: var(--text-primary);
+    box-shadow: inset 0 -2px 0 var(--accent);
 }

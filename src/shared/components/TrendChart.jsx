@@ -2,6 +2,7 @@ import React, { useId, useMemo } from 'react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, ReferenceLine, Tooltip } from 'recharts';
 import { formatNumber } from '../utils/format';
 import { downsampleLTTB, downsampleStride } from '../utils/downsample';
+import { colorDeTexto } from '../utils/chartColors';
 import '../../styles/dataTable.css';
 import { MONTHS_SHORT } from '../utils/dates';
 
@@ -293,7 +294,7 @@ const TrendChart = ({
                                         strokeOpacity={isDark ? 0.75 : 0.5}
                                         strokeWidth={1.5}
                                         strokeDasharray="4 3"
-                                        label={detailed ? { value: averageLabelBySeries[index], position: 'right', fill: entry.color, fontSize: 11, fontWeight: 700 } : undefined}
+                                        label={detailed ? { value: averageLabelBySeries[index], position: 'right', fill: colorDeTexto(entry.color), fontSize: 11, fontWeight: 700 } : undefined}
                                     />
                                 ))
                             ) : (
@@ -303,7 +304,7 @@ const TrendChart = ({
                                     strokeOpacity={isDark ? 0.85 : 0.45}
                                     strokeWidth={1.5}
                                     strokeDasharray="4 3"
-                                    label={detailed ? { value: averageLabel, position: 'right', fill: seriesList[0]?.color || color, fontSize: 11, fontWeight: 700 } : undefined}
+                                    label={detailed ? { value: averageLabel, position: 'right', fill: colorDeTexto(seriesList[0]?.color || color), fontSize: 11, fontWeight: 700 } : undefined}
                                 />
                             )
                         ) : null}
@@ -344,7 +345,7 @@ const TrendChart = ({
                             transform: 'translateY(-50%)',
                             fontSize: '0.65rem',
                             fontWeight: 700,
-                            color: seriesList[0]?.color || 'var(--text-secondary)',
+                            color: colorDeTexto(seriesList[0]?.color) || 'var(--text-secondary)',
                             pointerEvents: 'none',
                             background: 'transparent'
                         }}
@@ -362,7 +363,7 @@ const TrendChart = ({
                                 transform: 'translateY(-50%)',
                                 fontSize: '0.65rem',
                                 fontWeight: 700,
-                                color: entry.color,
+                                color: colorDeTexto(entry.color),
                                 pointerEvents: 'none',
                                 background: 'transparent'
                             }}

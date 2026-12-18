@@ -1,13 +1,14 @@
 /* Controles compartidos: control segmentado y botones con ícono */
 
-/* Control segmentado: un grupo de píldoras dentro de una píldora */
+/* Control segmentado: grupo rectangular; cada segmento separado por una línea */
 .detail-segmented {
     display: inline-flex;
-    padding: 3px;
-    gap: 2px;
+    padding: 0;
+    gap: 0;
     border: 1px solid var(--border);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--bg-primary) 45%, var(--bg-card));
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: transparent;
 }
 
 .detail-segment {
@@ -17,12 +18,16 @@
     border: 0;
     background: transparent;
     color: var(--text-secondary);
-    font: 700 0.72rem var(--font-sans);
+    font: 500 0.72rem var(--font-mono);
     padding: 0.32rem 0.75rem;
-    border-radius: 999px;
+    border-radius: 0;
     cursor: pointer;
     white-space: nowrap;
-    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.detail-segment:not(:last-child) {
+    border-right: 1px solid var(--border);
 }
 
 .detail-segment:hover {
@@ -30,9 +35,9 @@
 }
 
 .detail-segment.is-active {
-    background: var(--bg-card);
+    background: var(--bg-chip);
     color: var(--text-primary);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-primary) 20%, var(--border)), var(--shadow-sm);
+    box-shadow: none;
 }
 
 .detail-icon-btn {
@@ -43,32 +48,36 @@
     width: 32px;
     height: 32px;
     padding: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border);
     background: var(--bg-card);
     color: var(--text-secondary);
     cursor: pointer;
     flex-shrink: 0;
-    transition: color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .detail-icon-btn.has-label {
     width: auto;
     padding: 0 0.8rem;
-    font: 700 0.72rem var(--font-sans);
+    font: 500 0.72rem var(--font-mono);
 }
 
 .detail-icon-btn:hover {
     color: var(--text-primary);
-    border-color: var(--text-secondary);
-    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    border-color: var(--border-strong);
 }
 
 .detail-segment:focus-visible,
 .detail-icon-btn:focus-visible,
 .detail-legend-item.is-toggle:focus-visible {
-    outline: 2px solid var(--map-fill-hover);
+    outline: 2px solid var(--accent-text);
     outline-offset: 2px;
+}
+
+/* El foco del segmento se dibuja hacia adentro: el grupo recorta lo que sobra */
+.detail-segment:focus-visible {
+    outline-offset: -2px;
 }
 
 /* En celular: botones más altos para tocarlos con el dedo sin errores */
@@ -76,10 +85,14 @@
     .detail-segmented {
         flex-wrap: wrap;
         max-width: 100%;
-        border-radius: 20px;
+        gap: 4px;
+        border: 0;
+        overflow: visible;
     }
 
     .detail-segment {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
         min-height: 34px;
         padding: 0.4rem 0.8rem;
         font-size: 0.76rem;
