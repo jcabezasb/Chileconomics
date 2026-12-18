@@ -18,7 +18,7 @@
 .overview-pib {
     background: var(--bg-card);
     padding: 1.25rem;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--border);
     display: flex;
     flex-direction: column;
@@ -47,19 +47,17 @@
     border: 1px solid var(--border);
     background: transparent;
     color: var(--text-secondary);
-    font-weight: 700;
+    font-weight: 500;
     font-size: 0.7rem;
     padding: 0.35rem 0.7rem;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    transition: all 0.2s ease;
-    letter-spacing: 0.02em;
+    transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .overview-pib-detail:hover {
     color: var(--text-primary);
-    border-color: var(--text-secondary);
-    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    border-color: var(--border-strong);
 }
 
 .overview-pib-tooltip {
@@ -69,16 +67,15 @@
     border: 1px solid var(--border);
     background: transparent;
     color: var(--text-secondary);
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.95rem;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .overview-pib-tooltip:hover {
     color: var(--text-primary);
-    border-color: var(--text-secondary);
-    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    border-color: var(--border-strong);
 }
 
 .overview-pib-info-box {
@@ -88,18 +85,18 @@
     width: 280px;
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--radius);
     padding: 0.7rem 0.8rem;
     font-size: 0.78rem;
     color: var(--text-secondary);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-lg);
     z-index: 5;
 }
 
 .overview-pib-title {
     margin: 0;
     font-size: 1rem;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 /* Envoltorio del efecto de carga: ocupa el alto que le deja el encabezado, como el cuerpo. */
@@ -149,21 +146,31 @@
 }
 
 .overview-pib-label {
-    font-size: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
     color: var(--text-muted);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .pib-table-header {
     display: grid;
     grid-template-columns: 1.9fr 1.15fr 0.9fr 1fr;
     padding: 0 0.8rem 0.5rem 0.8rem;
-    font-size: 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
     color: var(--text-muted);
-    font-weight: 700;
+    font-weight: 500;
+    text-transform: uppercase;
     border-bottom: 1px solid var(--border);
     margin-bottom: 0.5rem;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.08em;
+}
+
+/* Los títulos de columna comparten clase con las celdas, pero no su tamaño ni color */
+.pib-table-header > span {
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
 }
 
 .pib-table-rows {
@@ -180,9 +187,10 @@
     display: grid;
     grid-template-columns: 1.9fr 1.15fr 0.9fr 1fr;
     padding: 0.6rem 0.8rem;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.015);
+    border-radius: var(--radius);
+    background: transparent;
     border: 1px solid transparent;
+    border-bottom-color: var(--border);
     align-items: center;
     transition: background 0.2s ease;
     height: 100%;
@@ -190,7 +198,7 @@
 
 .pib-col-name {
     font-size: 0.72rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text-primary);
     white-space: nowrap;
 }
@@ -201,7 +209,7 @@
     width: 8px;
     height: 8px;
     margin-right: 0.45rem;
-    border-radius: 2px;
+    border-radius: 1px;
     vertical-align: 0.05em;
 }
 
@@ -215,15 +223,18 @@
 
 .pib-col-value {
     font-size: 0.78rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--text-primary);
-    font-family: monospace;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
 }
 
 .pib-col-share {
+    font-family: var(--font-mono);
     font-size: 0.72rem;
-    font-weight: 800;
-    color: var(--accent);
+    font-weight: 500;
+    color: var(--accent-text);
+    font-variant-numeric: tabular-nums;
 }
 
 .pib-table-row .pib-col-trend {

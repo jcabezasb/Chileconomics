@@ -85,13 +85,13 @@
     color: var(--text-primary);
     background: none;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     transition: opacity 0.15s ease, border-color 0.15s ease;
 }
 
 .proj-key:hover {
-    border-color: var(--text-secondary);
+    border-color: var(--border-strong);
 }
 
 .proj-key.is-static {
@@ -112,7 +112,7 @@
     flex: none;
     width: 10px;
     height: 10px;
-    border-radius: 3px;
+    border-radius: 1px;
 }
 
 .proj-key i.is-actual,
@@ -131,11 +131,11 @@
 .proj-target select {
     padding: 0.25rem 0.5rem;
     font: inherit;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--text-primary);
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
 }
 
 .proj-tooltip {
@@ -147,8 +147,8 @@
     color: var(--text-primary);
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    box-shadow: var(--shadow-md);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
 }
 
 .proj-tooltip span {
@@ -159,6 +159,7 @@
 }
 
 .proj-tooltip b {
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
 
@@ -177,17 +178,17 @@
     gap: 0.5rem;
     min-height: 0;
     padding: 0.75rem 0.9rem;
-    background: color-mix(in srgb, var(--bg-primary) 45%, var(--bg-card));
+    background: var(--bg-card);
     border: 1px solid var(--border);
-    border-left: 3px solid var(--accent);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     overflow-y: auto;
 }
 
 .proj-summary-title {
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-secondary);
 }
@@ -206,8 +207,9 @@
 }
 
 .proj-summary thead th {
-    font-size: 0.75rem;
-    font-weight: 700;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
     text-align: right;
     color: var(--text-secondary);
 }
@@ -217,7 +219,7 @@
     grid-template-columns: 10px auto;
     align-items: center;
     column-gap: 0.4rem;
-    font-weight: 700;
+    font-weight: 500;
     text-align: left;
     color: var(--text-primary);
 }
@@ -257,6 +259,7 @@
 }
 
 .proj-notes b {
+    font-weight: 600;
     color: var(--text-primary);
 }
 

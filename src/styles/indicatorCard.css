@@ -9,25 +9,27 @@
     box-sizing: border-box;
     padding: 0.85rem 0.85rem 1.7rem;
     background: var(--bg-card);
-    border-radius: 10px;
-    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
     cursor: pointer;
-    outline: 2px solid transparent;
-    outline-offset: 2px;
-    transition: transform 0.2s, box-shadow 0.2s, outline-color 0.2s;
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+    transition: border-color 0.2s, outline-color 0.2s;
 }
 
 .indicator-card--featured {
     justify-content: flex-start;
     gap: 0.85rem;
     padding: 1.25rem 1.25rem 2rem;
-    border-radius: 14px;
 }
 
-.indicator-card:hover,
+.indicator-card:hover {
+    border-color: var(--border-strong);
+}
+
 .indicator-card:focus-visible {
+    border-color: var(--accent);
     outline-color: var(--accent);
-    box-shadow: var(--shadow-lg);
 }
 
 .indicator-card-header {
@@ -68,14 +70,21 @@
 
 .indicator-card-range {
     padding: 0.2rem 0.4rem;
+    font-family: var(--font-mono);
     font-size: 0.6rem;
     font-weight: 500;
     color: var(--text-secondary);
     background: transparent;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     box-shadow: none;
     cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.indicator-card-range:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
 }
 
 .indicator-card--featured .indicator-card-range {
@@ -84,11 +93,9 @@
 }
 
 .indicator-card-range.is-active {
-    font-weight: 700;
     color: var(--text-primary);
-    background: var(--bg-hover);
-    border: 1px solid var(--accent);
-    box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.18);
+    background: var(--bg-chip);
+    border-color: var(--border-strong);
 }
 
 .indicator-card-values {
@@ -99,18 +106,22 @@
 }
 
 .indicator-card-value {
-    font-size: 1.7rem;
-    font-weight: 700;
+    font-size: 1.85rem;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
     color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
 }
 
 .indicator-card--featured .indicator-card-value {
-    font-size: 2.1rem;
+    font-size: 2.4rem;
 }
 
 .indicator-card-variation {
     font-size: 0.95rem;
-    font-weight: 600;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
     color: var(--text-secondary);
 }
 
@@ -141,8 +152,13 @@
 .indicator-card-edge {
     position: absolute;
     bottom: 0.35rem;
-    font-size: 0.65rem;
+    padding: 0 0.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
     color: var(--text-secondary);
+    /* Fondo de la tarjeta detrás de la fecha: la línea del gráfico puede pasar por debajo */
+    background: color-mix(in srgb, var(--bg-card) 85%, transparent);
+    border-radius: var(--radius-sm);
 }
 
 .indicator-card-edge.is-start {

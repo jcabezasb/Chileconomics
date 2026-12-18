@@ -66,7 +66,8 @@
 }
 
 .ied-year-value {
-    font-weight: 700;
+    font-family: var(--font-mono);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
     color: var(--text-primary);
 }
@@ -141,7 +142,7 @@
 
 .ied-leader-name {
     fill: var(--text-primary);
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .ied-ribbon {
@@ -272,7 +273,7 @@
 
 .ied-label-name {
     fill: var(--text-primary);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .ied-label-value {
@@ -282,9 +283,10 @@
 
 .ied-bar-title {
     fill: var(--text-secondary);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     cursor: pointer;
 }
@@ -348,11 +350,11 @@
     display: inline-block;
     width: 12px;
     height: 3px;
-    border-radius: 2px;
+    border-radius: 1px;
 }
 
 .ied-lines-key.is-active {
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .ied-lines-key.is-dim {
@@ -373,8 +375,8 @@
     color: var(--text-primary);
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    box-shadow: var(--shadow-md);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
 }
 
 .ied-lines-tooltip span {
@@ -385,6 +387,7 @@
 }
 
 .ied-lines-tooltip b {
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
 
@@ -417,10 +420,12 @@
 
 .ied-table-heading {
     margin: 0 0 0.5rem;
-    font-size: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
     color: var(--text-secondary);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.08em;
 }
 
 /* Ficha de lo destacado */
@@ -429,23 +434,25 @@
     flex-direction: column;
     gap: 0.15rem;
     padding: 0.75rem 0.9rem;
-    background: color-mix(in srgb, var(--bg-primary) 45%, var(--bg-card));
+    background: var(--bg-card);
     border: 1px solid var(--border);
-    border-left: 3px solid var(--accent);
-    border-radius: 12px;
+    border-left: 2px solid var(--accent);
+    border-radius: var(--radius-lg);
 }
 
 .ied-focus-label {
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-secondary);
 }
 
 .ied-focus-value {
-    font-size: 1.4rem;
-    font-weight: 700;
+    font-size: 1.7rem;
+    font-weight: 300;
+    letter-spacing: -0.02em;
     color: var(--text-primary);
     font-variant-numeric: tabular-nums;
 }
@@ -474,12 +481,18 @@
     padding: 0.25rem 0.7rem;
     font: inherit;
     font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--accent);
+    font-weight: 500;
+    color: var(--text-primary);
     background: none;
-    border: 1px solid var(--accent);
-    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
     cursor: pointer;
+    transition: border-color 0.15s ease;
+}
+
+.ied-focus-reset:hover,
+.ied-focus-reset:focus-visible {
+    border-color: var(--accent);
 }
 
 /* Minigráfico de la evolución del stock */
@@ -528,7 +541,8 @@
 .ied-history-axis {
     display: flex;
     justify-content: space-between;
-    font-size: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
     color: var(--text-secondary);
 }
 
@@ -569,8 +583,14 @@
     border-top: 2px solid var(--border);
 }
 
+.ied-list-row:hover {
+    background: var(--bg-hover);
+}
+
+/* Fila elegida: superficie activa y una línea de 2 px del acento a la izquierda */
 .ied-list-row.is-active {
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    background: var(--bg-chip);
+    box-shadow: inset 2px 0 0 var(--accent);
 }
 
 @media (max-width: 960px) {

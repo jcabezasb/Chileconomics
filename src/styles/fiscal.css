@@ -20,9 +20,10 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-secondary);
 }
@@ -42,20 +43,21 @@
     text-align: left;
     font: inherit;
     color: var(--text-primary);
-    background: color-mix(in srgb, var(--bg-primary) 45%, var(--bg-card));
+    background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     cursor: pointer;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .fiscal-kpi:hover {
-    border-color: var(--text-secondary);
+    border-color: var(--border-strong);
 }
 
+/* Activa: como las pestañas, una línea de 2 px del acento abajo */
 .fiscal-kpi.is-active {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+    border-color: var(--border-strong);
+    box-shadow: inset 0 -2px 0 var(--accent);
 }
 
 .fiscal-kpi:focus-visible {
@@ -67,25 +69,27 @@
     display: flex;
     align-items: center;
     gap: 0.45rem;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-secondary);
 }
 
 .fiscal-kpi-label em {
     font-style: normal;
-    font-size: 0.62rem;
-    letter-spacing: 0.04em;
-    padding: 0.1rem 0.45rem;
-    border-radius: 999px;
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    padding: 0.05rem 0.4rem;
+    border-radius: var(--radius-sm);
     border: 1px solid currentColor;
 }
 
 .fiscal-kpi-value {
-    font-size: 1.55rem;
-    font-weight: 700;
+    font-size: 1.85rem;
+    font-weight: 300;
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
     line-height: 1.15;
 }
@@ -120,7 +124,7 @@
 
 .fiscal-tree {
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     overflow: hidden;
 }
 
@@ -139,17 +143,18 @@
     padding-top: 0.55rem;
     padding-bottom: 0.55rem;
     padding-left: 0.8rem;
-    font-size: 0.64rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-secondary);
     background: color-mix(in srgb, var(--bg-primary) 55%, var(--bg-card));
 }
 
 .fiscal-row.is-root {
-    font-weight: 700;
-    background: color-mix(in srgb, var(--accent) 6%, var(--bg-card));
+    font-weight: 600;
+    background: var(--bg-hover);
 }
 
 .fiscal-row.depth-2,
@@ -162,8 +167,8 @@
 }
 
 .fiscal-row.is-selected {
-    background: var(--bg-hover);
-    box-shadow: inset 3px 0 0 var(--accent);
+    background: var(--bg-chip);
+    box-shadow: inset 2px 0 0 var(--accent);
 }
 
 .fiscal-row-name {
@@ -188,7 +193,7 @@
     justify-content: center;
     padding: 0;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--text-secondary);
     cursor: pointer;
@@ -222,14 +227,14 @@
 }
 
 .fiscal-row-label:hover > span:first-child {
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .fiscal-toggle:focus-visible,
 .fiscal-row-label:focus-visible {
     outline: 2px solid var(--map-fill-hover);
     outline-offset: 1px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
 }
 
 .fiscal-share {
@@ -237,8 +242,8 @@
     width: 100%;
     max-width: 160px;
     height: 3px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--border) 70%, transparent);
+    border-radius: 1px;
+    background: var(--border);
     overflow: hidden;
 }
 
@@ -270,7 +275,7 @@
     scroll-margin-top: 5rem;
     padding: 1.1rem 1.2rem 0.9rem;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
 }
 
 .fiscal-detail-header {
@@ -284,7 +289,7 @@
 .fiscal-detail-title {
     margin: 0;
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 500;
 }
 
 .fiscal-detail-note {
@@ -324,13 +329,13 @@
     display: inline-block;
     width: 10px;
     height: 10px;
-    border-radius: 3px;
+    border-radius: 1px;
 }
 
 .fiscal-legend i.is-line {
     width: 14px;
     height: 3px;
-    border-radius: 2px;
+    border-radius: 1px;
 }
 
 .fiscal-tooltip {
@@ -338,14 +343,16 @@
     padding: 0.6rem 0.75rem;
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius);
     box-shadow: var(--shadow-lg);
     font-size: 0.78rem;
 }
 
 .fiscal-tooltip-title {
     margin: 0 0 0.35rem;
-    font-weight: 700;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
     color: var(--text-primary);
 }
 
@@ -357,6 +364,7 @@
 }
 
 .fiscal-tooltip-row strong {
+    font-weight: 600;
     color: var(--text-primary);
 }
 
@@ -368,7 +376,7 @@
 }
 
 .fiscal-footnote a {
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .fiscal-empty {
