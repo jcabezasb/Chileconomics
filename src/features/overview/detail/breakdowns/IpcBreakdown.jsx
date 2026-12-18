@@ -9,9 +9,9 @@ import BreakdownSection from './BreakdownSection';
 import { legendItems, percentAxis, percentFormatter, useAsyncData } from './breakdownUtils';
 
 const IPC_SERIES = [
-    { key: 'general', label: 'IPC general', color: 'var(--chart-neon)', strokeWidth: 2.5 },
-    { key: 'core', label: 'Subyacente', color: '#38bdf8' },
-    { key: 'volatile', label: 'Volátiles', color: '#f59e0b' }
+    { key: 'general', label: 'IPC general', color: 'var(--serie-1)', strokeWidth: 2.5 },
+    { key: 'core', label: 'Subyacente', color: 'var(--serie-2)' },
+    { key: 'volatile', label: 'Volátiles', color: 'var(--serie-3)' }
 ];
 const INFLATION_TARGET = [{ y: 3, label: 'Meta 3%' }];
 

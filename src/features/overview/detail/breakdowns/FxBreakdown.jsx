@@ -10,14 +10,14 @@ import BreakdownSection from './BreakdownSection';
 import { indexOrPercent, legendItems, percentFormatter, useAsyncData } from './breakdownUtils';
 
 const CURRENCIES = [
-    { key: 'cny', title: 'Yuan chino', code: 'CNY', color: '#22d3ee' },
-    { key: 'eur', title: 'Euro', code: 'EUR', color: '#60a5fa' },
-    { key: 'ars', title: 'Peso argentino', code: 'ARS', color: '#f97316' },
-    { key: 'jpy', title: 'Yen japonés', code: 'JPY', color: '#22c55e' }
+    { key: 'cny', title: 'Yuan chino', code: 'CNY', color: 'var(--accent)' },
+    { key: 'eur', title: 'Euro', code: 'EUR', color: 'var(--accent)' },
+    { key: 'ars', title: 'Peso argentino', code: 'ARS', color: 'var(--accent)' },
+    { key: 'jpy', title: 'Yen japonés', code: 'JPY', color: 'var(--accent)' }
 ];
 const TCR_SERIES = [
-    { key: 'tcr', label: 'TCR', color: '#38bdf8' },
-    { key: 'tcr5', label: 'TCR-5', color: '#f97316' }
+    { key: 'tcr', label: 'TCR', color: 'var(--serie-1)' },
+    { key: 'tcr5', label: 'TCR-5', color: 'var(--serie-2)' }
 ];
 
 // En nivel o como variación en 12 meses (ya calculada en gold).

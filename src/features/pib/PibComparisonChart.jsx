@@ -1,4 +1,5 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
+import { colorDeTexto } from '../../shared/utils/chartColors';
 import { PIB_COMPONENT_COLORS } from './pibColors';
 
 // Tooltip del gráfico (fuera del componente para que React no lo cree de nuevo en cada render).
@@ -18,7 +19,7 @@ const CustomTooltip = ({ active, payload }) => {
                 </p>
                 {payload.map((entry, index) => (
                     <div key={index} style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
-                        <span style={{ color: entry.color }}>{entry.name}:</span>
+                        <span style={{ color: colorDeTexto(entry.color) }}>{entry.name}:</span>
                         <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
                             {new Intl.NumberFormat('es-CL', {
                                 minimumFractionDigits: 1,

@@ -8,4 +8,4 @@ export const formatRate = (value) => (Number.isFinite(value) ? `${formatNumber(v
 export const formatPoints = (value) => (Number.isFinite(value) ? `${value > 0 ? '+' : ''}${formatNumber(value, 2)} pp` : '–');
 
 // Colores de cada país (variables en mercados.css, validadas para daltonismo en claro y oscuro).
-export const COUNTRY_COLOR = { chile: 'var(--mk-chile)', us: 'var(--mk-us)', spread: 'var(--mk-neutral)' };
+export const COUNTRY_COLOR = { chile: 'var(--mk-chile)', us: 'var(--mk-us)', spread: 'var(--accent)' };

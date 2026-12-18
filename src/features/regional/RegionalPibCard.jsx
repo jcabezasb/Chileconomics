@@ -70,7 +70,7 @@ const RegionalPibCard = ({ view, theme, onOpenTable, onOpenActivities }) => {
             <div className="regional-pib-chart">
                 <TrendChart
                     data={pib.chartData}
-                    color="#f97316"
+                    color="var(--accent)"
                     height={120}
                     valueFormatter={(value) => `${formatNumber(value, 1)} MM`}
                     theme={theme}

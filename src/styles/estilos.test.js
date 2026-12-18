@@ -145,3 +145,38 @@ describe('archivos migrados', () => {
         });
     });
 });
+
+// Etapa 2: los colores de los gráficos salen de la paleta (--serie-*, --accent). Estas hojas aún
+// tienen píldoras y radios de antes (se pulen en la etapa 3), pero ya no colores fijos.
+const SIN_COLORES_FIJOS = ['mercados.css', 'projections.css', 'ied.css', 'fiscal.css', 'pibModal.css', 'regional.css'];
+
+// Componentes con colores fijos que todavía faltan (se migran en la etapa 4, con la portada).
+const JS_PENDIENTES = ['app/shell/LandingRibbons.jsx'];
+
+const archivosJs = (carpeta) => fs.readdirSync(carpeta, { withFileTypes: true }).flatMap((entrada) => {
+    const ruta = `${carpeta}/${entrada.name}`;
+    if (entrada.isDirectory()) return archivosJs(ruta);
+    return /\.jsx?$/.test(entrada.name) && !entrada.name.includes('.test.') ? [ruta] : [];
+});
+
+describe('colores de los gráficos', () => {
+    it('las hojas de las secciones con gráficos no tienen colores fijos', () => {
+        SIN_COLORES_FIJOS.forEach((archivo) => {
+            leer(`./${archivo}`)
+                .replace(/\/\*[\s\S]*?\*\//g, '')
+                .split('\n')
+                .forEach((l) => {
+                    expect(l, `${archivo}: ${l}`).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
+                });
+        });
+    });
+
+    it('los componentes usan variables de la paleta, no colores fijos', () => {
+        const src = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
+        const conColor = archivosJs(src)
+            .map((ruta) => ruta.slice(src.length + 1))
+            .filter((ruta) => !JS_PENDIENTES.includes(ruta))
+            .filter((ruta) => /['"`]#[0-9a-f]{3,8}['"`]/i.test(leer(`../${ruta}`)));
+        expect(conColor).toEqual([]);
+    });
+});

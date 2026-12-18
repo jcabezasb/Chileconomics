@@ -1,9 +1,8 @@
 import { memo } from 'react';
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatNumber } from '../../shared/utils/format';
+import { iedLineStyle, iedSwatchBackground } from './iedSeries';
 
-// Colores categóricos en orden fijo (validados para daltonismo en claro y oscuro; ver ied.css).
-const seriesColor = (index) => `var(--ied-series-${index + 1})`;
 const thousands = (value) => formatNumber(value / 1000, 0);
 
 const LinesTooltip = ({ active, payload, label }) => {
@@ -14,7 +13,7 @@ const LinesTooltip = ({ active, payload, label }) => {
             <strong>{label}</strong>
             {rows.map((row) => (
                 <span key={row.dataKey}>
-                    <i style={{ background: row.color }} aria-hidden="true" />
+                    <i style={{ background: iedSwatchBackground({ color: row.color, dash: row.strokeDasharray }) }} aria-hidden="true" />
                     {row.name}
                     <b>{formatNumber(row.value, 0)}</b>
                 </span>
@@ -38,7 +37,7 @@ const IedLinesChart = ({ series, rows, year, activeId, onHover, onSelect, onChoo
                     onMouseLeave={() => onHover(null)}
                     onClick={() => onSelect(entry.id)}
                 >
-                    <i style={{ background: seriesColor(index) }} aria-hidden="true" />
+                    <i style={{ background: iedSwatchBackground(iedLineStyle(index)) }} aria-hidden="true" />
                     {entry.label}
                 </button>
             ))}
@@ -70,7 +69,8 @@ const IedLinesChart = ({ series, rows, year, activeId, onHover, onSelect, onChoo
                             type="monotone"
                             dataKey={entry.id}
                             name={entry.label}
-                            stroke={seriesColor(index)}
+                            stroke={iedLineStyle(index).color}
+                            strokeDasharray={iedLineStyle(index).dash}
                             strokeWidth={activeId === entry.id ? 3 : 2}
                             strokeOpacity={activeId && activeId !== entry.id ? 0.2 : 1}
                             dot={false}

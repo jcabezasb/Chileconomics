@@ -10,14 +10,14 @@ import BreakdownSection from './BreakdownSection';
 import { indexOrPercent, legendItems, useAsyncData } from './breakdownUtils';
 
 const GOODS = [
-    { id: 'total', key: 'bienes', label: 'Total', seriesLabel: 'Producción de bienes', color: '#38bdf8' },
-    { id: 'mineria', key: 'mineria', label: 'Minería', seriesLabel: 'Minería', color: '#0ea5e9' },
-    { id: 'industria', key: 'industria', label: 'Industria', seriesLabel: 'Industria', color: '#f59e0b' },
-    { id: 'resto', key: 'resto_bienes', label: 'Resto de bienes', seriesLabel: 'Resto de bienes', color: '#a855f7' }
+    { id: 'total', key: 'bienes', label: 'Total', seriesLabel: 'Producción de bienes', color: 'var(--serie-1)' },
+    { id: 'mineria', key: 'mineria', label: 'Minería', seriesLabel: 'Minería', color: 'var(--serie-1)' },
+    { id: 'industria', key: 'industria', label: 'Industria', seriesLabel: 'Industria', color: 'var(--serie-2)' },
+    { id: 'resto', key: 'resto_bienes', label: 'Resto de bienes', seriesLabel: 'Resto de bienes', color: 'var(--serie-3)' }
 ];
 const COMMERCE = [
-    { key: 'comercio', label: 'Comercio', color: '#22c55e' },
-    { key: 'servicios', label: 'Servicios', color: '#60a5fa' }
+    { key: 'comercio', label: 'Comercio', color: 'var(--serie-1)' },
+    { key: 'servicios', label: 'Servicios', color: 'var(--serie-2)' }
 ];
 
 // "Total" es exclusivo: elegirlo limpia el resto; elegir otra serie saca "Total".
@@ -114,7 +114,7 @@ const ImacecBreakdown = ({ theme, prepare, range, yoyEnabled }) => {
             >
                 <TrendChart
                     data={series.no_minero}
-                    color="#f97316"
+                    color="var(--accent)"
                     height={190}
                     averageFormatter={format}
                     valueFormatter={format}

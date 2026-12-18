@@ -109,10 +109,9 @@ const FiscalSection = ({ sectionRef }) => {
 
     const chart = useMemo(() => {
         if (!view) return null;
-        // Partidas de gasto en naranjo, de ingreso en azul (como en el resumen).
-        const isGasto = Boolean(findNode(data.tree.filter((node) => node.id === 'gastos'), selectedId));
-        return chartSetup(selectedId, mode, view.historyOf, isGasto ? COLORS.gastos : COLORS.ingresos);
-    }, [view, data, selectedId, mode]);
+        // Una partida sola es una serie: va con el acento, sea de ingreso o de gasto.
+        return chartSetup(selectedId, mode, view.historyOf, COLORS.partida);
+    }, [view, selectedId, mode]);
 
     // Al elegir una partida se baja hasta el gráfico solo si no está a la vista (en celular queda lejos).
     const selectNode = (id) => {

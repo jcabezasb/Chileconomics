@@ -1,25 +1,12 @@
 /* Mercados (MercadosSection): tasas de Chile y EE.UU., tasas reales e inflación, monedas y materias primas. */
 
 .mk-section {
-    /* Chile y EE.UU.: el mismo par de Proyecciones (validado para daltonismo en claro y oscuro). */
-    --mk-chile: #eb6834;
-    --mk-us: #2a78d6;
-    --mk-neutral: #3d4a5c;
+    /* Chile contra EE.UU.: el acento contra la serie neutra fuerte (serie 1 y serie 2 de la paleta).
+       Los tokens ya cambian con el tema, así que no hace falta repetirlos para el modo oscuro. */
+    --mk-chile: var(--serie-1);
+    --mk-us: var(--serie-2);
+    --mk-neutral: var(--serie-2);
     padding: 2rem 0;
-}
-
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .mk-section {
-        --mk-chile: #d95926;
-        --mk-us: #3987e5;
-        --mk-neutral: #cbd5e1;
-    }
-}
-
-[data-theme="dark"] .mk-section {
-    --mk-chile: #d95926;
-    --mk-us: #3987e5;
-    --mk-neutral: #cbd5e1;
 }
 
 .regional-card.mk-card {

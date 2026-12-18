@@ -9,8 +9,8 @@ const currentYearEntry = (series) => {
 };
 
 const SPLIT = [
-    { key: 'hombres', label: 'Hombres', color: '#3b82f6' },
-    { key: 'mujeres', label: 'Mujeres', color: '#ec4899' }
+    { key: 'hombres', label: 'Hombres', color: 'var(--serie-1)' },
+    { key: 'mujeres', label: 'Mujeres', color: 'var(--serie-2)' }
 ];
 
 // Población total y por sexo (INE).

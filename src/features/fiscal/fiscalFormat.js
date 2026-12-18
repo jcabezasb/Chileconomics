@@ -35,9 +35,11 @@ export const pctAxis = (value) => `${value < 0 ? '−' : ''}${formatNumber(Math.
 // Marcas del eje Y (incluyen el cero): vive en shared/utils para usarla también en proyecciones.
 export { niceTicks } from '../../shared/utils/ticks';
 
+// Ingresos contra gastos: el acento contra el gris de la paleta; el balance, en la serie neutra fuerte.
 export const FISCAL_COLORS = {
     ingresos: 'var(--accent)',
-    gastos: '#f97316',
+    gastos: 'var(--serie-3)',
+    partida: 'var(--accent)',
     balance: 'var(--text-primary)',
     up: 'var(--growth-pos)',
     down: 'var(--growth-neg)'

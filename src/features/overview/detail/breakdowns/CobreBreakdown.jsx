@@ -11,12 +11,12 @@ import BreakdownSection from './BreakdownSection';
 import { indexFormatter, legendItems, percentAxis, percentFormatter, plainAxis, useAsyncData } from './breakdownUtils';
 
 const PAIR = [
-    { key: 'cobre', label: 'Cobre (US$/lb)', color: '#f97316' },
-    { key: 'dolar', label: 'Dólar (CLP/US$)', color: '#38bdf8' }
+    { key: 'cobre', label: 'Cobre (US$/lb)', color: 'var(--serie-1)' },
+    { key: 'dolar', label: 'Dólar (CLP/US$)', color: 'var(--serie-2)' }
 ];
 const CORRELATION = [
-    { key: 'corr12m', label: 'Ventana 12 meses', color: 'var(--chart-neon)', strokeWidth: 2.5 },
-    { key: 'corr3m', label: 'Ventana 3 meses', color: '#94a3b8', strokeWidth: 1.5 }
+    { key: 'corr12m', label: 'Ventana 12 meses', color: 'var(--serie-1)', strokeWidth: 2.5 },
+    { key: 'corr3m', label: 'Ventana 3 meses', color: 'var(--serie-3)', strokeWidth: 1.5 }
 ];
 // Ventanas en semanas: 13 ≈ 3 meses, 52 ≈ 12 meses.
 const WINDOWS = [{ key: 'corr3m', size: 13 }, { key: 'corr12m', size: 52 }];

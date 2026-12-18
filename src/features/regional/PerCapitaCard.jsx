@@ -62,7 +62,7 @@ const PerCapitaCard = ({ view, theme, onOpenRanking }) => {
                 <>
                     <TrendChart
                         data={history}
-                        color="#22d3ee"
+                        color="var(--accent)"
                         height={80}
                         valueFormatter={formatMillions}
                         averageFormatter={(value) => `$${formatNumber(value / 1e6, 1)}M`}

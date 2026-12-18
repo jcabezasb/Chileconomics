@@ -353,7 +353,9 @@
 }
 
 .equilibrium-line-supply {
-    --curve-color: #facc15;
+    /* La oferta va en la serie neutra fuerte y sin brillo: el brillo queda solo para el acento. */
+    --curve-color: var(--serie-2);
+    filter: none;
 }
 
 .equilibrium-price-line {
@@ -429,11 +431,10 @@
 
 .shift-supply-line {
     fill: none;
-    stroke: #facc15;
+    stroke: var(--serie-2);
     stroke-width: 2.4;
     stroke-linecap: round;
     opacity: 0.55;
-    filter: drop-shadow(0 0 6px color-mix(in srgb, #facc15 30%, transparent));
 }
 
 .shift-panel.supply .shift-supply-line {
@@ -593,10 +594,9 @@
 
 .dollar-supply {
     fill: none;
-    stroke: #facc15;
+    stroke: var(--serie-2);
     stroke-width: 2.4;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 6px color-mix(in srgb, #facc15 35%, transparent));
 }
 
 .dollar-demand {
@@ -742,10 +742,9 @@
 
 .quiz-supply {
     fill: none;
-    stroke: #facc15;
+    stroke: var(--serie-2);
     stroke-width: 2.2;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 6px color-mix(in srgb, #facc15 35%, transparent));
 }
 
 .quiz-demand.quiz-shift,
@@ -856,7 +855,7 @@
 }
 
 .equilibrium-move-supply {
-    --curve-color: #facc15;
+    --curve-color: var(--serie-2);
 }
 
 .equilibrium-move-svg {

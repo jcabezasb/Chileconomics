@@ -68,7 +68,7 @@ const buildDateTicks = (data, count = 5) => {
 
 const TrendChart = ({
     data,
-    color = "#2563eb",
+    color = "var(--accent)",
     height = 60,
     averageFormatter,
     valueFormatter,
@@ -238,9 +238,10 @@ const TrendChart = ({
                                     <stop offset="95%" stopColor={entry.color || color} stopOpacity={0.01} />
                                 </linearGradient>
                             ))}
+                            {/* Brillo solo en la serie principal y solo en tema oscuro. */}
                             <filter id={glowId} x="-20%" y="-20%" width="140%" height="140%">
-                                <feDropShadow dx="0" dy="0" stdDeviation="2.5" floodColor={color} floodOpacity="0.45" />
-                                <feDropShadow dx="0" dy="0" stdDeviation="5" floodColor={color} floodOpacity="0.18" />
+                                <feDropShadow dx="0" dy="0" stdDeviation="2.5" floodColor={seriesList[0]?.color || color} floodOpacity="0.45" />
+                                <feDropShadow dx="0" dy="0" stdDeviation="5" floodColor={seriesList[0]?.color || color} floodOpacity="0.18" />
                             </filter>
                         </defs>
                         {detailed ? (
@@ -300,7 +301,7 @@ const TrendChart = ({
                             ) : (
                                 <ReferenceLine
                                     y={average}
-                                    stroke={seriesList[0]?.color || (isDark ? "#ffffff" : "#0b1220")}
+                                    stroke={seriesList[0]?.color || "var(--text-primary)"}
                                     strokeOpacity={isDark ? 0.85 : 0.45}
                                     strokeWidth={1.5}
                                     strokeDasharray="4 3"
@@ -328,7 +329,7 @@ const TrendChart = ({
                                 dot={false}
                                 activeDot={detailed ? { r: 4, fill: entry.color || color, stroke: 'var(--bg-card)', strokeWidth: 2 } : false}
                                 connectNulls
-                                filter={isDark ? `url(#${glowId})` : "none"}
+                                filter={isDark && index === 0 ? `url(#${glowId})` : "none"}
                                 isAnimationActive={animateChart}
                                 animationDuration={400}
                                 animationEasing="ease-out"

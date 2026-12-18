@@ -11,6 +11,7 @@ const themeColors = (element) => {
         border: read('--border'),
         land: read('--map-fill'),
         accent: read('--map-fill-selected'),
+        neutral: read('--ied-neutro'),
         text: read('--text-primary')
     };
 };
@@ -63,7 +64,7 @@ const GlobeCanvas = ({ cx, cy, radius, width, height, rotation, dataIsos, active
         ctx.fillStyle = colors.card;
         ctx.fill();
         ctx.globalAlpha = 0.06;
-        ctx.fillStyle = colors.accent;
+        ctx.fillStyle = colors.neutral || colors.accent;
         ctx.fill();
         ctx.globalAlpha = 1;
 
@@ -76,7 +77,7 @@ const GlobeCanvas = ({ cx, cy, radius, width, height, rotation, dataIsos, active
         ctx.strokeStyle = colors.card;
         ctx.lineWidth = 0.5;
         paint(ctx, path, visible.filter((country) => !dataIsos.has(country.id)), colors.land);
-        paint(ctx, path, visible.filter((country) => dataIsos.has(country.id) && country.id !== activeIso), colors.land, { color: colors.accent, alpha: 0.55 });
+        paint(ctx, path, visible.filter((country) => dataIsos.has(country.id) && country.id !== activeIso), colors.land, { color: colors.neutral || colors.accent, alpha: 0.55 });
         ctx.strokeStyle = colors.text;
         ctx.lineWidth = 0.9;
         paint(ctx, path, visible.filter((country) => country.id === activeIso), colors.accent);
