@@ -2,6 +2,9 @@
 
 import json
 import random
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -229,3 +232,81 @@ def test_estimar_modelos_borra_las_variables_que_ya_no_estan_en_la_configuracion
     assert gold.construir_gold() == 0
     assert estimar_modelos.main() == 0
     assert sorted(p.name for p in (lago / "gold" / "modelos").iterdir()) == ["inflacion.json"]
+
+
+# --- Solo se estima con datos nuevos ---------------------------------------------------------------
+
+def test_huella_cambia_con_un_dato_nuevo_o_corregido_de_la_muestra():
+    datos = _mensual(_ar1(120), desde=(2000, 1))  # la muestra parte en 2001-01
+    indicador = {"unidad": "%", "frecuencia": "M", "datos": datos}
+    base = modelos.huella(VARIABLE, indicador)
+    assert base == modelos.huella(VARIABLE, json.loads(json.dumps(indicador)))
+
+    nuevo = indicador | {"datos": datos + _mensual([3.1], desde=(2010, 1))}
+    corregido = indicador | {"datos": [d | {"value": 9.9} if d["date"] == "2005-06-01" else d for d in datos]}
+    otra_config = VARIABLE | {"horizontes": [1, 24]}
+    assert modelos.huella(VARIABLE, nuevo) != base
+    assert modelos.huella(VARIABLE, corregido) != base
+    assert modelos.huella(otra_config, indicador) != base
+
+    # Un dato anterior al inicio de la muestra no entra a la estimación: no cambia nada.
+    antes = indicador | {"datos": [d | {"value": 9.9} if d["date"] == "2000-06-01" else d for d in datos]}
+    assert modelos.huella(VARIABLE, antes) == base
+
+
+def test_pendientes_son_las_variables_sin_archivo_o_con_otra_huella(monkeypatch):
+    monkeypatch.setattr(modelos, "VARIABLES", [VARIABLE])
+    indicador = {"unidad": "%", "frecuencia": "M", "datos": _mensual(_ar1(120))}
+    al_dia = {"huella_datos": modelos.huella(VARIABLE, indicador)}
+    assert modelos.pendientes(lambda i: indicador, lambda i: None) == ["inflacion"]
+    assert modelos.pendientes(lambda i: indicador, lambda i: {"huella_datos": "otra"}) == ["inflacion"]
+    assert modelos.pendientes(lambda i: indicador, lambda i: al_dia) == []
+    # Sin indicador, o con un hueco en la muestra, queda pendiente: al estimarla se avisa el error.
+    assert modelos.pendientes(lambda i: None, lambda i: al_dia) == ["inflacion"]
+    con_hueco = indicador | {"datos": indicador["datos"][:50] + indicador["datos"][51:]}
+    assert modelos.pendientes(lambda i: con_hueco, lambda i: al_dia) == ["inflacion"]
+
+
+def test_estimar_modelos_solo_estima_si_cambiaron_los_datos(lago, monkeypatch, capsys):
+    monkeypatch.setattr(modelos, "VARIABLES", [VARIABLE])
+    inflaciones = _ar1(150)
+    silver.escribir("bcch", "ipc_general.json", {"clave": "ipc_general", "datos": _ipc_desde_inflacion(inflaciones)})
+    assert gold.construir_gold() == 0
+    assert estimar_modelos.main() == 0
+    archivo = lago / "gold" / "modelos" / "inflacion.json"
+    publicado = archivo.read_text(encoding="utf-8")
+    capsys.readouterr()
+
+    # Sin datos nuevos no se estima (si se intentara, esto fallaría) y el archivo queda igual.
+    def sin_estimar(tipo):
+        raise AssertionError(f"no debía estimar {tipo}")
+
+    estimar = modelos._estimador
+    monkeypatch.setattr(modelos, "_estimador", sin_estimar)
+    assert estimar_modelos.main(["--pendientes"]) == 0
+    assert capsys.readouterr().out == ""
+    assert estimar_modelos.main() == 0
+    assert "sin datos nuevos" in capsys.readouterr().out
+    assert archivo.read_text(encoding="utf-8") == publicado
+
+    # Con --todas se estima igual (por ejemplo, porque cambió el código).
+    monkeypatch.setattr(modelos, "_estimador", estimar)
+    assert estimar_modelos.main(["--todas"]) == 0
+    assert archivo.read_text(encoding="utf-8") == publicado
+
+    # Una corrección de un mes pasado de la muestra sí se estima de nuevo.
+    inflaciones[100] += 1
+    silver.escribir("bcch", "ipc_general.json", {"clave": "ipc_general", "datos": _ipc_desde_inflacion(inflaciones)})
+    assert gold.construir_gold() == 0
+    capsys.readouterr()
+    assert estimar_modelos.main(["--pendientes"]) == 0
+    assert capsys.readouterr().out == "inflacion\n"
+    assert estimar_modelos.main() == 0
+    assert archivo.read_text(encoding="utf-8") != publicado
+
+
+def test_revisar_pendientes_no_necesita_statsmodels():
+    # En GitHub, la revisión corre antes de instalar requirements-modelos.txt.
+    codigo = ("import sys, estimar_modelos, modelos; "
+              "assert not any(m.split('.')[0] in ('statsmodels', 'numpy', 'scipy', 'pandas') for m in sys.modules)")
+    subprocess.run([sys.executable, "-c", codigo], check=True, cwd=Path(estimar_modelos.__file__).parent)

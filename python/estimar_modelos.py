@@ -3,14 +3,23 @@
 Es un proceso aparte de la sincronización de datos: corre en su propio flujo de GitHub
 (.github/workflows/modelos.yml), después de cada sincronización, con sus propias dependencias
 (requirements-modelos.txt). Lee los indicadores que ya dejó construir_gold.py en gold, así que primero
-hay que armar gold. Cada variable de config/modelos.yaml se estima de nuevo con sus reglas; si una no se
-puede estimar, queda su archivo anterior y el script termina con error (código 1) después de escribir las
-demás, para que la corrida quede en rojo y GitHub avise. El archivo solo cambia si cambian los datos o la
-configuración. Los archivos de variables que ya no están en la configuración se borran.
+hay que armar gold.
 
-Uso: npm run modelos
+Solo se estiman las variables con datos nuevos: las que tienen un dato nuevo o un dato pasado corregido
+en su muestra, o cambios en su configuración (la "huella" de sus datos no coincide con la del archivo
+publicado). Las demás quedan como están. Cada variable se estima de nuevo con sus reglas; si una no se
+puede estimar, queda su archivo anterior y el script termina con error (código 1) después de escribir las
+demás, para que la corrida quede en rojo y GitHub avise. Los archivos de variables que ya no están en la
+configuración se borran.
+
+Uso:
+  npm run modelos                                    # las variables con datos nuevos
+  python python/estimar_modelos.py --todas           # todas (por ejemplo, si cambió el código)
+  python python/estimar_modelos.py --pendientes      # solo lista las variables con datos nuevos, una por
+                                                     # línea, sin estimar (no necesita statsmodels)
 """
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -23,8 +32,36 @@ def _gold(nombre):
     return Path(rutas.GOLD) / nombre
 
 
-def main():
-    salidas = modelos.construir(lambda ident: leer_json(_gold(f"indicadores/{ident}.json")))
+def _leer_indicador(ident):
+    return leer_json(_gold(f"indicadores/{ident}.json"))
+
+
+def _leer_publicado(ident):
+    try:
+        return leer_json(_gold(f"modelos/{ident}.json"))
+    except ValueError:  # un archivo mal formado se estima de nuevo
+        return None
+
+
+def main(argv=()):
+    parser = argparse.ArgumentParser(description="Estima los modelos de config/modelos.yaml.")
+    grupo = parser.add_mutually_exclusive_group()
+    grupo.add_argument("--todas", action="store_true", help="estimar todas las variables, tengan o no datos nuevos")
+    grupo.add_argument("--pendientes", action="store_true",
+                       help="solo listar las variables con datos nuevos, una por línea, sin estimar")
+    args = parser.parse_args(argv)
+
+    pendientes = modelos.pendientes(_leer_indicador, _leer_publicado)
+    if args.pendientes:
+        for ident in pendientes:
+            print(ident)
+        return 0
+    solo = None if args.todas else pendientes
+    for variable in modelos.VARIABLES:
+        if solo is not None and variable["id"] not in solo:
+            print(f"{variable['id']}: sin datos nuevos, no se estima")
+
+    salidas = modelos.construir(_leer_indicador, solo)
     for ident, salida in salidas.items():
         cambio = escribir_json(_gold(f"modelos/{ident}.json"), salida, compacto=False)
         elegidos = ", ".join(f"{m['id']} {m['especificacion']['modelo']}{tuple(m['especificacion']['orden'])}"
@@ -38,7 +75,8 @@ def main():
         if archivo.name not in vigentes:
             archivo.unlink()
             print(f"{archivo.stem}: ya no está en config/modelos.yaml, se borra su archivo")
-    faltan = [v["id"] for v in modelos.VARIABLES if v["id"] not in salidas]
+    faltan = [v["id"] for v in modelos.VARIABLES
+              if (solo is None or v["id"] in solo) and v["id"] not in salidas]
     if faltan:
         print(f"Sin estimar: {', '.join(faltan)}")
         return 1
@@ -46,4 +84,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
