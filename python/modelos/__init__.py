@@ -10,6 +10,7 @@ modelo vive en su propio archivo (arima.py) con una función
 import hashlib
 import importlib
 import json
+from pathlib import Path
 
 from config import ErrorDeConfiguracion, cargar
 from modelos.series import fechas_siguientes, muestra
@@ -36,6 +37,22 @@ def validar(variables):
     return variables
 
 
+def _version_codigo():
+    """sha256 del código que estima (python/modelos/*.py y estimar_modelos.py) y de las versiones fijas de sus
+    librerías (requirements-modelos.txt). Entra a la huella: si cambia el código o una librería, todas las
+    variables quedan pendientes, aunque la corrida que disparó el cambio no haya terminado."""
+    carpeta = Path(__file__).resolve().parent
+    archivos = [*sorted(carpeta.glob("*.py")), carpeta.parent / "estimar_modelos.py",
+                carpeta.parents[1] / "requirements-modelos.txt"]
+    suma = hashlib.sha256()
+    for archivo in archivos:
+        suma.update(archivo.name.encode("utf-8") + b"\0")
+        suma.update(archivo.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+    return suma.hexdigest()
+
+
+VERSION_CODIGO = _version_codigo()
+
 _CONFIG = cargar("modelos")
 NOTA = _CONFIG["nota"]
 BANDAS = _CONFIG["bandas"]
@@ -43,14 +60,15 @@ VARIABLES = validar(_CONFIG["variables"])
 
 
 def huella(variable, indicador, bandas=BANDAS):
-    """Huella (sha256) de todo lo que entra a la estimación de la variable salvo el código: los datos de la
-    muestra (desde la fecha de inicio), la unidad y la frecuencia del indicador y la configuración. Si la
-    huella no cambió, el archivo de la variable saldría igual: no hace falta estimarla de nuevo. Cambia con
-    un dato nuevo y también con la corrección de un dato pasado de la muestra. Error (ValueError) si la
-    muestra tiene huecos."""
+    """Huella (sha256) de todo lo que entra a la estimación de la variable: los datos de la muestra (desde la
+    fecha de inicio), la unidad y la frecuencia del indicador, la configuración y la versión del código y de
+    sus librerías (VERSION_CODIGO). Si la huella no cambió, el archivo de la variable saldría igual: no hace
+    falta estimarla de nuevo. Cambia con un dato nuevo, con la corrección de un dato pasado de la muestra y
+    con un cambio del código. Error (ValueError) si la muestra tiene huecos."""
     fechas, valores = muestra(indicador["datos"], variable["desde"], indicador["frecuencia"])
     entrada = {"variable": variable, "nota": NOTA, "bandas": bandas, "unidad": indicador.get("unidad"),
-               "frecuencia": indicador["frecuencia"], "fechas": fechas, "valores": valores}
+               "frecuencia": indicador["frecuencia"], "fechas": fechas, "valores": valores,
+               "codigo": VERSION_CODIGO}
     texto = json.dumps(entrada, sort_keys=True, ensure_ascii=False, allow_nan=False)
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()
 

@@ -61,8 +61,9 @@ la publicación. Las credenciales del Banco Central están como *secrets* del re
 (`BCCH_USER`, `BCCH_PASSWORD`).
 
 Los modelos de series de tiempo son un proceso aparte: la sincronización publica los datos sin esperarlos
-y después `modelos.yml` revisa si alguna de sus variables tiene un dato nuevo o un dato pasado corregido.
-Si no hay ninguna, termina ahí (pasa casi siempre: la inflación cambia una vez al mes); si hay, estima
+y después `modelos.yml` revisa si alguna de sus variables tiene un dato nuevo o un dato pasado corregido
+(o un cambio de código o de configuración que aún no se publicó, o si hay que borrar el archivo de una
+variable retirada). Si no hay nada pendiente, termina ahí (pasa casi siempre: la inflación cambia una vez al mes); si hay, estima
 esas variables con el gold nuevo (con sus propias dependencias, `requirements-modelos.txt`). También hace
 commit solo si un modelo cambió. Si una variable no se puede
 estimar, queda su archivo anterior y la corrida queda en rojo. Como los dos flujos publican en `main`,

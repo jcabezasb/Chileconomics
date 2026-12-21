@@ -6,8 +6,8 @@ Es un proceso aparte de la sincronización de datos: corre en su propio flujo de
 hay que armar gold.
 
 Solo se estiman las variables con datos nuevos: las que tienen un dato nuevo o un dato pasado corregido
-en su muestra, o cambios en su configuración (la "huella" de sus datos no coincide con la del archivo
-publicado). Las demás quedan como están. Cada variable se estima de nuevo con sus reglas; si una no se
+en su muestra, o cambios en su configuración o en el código que las estima (la "huella" no coincide con la
+del archivo publicado). Las demás quedan como están. Cada variable se estima de nuevo con sus reglas; si una no se
 puede estimar, queda su archivo anterior y el script termina con error (código 1) después de escribir las
 demás, para que la corrida quede en rojo y GitHub avise. Los archivos de variables que ya no están en la
 configuración se borran.
@@ -15,8 +15,9 @@ configuración se borran.
 Uso:
   npm run modelos                                    # las variables con datos nuevos
   python python/estimar_modelos.py --todas           # todas (por ejemplo, si cambió el código)
-  python python/estimar_modelos.py --pendientes      # solo lista las variables con datos nuevos, una por
-                                                     # línea, sin estimar (no necesita statsmodels)
+  python python/estimar_modelos.py --pendientes      # solo lista, una por línea, las variables con datos
+                                                     # nuevos y los archivos de variables retiradas que
+                                                     # falta borrar, sin estimar (no necesita statsmodels)
 """
 
 import argparse
@@ -43,18 +44,29 @@ def _leer_publicado(ident):
         return None
 
 
+def _retiradas():
+    """Archivos de gold/modelos de variables que ya no están en config/modelos.yaml (por ejemplo, porque se
+    renombraron): hay que borrarlos."""
+    vigentes = {f"{v['id']}.json" for v in modelos.VARIABLES}
+    return [archivo for archivo in sorted(_gold("modelos").glob("*.json")) if archivo.name not in vigentes]
+
+
 def main(argv=()):
     parser = argparse.ArgumentParser(description="Estima los modelos de config/modelos.yaml.")
     grupo = parser.add_mutually_exclusive_group()
     grupo.add_argument("--todas", action="store_true", help="estimar todas las variables, tengan o no datos nuevos")
     grupo.add_argument("--pendientes", action="store_true",
-                       help="solo listar las variables con datos nuevos, una por línea, sin estimar")
+                       help="solo listar las variables con datos nuevos y las retiradas, una por línea, sin estimar")
     args = parser.parse_args(argv)
 
     pendientes = modelos.pendientes(_leer_indicador, _leer_publicado)
     if args.pendientes:
         for ident in pendientes:
             print(ident)
+        # Un retiro también es trabajo pendiente: si la corrida que debía borrar el archivo no terminó, la
+        # siguiente lo borra aunque ninguna variable tenga datos nuevos.
+        for archivo in _retiradas():
+            print(f"{archivo.stem} (retirada)")
         return 0
     solo = None if args.todas else pendientes
     for variable in modelos.VARIABLES:
@@ -70,11 +82,9 @@ def main(argv=()):
               f"({'actualizado' if cambio else 'sin cambios'})")
     # Un archivo de una variable que ya no está en config/modelos.yaml (por ejemplo, porque se renombró) se
     # borra: si no, quedaría publicado para siempre. El de una variable que falló sí está, y se conserva.
-    vigentes = {f"{v['id']}.json" for v in modelos.VARIABLES}
-    for archivo in sorted(_gold("modelos").glob("*.json")):
-        if archivo.name not in vigentes:
-            archivo.unlink()
-            print(f"{archivo.stem}: ya no está en config/modelos.yaml, se borra su archivo")
+    for archivo in _retiradas():
+        archivo.unlink()
+        print(f"{archivo.stem}: ya no está en config/modelos.yaml, se borra su archivo")
     faltan = [v["id"] for v in modelos.VARIABLES
               if (solo is None or v["id"] in solo) and v["id"] not in salidas]
     if faltan:

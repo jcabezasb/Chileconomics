@@ -254,6 +254,18 @@ def test_huella_cambia_con_un_dato_nuevo_o_corregido_de_la_muestra():
     assert modelos.huella(VARIABLE, antes) == base
 
 
+def test_huella_cambia_con_el_codigo(monkeypatch):
+    indicador = {"unidad": "%", "frecuencia": "M", "datos": _mensual(_ar1(120))}
+    base = modelos.huella(VARIABLE, indicador)
+    monkeypatch.setattr(modelos, "VERSION_CODIGO", "otra version")
+    assert modelos.huella(VARIABLE, indicador) != base
+
+
+def test_version_del_codigo_es_estable():
+    assert modelos.VERSION_CODIGO == modelos._version_codigo()
+    assert len(modelos.VERSION_CODIGO) == 64
+
+
 def test_pendientes_son_las_variables_sin_archivo_o_con_otra_huella(monkeypatch):
     monkeypatch.setattr(modelos, "VARIABLES", [VARIABLE])
     indicador = {"unidad": "%", "frecuencia": "M", "datos": _mensual(_ar1(120))}
@@ -289,10 +301,18 @@ def test_estimar_modelos_solo_estima_si_cambiaron_los_datos(lago, monkeypatch, c
     assert "sin datos nuevos" in capsys.readouterr().out
     assert archivo.read_text(encoding="utf-8") == publicado
 
-    # Con --todas se estima igual (por ejemplo, porque cambió el código).
-    monkeypatch.setattr(modelos, "_estimador", estimar)
+    # Con --todas se estima igual (por ejemplo, para forzarlo a mano) y sale el mismo archivo.
+    usados = []
+
+    def espia(tipo):
+        usados.append(tipo)
+        return estimar(tipo)
+
+    monkeypatch.setattr(modelos, "_estimador", espia)
     assert estimar_modelos.main(["--todas"]) == 0
+    assert usados == ["arima"]
     assert archivo.read_text(encoding="utf-8") == publicado
+    monkeypatch.setattr(modelos, "_estimador", estimar)
 
     # Una corrección de un mes pasado de la muestra sí se estima de nuevo.
     inflaciones[100] += 1
@@ -303,6 +323,29 @@ def test_estimar_modelos_solo_estima_si_cambiaron_los_datos(lago, monkeypatch, c
     assert capsys.readouterr().out == "inflacion\n"
     assert estimar_modelos.main() == 0
     assert archivo.read_text(encoding="utf-8") != publicado
+
+
+def test_pendientes_avisa_archivos_retirados_y_estimar_los_borra(lago, monkeypatch, capsys):
+    monkeypatch.setattr(modelos, "VARIABLES", [VARIABLE])
+    silver.escribir("bcch", "ipc_general.json", {"clave": "ipc_general", "datos": _ipc_desde_inflacion(_ar1(150))})
+    assert gold.construir_gold() == 0
+    assert estimar_modelos.main() == 0
+    retirado = lago / "gold" / "modelos" / "vieja.json"
+    retirado.write_text("{}", encoding="utf-8")
+    capsys.readouterr()
+
+    # Ninguna variable tiene datos nuevos, pero queda un archivo por borrar: hay trabajo pendiente.
+    def sin_estimar(tipo):
+        raise AssertionError(f"no debía estimar {tipo}")
+
+    monkeypatch.setattr(modelos, "_estimador", sin_estimar)
+    assert estimar_modelos.main(["--pendientes"]) == 0
+    assert capsys.readouterr().out == "vieja (retirada)\n"
+    assert estimar_modelos.main() == 0
+    assert not retirado.exists()
+    capsys.readouterr()
+    assert estimar_modelos.main(["--pendientes"]) == 0
+    assert capsys.readouterr().out == ""
 
 
 def test_revisar_pendientes_no_necesita_statsmodels():

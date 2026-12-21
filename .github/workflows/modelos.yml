@@ -3,9 +3,11 @@
 #   - la sincronización (data-sync.yml) baja las fuentes y arma gold, y publica sin esperar a los modelos;
 #   - este flujo corre después, lee los indicadores de gold y estima, con sus propias dependencias
 #     (requirements-modelos.txt).
-# Después de una sincronización solo se estiman las variables con datos nuevos (un dato nuevo o la corrección
-# de un dato pasado de su muestra): si no hay, la corrida termina enseguida, sin instalar statsmodels ni
-# estimar. Solo hay commit (y publicación en Vercel) si un modelo cambió. GitHub permite hasta 6 horas por tarea; el tope de abajo es nuestro y se
+# Después de una sincronización solo se estiman las variables pendientes: con datos nuevos (un dato nuevo o la
+# corrección de un dato pasado de su muestra) o con un cambio de configuración o de código que aún no se
+# publicó (por ejemplo, porque la corrida del cambio se cortó o GitHub la reemplazó en la cola). También se
+# borran los archivos de variables retiradas. Si no hay nada pendiente, la corrida termina enseguida, sin
+# instalar statsmodels ni estimar. Solo hay commit (y publicación en Vercel) si un modelo cambió. GitHub permite hasta 6 horas por tarea; el tope de abajo es nuestro y se
 # puede subir cuando la estimación (o la evaluación fuera de muestra) se ponga más pesada.
 name: Modelos
 
@@ -53,9 +55,10 @@ jobs:
       - name: Instalar dependencias básicas
         run: pip install -r requirements.txt
 
-      # Después de una sincronización: ¿alguna variable tiene datos nuevos? Se compara la huella de los datos de
-      # su muestra con la del archivo publicado (no hace falta statsmodels). Si cambió el código o la
-      # configuración (push), o se pidió a mano, se estiman todas.
+      # Después de una sincronización: ¿hay algo pendiente? Se compara la huella de cada variable (datos de su
+      # muestra, configuración y versión del código) con la del archivo publicado, y se buscan archivos de
+      # variables retiradas (no hace falta statsmodels). Si cambió el código o la configuración (push), o se
+      # pidió a mano, se estiman todas.
       - name: Ver si hay datos nuevos
         id: revisar
         env:
@@ -68,10 +71,10 @@ jobs:
           else
             pendientes=$(python python/estimar_modelos.py --pendientes)
             if [ -n "$pendientes" ]; then
-              echo "Variables con datos nuevos: $(echo $pendientes)"
+              echo "Pendientes: $(echo $pendientes)"
               echo "hay=si" >> "$GITHUB_OUTPUT"
             else
-              echo "Ninguna variable tiene datos nuevos: no se estima nada."
+              echo "Nada pendiente: no se estima nada."
               echo "hay=no" >> "$GITHUB_OUTPUT"
             fi
           fi
@@ -112,10 +115,13 @@ jobs:
             for intento in 1 2 3; do
               git pull --rebase origin main
               # Si mientras se estimaba la sincronización publicó indicadores nuevos, el pronóstico se hizo con
-              # los datos anteriores: se estiman de nuevo las variables afectadas antes de publicar. Si una no
-              # se puede estimar, las demás se publican igual y la corrida termina en rojo.
+              # los datos anteriores: se parte de nuevo de los modelos publicados en main y se estiman las
+              # variables pendientes con los datos nuevos. Si una no se puede estimar, queda su archivo
+              # publicado (no el de la primera pasada, hecho con datos viejos), las demás se publican igual y
+              # la corrida termina en rojo.
               if ! git diff --quiet "$estimado_sobre" HEAD -- public/data/gold/indicadores; then
                 echo "Entraron datos nuevos mientras se estimaba: se estima de nuevo."
+                git restore --source=FETCH_HEAD --staged --worktree -- public/data/gold/modelos
                 python python/estimar_modelos.py || fallo=1
                 git add public/data/gold/modelos
                 git diff --staged --quiet || git commit -m "modelos: actualización automática (datos nuevos)"
