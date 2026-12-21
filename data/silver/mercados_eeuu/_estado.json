@@ -3,7 +3,7 @@
   "treasury": {
    "name": "Departamento del Tesoro de EE.UU.",
    "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates",
-   "checked_at": "2026-12-20",
+   "checked_at": "2026-12-21",
    "series": [
     "tips_10",
     "tips_5",
@@ -17,7 +17,7 @@
   "nyfed": {
    "name": "Fed de Nueva York",
    "url": "https://www.newyorkfed.org/markets/reference-rates/effr",
-   "checked_at": "2026-12-20",
+   "checked_at": "2026-12-21",
    "series": [
     "effr",
     "fed_high",
