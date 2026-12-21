@@ -6,8 +6,9 @@ lugar). Este módulo lee ese archivo y arma:
   SERIES_CONFIG     {clave: {"id": código BDE, "name": nombre, "frequency": D|M|T|A}}: lo que se descarga
   SERIES_CATALOGO   {clave: metadatos del catálogo (nombre, descripción, unidad, ...)}
   REGIONS           regiones con sus códigos; REGION_IDS y REGION_NOMBRES para recorrerlas
-  COMERCIO_EXTERIOR {clave: {"grupo", "padre"}} de las series de comercio exterior (padre: clave de la serie
-                    que la contiene, o None); construir_gold.py las deja fuera de bcch_series.json
+  COMERCIO_EXTERIOR {clave: {"grupo", "padre", "nombre"}} de las series de comercio exterior (padre: clave de
+                    la serie que la contiene, o None; nombre: el corto, "Cobre"); construir_gold.py las deja
+                    fuera de bcch_series.json y arma con ellas comercio_exterior.json
 
 Cada clave queda en el lago de datos (data/bronze/bcch/, data/silver/bcch/ y
 public/data/gold/bcch_series.json); el frontend las referencia por esa clave (src/data/bcch/seriesKeys.js).
@@ -95,7 +96,8 @@ def _nombre_min(nombre):
 
 
 def _series_comercio_exterior():
-    """(clave, entrada) de cada serie de comercio exterior, con su grupo y la clave de la serie que la contiene."""
+    """(clave, entrada, ubicación) de cada serie de comercio exterior; la ubicación dice su grupo, la clave de la
+    serie que la contiene y su nombre corto."""
     for grupo, datos in _CONFIG["comercio_exterior"].items():
         prefijo, series = datos["prefijo_clave"], datos["series"]
         for clave, serie in series.items():
@@ -109,7 +111,7 @@ def _series_comercio_exterior():
             propios = {campo: valor for campo, valor in serie.items() if campo not in ("nombre", "padre")}
             entrada = {**_rellenar(datos["plantilla"], valores), **propios}
             yield (f"{prefijo}{clave}", entrada,
-                   {"grupo": grupo, "padre": None if padre is None else f"{prefijo}{padre}"})
+                   {"grupo": grupo, "padre": None if padre is None else f"{prefijo}{padre}", "nombre": serie["nombre"]})
 
 
 def _series_expectativas():

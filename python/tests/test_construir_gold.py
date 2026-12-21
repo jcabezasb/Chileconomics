@@ -109,6 +109,50 @@ def test_comercio_exterior_queda_en_silver_y_fuera_de_gold(lago):
     assert silver_catalogo["expo_total"]["hasta"] == "2026-11-01"  # silver sí las cataloga
 
 
+def _mensual(desde_anio, valores):
+    """Serie mensual desde enero de desde_anio con los valores dados."""
+    return [{"date": f"{desde_anio + i // 12}-{i % 12 + 1:02d}-01", "value": v} for i, v in enumerate(valores)]
+
+
+def test_comercio_exterior_json(lago):
+    _sembrar_bcch({"expo_total": _mensual(2024, [100.0] * 12 + [110.0] * 12),
+                   "expo_mineria": _mensual(2024, [60.0] * 24),
+                   "expo_cobre": _mensual(2024, [50.0] * 23),  # le falta el último mes
+                   "impo_total_fob": _mensual(2024, [80.0] * 24)})
+    datos = gold.gold_comercio_exterior()
+    assert (datos["start"], datos["last_period"]) == ("2024-01", "2025-12")
+    expo = datos["series"]["expo_total"]
+    assert len(expo["values"]) == 24 and expo["values"][-1] == 110.0
+    assert expo["sum_12m"][:11] == [None] * 11 and expo["sum_12m"][11] == 1200.0 and expo["sum_12m"][-1] == 1320.0
+    assert expo["var_12m"][-1] == 10.0 and expo["var_12m_sum"][-1] == 10.0
+    assert datos["series"]["expo_cobre"]["values"][-1] is None  # meses alineados: null donde falta el dato
+    assert datos["trade_balance"]["values"][-1] == 30.0 and datos["trade_balance"]["sum_12m"][-1] == 360.0
+    # Participación en los últimos 12 meses: minería 720 de 1.320; cobre no tiene el último mes.
+    assert datos["share_12m"] == {"expo_mineria": 54.5}
+    arbol = datos["tree"]["exportaciones"]
+    assert arbol == [{"id": "expo_total", "label": "Bienes", "children": [
+        {"id": "expo_mineria", "label": "Minería", "children": [{"id": "expo_cobre", "label": "Cobre"}]}]}]
+    assert datos["tree"]["importaciones"] == [{"id": "impo_total_fob", "label": "Bienes (valor FOB)"}]
+    assert datos["units"] == {"exportaciones": "millones de dólares FOB", "importaciones": "millones de dólares FOB"}
+
+
+def test_comercio_exterior_sin_silver_no_se_escribe(lago):
+    _sembrar_bcch({"dolar": [{"date": "2026-01-02", "value": 900.0}]})
+    assert gold.gold_comercio_exterior() is None
+
+
+def test_balanza_comercial_indicadores(lago):
+    _sembrar_bcch({"expo_total": _mensual(2024, [100.0] * 13), "impo_total_fob": _mensual(2024, [70.0] * 12 + [90.0])})
+    metas = {meta["id"] for meta in gold.construir_indicadores()}
+    assert {"balanza_comercial", "balanza_comercial_12m", "exportaciones_bienes_12m",
+            "importaciones_bienes_var12m"} <= metas
+    assert _leer(lago, "indicadores/balanza_comercial.json")["datos"][-1] == {"date": "2025-01-01", "value": 10.0}
+    assert _leer(lago, "indicadores/balanza_comercial_12m.json")["datos"] == [
+        {"date": "2024-12-01", "value": 360.0}, {"date": "2025-01-01", "value": 340.0}]
+    assert _leer(lago, "indicadores/importaciones_bienes_var12m.json")["datos"] == [
+        {"date": "2025-01-01", "value": 28.571429}]
+
+
 def test_missing_silver_keeps_previous_gold(lago):
     (lago / "gold").mkdir(parents=True)
     (lago / "gold" / "ied_paises.json").write_text('{"antes": true}', encoding="utf-8")
