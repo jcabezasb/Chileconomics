@@ -427,8 +427,15 @@
     }
 
     .detail-icon-btn.has-label {
-        width: 32px;
+        width: 40px;
+        height: 40px;
         padding: 0;
+    }
+
+    /* Botones de tabla y CSV de cada desglose: 40 px para el dedo (issue #85) */
+    .detail-panel-actions .detail-icon-btn {
+        width: 40px;
+        height: 40px;
     }
 
     .detail-icon-btn.has-label span {

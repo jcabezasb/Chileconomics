@@ -394,10 +394,19 @@
         font-size: 0.8rem;
     }
 
+    /* Al menos 40 px para tocarlos con el dedo y texto legible (issue #85) */
     .regional-range-button {
-        padding: 0.3rem 0.55rem;
-        font-size: 0.6rem;
-        min-height: 32px;
+        padding: 0.3rem 0.6rem;
+        font-size: 0.72rem;
+        min-width: 40px;
+        min-height: 40px;
+    }
+
+    /* "Por actividad", "Ranking", "Más detalles" */
+    .regional-download {
+        min-height: 40px;
+        padding: 0.3rem 0.85rem;
+        font-size: 0.75rem;
     }
 
     .regional-pib-chart {
