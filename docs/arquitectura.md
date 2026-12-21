@@ -95,7 +95,7 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     datos se publican sin esperar a los modelos y una estimación pesada (como la evaluación fuera de
     muestra) no atrasa la sincronización. **Solo se estima con datos nuevos**: cada archivo guarda la
     huella (`huella_datos`, un sha256) de todo lo que entró a su estimación: los datos de la muestra, la
-    unidad, la frecuencia, la configuración y la versión del código y de sus librerías. Después de una
+    unidad, la frecuencia, la configuración y la versión del código, de sus librerías y de Python. Después de una
     sincronización, el flujo compara esa huella con la actual (`estimar_modelos.py --pendientes`, sin
     statsmodels) y estima solo las variables con un dato nuevo o un dato pasado corregido en su muestra,
     o con un cambio de configuración o de código que todavía no se publicó (por ejemplo, porque la

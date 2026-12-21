@@ -273,6 +273,8 @@ def test_pendientes_son_las_variables_sin_archivo_o_con_otra_huella(monkeypatch)
     assert modelos.pendientes(lambda i: indicador, lambda i: None) == ["inflacion"]
     assert modelos.pendientes(lambda i: indicador, lambda i: {"huella_datos": "otra"}) == ["inflacion"]
     assert modelos.pendientes(lambda i: indicador, lambda i: al_dia) == []
+    # Un archivo publicado que no es un objeto JSON se estima de nuevo, sin romper la revisión.
+    assert modelos.pendientes(lambda i: indicador, lambda i: ["no", "es", "un", "objeto"]) == ["inflacion"]
     # Sin indicador, o con un hueco en la muestra, queda pendiente: al estimarla se avisa el error.
     assert modelos.pendientes(lambda i: None, lambda i: al_dia) == ["inflacion"]
     con_hueco = indicador | {"datos": indicador["datos"][:50] + indicador["datos"][51:]}

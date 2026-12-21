@@ -38,12 +38,14 @@ def validar(variables):
 
 
 def _version_codigo():
-    """sha256 del código que estima (python/modelos/*.py y estimar_modelos.py) y de las versiones fijas de sus
-    librerías (requirements-modelos.txt). Entra a la huella: si cambia el código o una librería, todas las
-    variables quedan pendientes, aunque la corrida que disparó el cambio no haya terminado."""
+    """sha256 del código que estima (python/modelos/*.py y estimar_modelos.py), de las versiones fijas de sus
+    librerías (requirements.txt y requirements-modelos.txt) y de la versión de Python (.python-version).
+    Entra a la huella: si cambia alguno, todas las variables quedan pendientes, aunque la corrida que
+    disparó el cambio no haya terminado."""
     carpeta = Path(__file__).resolve().parent
+    raiz = carpeta.parents[1]
     archivos = [*sorted(carpeta.glob("*.py")), carpeta.parent / "estimar_modelos.py",
-                carpeta.parents[1] / "requirements-modelos.txt"]
+                raiz / "requirements.txt", raiz / "requirements-modelos.txt", raiz / ".python-version"]
     suma = hashlib.sha256()
     for archivo in archivos:
         suma.update(archivo.name.encode("utf-8") + b"\0")
@@ -80,7 +82,9 @@ def pendientes(leer_indicador, leer_publicado):
     indicador o cuya muestra no se puede leer también queda pendiente: al estimarla, el error se avisa."""
     ids = []
     for variable in VARIABLES:
-        publicado = leer_publicado(variable["id"]) or {}
+        publicado = leer_publicado(variable["id"])
+        if not isinstance(publicado, dict):  # sin archivo, o un JSON que no es un objeto: se estima de nuevo
+            publicado = {}
         indicador = leer_indicador(variable["indicador"])
         try:
             vigente = indicador and publicado.get("huella_datos") == huella(variable, indicador)
