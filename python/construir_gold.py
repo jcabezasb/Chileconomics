@@ -10,7 +10,10 @@
       PIB per cápita del último año móvil (4 trimestres), nacional y por región, con su variación real,
       el ranking de regiones y el promedio regional
   catalogo.json
-      qué es cada serie (silver/catalogo.json) y cada indicador
+      qué es cada serie (silver/catalogo.json) y cada indicador, sin las series que gold todavía no publica
+
+Las series de comercio exterior (bcch_shared.COMERCIO_EXTERIOR) llegan hasta silver y quedan fuera de
+bcch_series.json y del catálogo de gold: el sitio y el asistente las usarán desde su propio archivo de gold.
   fuentes.json
       último día en que se revisó con éxito cada fuente (para saber si los datos están al día)
   semaforo.json
@@ -35,7 +38,7 @@ import import_ied_paises
 import import_proyecciones
 import revisar_fuentes
 import semaforo
-from bcch_shared import REGION_IDS, REGION_NOMBRES, SERIES_CONFIG
+from bcch_shared import COMERCIO_EXTERIOR, REGION_IDS, REGION_NOMBRES, SERIES_CONFIG
 from lago import rutas, silver
 from lago.archivos import escribir_json, leer_json
 
@@ -277,6 +280,8 @@ def construir_indicadores():
 def gold_bcch():
     series = {}
     for clave in SERIES_CONFIG:
+        if clave in COMERCIO_EXTERIOR:  # van a su propio archivo de gold, no al que carga cada página
+            continue
         datos = _serie_silver(clave)
         if datos is not None:
             series[clave] = {"data": datos}
@@ -384,7 +389,7 @@ def construir_gold():
     luces = semaforo.construir(lambda ident: leer_json(_gold(f"indicadores/{ident}.json")))
     escribir_json(_gold("semaforo.json"), luces, compacto=False)
     print("Semáforo: " + ", ".join(f"{item['nombre']} {item['color']}" for item in luces["items"]))
-    series = catalogo.escribir_catalogo()
+    series = [serie for serie in catalogo.escribir_catalogo() if serie["clave"] not in COMERCIO_EXTERIOR]
     escribir_json(_gold("catalogo.json"), {"series": series, "indicadores": indicadores}, compacto=False)
     print(f"Catálogo: {len(series)} series y {len(indicadores)} indicadores")
     escribir_json(_gold("fuentes.json"), gold_fuentes(), compacto=False)

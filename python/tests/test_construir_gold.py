@@ -97,6 +97,18 @@ def test_site_files_keep_their_format(lago):
     assert fuentes["mercados_eeuu_treasury"] is None
 
 
+def test_comercio_exterior_queda_en_silver_y_fuera_de_gold(lago):
+    punto = [{"date": "2026-11-01", "value": 10007.0}]
+    _sembrar_bcch({"dolar": [{"date": "2026-01-02", "value": 900.0}], "expo_total": punto, "impo_total": punto})
+    assert gold.construir_gold() == 0
+    assert list(_leer(lago, "bcch_series.json")["series"]) == ["dolar"]
+    claves_gold = {s["clave"] for s in _leer(lago, "catalogo.json")["series"]}
+    assert "dolar" in claves_gold and not claves_gold & {"expo_total", "impo_total"}
+    silver_catalogo = json.loads((lago / "silver" / "catalogo.json").read_text(encoding="utf-8"))["series"]
+    silver_catalogo = {serie["clave"]: serie for serie in silver_catalogo}
+    assert silver_catalogo["expo_total"]["hasta"] == "2026-11-01"  # silver sí las cataloga
+
+
 def test_missing_silver_keeps_previous_gold(lago):
     (lago / "gold").mkdir(parents=True)
     (lago / "gold" / "ied_paises.json").write_text('{"antes": true}', encoding="utf-8")

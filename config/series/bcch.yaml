@@ -747,3 +747,223 @@ expectativas_pib:
     tipo_variacion: diferencia
     fuente: bcch
     sinonimos: [expectativas, proyección de crecimiento, eee, encuesta]
+
+# Comercio exterior de bienes (Balanza de Pagos del Banco Central): valor mensual en millones de dólares,
+# desde enero de 2003. Se descarga todo lo que publica la BDE (bronze es una copia de la fuente); qué se
+# muestra en el sitio se decide en gold. Tres grupos:
+#   exportaciones   por sector y producto, FOB (cuadro "Exportaciones de bienes")
+#   importaciones   por tipo de bien (consumo, intermedios, capital) y producto, CIF; el total también en FOB,
+#                   que es el que se resta a las exportaciones FOB para la balanza comercial
+#   cuci            exportaciones de régimen general según la clasificación CUCI de la ONU, FOB
+# Cada serie: clave (con el prefijo del grupo: expo_cobre), código BDE, nombre corto y `padre`, la serie
+# del mismo grupo que la contiene (null en los totales): cobre está dentro de minería y minería dentro del
+# total. La plantilla del grupo completa los textos del catálogo ({nombre_min} es el nombre con minúscula
+# inicial y {dentro} dice de qué serie es parte); una serie puede reemplazar un campo de la plantilla
+# (como unidad y descripcion en impo_total_fob).
+comercio_exterior:
+  exportaciones:
+    prefijo_clave: expo_
+    plantilla:
+      frecuencia: M
+      categoria: comercio_exterior
+      nombre: Exportaciones de {nombre_min}
+      descripcion: 'Valor de las exportaciones de {nombre_min} en el mes, en dólares FOB (precio en el puerto chileno, sin
+        flete ni seguro).{dentro}'
+      unidad: millones de dólares FOB
+      tipo_variacion: porcentual
+      fuente: bcch
+      sinonimos: [exportaciones, comercio exterior, ventas al exterior, '{nombre_min}']
+    series:
+      total: {codigo: F068.B1.FLU.Z.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Bienes, padre: null}
+      mineria: {codigo: F068.B1.FLU.A.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Minería, padre: total}
+      cobre: {codigo: F068.B1.FLU.A1.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Cobre, padre: mineria}
+      cobre_catodos: {codigo: F068.B1.FLU.A2.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Cátodos de cobre, padre: cobre}
+      cobre_concentrados: {codigo: F068.B1.FLU.A3.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Concentrados de cobre, padre: cobre}
+      hierro: {codigo: F068.B1.FLU.A4.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Hierro, padre: mineria}
+      plata: {codigo: F068.B1.FLU.A5.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Plata, padre: mineria}
+      oro: {codigo: F068.B1.FLU.A6.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Oro, padre: mineria}
+      molibdeno_concentrado: {codigo: F068.B1.FLU.A7.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Concentrado de molibdeno, padre: mineria}
+      litio_carbonato: {codigo: F068.B1.FLU.A8.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Carbonato de litio, padre: mineria}
+      sal: {codigo: F068.B1.FLU.A9.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Sal marina y de mesa, padre: mineria}
+      agro: {codigo: F068.B1.FLU.B.0.C.N.Z.Z.Z.Z.6.0.M, nombre: 'Agro, silvicultura y pesca', padre: total}
+      fruta: {codigo: F068.B1.FLU.B1.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Fruta, padre: agro}
+      uva: {codigo: F068.B1.FLU.B11.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Uva, padre: fruta}
+      manzana: {codigo: F068.B1.FLU.B12.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Manzana, padre: fruta}
+      pera: {codigo: F068.B1.FLU.B13.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Pera, padre: fruta}
+      arandano: {codigo: F068.B1.FLU.B14.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Arándano, padre: fruta}
+      kiwi: {codigo: F068.B1.FLU.B15.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Kiwi, padre: fruta}
+      ciruela: {codigo: F068.B1.FLU.B16.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Ciruela, padre: fruta}
+      cereza: {codigo: F068.B1.FLU.B17.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Cereza, padre: fruta}
+      palta: {codigo: F068.B1.FLU.B18.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Palta, padre: fruta}
+      otros_agropecuarios: {codigo: F068.B1.FLU.B2.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Otros agropecuarios, padre: agro}
+      semilla_maiz: {codigo: F068.B1.FLU.B21.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Semilla de maíz, padre: otros_agropecuarios}
+      semilla_hortalizas: {codigo: F068.B1.FLU.B22.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Semilla de hortalizas, padre: otros_agropecuarios}
+      silvicola: {codigo: F068.B1.FLU.B3.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Sector silvícola, padre: agro}
+      pesca_extractiva: {codigo: F068.B1.FLU.B4.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Pesca extractiva, padre: agro}
+      industriales: {codigo: F068.B1.FLU.C.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Industria, padre: total}
+      alimentos: {codigo: F068.B1.FLU.C1.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Alimentos, padre: industriales}
+      harina_pescado: {codigo: F068.B1.FLU.C11.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Harina de pescado, padre: alimentos}
+      salmon: {codigo: F068.B1.FLU.C13.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Salmón, padre: alimentos}
+      trucha: {codigo: F068.B1.FLU.C14.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Trucha, padre: alimentos}
+      merluza: {codigo: F068.B1.FLU.C15.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Merluza, padre: alimentos}
+      conservas_pescado: {codigo: F068.B1.FLU.C16.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Conservas de pescado, padre: alimentos}
+      moluscos_crustaceos: {codigo: F068.B1.FLU.C17.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Moluscos y crustáceos, padre: alimentos}
+      fruta_deshidratada: {codigo: F068.B1.FLU.C18.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Fruta deshidratada, padre: alimentos}
+      fruta_congelada: {codigo: F068.B1.FLU.C19.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Fruta congelada, padre: alimentos}
+      jugo_fruta: {codigo: F068.B1.FLU.C1A.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Jugo de fruta, padre: alimentos}
+      fruta_conserva: {codigo: F068.B1.FLU.C1B.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Fruta en conserva, padre: alimentos}
+      carne_ave: {codigo: F068.B1.FLU.C1C.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Carne de ave, padre: alimentos}
+      carne_cerdo: {codigo: F068.B1.FLU.C1D.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Carne de cerdo, padre: alimentos}
+      aceite_pescado: {codigo: F068.B1.FLU.C1E.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Aceite de pescado, padre: alimentos}
+      bebidas_tabaco: {codigo: F068.B1.FLU.C2.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Bebidas y tabaco, padre: industriales}
+      vino_embotellado: {codigo: F068.B1.FLU.C22.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Vino embotellado, padre: bebidas_tabaco}
+      vino_granel: {codigo: F068.B1.FLU.C23.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Vino a granel y otros, padre: bebidas_tabaco}
+      bebidas_no_alcoholicas: {codigo: F068.B1.FLU.C24.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Bebidas no alcohólicas, padre: bebidas_tabaco}
+      forestal: {codigo: F068.B1.FLU.C3.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Forestal y muebles de madera, padre: industriales}
+      madera_aserrada: {codigo: F068.B1.FLU.C31.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Madera aserrada, padre: forestal}
+      chips_madera: {codigo: F068.B1.FLU.C32.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Chips de madera, padre: forestal}
+      madera_perfilada: {codigo: F068.B1.FLU.C33.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Madera perfilada, padre: forestal}
+      tableros_fibra: {codigo: F068.B1.FLU.C34.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Tableros de fibra de madera, padre: forestal}
+      madera_contrachapada: {codigo: F068.B1.FLU.C35.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Madera contrachapada, padre: forestal}
+      celulosa_papel: {codigo: F068.B1.FLU.C4.0.C.N.Z.Z.Z.Z.6.0.M, nombre: 'Celulosa, papel y otros', padre: industriales}
+      celulosa_blanqueada_conifera: {codigo: F068.B1.FLU.C42.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Celulosa blanqueada y semiblanqueada de conífera, padre: celulosa_papel}
+      celulosa_blanqueada_eucaliptus: {codigo: F068.B1.FLU.C43.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Celulosa blanqueada y semiblanqueada de eucaliptus, padre: celulosa_papel}
+      cartulina: {codigo: F068.B1.FLU.C44.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Cartulina, padre: celulosa_papel}
+      celulosa_cruda_conifera: {codigo: F068.B1.FLU.C45.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Celulosa cruda de conífera, padre: celulosa_papel}
+      quimicos: {codigo: F068.B1.FLU.C5.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Productos químicos, padre: industriales}
+      metanol: {codigo: F068.B1.FLU.C51.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Metanol, padre: quimicos}
+      yodo: {codigo: F068.B1.FLU.C52.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Yodo, padre: quimicos}
+      nitrato_potasio: {codigo: F068.B1.FLU.C53.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Nitrato de potasio, padre: quimicos}
+      abonos: {codigo: F068.B1.FLU.C53A.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Abonos, padre: quimicos}
+      oxido_molibdeno: {codigo: F068.B1.FLU.C55.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Óxido de molibdeno, padre: quimicos}
+      neumaticos: {codigo: F068.B1.FLU.C56.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Neumáticos, padre: quimicos}
+      litio_hidroxido: {codigo: F068.B1.FLU.C58A.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Hidróxido de litio, padre: quimicos}
+      litio_sulfato: {codigo: F068.B1.FLU.C58B.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Sulfato de litio, padre: quimicos}
+      metalica_basica: {codigo: F068.B1.FLU.C6.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Industria metálica básica, padre: industriales}
+      ferromolibdeno: {codigo: F068.B1.FLU.C61.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Ferromolibdeno, padre: metalica_basica}
+      alambre_cobre: {codigo: F068.B1.FLU.C62.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Alambre de cobre, padre: metalica_basica}
+      metalicos_maquinaria: {codigo: F068.B1.FLU.C7.0.C.N.Z.Z.Z.Z.6.0.M, nombre: 'Productos metálicos, maquinaria y equipos', padre: industriales}
+      manufacturas_metalicas: {codigo: F068.B1.FLU.C71.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Manufacturas metálicas, padre: metalicos_maquinaria}
+      maquinaria_equipos: {codigo: F068.B1.FLU.C72.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Maquinaria y equipos, padre: metalicos_maquinaria}
+      material_transporte: {codigo: F068.B1.FLU.C73.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Material de transporte, padre: metalicos_maquinaria}
+      otros_industriales: {codigo: F068.B1.FLU.C9.0.C.N.Z.Z.Z.Z.6.0.M, nombre: Otros productos industriales, padre: industriales}
+  importaciones:
+    prefijo_clave: impo_
+    plantilla:
+      frecuencia: M
+      categoria: comercio_exterior
+      nombre: Importaciones de {nombre_min}
+      descripcion: 'Valor de las importaciones de {nombre_min} en el mes, en dólares CIF (incluye el flete y el seguro hasta
+        Chile).{dentro}'
+      unidad: millones de dólares CIF
+      tipo_variacion: porcentual
+      fuente: bcch
+      sinonimos: [importaciones, comercio exterior, compras al exterior, '{nombre_min}']
+    series:
+      total: {codigo: F068.B1.FLU.Z.0.M.N.0.Z.Z.Z.6.0.M, nombre: Bienes, padre: null}
+      total_fob: {codigo: F068.B1.FLU.Z.0.D.N.0.T.Z.Z.6.0.M, nombre: Bienes (valor FOB), padre: null, unidad: millones de dólares FOB,
+        descripcion: 'Valor de todas las importaciones de bienes en el mes, en dólares FOB (precio en el puerto de origen, sin flete ni seguro). Es la cifra que se resta a las exportaciones para calcular la balanza comercial.'}
+      consumo: {codigo: F068.B1.FLU.Z.0.M.N.A.Z.Z.Z.6.0.M, nombre: Bienes de consumo, padre: total}
+      durables: {codigo: F068.B1.FLU.Z.0.M.N.B.Z.Z.Z.6.0.M, nombre: Bienes de consumo durables, padre: consumo}
+      automoviles: {codigo: F068.B1.FLU.C731.0.M.N.B.Z.Z.Z.6.0.M, nombre: Automóviles, padre: durables}
+      computadores: {codigo: F068.B1.FLU.C741.0.M.N.B.Z.Z.Z.6.0.M, nombre: Computadores, padre: durables}
+      celulares: {codigo: F068.B1.FLU.C742.0.M.N.B.Z.Z.Z.6.0.M, nombre: Celulares, padre: durables}
+      televisores: {codigo: F068.B1.FLU.C743.0.M.N.B.Z.Z.Z.6.0.M, nombre: Televisores, padre: durables}
+      electrodomesticos: {codigo: F068.B1.FLU.C744.0.M.N.B.Z.Z.Z.6.0.M, nombre: Electrodomésticos, padre: durables}
+      semidurables: {codigo: F068.B1.FLU.Z.0.M.N.C.Z.Z.Z.6.0.M, nombre: Bienes de consumo semidurables, padre: consumo}
+      vestuario: {codigo: F068.B1.FLU.C91.0.M.N.C.Z.Z.Z.6.0.M, nombre: Vestuario, padre: semidurables}
+      calzado: {codigo: F068.B1.FLU.C92.0.M.N.C.Z.Z.Z.6.0.M, nombre: Calzado, padre: semidurables}
+      otros_consumo: {codigo: F068.B1.FLU.Z.0.M.N.D.Z.Z.Z.6.0.M, nombre: Otros bienes de consumo, padre: consumo}
+      carne: {codigo: F068.B1.FLU.C1F.0.M.N.D.Z.Z.Z.6.0.M, nombre: Carne, padre: otros_consumo}
+      otros_alimentos: {codigo: F068.B1.FLU.C1G.0.M.N.D.Z.Z.Z.6.0.M, nombre: Otros alimentos, padre: otros_consumo}
+      bebidas_alcoholes: {codigo: F068.B1.FLU.C24A.0.M.N.D.Z.Z.Z.6.0.M, nombre: Bebidas y alcoholes, padre: otros_consumo}
+      gasolinas: {codigo: F068.B1.FLU.PA.0.M.N.D.Z.Z.Z.6.0.M, nombre: Gasolinas, padre: otros_consumo}
+      gas_licuado: {codigo: F068.B1.FLU.PB.0.M.N.D.Z.Z.Z.6.0.M, nombre: Gas licuado, padre: otros_consumo}
+      medicamentos: {codigo: F068.B1.FLU.C51A.0.M.N.D.Z.Z.Z.6.0.M, nombre: Medicamentos, padre: otros_consumo}
+      perfumes: {codigo: F068.B1.FLU.C52A.0.M.N.D.Z.Z.Z.6.0.M, nombre: Perfumes, padre: otros_consumo}
+      intermedios: {codigo: F068.B1.FLU.Z.0.M.N.E.Z.Z.Z.6.0.M, nombre: Bienes intermedios, padre: total}
+      energeticos: {codigo: F068.B1.FLU.Z.0.M.N.F.Z.Z.Z.6.0.M, nombre: Productos energéticos, padre: intermedios}
+      petroleo: {codigo: F068.B1.FLU.Z.0.M.N.G.Z.Z.Z.6.0.M, nombre: Petróleo, padre: energeticos}
+      diesel: {codigo: F068.B1.FLU.P4.0.M.N.G.Z.Z.Z.6.0.M, nombre: Diésel, padre: energeticos}
+      carbon: {codigo: F068.B1.FLU.P5.0.M.N.G.Z.Z.Z.6.0.M, nombre: Carbón mineral, padre: energeticos}
+      gas_natural_licuado: {codigo: F068.B1.FLU.P6.0.M.N.G.Z.Z.Z.6.0.M, nombre: Gas natural licuado, padre: energeticos}
+      gas_natural_gaseoso: {codigo: F068.B1.FLU.P7.0.M.N.G.Z.Z.Z.6.0.M, nombre: Gas natural gaseoso, padre: energeticos}
+      aceite_lubricante: {codigo: F068.B1.FLU.PC.0.M.N.G.Z.Z.Z.6.0.M, nombre: Aceite lubricante, padre: energeticos}
+      resto_intermedios: {codigo: F068.B1.FLU.Z.0.M.N.J.Z.Z.Z.6.0.M, nombre: Resto de bienes intermedios, padre: intermedios}
+      quimicos: {codigo: F068.B1.FLU.C5.0.M.N.J.Z.Z.Z.6.0.M, nombre: Productos químicos, padre: resto_intermedios}
+      abono: {codigo: F068.B1.FLU.C53A.0.M.N.J.Z.Z.Z.6.0.M, nombre: Abono, padre: resto_intermedios}
+      productos_metalicos: {codigo: F068.B1.FLU.C7A.0.M.N.J.Z.Z.Z.6.0.M, nombre: Productos metálicos, padre: resto_intermedios}
+      partes_maquinaria_mineria: {codigo: F068.B1.FLU.C751.0.M.N.J.Z.Z.Z.6.0.M, nombre: Partes y piezas de maquinaria para la minería y la construcción, padre: resto_intermedios}
+      partes_otras_maquinarias: {codigo: F068.B1.FLU.C752.0.M.N.J.Z.Z.Z.6.0.M, nombre: Partes y piezas de otras maquinarias y equipos, padre: resto_intermedios}
+      control_electrico: {codigo: F068.B1.FLU.C745.0.M.N.J.Z.Z.Z.6.0.M, nombre: Aparatos de control eléctrico, padre: resto_intermedios}
+      molibdeno_concentrado: {codigo: F068.B1.FLU.A7.0.M.N.J.Z.Z.Z.6.0.M, nombre: Concentrado de molibdeno, padre: resto_intermedios}
+      trigo_maiz: {codigo: F068.B1.FLU.B23.0.M.N.J.Z.Z.Z.6.0.M, nombre: Trigo y maíz, padre: resto_intermedios}
+      azucar: {codigo: F068.B1.FLU.C1H.0.M.N.J.Z.Z.Z.6.0.M, nombre: Azúcar y endulzantes, padre: resto_intermedios}
+      carton_papel: {codigo: F068.B1.FLU.C411.0.M.N.J.Z.Z.Z.6.0.M, nombre: 'Cartón y papel elaborados, y otros', padre: resto_intermedios}
+      fibra_tejido: {codigo: F068.B1.FLU.C93.0.M.N.J.Z.Z.Z.6.0.M, nombre: Fibra y tejido, padre: resto_intermedios}
+      capital: {codigo: F068.B1.FLU.Z.0.M.N.K.Z.Z.Z.6.0.M, nombre: Bienes de capital, padre: total}
+      camiones: {codigo: F068.B1.FLU.C732.0.M.N.K.Z.Z.Z.6.0.M, nombre: Camiones y vehículos de carga, padre: capital}
+      buses: {codigo: F068.B1.FLU.C733.0.M.N.K.Z.Z.Z.6.0.M, nombre: Buses, padre: capital}
+      otros_vehiculos: {codigo: F068.B1.FLU.C734.0.M.N.K.Z.Z.Z.6.0.M, nombre: Otros vehículos de transporte, padre: capital}
+      maquinaria_mineria: {codigo: F068.B1.FLU.C753.0.M.N.K.Z.Z.Z.6.0.M, nombre: Maquinaria para la minería y la construcción, padre: capital}
+      motores_generadores: {codigo: F068.B1.FLU.C746.0.M.N.K.Z.Z.Z.6.0.M, nombre: 'Motores, generadores y transformadores eléctricos', padre: capital}
+      motores_turbinas: {codigo: F068.B1.FLU.C754.0.M.N.K.Z.Z.Z.6.0.M, nombre: Motores y turbinas, padre: capital}
+      bombas_compresores: {codigo: F068.B1.FLU.C755.0.M.N.K.Z.Z.Z.6.0.M, nombre: Bombas y compresores, padre: capital}
+      calderas: {codigo: F068.B1.FLU.C756.0.M.N.K.Z.Z.Z.6.0.M, nombre: Calderas de vapor, padre: capital}
+      otra_maquinaria: {codigo: F068.B1.FLU.C757.0.M.N.K.Z.Z.Z.6.0.M, nombre: Otra maquinaria, padre: capital}
+      aparatos_comunicacion: {codigo: F068.B1.FLU.C749.0.M.N.K.Z.Z.Z.6.0.M, nombre: Aparatos electrónicos de comunicación, padre: capital}
+      equipos_computacionales: {codigo: F068.B1.FLU.C747.0.M.N.K.Z.Z.Z.6.0.M, nombre: Equipos computacionales, padre: capital}
+      aparatos_medicos: {codigo: F068.B1.FLU.C748.0.M.N.K.Z.Z.Z.6.0.M, nombre: Aparatos médicos, padre: capital}
+  cuci:
+    prefijo_clave: expo_cuci_
+    plantilla:
+      frecuencia: M
+      categoria: comercio_exterior
+      nombre: Exportaciones de {nombre_min} (CUCI {clave})
+      descripcion: 'Exportaciones de {nombre_min} en el mes según la Clasificación Uniforme para el Comercio Internacional
+        (CUCI) de la ONU, en dólares FOB. Solo exportaciones de régimen general.{dentro}'
+      unidad: millones de dólares FOB
+      tipo_variacion: porcentual
+      fuente: bcch
+      sinonimos: [exportaciones, cuci, comercio exterior, '{nombre_min}']
+    series:
+      "0": {codigo: F068.U1.FLU.H0.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Productos alimenticios y animales vivos, padre: null}
+      "01": {codigo: F068.U1.FLU.H01.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: 'Pescado, crustáceos, moluscos e invertebrados acuáticos, y sus preparados', padre: "0"}
+      "02": {codigo: F068.U1.FLU.H02.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Legumbres y frutas, padre: "0"}
+      "03": {codigo: F068.U1.FLU.H03.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Forraje para animales (excepto cereales sin moler), padre: "0"}
+      "04": {codigo: F068.U1.FLU.H04.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Carne y preparados de carne, padre: "0"}
+      "05": {codigo: F068.U1.FLU.H05.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Productos y preparados comestibles diversos, padre: "0"}
+      "06": {codigo: F068.U1.FLU.H06.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Cereales y preparados de cereales, padre: "0"}
+      "07": {codigo: F068.U1.FLU.H07.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Otros productos alimenticios y animales vivos, padre: "0"}
+      "1": {codigo: F068.U1.FLU.H1.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Bebidas y tabaco, padre: null}
+      "11": {codigo: F068.U1.FLU.H11.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Bebidas, padre: "1"}
+      "12": {codigo: F068.U1.FLU.H12.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Otras bebidas y tabaco, padre: "1"}
+      "2": {codigo: F068.U1.FLU.H2.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: 'Materiales crudos no comestibles, excepto los combustibles', padre: null}
+      "21": {codigo: F068.U1.FLU.H21.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Concentrados y desechos de metales, padre: "2"}
+      "22": {codigo: F068.U1.FLU.H22.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Pasta y desperdicio de papel, padre: "2"}
+      "23": {codigo: F068.U1.FLU.H23.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Corcho y madera, padre: "2"}
+      "24": {codigo: F068.U1.FLU.H24.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Productos animales y vegetales, padre: "2"}
+      "25": {codigo: F068.U1.FLU.H25.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Otros materiales crudos no comestibles, padre: "2"}
+      "3": {codigo: F068.U1.FLU.H3.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: 'Combustibles y lubricantes, minerales y productos conexos', padre: null}
+      "31": {codigo: F068.U1.FLU.H31.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: 'Petróleo, sus derivados y productos conexos', padre: "3"}
+      "32": {codigo: F068.U1.FLU.H32.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Otros combustibles y lubricantes, padre: "3"}
+      "4": {codigo: F068.U1.FLU.H4.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: 'Aceites, grasas y ceras de origen vegetal y animal', padre: null}
+      "5": {codigo: F068.U1.FLU.H5.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Productos químicos y productos conexos, padre: null}
+      "51": {codigo: F068.U1.FLU.H51.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Productos químicos orgánicos, padre: "5"}
+      "52": {codigo: F068.U1.FLU.H52.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Productos químicos inorgánicos, padre: "5"}
+      "53": {codigo: F068.U1.FLU.H53.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Abonos, padre: "5"}
+      "54": {codigo: F068.U1.FLU.H54.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Otros productos químicos y conexos, padre: "5"}
+      "6": {codigo: F068.U1.FLU.H6.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: 'Artículos manufacturados, clasificados según el material', padre: null}
+      "61": {codigo: F068.U1.FLU.H61.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Metales no ferrosos, padre: "6"}
+      "62": {codigo: F068.U1.FLU.H62.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: 'Manufacturas de corcho y de madera, excepto muebles', padre: "6"}
+      "63": {codigo: F068.U1.FLU.H63.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: 'Papel, cartón y artículos de pasta de papel', padre: "6"}
+      "64": {codigo: F068.U1.FLU.H64.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Manufacturas de metales, padre: "6"}
+      "65": {codigo: F068.U1.FLU.H65.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: 'Hilados, tejidos y artículos de fibras textiles', padre: "6"}
+      "66": {codigo: F068.U1.FLU.H66.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Otros artículos manufacturados según el material, padre: "6"}
+      "7": {codigo: F068.U1.FLU.H7.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Maquinaria y equipo de transporte, padre: null}
+      "71": {codigo: F068.U1.FLU.H71.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Vehículos de carretera, padre: "7"}
+      "72": {codigo: F068.U1.FLU.H72.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Otra maquinaria y equipo de transporte, padre: "7"}
+      "8": {codigo: F068.U1.FLU.H8.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Artículos manufacturados diversos, padre: null}
+      "81": {codigo: F068.U1.FLU.H81.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Artículos manufacturados, padre: "8"}
+      "82": {codigo: F068.U1.FLU.H82.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Otros artículos manufacturados diversos, padre: "8"}
+      "9": {codigo: F068.U1.FLU.H9.0.C.Z.Z.Z.Z.Z.6.0.M, nombre: Mercancías y operaciones no clasificadas, padre: null}

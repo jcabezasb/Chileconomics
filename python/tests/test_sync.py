@@ -20,7 +20,35 @@ def test_config_keys_and_ids_are_unique():
     regional = len(bcch_shared.REGIONS) * (7 + len(bcch_shared.PIB_ACTIVITIES))
     ied = 1 + len(bcch_shared.IED_REGION_GROUPS)
     eee = len(bcch_shared.eee_pib_years())
-    assert len(config) == len(bcch_shared.NATIONAL_SERIES) + regional + ied + eee
+    comercio = len(bcch_shared.COMERCIO_EXTERIOR)
+    assert len(config) == len(bcch_shared.NATIONAL_SERIES) + regional + ied + eee + comercio
+
+
+def test_comercio_exterior_codes_follow_bde_patterns():
+    config = bcch_shared.SERIES_CONFIG
+    assert config["expo_total"]["id"] == "F068.B1.FLU.Z.0.C.N.Z.Z.Z.Z.6.0.M"
+    assert config["expo_cobre"]["id"] == "F068.B1.FLU.A1.0.C.N.Z.Z.Z.Z.6.0.M"
+    assert config["impo_total"]["id"] == "F068.B1.FLU.Z.0.M.N.0.Z.Z.Z.6.0.M"
+    assert config["impo_total_fob"]["id"] == "F068.B1.FLU.Z.0.D.N.0.T.Z.Z.6.0.M"
+    assert config["impo_diesel"]["id"] == "F068.B1.FLU.P4.0.M.N.G.Z.Z.Z.6.0.M"
+    assert config["expo_cuci_01"]["id"] == "F068.U1.FLU.H01.0.C.Z.Z.Z.Z.Z.6.0.M"
+    assert all(config[clave]["frequency"] == "M" for clave in bcch_shared.COMERCIO_EXTERIOR)
+
+
+def test_comercio_exterior_parents_are_in_the_same_group():
+    grupos = {"exportaciones": 73, "importaciones": 53, "cuci": 40}
+    ubicaciones = bcch_shared.COMERCIO_EXTERIOR
+    assert {g: sum(1 for u in ubicaciones.values() if u["grupo"] == g) for g in grupos} == grupos
+    for clave, ubicacion in ubicaciones.items():
+        padre = ubicacion["padre"]
+        assert padre is None or ubicaciones[padre]["grupo"] == ubicacion["grupo"], clave
+    assert ubicaciones["expo_cobre_catodos"]["padre"] == "expo_cobre"
+    assert ubicaciones["expo_cobre"]["padre"] == "expo_mineria"
+    assert ubicaciones["expo_total"]["padre"] is None
+    catalogo = bcch_shared.SERIES_CATALOGO
+    assert catalogo["expo_cobre_catodos"]["nombre"] == "Exportaciones de cátodos de cobre"
+    assert "Es parte de «cobre»." in catalogo["expo_cobre_catodos"]["descripcion"]
+    assert catalogo["impo_total_fob"]["unidad"] == "millones de dólares FOB"  # reemplaza a la plantilla (CIF)
 
 
 def test_regional_codes_follow_bde_patterns():
