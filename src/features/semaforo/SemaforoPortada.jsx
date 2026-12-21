@@ -120,7 +120,11 @@ const TablaCriterios = ({ items }) => {
                                 <th scope="row">{item.nombre}</th>
                                 <td>{item.medida ? `${item.medida}, ${item.resumen}` : item.resumen}</td>
                                 {item.rangos.map((rango) => (
-                                    <td key={rango.color} className={rango.actual ? 'is-actual' : undefined}>
+                                    <td key={rango.color} className={`is-${rango.color}${rango.actual ? ' is-actual' : ''}`}>
+                                        {/* En celular la tabla se apila y cada regla lleva su color al lado (semaforo.css) */}
+                                        <span className="semaforo-celda-estado" aria-hidden="true">
+                                            <span className="semaforo-luz" /> {rango.estado}
+                                        </span>
                                         {rango.texto}
                                         {rango.actual ? <span className="semaforo-rango-hoy">hoy</span> : null}
                                     </td>
