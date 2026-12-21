@@ -133,11 +133,21 @@ def revisar_modelos(carpeta=None):
     carpeta = Path(carpeta or rutas.GOLD)
     contenidos, errores = _leer_gold(carpeta, lambda nombre: nombre.startswith(MODELOS))
     for nombre, contenido in contenidos.items():
-        modelos = (contenido or {}).get("modelos")
+        contenido = contenido if isinstance(contenido, dict) else {}
+        modelos = contenido.get("modelos")
         series = ([(f"{nombre}, modelo {(m or {}).get('id')}", (m or {}).get("pronostico")) for m in modelos]
-                  if isinstance(modelos, list) else [(nombre, None)])
+                  if isinstance(modelos, list) and modelos else [(nombre, None)])
+        horizontes = contenido.get("horizontes")
+        largo = (max(horizontes) if isinstance(horizontes, list) and horizontes
+                 and all(isinstance(h, int) and not isinstance(h, bool) for h in horizontes) else None)
         for detalle, puntos in series:
             problema = problemas_de_serie(puntos, permitir_nulos=False)
+            # Un pronóstico vacío o más corto que el horizonte mayor también es un error: si no, un archivo que
+            # quedó así (con la huella al día) pasaría en verde.
+            if not problema and isinstance(puntos, list) and not puntos:
+                problema = "pronóstico vacío"
+            if not problema and largo is not None and len(puntos) != largo:
+                problema = f"el pronóstico tiene {len(puntos)} puntos y el horizonte mayor es {largo}"
             if problema:
                 errores.append(_aviso("error", "serie_invalida", f"{detalle}: {problema}", nombre))
     return errores
