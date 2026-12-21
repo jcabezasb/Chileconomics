@@ -65,9 +65,9 @@ describe('revisión del chat: el issue', () => {
         expect(cuerpo).toContain('| gemma:free | 5 |');
     });
 
-    it('en un repositorio público no muestra las preguntas', () => {
-        const { cuerpo } = armarRevision({ entradas: [entrada('error', { pregunta: 'secreto' })], dias: DIAS, conPreguntas: false });
-        expect(cuerpo).not.toContain('secreto');
-        expect(cuerpo).toContain('no muestra las preguntas');
+    it('muestra las preguntas por defecto y se pueden ocultar', () => {
+        const fallida = [entrada('error', { pregunta: '¿Cómo va el IPC?' })];
+        expect(armarRevision({ entradas: fallida, dias: DIAS }).cuerpo).toContain('«¿Cómo va el IPC?»');
+        expect(armarRevision({ entradas: fallida, dias: DIAS, conPreguntas: false }).cuerpo).not.toContain('IPC');
     });
 });

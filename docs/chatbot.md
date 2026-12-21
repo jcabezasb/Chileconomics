@@ -180,7 +180,8 @@ queda guardada en la misma base Redis del tope diario (`api/_lib/registro.js`):
 - Si no hay Redis, no se guarda nada (lo dice el log). Si guardar falla o tarda más de 1,5 segundos,
   queda en el log y el chat responde igual. En la respuesta en vivo, el registro se guarda después de
   enviar la respuesta.
-- El aviso bajo el cuadro de texto dice que las preguntas se guardan 30 días.
+- El aviso bajo el cuadro de texto dice que las preguntas se guardan 30 días y que algunas aparecen en
+  la revisión pública de los miércoles.
 
 Para leerlo a mano: en Vercel, *Storage* > la base Redis > abrir el explorador de datos y buscar
 `chat:registro:*`.
@@ -197,10 +198,9 @@ Las preguntas de las vistas previas no se cuentan.
 
 - **Secreto necesario:** `CHAT_REDIS_URL` (*Settings > Secrets and variables > Actions*), con el mismo
   valor que `REDIS_URL` en Vercel.
-- **Preguntas en el issue:** este repositorio es público, así que el issue muestra solo números. Para
-  ver las preguntas (recortadas a 200 caracteres y sin correos, teléfonos ni RUT), el issue puede ir a
-  un repositorio privado: la variable `REPO_REVISION` (dueño/nombre) y el secreto `REVISION_TOKEN`
-  (un token con permiso de *Issues: Read and write* en ese repositorio).
+- **Preguntas en el issue:** el issue es público y muestra hasta 3 preguntas de ejemplo por causa de
+  falla, recortadas a 200 caracteres y sin lo que parezca correo, teléfono o RUT (el chat no pide
+  datos personales, pero alguien podría escribirlos). Completas siguen solo en Redis, hasta 30 días.
 - Para probarlo sin tocar GitHub: `CHAT_REDIS_URL=... SOLO_MOSTRAR=1 node scripts/revision-chat.js`.
 
 ## Protecciones

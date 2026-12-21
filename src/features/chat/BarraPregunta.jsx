@@ -40,7 +40,7 @@ const BarraPregunta = () => {
             </form>
             <p className="barra-pregunta-aviso">
                 Responde una IA con los datos del sitio. La pregunta se envía a un proveedor externo (vía OpenRouter) y se guarda 30 días para
-                mejorar el chat: no escribas datos personales.
+                mejorar el chat (algunas aparecen, sin nombre, en una revisión pública semanal): no escribas datos personales.
             </p>
             <div className="barra-pregunta-ejemplos">
                 {EJEMPLOS.slice(0, 3).map((ejemplo) => (

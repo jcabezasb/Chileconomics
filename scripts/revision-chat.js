@@ -1,13 +1,13 @@
 // Revisión semanal del chat (corre en .github/workflows/revision-chat.yml): lee del registro de Redis
-// las preguntas de los 7 días anteriores y abre un issue nuevo con el resumen (si ya existe uno con el
-// mismo título, por ejemplo al correrlo a mano dos veces, lo actualiza).
+// las preguntas de los 7 días anteriores y abre en este repositorio un issue nuevo con el resumen (si ya
+// existe uno con el mismo título, por ejemplo al correrlo a mano dos veces, lo actualiza). El issue es
+// público: las preguntas van recortadas y sin lo que parezca correo, teléfono o RUT (resumen.js).
 //
 // Variables de entorno:
 //   CHAT_REDIS_URL      la misma REDIS_URL que usa el chat en Vercel (secreto del repositorio)
-//   GITHUB_TOKEN        token con permiso para escribir issues en REPO_REVISION
-//   REPO_REVISION       dónde va el issue (dueño/nombre); por defecto, este repositorio (GITHUB_REPOSITORY)
-//   SOLO_MOSTRAR=1      no toca GitHub: muestra el issue en la consola (para probar; sin preguntas)
-// Las preguntas solo aparecen si REPO_REVISION es privado: en uno público el issue lleva solo números.
+//   GITHUB_TOKEN        token con permiso para escribir issues (en Actions, el del propio flujo)
+//   GITHUB_REPOSITORY   dueño/nombre del repositorio (Actions lo pone solo)
+//   SOLO_MOSTRAR=1      no toca GitHub: muestra el issue en la consola (para probar)
 import { createClient } from 'redis';
 import { armarRevision, clavesDeLaSemana, semanaAnterior } from './revision-chat/resumen.js';
 
@@ -53,11 +53,9 @@ const leerRegistro = async (url, claves) => {
 
 const main = async () => {
     const soloMostrar = process.env.SOLO_MOSTRAR === '1';
-    const repo = process.env.REPO_REVISION || process.env.GITHUB_REPOSITORY;
-    if (!soloMostrar && (!repo || !process.env.GITHUB_TOKEN)) throw new Error('Faltan GITHUB_TOKEN y el repositorio del issue.');
+    const repo = process.env.GITHUB_REPOSITORY;
+    if (!soloMostrar && (!repo || !process.env.GITHUB_TOKEN)) throw new Error('Faltan GITHUB_TOKEN y GITHUB_REPOSITORY.');
     const dias = semanaAnterior(new Date());
-
-    const privado = soloMostrar ? false : (await github(`/repos/${repo}`)).private;
     let entradas = [];
     let error = null;
     if (!process.env.CHAT_REDIS_URL) {
@@ -70,7 +68,7 @@ const main = async () => {
         }
     }
 
-    const { titulo, cuerpo } = armarRevision({ entradas, dias, conPreguntas: privado === true, error });
+    const { titulo, cuerpo } = armarRevision({ entradas, dias, error });
     if (soloMostrar) {
         console.log(`${titulo}\n\n${cuerpo}`);
         if (error) throw new Error(error);

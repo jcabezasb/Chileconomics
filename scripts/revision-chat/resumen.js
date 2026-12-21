@@ -46,7 +46,7 @@ export const rangoEnPalabras = (desde, hasta) => {
 export const tituloDeLaSemana = (dias) => `Revisión del chat: semana del ${rangoEnPalabras(dias[0], dias[dias.length - 1])}`;
 
 // Quita de una pregunta lo que parezca dato personal (correo, RUT, teléfono u otro número largo) y la
-// acorta. Es un filtro simple: por eso las preguntas solo se muestran en un repositorio privado.
+// acorta. El chat no pide datos personales, pero alguien podría escribirlos igual y el issue es público.
 export const limpiarPregunta = (texto) => {
     if (typeof texto !== 'string') return '';
     const limpio = texto
@@ -74,11 +74,11 @@ const celda = (texto) => String(texto ?? '').replace(/\|/g, '\\|').replace(/\s+/
  * @param {object} opciones
  * @param {Array}   opciones.entradas      entradas del registro de esos días (todas las del ambiente)
  * @param {Array}   opciones.dias          días revisados (AAAA-MM-DD), del más antiguo al más nuevo
- * @param {boolean} opciones.conPreguntas  si se muestran las preguntas (solo en un repositorio privado)
+ * @param {boolean} [opciones.conPreguntas] si se muestran las preguntas (recortadas y limpias)
  * @param {string}  [opciones.error]       si no se pudo leer el registro, por qué
  * @returns {{ titulo: string, cuerpo: string }}
  */
-export const armarRevision = ({ entradas, dias, conPreguntas, error = null }) => {
+export const armarRevision = ({ entradas, dias, conPreguntas = true, error = null }) => {
     const titulo = tituloDeLaSemana(dias);
     const encabezado = `Revisión automática del chat del sitio, del ${dias[0]} al ${dias[dias.length - 1]} (días UTC). `
         + 'La arma `.github/workflows/revision-chat.yml` cada miércoles con el registro de 30 días que guarda el chat en Redis.';
@@ -153,9 +153,9 @@ export const armarRevision = ({ entradas, dias, conPreguntas, error = null }) =>
         lineas.push('', 'Sin fallas esta semana.');
     }
 
-    if (!conPreguntas) {
+    if (conPreguntas && fallas.length) {
         if (lineas[lineas.length - 1] !== '') lineas.push('');
-        lineas.push('_Este repositorio es público: el issue no muestra las preguntas. Siguen en el registro de Redis hasta 30 días._');
+        lineas.push('_Las preguntas van recortadas a 200 caracteres y sin lo que parezca correo, teléfono o RUT. Completas, siguen en el registro de Redis hasta 30 días._');
     }
     return { titulo, cuerpo: `${lineas.join('\n').trimEnd()}\n` };
 };

@@ -3,12 +3,11 @@
 # éxito, las fallas por causa, los tiempos y los modelos (scripts/revision-chat.js). Se abre aunque no
 # haya habido conversaciones. También se puede correr a mano (Actions > Revisión del chat > Run workflow).
 #
-# Secretos del repositorio (Settings > Secrets and variables > Actions):
+# El issue es público y muestra ejemplos de las preguntas que fallaron, recortados y sin lo que
+# parezca correo, teléfono o RUT.
+#
+# Secreto del repositorio (Settings > Secrets and variables > Actions):
 #   CHAT_REDIS_URL   la REDIS_URL de la base Redis del chat (en Vercel: Storage > la base > .env.local)
-#   REVISION_TOKEN   opcional: token con permiso de issues en otro repositorio, si el issue va ahí
-# Variable del repositorio (opcional): REPO_REVISION, dueño/nombre del repositorio del issue. Si es
-# privado, el issue muestra las preguntas (recortadas y sin correos, teléfonos ni RUT); si es público
-# (como este), solo números.
 name: Revisión del chat
 
 on:
@@ -43,6 +42,5 @@ jobs:
       - name: Armar el issue de la semana
         env:
           CHAT_REDIS_URL: ${{ secrets.CHAT_REDIS_URL }}
-          GITHUB_TOKEN: ${{ secrets.REVISION_TOKEN || github.token }}
-          REPO_REVISION: ${{ vars.REPO_REVISION }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/revision-chat.js
