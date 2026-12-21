@@ -1,0 +1,48 @@
+# Revisión semanal del chat: cada miércoles temprano (hora de Chile) lee del registro de Redis las
+# preguntas de los 7 días anteriores y abre un issue "Revisión del chat: semana del …" con la tasa de
+# éxito, las fallas por causa, los tiempos y los modelos (scripts/revision-chat.js). Se abre aunque no
+# haya habido conversaciones. También se puede correr a mano (Actions > Revisión del chat > Run workflow).
+#
+# Secretos del repositorio (Settings > Secrets and variables > Actions):
+#   CHAT_REDIS_URL   la REDIS_URL de la base Redis del chat (en Vercel: Storage > la base > .env.local)
+#   REVISION_TOKEN   opcional: token con permiso de issues en otro repositorio, si el issue va ahí
+# Variable del repositorio (opcional): REPO_REVISION, dueño/nombre del repositorio del issue. Si es
+# privado, el issue muestra las preguntas (recortadas y sin correos, teléfonos ni RUT); si es público
+# (como este), solo números.
+name: Revisión del chat
+
+on:
+  schedule:
+    # Miércoles 10:00 UTC: 07:00 en Chile con horario de verano, 06:00 con el de invierno.
+    - cron: '0 10 * * 3'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: revision-chat
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Armar el issue de la semana
+        env:
+          CHAT_REDIS_URL: ${{ secrets.CHAT_REDIS_URL }}
+          GITHUB_TOKEN: ${{ secrets.REVISION_TOKEN || github.token }}
+          REPO_REVISION: ${{ vars.REPO_REVISION }}
+        run: node scripts/revision-chat.js

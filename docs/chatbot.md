@@ -185,6 +185,24 @@ queda guardada en la misma base Redis del tope diario (`api/_lib/registro.js`):
 Para leerlo a mano: en Vercel, *Storage* > la base Redis > abrir el explorador de datos y buscar
 `chat:registro:*`.
 
+### Revisión de los miércoles
+
+`.github/workflows/revision-chat.yml` corre cada miércoles a las 10:00 UTC (07:00 en Chile con horario
+de verano) y también a mano (*Actions* > *Revisión del chat* > *Run workflow*). Con
+`scripts/revision-chat.js` lee el registro de los 7 días anteriores (de miércoles a martes) y abre un
+issue nuevo, **"Revisión del chat: semana del 16 al 22 de diciembre de 2026"**, con el total de
+preguntas, la tasa de éxito, los tiempos, los modelos y las fallas agrupadas por causa (con el error y
+ejemplos). Se abre aunque no haya habido conversaciones, y si no pudo leer Redis lo dice en el issue.
+Las preguntas de las vistas previas no se cuentan.
+
+- **Secreto necesario:** `CHAT_REDIS_URL` (*Settings > Secrets and variables > Actions*), con el mismo
+  valor que `REDIS_URL` en Vercel.
+- **Preguntas en el issue:** este repositorio es público, así que el issue muestra solo números. Para
+  ver las preguntas (recortadas a 200 caracteres y sin correos, teléfonos ni RUT), el issue puede ir a
+  un repositorio privado: la variable `REPO_REVISION` (dueño/nombre) y el secreto `REVISION_TOKEN`
+  (un token con permiso de *Issues: Read and write* en ese repositorio).
+- Para probarlo sin tocar GitHub: `CHAT_REDIS_URL=... SOLO_MOSTRAR=1 node scripts/revision-chat.js`.
+
 ## Protecciones
 
 - Hasta 15 preguntas cada 10 minutos por IP (en la memoria de cada instancia: es un freno básico; el
