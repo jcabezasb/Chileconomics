@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { ComposableMap, Geographies, ZoomableGroup } from "react-simple-maps";
 import MapRegion from "./MapRegion";
+import { mapView } from "./mapView";
 
 // URL for Chile TopoJSON (16 Regions)
 import chileTopo from "../../assets/chile.json";
@@ -20,6 +21,27 @@ const buildIntensity = (values) => {
     };
 };
 
+const NARROW_QUERY = "(max-width: 768px)";
+
+// true en pantallas angostas (celular); se actualiza si cambia el ancho.
+const useNarrow = () => {
+    const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && Boolean(window.matchMedia?.(NARROW_QUERY).matches));
+    useEffect(() => {
+        const media = window.matchMedia?.(NARROW_QUERY);
+        if (!media) return undefined;
+        const update = () => setNarrow(media.matches);
+        media.addEventListener?.("change", update);
+        return () => media.removeEventListener?.("change", update);
+    }, []);
+    return narrow;
+};
+
+// En celular los gestos táctiles no mueven el mapa: así deslizar sobre él baja por la página. El
+// acercamiento lo hace la región elegida (mapView). Con mouse se mantiene el filtro de d3-zoom.
+const noTouchZoom = (event) => (
+    !String(event?.type || "").startsWith("touch") && !event?.button && (!event?.ctrlKey || event.type === "wheel")
+);
+
 const choroplethFill = (intensity) => (
     `color-mix(in srgb, var(--map-fill-selected) ${Math.round(12 + intensity * 88)}%, var(--map-fill))`
 );
@@ -31,6 +53,8 @@ const MacroMap = ({ onRegionSelect, selectedRegion, choropleth }) => {
     const [hasPulsed, setHasPulsed] = useState(false);
     const containerRef = useRef(null);
     const pulseTimerRef = useRef(null);
+    const narrow = useNarrow();
+    const view = mapView(selectedRegion, narrow);
 
     useEffect(() => {
         if (!containerRef.current || hasPulsed) return undefined;
@@ -77,8 +101,9 @@ const MacroMap = ({ onRegionSelect, selectedRegion, choropleth }) => {
                     style={{ width: "100%", height: "100%" }}
                 >
                     <ZoomableGroup
-                        center={[-70, -38]}
-                        zoom={1}
+                        center={view.center}
+                        zoom={view.zoom}
+                        filterZoomEvent={narrow ? noTouchZoom : undefined}
                         minZoom={1}
                         maxZoom={4}
                         translateExtent={[
