@@ -14,6 +14,7 @@
 //   CHAT_MODELOS        modelos a usar, separados por coma (opcional; por defecto, modelos gratuitos)
 //   CHAT_PREGUNTAS_DIARIAS  tope de preguntas al día para todo el sitio (opcional; por defecto 50)
 //   REDIS_URL (o KV_REST_API_URL y KV_REST_API_TOKEN)  base Redis donde se cuenta ese tope (ver cupoDiario.js)
+//                       y se guarda 30 días el registro de cada pregunta (ver registro.js)
 import { createClient } from 'redis';
 import { conversar } from './_lib/conversar.js';
 import { contadorDesdeEntorno, quedaCupo, topeDesde } from './_lib/cupoDiario.js';
@@ -21,11 +22,17 @@ import { crearFuente, leerDelDisco } from './_lib/datos.js';
 import { limitar } from './_lib/limites.js';
 import { validarMensajes } from './_lib/mensajes.js';
 import { crearLlamada, ErrorDelModelo, modelosDesde } from './_lib/openrouter.js';
+import { anotar, armarEntrada, registroDesdeEntorno, resultadoDeError, resultadoDeRespuesta } from './_lib/registro.js';
 import { armarResumen } from './_lib/resumen.js';
 
 const fuente = crearFuente(leerDelDisco);
 const contador = contadorDesdeEntorno(process.env, createClient);
 if (!contador.compartido) console.warn('Chat: sin Redis, el tope diario se cuenta en memoria y es aproximado.');
+const registro = registroDesdeEntorno(process.env, createClient);
+if (!registro.activo) console.warn('Chat: sin Redis, no se guarda el registro de las preguntas.');
+
+// Guarda la pregunta y cómo terminó (registro.js). Nunca falla ni tarda más de unos segundos.
+const registrar = (datos) => anotar({ guardar: registro.guardar, entrada: armarEntrada({ entorno: process.env.VERCEL_ENV || null, ...datos }) });
 
 const responder = (res, estado, cuerpo) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -72,12 +79,15 @@ export default async function handler(req, res) {
     res.on('close', () => { if (!res.writableEnded) persona.abort(); });
 
     // El tope del día se revisa al final, para no gastar cupo en peticiones que igual se rechazan.
+    const recibida = Date.now();
     const hoy = fechaDeChile();
     const cupo = await quedaCupo({ contar: contador.contar, dia: hoy, tope: topeDesde(process.env.CHAT_PREGUNTAS_DIARIAS) });
     if (cupo === 'agotado') {
+        await registrar({ inicio: recibida, resultado: 'cupo_agotado', mensajes });
         return responder(res, 429, { error: 'El asistente ya respondió todas sus preguntas de hoy. Vuelve mañana.' });
     }
     if (cupo === 'falla') {
+        await registrar({ inicio: recibida, resultado: 'cupo_no_disponible', mensajes });
         return responder(res, 503, { error: 'El asistente no está disponible en este momento. Intenta en unos minutos.' });
     }
 
@@ -105,15 +115,23 @@ export default async function handler(req, res) {
         });
         // Queda en los registros de Vercel qué modelo respondió (útil si la calidad cambia).
         console.log('Chat: respondió', modelo || '(sin modelo)', 'con', consultas.length, 'consultas', `(${Date.now() - inicio} ms)`);
-        if (!enVivo) return responder(res, 200, { respuesta, consultas, graficos });
+        const anotada = { inicio, resultado: resultadoDeRespuesta(respuesta), mensajes, respuesta, consultas, modelo };
+        if (!enVivo) {
+            await registrar(anotada);
+            return responder(res, 200, { respuesta, consultas, graficos });
+        }
+        // En vivo, la respuesta sale antes de guardar el registro: la persona no espera por él.
         enviar({ tipo: 'fin', respuesta, consultas, graficos });
+        await registrar(anotada);
         return res.end();
     } catch (err) {
         if (persona.signal.aborted) {
             console.log('Chat: la persona detuvo la pregunta', `(${Date.now() - inicio} ms)`);
+            await registrar({ inicio, resultado: 'detenida', mensajes, error: err });
             return res.end();
         }
         console.error('Chat: error', err?.estado || err?.name, err?.message, `(${Date.now() - inicio} ms)`);
+        await registrar({ inicio, resultado: resultadoDeError(err), mensajes, error: err });
         const [estado, texto] = mensajeDeError(err);
         if (!enVivo) return responder(res, estado, { error: texto });
         enviar({ tipo: 'error', error: texto });

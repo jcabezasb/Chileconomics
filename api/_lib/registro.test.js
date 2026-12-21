@@ -1,0 +1,128 @@
+import { describe, expect, it, vi } from 'vitest';
+import { NO_PUEDO, SIN_RESPUESTA } from './conversar';
+import { ErrorDelModelo } from './openrouter';
+import {
+    anotar, armarEntrada, claveDelDia, DIAS_REGISTRO, guardarRedis, guardarUpstash, MAX_HISTORIAL_ASISTENTE,
+    MAX_RESPUESTA, registroDesdeEntorno, resultadoDeError, resultadoDeRespuesta, venceEn
+} from './registro';
+
+const DIA_S = 24 * 60 * 60;
+
+describe('registro de conversaciones: dónde y hasta cuándo', () => {
+    it('cada día (UTC) tiene su lista', () => {
+        expect(claveDelDia(new Date('2026-12-21T23:59:00Z'))).toBe('chat:registro:2026-12-21');
+        expect(claveDelDia(new Date('2026-12-22T00:01:00Z'))).toBe('chat:registro:2026-12-22');
+    });
+
+    it('ninguna pregunta queda guardada más de 30 días', () => {
+        const temprano = new Date('2026-12-21T00:00:00Z');
+        const tarde = new Date('2026-12-21T23:59:59Z');
+        expect(venceEn(temprano)).toBe(Date.parse('2027-01-20T00:00:00Z') / 1000);
+        expect(venceEn(tarde) - tarde.getTime() / 1000).toBeLessThanOrEqual(DIAS_REGISTRO * DIA_S);
+        expect(venceEn(tarde) - tarde.getTime() / 1000).toBeGreaterThan((DIAS_REGISTRO - 1) * DIA_S);
+    });
+});
+
+describe('registro de conversaciones: qué se guarda', () => {
+    it('guarda la pregunta, el historial, la respuesta, las consultas y el tiempo', () => {
+        const entrada = armarEntrada({
+            inicio: Date.parse('2026-12-21T15:00:00Z'),
+            ahora: Date.parse('2026-12-21T15:00:42Z'),
+            resultado: 'respondio',
+            entorno: 'production',
+            mensajes: [
+                { role: 'user', content: '¿Y el dólar?' },
+                { role: 'assistant', content: 'x'.repeat(MAX_HISTORIAL_ASISTENTE + 50) },
+                { role: 'user', content: '¿Cuánto subió este año?' }
+            ],
+            respuesta: 'y'.repeat(MAX_RESPUESTA + 10),
+            consultas: [{ herramienta: 'variacion', entrada: { clave: 'dolar' }, ok: true, sobra: 1 }],
+            modelo: 'modelo/gratis'
+        });
+        expect(entrada).toMatchObject({
+            fecha: '2026-12-21T15:00:00.000Z', entorno: 'production', resultado: 'respondio',
+            pregunta: '¿Cuánto subió este año?', duracion_ms: 42000, modelo: 'modelo/gratis', error: null,
+            consultas: [{ herramienta: 'variacion', entrada: { clave: 'dolar' }, ok: true }]
+        });
+        expect(entrada.id).toMatch(/^[0-9a-f-]{36}$/);
+        expect(entrada.historial[0]).toEqual({ rol: 'usuario', texto: '¿Y el dólar?' });
+        expect(entrada.historial[1].texto).toHaveLength(MAX_HISTORIAL_ASISTENTE + 1);
+        expect(entrada.respuesta).toHaveLength(MAX_RESPUESTA + 1);
+        // No guarda nada que identifique a la persona (como la IP).
+        expect(Object.keys(entrada)).not.toContain('ip');
+    });
+
+    it('anota el tipo y el mensaje del error', () => {
+        const entrada = armarEntrada({ inicio: 0, ahora: 10, resultado: 'error_modelo', error: new ErrorDelModelo(500, 'se cayó') });
+        expect(entrada.error).toEqual({ tipo: '500', mensaje: expect.stringContaining('se cayó') });
+        expect(entrada.pregunta).toBeNull();
+    });
+
+    it('distingue cómo terminó cada pregunta', () => {
+        expect(resultadoDeRespuesta('El dólar subió 3%.')).toBe('respondio');
+        expect(resultadoDeRespuesta(SIN_RESPUESTA)).toBe('sin_respuesta');
+        expect(resultadoDeRespuesta(NO_PUEDO)).toBe('no_puede');
+        expect(resultadoDeError(Object.assign(new Error('x'), { name: 'TimeoutError' }))).toBe('tiempo_agotado');
+        expect(resultadoDeError(new ErrorDelModelo(429, 'cupo'))).toBe('limite_modelos');
+        expect(resultadoDeError(new ErrorDelModelo(502, 'caído'))).toBe('error_modelo');
+        expect(resultadoDeError(new Error('otro'))).toBe('error');
+    });
+});
+
+describe('registro de conversaciones: guardar', () => {
+    const fecha = new Date('2026-12-21T15:00:00Z');
+
+    it('en Upstash agrega la entrada a la lista del día con su vencimiento', async () => {
+        const pedir = vi.fn(async () => ({ ok: true, json: async () => [] }));
+        await guardarUpstash({ url: 'https://kv.example/', token: 't', fetch: pedir })({ id: 'a' }, fecha);
+        const [url, opciones] = pedir.mock.calls[0];
+        expect(url).toBe('https://kv.example/pipeline');
+        expect(JSON.parse(opciones.body)).toEqual([
+            ['RPUSH', 'chat:registro:2026-12-21', '{"id":"a"}'],
+            ['EXPIREAT', 'chat:registro:2026-12-21', String(venceEn(fecha))]
+        ]);
+    });
+
+    it('en Redis reutiliza la conexión y abre otra si la anterior falló', async () => {
+        const guardadas = [];
+        const nuevoCliente = (falla = false) => {
+            const cliente = {
+                isOpen: true, on: vi.fn(), destroy: vi.fn(),
+                connect: vi.fn(async () => cliente),
+                multi: () => ({ rPush: (clave, valor) => ({ expireAt: (c, s) => ({ exec: async () => {
+                    if (falla) throw new Error('se cortó');
+                    guardadas.push([clave, valor, c, s]);
+                } }) }) })
+            };
+            return cliente;
+        };
+        const crear = vi.fn().mockReturnValueOnce(nuevoCliente()).mockReturnValueOnce(nuevoCliente(true)).mockReturnValueOnce(nuevoCliente());
+        const guardar = guardarRedis({ url: 'redis://x', crear });
+        await guardar({ id: 1 }, fecha);
+        await guardar({ id: 2 }, fecha);
+        expect(crear).toHaveBeenCalledTimes(1);
+        expect(guardadas[0]).toEqual(['chat:registro:2026-12-21', '{"id":1}', 'chat:registro:2026-12-21', venceEn(fecha)]);
+        // La conexión se cerró: la próxima abre otra, que falla; la siguiente abre otra más.
+        (await crear.mock.results[0].value).isOpen = false;
+        await expect(guardar({ id: 3 }, fecha)).rejects.toThrow(/se cortó/);
+        await guardar({ id: 4 }, fecha);
+        expect(crear).toHaveBeenCalledTimes(3);
+        expect(guardadas.map(([, valor]) => JSON.parse(valor).id)).toEqual([1, 2, 4]);
+    });
+
+    it('sin Redis no guarda nada', () => {
+        expect(registroDesdeEntorno({}, vi.fn())).toEqual({ guardar: null, activo: false });
+        expect(registroDesdeEntorno({ REDIS_URL: 'redis://x' }, vi.fn()).activo).toBe(true);
+        expect(registroDesdeEntorno({ KV_REST_API_URL: 'https://kv', KV_REST_API_TOKEN: 't' }).activo).toBe(true);
+    });
+
+    it('una falla o una demora al guardar nunca rompe el chat', async () => {
+        const silencio = vi.spyOn(console, 'error').mockImplementation(() => {});
+        expect(await anotar({ guardar: null, entrada: {} })).toBe(false);
+        expect(await anotar({ guardar: async () => { throw new Error('Redis caído'); }, entrada: {} })).toBe(false);
+        expect(await anotar({ guardar: () => new Promise(() => {}), entrada: {}, plazoMs: 10 })).toBe(false);
+        expect(await anotar({ guardar: async () => {}, entrada: {} })).toBe(true);
+        expect(silencio).toHaveBeenCalledTimes(2);
+        silencio.mockRestore();
+    });
+});

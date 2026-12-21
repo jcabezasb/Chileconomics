@@ -24,6 +24,7 @@ navegador (src/features/chat)  ->  POST /api/chat  ->  modelo de IA (OpenRouter)
 - `api/_lib/resumen.js`: el último dato de los indicadores principales, que va con cada pregunta.
 - `api/_lib/cupoDiario.js`: el tope de preguntas al día para todo el sitio (contado en Redis).
 - `api/_lib/limites.js`: el límite por persona (5 preguntas por hora).
+- `api/_lib/registro.js`: el registro de cada pregunta (30 días en Redis), para revisar qué falla.
 - `api/_lib/datos.js`: lee gold. Solo acepta claves que están en el catálogo.
 - `api/_lib/pasos.js`: el texto de cada paso que se muestra en vivo ("Revisando la historia: Inflación").
 - `api/_lib/graficos.js`: los gráficos de la respuesta. Por cada serie consultada, los puntos de gold en
@@ -159,6 +160,30 @@ cuidadosos que los pagados: pueden equivocarse al elegir herramienta o redactar 
 se puede pasar a un modelo pagado (por ejemplo `anthropic/claude-haiku-5.5`; ver nombres y
 precios en openrouter.ai/models). **Ojo:** si la lista mezcla un modelo `:free` con uno pagado y el
 gratuito falla, la pregunta se cobra al precio del pagado.
+
+## Registro de preguntas
+
+Para saber qué falla y arreglarlo, cada pregunta que pasa los filtros (formato y límite por persona)
+queda guardada en la misma base Redis del tope diario (`api/_lib/registro.js`):
+
+- **Qué se guarda:** fecha, ambiente (`production` o `preview`), la pregunta y la conversación previa
+  (las respuestas anteriores acortadas a 500 caracteres), la respuesta (hasta 4.000), cuánto tardó,
+  el modelo que respondió, las herramientas que pidió y, si falló, el tipo y el mensaje del error. No
+  se guarda la IP ni nada más de la persona.
+- **Cómo terminó** (`resultado`): `respondio`, `sin_respuesta` (el modelo no armó texto), `no_puede`
+  (el proveedor filtró la pregunta), `detenida` (la persona la detuvo o cerró la página),
+  `tiempo_agotado`, `limite_modelos` (OpenRouter sin cupo o sin saldo), `error_modelo`, `error`,
+  `cupo_agotado` (ya se usó el tope del día) o `cupo_no_disponible` (Redis no respondió).
+- **Dónde:** una lista por día (UTC), `chat:registro:AAAA-MM-DD`, con un JSON por pregunta.
+- **Cuánto tiempo:** cada lista se borra sola 30 días después del inicio de su día, así nada queda
+  guardado más de 30 días. Con el tope de 50 preguntas al día ocupa unos pocos MB.
+- Si no hay Redis, no se guarda nada (lo dice el log). Si guardar falla o tarda más de 1,5 segundos,
+  queda en el log y el chat responde igual. En la respuesta en vivo, el registro se guarda después de
+  enviar la respuesta.
+- El aviso bajo el cuadro de texto dice que las preguntas se guardan 30 días.
+
+Para leerlo a mano: en Vercel, *Storage* > la base Redis > abrir el explorador de datos y buscar
+`chat:registro:*`.
 
 ## Protecciones
 

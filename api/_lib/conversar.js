@@ -18,8 +18,8 @@ const MAX_TOKENS = 1500;
 // error ordenado. Si se cambia uno, cambiar el otro (una prueba lo revisa).
 export const PLAZO_MS = 280000;
 
-const NO_PUEDO = 'No puedo responder esa pregunta. Prueba preguntando por algún dato de la economía chilena.';
-const SIN_RESPUESTA = 'No alcancé a armar una respuesta. Prueba con una pregunta más concreta.';
+export const NO_PUEDO = 'No puedo responder esa pregunta. Prueba preguntando por algún dato de la economía chilena.';
+export const SIN_RESPUESTA = 'No alcancé a armar una respuesta. Prueba con una pregunta más concreta.';
 
 // El menú de herramientas en el formato de chat completions.
 export const HERRAMIENTAS_CHAT = DEFINICIONES.map(({ name, description, input_schema: parametros }) => ({
