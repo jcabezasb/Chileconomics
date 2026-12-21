@@ -122,6 +122,12 @@ jobs:
               if ! git diff --quiet "$estimado_sobre" HEAD -- public/data/gold/indicadores; then
                 echo "Entraron datos nuevos mientras se estimaba: se estima de nuevo."
                 git restore --source=FETCH_HEAD --staged --worktree -- public/data/gold/modelos
+                # Si con el rebase también llegaron otras versiones de las librerías, se instalan antes de
+                # estimar: si no, el pronóstico quedaría con la huella de las versiones nuevas pero hecho con
+                # las anteriores.
+                if ! git diff --quiet "$estimado_sobre" HEAD -- requirements.txt requirements-modelos.txt; then
+                  pip install -r requirements-modelos.txt
+                fi
                 python python/estimar_modelos.py || fallo=1
                 git add public/data/gold/modelos
                 git diff --staged --quiet || git commit -m "modelos: actualización automática (datos nuevos)"
