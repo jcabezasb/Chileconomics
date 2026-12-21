@@ -94,14 +94,17 @@ jobs:
         run: python python/estimar_modelos.py $OPCIONES
 
       # Si un modelo quedó mal formado (por ejemplo, un pronóstico con NaN), no se hace commit. Solo se revisa
-      # gold/modelos/: el resto lo revisa la sincronización.
+      # gold/modelos/: el resto lo revisa la sincronización. Corre aunque no haya nada pendiente (no necesita
+      # statsmodels): así un archivo publicado que quedó mal, con la huella al día, no pasa en verde.
       - name: Revisar que los modelos estén bien formados
         id: calidad
-        if: always() && steps.revisar.outputs.hay == 'si'
+        if: always()
         run: python python/calidad.py --solo-modelos
 
       - name: Commit de los modelos (si cambiaron)
         if: always() && steps.calidad.outcome == 'success'
+        env:
+          OPCIONES: ${{ steps.revisar.outputs.opciones }}
         run: |
           git config user.name "GitHub Action"
           git config user.email "action@github.com"
@@ -137,7 +140,9 @@ jobs:
                 if ! git diff --quiet "$estimado_sobre" HEAD -- requirements.txt requirements-modelos.txt; then
                   pip install -r requirements-modelos.txt
                 fi
-                python python/estimar_modelos.py || fallo=1
+                # Con las mismas opciones de la primera pasada: si esa estimó todas (--todas, por ejemplo una
+                # reparación a mano), esta también, y no se pierde lo que ya se había arreglado.
+                python python/estimar_modelos.py $OPCIONES || fallo=1
                 git add public/data/gold/modelos
                 git diff --staged --quiet || git commit -m "modelos: actualización automática (datos nuevos)"
                 estimado_sobre=$(git rev-parse HEAD)
