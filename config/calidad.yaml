@@ -28,6 +28,10 @@ frescura:
     # El Banco Central carga el WTI una vez por semana, de una tanda: entre octubre y diciembre de 2026 el
     # último dato tuvo hasta 9 días (en 11 de 48 días pasó de 7). 12 deja margen para un feriado.
     petroleo_wti: 12
+    # La Fed publica el índice amplio del dólar (DTWEXBGS) una vez por semana, con los cinco días de la
+    # semana anterior en una tanda (en diciembre de 2026, los datos del 7 al 11 llegaron el 15): entre tandas
+    # el último dato llega a tener 10 u 11 días. 15 deja margen para un feriado o una publicación atrasada.
+    dolar_global: 15
   # Series cuya clave termina en un año (eee_pib_2025): la encuesta deja de preguntar por un año cuando
   # ese año termina, así que dejan de revisarse cuando su año ya pasó.
   terminan_con_su_anio:

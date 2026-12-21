@@ -50,6 +50,17 @@ def test_weekly_batch_of_wti_is_not_an_alert_with_the_real_config():
     assert [a["clave"] for a in avisos] == ["dolar"]
 
 
+def test_weekly_batch_of_broad_dollar_index_is_not_an_alert_with_the_real_config():
+    # La Fed publica el índice amplio del dólar una vez por semana: 11 días sin un dato nuevo es normal
+    # (issue #71). Pasado su plazo de 15 días, sí avisa.
+    umbrales = cargar("calidad")["frescura"]
+    catalogo = [entrada("dolar_global", hasta="2026-12-04"), entrada("dolar", hasta="2026-12-04")]
+    avisos, _ = calidad.revisar_frescura(catalogo, HOY, umbrales)
+    assert [a["clave"] for a in avisos] == ["dolar"]
+    avisos, _ = calidad.revisar_frescura([entrada("dolar_global", hasta="2026-11-29")], HOY, umbrales)
+    assert [a["clave"] for a in avisos] == ["dolar_global"]
+
+
 def test_series_without_data_are_listed_but_not_alerted():
     avisos, sin_datos = calidad.revisar_frescura([entrada("pib_reg_IX_mineria", "T", None)], HOY,
                                                  {**UMBRALES_FRESCURA, "maximo_dias": {"T": 300}})

@@ -1,14 +1,6 @@
 {
  "nota": "Avisos de la última revisión de calidad (python/calidad.py, umbrales en config/calidad.yaml).",
- "avisos": [
-  {
-   "nivel": "alerta",
-   "tipo": "atrasada",
-   "clave": "dolar_global",
-   "nombre": "Índice amplio del dólar",
-   "detalle": "último dato del 2026-12-11 (8 días; lo normal es hasta 7)"
-  }
- ],
+ "avisos": [],
  "sin_datos": [
   "eee_pib_2029",
   "pib_reg_IX_mineria",
