@@ -193,8 +193,43 @@ describe('conversar', () => {
     });
 
     it('sin texto en la respuesta, avisa en vez de quedar en blanco', async () => {
-        const llamar = llamadaFalsa([respuestaDe({ role: 'assistant', content: null })]);
+        const vacia = respuestaDe({ role: 'assistant', content: null });
+        const llamar = llamadaFalsa([vacia, vacia]);
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
         expect((await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06' })).respuesta).toMatch(/No alcancé/);
+        // Se pide la respuesta una sola vez más, no en un ciclo.
+        expect(llamar).toHaveBeenCalledTimes(2);
+        vi.restoreAllMocks();
+    });
+
+    it('si el modelo gasta el límite pensando y no escribe, pide la respuesta una vez más', async () => {
+        // Lo que pasó el 21 de diciembre con la pregunta del cobre: datos pedidos, y en la última vuelta
+        // un modelo que razona terminó por "length" sin texto.
+        const pedir = respuestaDe({ role: 'assistant', content: null, tool_calls: [pedirHerramienta('t', 'semaforo', '{}')] }, 'tool_calls');
+        const llamar = llamadaFalsa([
+            pedir,
+            pedir,
+            { ...respuestaDe({ role: 'assistant', content: '' }, 'length'),
+                usage: { completion_tokens: 1500, completion_tokens_details: { reasoning_tokens: 1500 } } },
+            respuestaDe({ role: 'assistant', content: 'El cobre está en **4,5 dólares** por libra.' })
+        ]);
+        const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const { respuesta } = await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06' });
+        expect(respuesta).toBe('El cobre está en **4,5 dólares** por libra.');
+        expect(llamar).toHaveBeenCalledTimes(MAX_VUELTAS + 1);
+        expect(llamar.mock.calls[MAX_VUELTAS][0].tool_choice).toBe('none');
+        // Queda en los registros por qué vino vacía (sin el contenido de la conversación).
+        expect(aviso.mock.calls[0].join(' ')).toMatch(/length/);
+        expect(aviso.mock.calls[0].join(' ')).toMatch(/1500/);
+        vi.restoreAllMocks();
+    });
+
+    it('acota el razonamiento del modelo para que deje espacio a la respuesta', async () => {
+        const llamar = llamadaFalsa([respuestaDe({ role: 'assistant', content: 'Listo' })]);
+        await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06' });
+        const cuerpo = llamar.mock.calls[0][0];
+        expect(cuerpo.reasoning).toEqual({ effort: 'low', exclude: true });
+        expect(cuerpo.max_tokens).toBeGreaterThanOrEqual(3000);
     });
 
     it('en la última vuelta ya no ofrece herramientas', async () => {
