@@ -1,6 +1,6 @@
 # Dependencias de los scripts de datos (python/). Las de desarrollo están en requirements-dev.txt y las de los
 # modelos de series de tiempo, en requirements-modelos.txt.
 requests>=2.34.2
-PyYAML>=6.0.4
+PyYAML>=6.0.5
 python-dotenv>=1.2.4
 openpyxl>=3.1.5
