@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { AsciiReveal } from 'ascii-reveal';
 import '../../styles/dataReveal.css';
 
+// En celular o con "reducir movimiento" el texto no se revuelve: se mantiene el brillo mientras
+// cargan los datos y, al llegar, el contenido aparece tal cual, sin decodificarse, también al cambiar
+// de pestaña, rango o período (issue #93).
+const SIN_EFECTO = '(max-width: 768px), (prefers-reduced-motion: reduce)';
+const sinEfecto = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.(SIN_EFECTO).matches);
+
 // Efecto de carga de las secciones de Datos (ascii-reveal, estilo dither): mientras `loading` es
 // verdadero se ve un brillo de caracteres; cuando llegan los datos, el contenido se decodifica en su
 // lugar. Cada vez que cambia algo de `replayOn` (pestaña, rango, período...) se vuelve a decodificar,
@@ -13,6 +19,7 @@ import '../../styles/dataReveal.css';
 const DataReveal = ({ loading = false, replayOn = [], className = '', children }) => {
     const reveal = useRef(null);
     const origin = useRef('center');
+    const [simple] = useState(sinEfecto);
 
     // El efecto parte dos cuadros después de dibujar los datos: si arranca en el mismo cuadro pesado
     // de los gráficos, la librería lo salta (protección para equipos lentos).
@@ -37,12 +44,17 @@ const DataReveal = ({ loading = false, replayOn = [], className = '', children }
     useEffect(() => {
         if (replayKey === lastKey.current) return;
         lastKey.current = replayKey;
-        if (settled) reveal.current?.reveal({ origin: origin.current });
-    }, [replayKey, settled]);
+        if (settled && !simple) reveal.current?.reveal({ origin: origin.current });
+    }, [replayKey, settled, simple]);
 
     const rememberClick = (event) => {
         if (event.clientX) origin.current = { x: event.clientX, y: event.clientY };
     };
+
+    // Sin efecto: el brillo solo mientras carga; después, el contenido directo.
+    if (simple && settled) {
+        return <div className={`data-reveal ${className}`.trim()}>{children}</div>;
+    }
 
     return (
         <AsciiReveal
