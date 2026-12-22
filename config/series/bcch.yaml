@@ -754,7 +754,10 @@ expectativas_pib:
 #   exportaciones   por sector y producto, FOB (cuadro "Exportaciones de bienes")
 #   importaciones   por tipo de bien (consumo, intermedios, capital) y producto, CIF; el total también en FOB,
 #                   que es el que se resta a las exportaciones FOB para la balanza comercial
-#   cuci            exportaciones de régimen general según la clasificación CUCI de la ONU, FOB
+#   cuci            exportaciones de régimen general según la clasificación CUCI de la ONU, FOB. Las claves
+#                   (0 a 9 y 01, 21, ...) siguen la numeración del Banco Central: las secciones (0 a 9)
+#                   coinciden con la CUCI, pero las divisiones no (su 01 es pescado; en la CUCI, carne).
+#                   Por eso los nombres no muestran el número.
 # Cada serie: clave (con el prefijo del grupo: expo_cobre), código BDE, nombre corto y `padre`, la serie
 # del mismo grupo que la contiene (null en los totales): cobre está dentro de minería y minería dentro del
 # total. La plantilla del grupo completa los textos del catálogo ({nombre_min} es el nombre con minúscula
@@ -919,7 +922,7 @@ comercio_exterior:
     plantilla:
       frecuencia: M
       categoria: comercio_exterior
-      nombre: Exportaciones de {nombre_min} (CUCI {clave})
+      nombre: Exportaciones de {nombre_min} (clasificación CUCI)
       descripcion: 'Exportaciones de {nombre_min} en el mes según la Clasificación Uniforme para el Comercio Internacional
         (CUCI) de la ONU, en dólares FOB. Solo exportaciones de régimen general.{dentro}'
       unidad: millones de dólares FOB

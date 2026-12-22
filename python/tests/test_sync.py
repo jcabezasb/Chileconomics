@@ -186,6 +186,41 @@ def test_failed_series_below_threshold_is_preserved(run_sync, monkeypatch):
     assert data["b"] == [{"date": "2024-01-01", "value": 3.0}]
 
 
+@pytest.fixture
+def run_sync_con_aparte(run_sync, monkeypatch):
+    """Cuatro series: a y b principales; c y d en el grupo que se cuenta aparte (como comercio exterior)."""
+    monkeypatch.setattr(sync_bcch_data, "SERIES_CONFIG", {
+        clave: {"id": f"ID.{clave.upper()}", "name": clave, "frequency": "M"} for clave in "abcd"})
+    monkeypatch.setattr(sync_bcch_data, "GRUPO_APARTE", {"c", "d"})
+    monkeypatch.setattr(sync_bcch_data, "MAX_FAILURE_SHARE", 0.3)
+
+    def run(responses):
+        previous = {clave: [{"date": "2023-01-01", "value": 1}] for clave in "abcd"}
+        code, _, session = run_sync(responses, previous)
+        return code, {clave: silver.leer("bcch", f"{clave}.json")["datos"] for clave in "abcd"}
+
+    return run
+
+
+def test_falla_del_grupo_aparte_no_frena_las_demas(run_sync_con_aparte):
+    # c falla y d responde: 1 de 2 en el grupo aparte = 50% > 30%. Las principales se publican; c y d se
+    # conservan juntas en su versión anterior (no queda un lote de comercio exterior a medias).
+    nuevo = respuesta([("01-01-2024", "3")])
+    code, data = run_sync_con_aparte({"ID.A": nuevo, "ID.B": nuevo, "ID.C": RuntimeError("caída"), "ID.D": nuevo})
+    assert code == 0
+    assert data["a"] == data["b"] == [{"date": "2024-01-01", "value": 3.0}]
+    assert data["c"] == data["d"] == [{"date": "2023-01-01", "value": 1}]
+
+
+def test_el_grupo_aparte_no_ayuda_a_pasar_el_tope(run_sync_con_aparte):
+    # a falla: 1 de 2 principales = 50% > 30%. Contando c y d sería 1 de 4 = 25%, bajo el tope: las series
+    # de comercio exterior no deben diluir las fallas de las que el sitio sí muestra. Se aborta.
+    nuevo = respuesta([("01-01-2024", "3")])
+    code, data = run_sync_con_aparte({"ID.A": RuntimeError("caída"), "ID.B": nuevo, "ID.C": nuevo, "ID.D": nuevo})
+    assert code == 1
+    assert all(serie == [{"date": "2023-01-01", "value": 1}] for serie in data.values())
+
+
 def test_api_error_codes_raise():
     with pytest.raises(sync_bcch_data.ErrorApi):
         sync_bcch_data.descargar_serie(FakeSession({"ID": respuesta([], codigo=-5)}), "u", "c", "ID")

@@ -4,7 +4,8 @@
 # No es un pronóstico oficial. LA ESPECIFICACIÓN ES UNA PROPUESTA: está aquí para ajustarla sin tocar el código.
 #
 # Se ordena POR VARIABLE: cada variable que se pronostica tiene su lista de modelos, que compiten entre sí.
-# Ningún modelo queda fijo: en cada sincronización se vuelve a buscar la mejor especificación con estas reglas.
+# Ningún modelo queda fijo: cada vez que la variable tiene datos nuevos (un dato nuevo o uno corregido) se vuelve a
+# buscar la mejor especificación con estas reglas.
 #
 #   nota        texto que acompaña a cada variable en gold (y, más adelante, en el sitio)
 #   bandas      niveles de confianza de las bandas del pronóstico, en %, de menor a mayor
