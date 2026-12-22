@@ -103,9 +103,21 @@ const crearControl = () => {
     };
 };
 
+// La entrada quedó guardada pero su vencimiento no se aplicó (una transacción de Redis no deshace lo que
+// ya hizo si falla un comando). Se borra: es preferible perder un registro que guardar una conversación
+// más tiempo del que dice el aviso. Siempre termina en error, para que quede en el log.
+const deshacer = async ({ clave, motivo, borrar }) => {
+    try {
+        await borrar();
+    } catch (err) {
+        // Se anota aquí mismo: si `anotar` ya dejó de esperar, el error que se lanza abajo no se ve.
+        console.error(`Chat: revisar la lista ${clave}: puede haber quedado sin vencimiento y no se pudo borrar la entrada`, err?.message);
+    }
+    throw new Error(`no se aplicó el vencimiento del registro (${motivo})`);
+};
+
 // Guardar en Upstash: agrega la entrada a la lista del día, la recorta al máximo y le pone el vencimiento, todo
-// en una sola transacción. Si aun así el vencimiento no se aplicó, borra la entrada: es preferible perder un
-// registro que guardar una conversación más tiempo del que dice el aviso.
+// en una sola transacción.
 export const guardarUpstash = ({ url, token, fetch: pedir = fetch }) => {
     const control = crearControl();
     const enviar = async (comandos) => {
@@ -133,14 +145,10 @@ export const guardarUpstash = ({ url, token, fetch: pedir = fetch }) => {
         ]);
         if (agregada?.error) throw new Error(`Upstash rechazó el registro: ${agregada.error}`);
         if (vencimiento?.error || vencimiento?.result !== 1) {
-            try {
+            await deshacer({ clave, motivo: vencimiento?.error || 'sin efecto', borrar: async () => {
                 const [borrada] = await enviar([['LREM', clave, '-1', texto]]);
                 if (borrada?.error) throw new Error(borrada.error);
-            } catch (err) {
-                // Se anota aquí mismo: si `anotar` ya dejó de esperar, el error que se lanza abajo no se ve.
-                console.error(`Chat: revisar la lista ${clave}: puede haber quedado sin vencimiento y no se pudo borrar la entrada`, err?.message);
-            }
-            throw new Error(`Upstash no aplicó el vencimiento (${vencimiento?.error || 'sin efecto'})`);
+            } });
         }
         control.revisar(clave, agregada.result, maximo);
         if (recortada?.error) throw new Error(`Upstash no recortó el registro: ${recortada.error}`);
@@ -177,14 +185,20 @@ export const guardarRedis = ({ url, crear, plazoMs = PLAZO_REGISTRO_MS }) => {
         });
         try {
             await Promise.race([usada.lista, vence]);
-            const [largo] = await Promise.race([
+            const texto = JSON.stringify(entrada);
+            const [largo, , vencimiento] = await Promise.race([
                 usada.cliente.multi()
-                    .rPush(clave, JSON.stringify(entrada))
+                    .rPush(clave, texto)
                     .lTrim(clave, 0, maximo - 1)
                     .expireAt(clave, venceEn(fecha))
-                    .exec(),
+                    .exec()
+                    // Con `replies`, la transacción se ejecutó y falló alguno de sus comandos.
+                    .catch((err) => { if (err?.replies) return [null, null, null]; throw err; }),
                 vence
             ]);
+            if (Number(vencimiento) !== 1) {
+                await deshacer({ clave, motivo: 'Redis', borrar: () => Promise.race([usada.cliente.lRem(clave, -1, texto), vence]) });
+            }
             control.revisar(clave, largo, maximo);
         } catch (err) {
             // Se cierra aunque todavía se esté conectando: si no, quedaría abierta para siempre.

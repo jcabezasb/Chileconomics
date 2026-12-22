@@ -171,6 +171,25 @@ describe('registro de conversaciones: guardar', () => {
         expect(guardadas.map(([, valor]) => JSON.parse(valor).id)).toEqual([1, 2, 4]);
     });
 
+    it.each([
+        ['el comando falló', async () => { throw Object.assign(new Error('1 commands failed'), { replies: [1, 'OK', new Error('ERR')] }); }],
+        ['no tuvo efecto', async () => [1, 'OK', 0]]
+    ])('en Redis, si la entrada quedó sin vencimiento (%s), la borra', async (_, exec) => {
+        const silencio = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const cliente = {
+            isOpen: true, on: vi.fn(), destroy: vi.fn(), connect: async () => cliente,
+            multi: multiFalso(exec), lRem: vi.fn(async () => 1)
+        };
+        const guardar = guardarRedis({ url: 'redis://x', crear: () => cliente });
+        await expect(guardar({ id: 'a' }, fecha)).rejects.toThrow(/vencimiento/);
+        expect(cliente.lRem).toHaveBeenCalledWith('chat:registro:2026-12-21', -1, '{"id":"a"}');
+        expect(silencio).not.toHaveBeenCalled();
+        cliente.lRem.mockRejectedValueOnce(new Error('se cortó'));
+        await expect(guardar({ id: 'b' }, fecha)).rejects.toThrow(/vencimiento/);
+        expect(silencio.mock.calls.flat().join(' ')).toMatch(/chat:registro:2026-12-21.*se cortó/);
+        silencio.mockRestore();
+    });
+
     it('en Redis, dos preguntas a la vez con la conexión cerrada abren una sola nueva', async () => {
         const nuevoCliente = () => {
             const cliente = {
