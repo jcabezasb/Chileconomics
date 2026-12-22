@@ -13,7 +13,7 @@ Todo lo que se puede querer cambiar **sin tocar el código** vive en esta carpet
 | `dipres.yaml` | Partidas de finanzas públicas: de qué fila del Excel de la DIPRES sale cada una | `import_dipres.py` y `catalogo.py` |
 | `semaforo.yaml` | Criterios y umbrales del semáforo, y cuántos meses de historia guarda | `semaforo.py` |
 | `modelos.yaml` | Modelos de series de tiempo (ejercicio académico), por variable: indicador, muestra, horizontes, bandas y los modelos que compiten, con las reglas de su búsqueda automática (prueba de raíz unitaria, rezagos máximos, criterio) | `python/modelos/` |
-| `calidad.yaml` | Umbrales de los avisos de datos: días máximos sin dato nuevo por frecuencia, recortes, revisiones masivas y saltos | `calidad.py` |
+| `calidad.yaml` | Umbrales de los avisos de datos: días máximos sin dato nuevo por frecuencia, recortes, revisiones masivas y saltos (cuántas desviaciones de lo habitual en cada serie, y cómo se mide) | `calidad.py`, `saltos.py` |
 
 ## Qué NO va aquí
 

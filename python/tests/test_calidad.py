@@ -97,7 +97,7 @@ def test_jump_needs_two_points():
 
 
 def test_ignored_series_have_no_jump_warnings():
-    umbrales = {"maximo_porcentual": {"D": 15}, "maximo_puntos": {"D": 2}, "ignorar": ["vix"]}
+    umbrales = {**cargar("calidad")["saltos"], "ignorar": ["vix"], "revisar_igual": []}
     datos = {"bcch/vix.json": [{"date": "2026-01-01", "value": 10}, {"date": "2026-01-02", "value": 30}],
              "bcch/cobre.json": [{"date": "2026-01-01", "value": 4}, {"date": "2026-01-02", "value": 2}]}
     avisos = calidad.revisar_saltos([entrada("vix"), entrada("cobre")], umbrales, datos.get)
