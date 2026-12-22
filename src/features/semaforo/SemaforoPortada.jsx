@@ -121,9 +121,10 @@ const TablaCriterios = ({ items }) => {
                                 <td>{item.medida ? `${item.medida}, ${item.resumen}` : item.resumen}</td>
                                 {item.rangos.map((rango) => (
                                     <td key={rango.color} className={`is-${rango.color}${rango.actual ? ' is-actual' : ''}`}>
-                                        {/* En celular la tabla se apila y cada regla lleva su color al lado (semaforo.css) */}
-                                        <span className="semaforo-celda-estado" aria-hidden="true">
-                                            <span className="semaforo-luz" /> {rango.estado}
+                                        {/* En celular la tabla se apila y oculta el encabezado: cada regla lleva su color al
+                                            lado (semaforo.css). El estado se lee en voz alta; la luz es solo decorativa. */}
+                                        <span className="semaforo-celda-estado">
+                                            <span className="semaforo-luz" aria-hidden="true" /> {rango.estado}
                                         </span>
                                         {rango.texto}
                                         {rango.actual ? <span className="semaforo-rango-hoy">hoy</span> : null}
