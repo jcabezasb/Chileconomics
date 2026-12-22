@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { conversar, MAX_VUELTAS, PLAZO_MS } from './conversar';
 import { crearLlamada, ErrorDelModelo, MODELOS_POR_DEFECTO, modelosDesde } from './openrouter';
@@ -66,6 +66,11 @@ const GOLD = {
 };
 const fuente = crearFuente((nombre) => GOLD[nombre] ?? null);
 const correr = (nombre, entrada) => ejecutarHerramienta(nombre, entrada, fuente);
+
+// Los console.warn silenciados en una prueba no deben seguir silenciados en la siguiente, aunque falle.
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 describe('datos de gold', () => {
     it('arma las fechas de las partidas de la DIPRES y descarta nulos', () => {
@@ -199,7 +204,6 @@ describe('conversar', () => {
         expect((await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06' })).respuesta).toMatch(/No alcancé/);
         // Se pide la respuesta una sola vez más, no en un ciclo.
         expect(llamar).toHaveBeenCalledTimes(2);
-        vi.restoreAllMocks();
     });
 
     it('si el modelo gasta el límite pensando y no escribe, pide la respuesta una vez más', async () => {
@@ -221,7 +225,6 @@ describe('conversar', () => {
         // Queda en los registros por qué vino vacía (sin el contenido de la conversación).
         expect(aviso.mock.calls[0].join(' ')).toMatch(/length/);
         expect(aviso.mock.calls[0].join(' ')).toMatch(/1500/);
-        vi.restoreAllMocks();
     });
 
     it('acota el razonamiento del modelo para que deje espacio a la respuesta', async () => {
