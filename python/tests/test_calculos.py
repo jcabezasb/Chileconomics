@@ -150,3 +150,10 @@ def test_gasto_de_gobierno_oficial_o_residuo():
 
 def test_porcentaje_de():
     assert c.porcentaje_de(s(("2024-01-01", 60), ("2024-04-01", 1)), s(("2024-01-01", 200))) == s(("2024-01-01", 30.0))
+
+
+def test_ranking_position_from_highest_value():
+    valores = {"CHL": 30, "URY": 40, "PER": 20, "ARG": None, "BRA": 30}
+    assert c.posicion_en_ranking(valores, "CHL") == (2, 4)  # empata con Brasil: comparten el 2.º lugar
+    assert c.posicion_en_ranking(valores, "URY") == (1, 4)
+    assert c.posicion_en_ranking(valores, "ARG") is None  # sin dato ese año

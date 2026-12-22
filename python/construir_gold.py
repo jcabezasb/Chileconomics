@@ -9,6 +9,9 @@
   pib_per_capita.json
       PIB per cápita del último año móvil (4 trimestres), nacional y por región, con su variación real,
       el ranking de regiones y el promedio regional
+  mundo/paises.json, mundo/<clave>.json
+      indicadores del Banco Mundial para todos los países (valores por año y la posición de Chile en el
+      ranking de cada año), desde silver banco_mundial/ (import_banco_mundial.py)
   catalogo.json
       qué es cada serie (silver/catalogo.json) y cada indicador, sin las series que gold todavía no publica
 
@@ -31,14 +34,15 @@ from pathlib import Path
 import catalogo
 from calculos import (diferencia_12_meses, diferencia_por_fecha, estadisticas_fiscales, gasto_de_gobierno,
                       ipc_mensual, per_capita_anual, periodos_fiscales, pib_trimestral_millones, porcentaje_de,
-                      porcentaje_del_pib_anual, ranking_per_capita, suma_por_fecha, tasa_desocupacion,
-                      ultimo_per_capita_movil, var_12_meses, var_por_rezago)
+                      porcentaje_del_pib_anual, posicion_en_ranking, ranking_per_capita, suma_por_fecha,
+                      tasa_desocupacion, ultimo_per_capita_movil, var_12_meses, var_por_rezago)
 import import_dipres
 import import_ied_paises
 import import_proyecciones
 import revisar_fuentes
 import semaforo
 from bcch_shared import COMERCIO_EXTERIOR, REGION_IDS, REGION_NOMBRES, SERIES_CONFIG
+from config import cargar
 from lago import rutas, silver
 from lago.archivos import escribir_json, leer_json
 
@@ -338,6 +342,46 @@ def gold_proyecciones():
     return payload if len(payload) > 1 else None
 
 
+BANCO_MUNDIAL = "banco_mundial"
+PAIS_PROPIO = "CHL"
+
+
+def gold_mundo():
+    """{nombre de archivo en gold/mundo/: contenido} con los datos del Banco Mundial (silver de
+    import_banco_mundial.py): paises.json y un archivo por indicador, con los valores de cada país por año y la
+    posición de Chile en el ranking de cada año (entre los países, sin los agregados)."""
+    paises = silver.leer(BANCO_MUNDIAL, "paises.json")
+    if not paises:
+        return {}
+    estado = silver.estado(BANCO_MUNDIAL)
+    agregados = {r["pais"] for r in paises["registros"] if r["agregado"]}
+    salida = {"paises.json": {"fuente": estado.get("fuente"), "checked_at": estado.get("checked_at"),
+                              "paises": paises["registros"]}}
+    for clave, definicion in cargar("series/banco_mundial")["indicadores"].items():
+        tabla = silver.leer(BANCO_MUNDIAL, f"{clave}.json")
+        if not tabla or not tabla["registros"]:
+            continue
+        anios = list(range(min(r["anio"] for r in tabla["registros"]), max(r["anio"] for r in tabla["registros"]) + 1))
+        por_pais = {}
+        for r in tabla["registros"]:
+            por_pais.setdefault(r["pais"], {})[r["anio"]] = r["valor"]
+        ranking = []
+        for anio in anios:
+            posicion = posicion_en_ranking({p: v.get(anio) for p, v in por_pais.items() if p not in agregados},
+                                           PAIS_PROPIO)
+            if posicion:
+                ranking.append({"anio": anio, "posicion": posicion[0], "de": posicion[1]})
+        salida[f"{clave}.json"] = {
+            "clave": clave, "nombre": definicion["nombre"], "unidad": definicion["unidad"],
+            "codigo_fuente": definicion["codigo"], "fuente": estado.get("fuente"), "anios": anios,
+            "valores": {pais: [valores.get(anio) for anio in anios] for pais, valores in sorted(por_pais.items())},
+            "ranking_chile": ranking,
+            "nota_ranking": "Posición de Chile entre los países con dato ese año, de mayor a menor valor (1 = el más "
+                            "alto). No cuenta regiones ni grupos.",
+        }
+    return salida
+
+
 def gold_fuentes():
     fechas = revisar_fuentes.fechas_revision()
     return {"maximo_dias_sin_revisar": revisar_fuentes.MAXIMO_DIAS,
@@ -384,6 +428,10 @@ def construir_gold():
             continue
         cambio = escribir_json(_gold(nombre), datos, compacto)
         print(f"{nombre}: {'actualizado' if cambio else 'sin cambios'}")
+    mundo = gold_mundo()
+    for nombre, datos in mundo.items():
+        escribir_json(_gold(f"mundo/{nombre}"), datos, compacto=nombre != "paises.json")
+    print(f"Mundo (Banco Mundial): {len(mundo)} archivos" if mundo else "Mundo: sin silver, se conserva lo anterior")
     indicadores = construir_indicadores()
     print(f"Indicadores: {len(indicadores)}")
     luces = semaforo.construir(lambda ident: leer_json(_gold(f"indicadores/{ident}.json")))

@@ -134,6 +134,12 @@ Piezas:
   tasa efectiva y rango meta de la Fed (NY Fed, desde marzo de 2016) y, vía FRED, el índice amplio del
   dólar y el VIX, desde 2015. Bronze guarda un archivo por año del Tesoro y la NY Fed; en cada sincronización se
   vuelven a bajar solo los dos últimos años.
+- **`python/import_banco_mundial.py`** (issue #55): indicadores del Banco Mundial (World Development
+  Indicators) para todos los países y agregados (regiones, niveles de ingreso, OCDE, mundo), todos los años,
+  desde la API pública. Qué indicadores: `config/series/banco_mundial.yaml`. Bronze guarda la respuesta de cada
+  indicador y la lista de países (en español); silver, una tabla larga por indicador (país, año, valor) y
+  `paises.json`; gold, `mundo/<clave>.json` con los valores por país y año y la posición de Chile en el
+  ranking de cada año (`calculos.posicion_en_ranking`, entre países, sin agregados).
 - **Fecha de revisión**: `checked_at` (día en que se consultó la fuente con éxito) va en
   `finanzas_publicas.json`, `ied_paises.json`, en `ipom` y `weo` de `proyecciones.json` y en `sources`
   de `mercados_eeuu.json`; en `bcch_series.json` es `last_update`. Si una fuente falla, queda la fecha
