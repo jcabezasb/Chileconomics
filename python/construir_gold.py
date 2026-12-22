@@ -13,6 +13,9 @@
       qué es cada serie (silver/catalogo.json) y cada indicador
   fuentes.json
       último día en que se revisó con éxito cada fuente (para saber si los datos están al día)
+  desigualdad.json
+      desigualdad del ingreso según la CASEN: Gini, índices 10/10, 20/20 y 10/40 y participación de cada
+      decil por tipo de ingreso, y cuánto baja el Gini con los subsidios (silver de python/casen/indicadores.py)
   semaforo.json
       verde, amarillo o rojo para inflación, actividad, desempleo, dólar y balance fiscal, con la regla y
       su fundamento (criterios en semaforo.py)
@@ -28,8 +31,8 @@ from pathlib import Path
 import catalogo
 from calculos import (diferencia_12_meses, diferencia_por_fecha, estadisticas_fiscales, gasto_de_gobierno,
                       ipc_mensual, per_capita_anual, periodos_fiscales, pib_trimestral_millones, porcentaje_de,
-                      porcentaje_del_pib_anual, ranking_per_capita, suma_por_fecha, tasa_desocupacion,
-                      ultimo_per_capita_movil, var_12_meses, var_por_rezago)
+                      porcentaje_del_pib_anual, ranking_per_capita, reduccion_por_subsidios, suma_por_fecha,
+                      tasa_desocupacion, ultimo_per_capita_movil, var_12_meses, var_por_rezago)
 import import_dipres
 import import_ied_paises
 import import_proyecciones
@@ -38,6 +41,9 @@ import semaforo
 from bcch_shared import REGION_IDS, REGION_NOMBRES, SERIES_CONFIG
 from lago import rutas, silver
 from lago.archivos import escribir_json, leer_json
+
+
+CASEN = ("casen", "desigualdad.json")  # silver que escribe python/casen/indicadores.py
 
 
 def _gold(nombre):
@@ -333,6 +339,33 @@ def gold_proyecciones():
     return payload if len(payload) > 1 else None
 
 
+def gold_desigualdad():
+    """Desigualdad del ingreso (CASEN): por tipo de ingreso, Gini e índices por año, participación de cada
+    decil y cuánto baja el Gini con los subsidios. Lo calcula python/casen/indicadores.py (silver)."""
+    tabla = silver.leer(*CASEN)
+    if not tabla:
+        return None
+    anios = sorted({r["anio"] for r in tabla["registros"]})
+    valores = {(r["indicador"], r["ingreso"], r["anio"], r["decil"]): r["valor"] for r in tabla["registros"]}
+    ingresos = list(dict.fromkeys(r["ingreso"] for r in tabla["registros"]))
+    indicadores = {}
+    for indicador in ("gini", "indice_10_10", "indice_20_20", "indice_10_40"):
+        indicadores[indicador] = {ingreso: [valores.get((indicador, ingreso, anio, None)) for anio in anios]
+                                  for ingreso in ingresos if (indicador, ingreso, anios[0], None) in valores}
+    participacion = {ingreso: {str(anio): [valores.get(("participacion", ingreso, anio, decil)) for decil in range(1, 11)]
+                               for anio in anios} for ingreso in ingresos}
+    return {
+        "fuente": tabla.get("fuente"),
+        "nota": tabla.get("nota"),
+        "anios": anios,
+        "ingresos": ingresos,
+        "indicadores": indicadores,
+        "participacion": participacion,
+        "reduccion_gini_subsidios": [reduccion_por_subsidios(a, m) for a, m in
+                                     zip(indicadores["gini"]["autonomo"], indicadores["gini"]["monetario"], strict=True)],
+    }
+
+
 def gold_fuentes():
     fechas = revisar_fuentes.fechas_revision()
     return {"maximo_dias_sin_revisar": revisar_fuentes.MAXIMO_DIAS,
@@ -368,6 +401,7 @@ ARCHIVOS_SITIO = {
     "ied_paises.json": (gold_ied, True),
     "proyecciones.json": (gold_proyecciones, False),
     "pib_per_capita.json": (gold_per_capita, False),
+    "desigualdad.json": (gold_desigualdad, False),
 }
 
 

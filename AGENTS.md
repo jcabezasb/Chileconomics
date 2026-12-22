@@ -139,6 +139,11 @@ python -m pytest python/tests
 - `python/`: `bcch_shared.py` (registro de series, desde `config/series/bcch.yaml`), `sync_bcch_data.py`, `import_dipres.py`,
   `import_ied_paises.py` (Excel de IED por país y sector), `import_proyecciones.py` (IPoM y FMI), `import_mercados_eeuu.py` (Tesoro, NY Fed y FRED), `buscar_series.py` (busca códigos en el catálogo
   de la API), pruebas en `python/tests/`.
+- `python/casen/`: microdatos de la CASEN (issue #79), fuera de la sincronización diaria. `extraer.py` (se corre
+  a mano en un PC: recorta cada base a parquet; los parquet van al release `casen-data`, su manifiesto a
+  `data/bronze/casen/`) e `indicadores.py` (Gini, índices 10/10, 20/20 y 10/40 y participación por decil a
+  silver `casen/desigualdad.json`, validados contra las cifras oficiales de `config/casen.yaml`; lo corre el
+  flujo `casen.yml`). Gold: `desigualdad.json`.
 
 ## Convenciones
 
