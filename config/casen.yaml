@@ -8,11 +8,22 @@
 # expansión y pobreza), sección "Bases de datos" de cada página de edición. Las originales quedan en
 # "Bases históricas" y no se usan.
 #
-# 1990-2003: por decidir (ver #79), no están en la lista.
+# 1990-2003 no tienen base unificada. Se usa la "base complementaria de ingresos, metodología actual"
+# de cada año, que el Ministerio publica para comparar con la serie actual: trae identificación,
+# factor de expansión, sexo, edad, zona, ingresos corregidos, deciles y pobreza con la metodología
+# 2013 (sufijo _mn). No se une con la base original de esos años: antes de 2006 folio y orden no
+# identifican a la persona en todos los años, y el orden de las filas no siempre coincide.
 
 base_url: https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/casen
 
 ediciones:
+  1990: 1990/BD_1990_complementaria_ingresos_Metodologia_Actual.dta.zip
+  1992: 1992/BD_1992_complementaria_ingresos_Metodologia_Actual.dta.zip
+  1994: 1994/BD_1994_complementaria_ingresos_Metodologia_Actual.dta.zip
+  1996: 1996/BD_1996_complementaria_ingresos_Metodologia_Actual.dta.zip
+  1998: 1998/BD_1998_complementaria_ingresos_Metodologia_Actual.dta.zip
+  2000: 2000/BD_2000_complementaria_ingresos_Metodologia_Actual.dta.zip
+  2003: 2003/BD_2003_complementaria_ingresos_Metodologia_Actual.dta.zip
   2006: 2006/casen_2006.dta.zip
   2009: 2009/casen_2009.dta.zip
   2011: 2011/casen_2011.dta.zip
@@ -29,7 +40,7 @@ ediciones:
 # (columnas_faltantes) y sigue.
 columnas:
   # Identificación y hogar
-  folio: [folio]
+  folio: [folio, f]                # 1990-2003 (salvo 2000): f
   id_persona: [id_persona, o]      # 2006-2017 no traen id_persona: se usa el orden en el hogar (o)
   pco1: [pco1]                     # parentesco con el jefe de hogar (1 = jefe)
   nucleo: [nucleo]                 # 0 = servicio doméstico puertas adentro (fuera de deciles y pobreza)
@@ -38,32 +49,32 @@ columnas:
   expr: [expr]                     # factor regional: cifras nacionales, por área y por región
   varunit: [varunit]               # conglomerado de varianza (no existe en 2006 y 2009)
   varstrat: [varstrat]             # estrato de varianza (no existe en 2006 y 2009)
-  segmento: [segmento]             # diseño 2006 y 2009: segmento
+  segmento: [segmento, seg]        # diseño 1992-2009: segmento
   estrato: [estrato]               # diseño 2006 y 2009: estrato
   # Características
   region: [region]
-  area: [area]                     # 1 = urbano, 2 = rural
+  area: [area, z]                  # 1 = urbano, 2 = rural (1990-2003: zona, z)
   edad: [edad]
   sexo: [sexo]                     # 1 = hombre, 2 = mujer
   # Ingresos del hogar (corregidos, pesos de cada año)
-  ytrabajocorh: [ytrabajocorh]     # del trabajo
-  yautcorh: [yautcorh]             # autónomo
+  ytrabajocorh: [ytrabajocorh, ytrabcorh_mn]  # del trabajo (1990-2003: sufijo _mn)
+  yautcorh: [yautcorh, yautcorh_mn]           # autónomo
   ysubh: [ysubh, ysubcorh]         # subsidios monetarios del Estado (2011: ysubcorh)
-  ymonecorh: [ymonecorh]           # monetario = autónomo + subsidios
-  ytotcorh: [ytotcorh]             # total (monetario + alquiler imputado)
+  ymonecorh: [ymonecorh, ymonecorh_mn]        # monetario = autónomo + subsidios
+  ytotcorh: [ytotcorh, ytotcorh_mn]           # total (monetario + alquiler imputado)
   # Ingresos per cápita del hogar
   ypchtrabcor: [ypchtrabcor]
-  ypchautcor: [ypchautcor]
+  ypchautcor: [ypchautcor, ypchautcor_mn]
   ypchmonecor: [ypchmonecor]
   ypchtotcor: [ypchtotcor]
   # Deciles y quintiles (ingreso autónomo per cápita del hogar)
-  dau: [dau]
-  qaut: [qaut]
+  dau: [dau, daut_mn]
+  qaut: [qaut, qaut_mn]
   dautr: [dautr]
   qautr: [qautr]
   # Pobreza
   pobreza: [pobreza]               # metodología de cada año (2024: nueva); no existe en 2006
-  pobreza_2013: [pobreza_2013]     # metodología 2013, comparable 2006-2024
+  pobreza_2013: [pobreza_2013, pobreza_mn]  # metodología 2013, comparable 1990-2024
   pobreza_multi: [pobreza_multi, pobreza_multi_5d]
   pobreza_multi_2015: [pobreza_multi_2015]  # 5 dimensiones, metodología 2015 (2015-2024)
   pobreza_multi_4d: [pobreza_multi_4d]

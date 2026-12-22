@@ -13,7 +13,7 @@ huella SHA-256 del archivo original, su tamaño, las columnas guardadas (con su 
 las que faltaron y el número de filas.
 
 Los datos no van al repositorio: por defecto se guardan en data/casen_raw/ y data/casen/, que git
-ignora. Las bases pesan entre 31 MB (2006, comprimida; 381 MB sin comprimir) y 1,6 GB (2024).
+ignora. Las bases pesan entre 5 MB (1992, comprimida) y 1,6 GB (2024).
 
     python python/casen/extraer.py                        # todas las ediciones
     python python/casen/extraer.py --ediciones 2022 2024
