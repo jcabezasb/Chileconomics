@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const RECIBIDA = Date.parse('2026-12-21T23:59:59Z');
 let registradas;
 let alContar;
+let contados;
 let responderModelo;
 
 const crearRes = () => {
@@ -30,13 +31,14 @@ beforeEach(() => {
     ['log', 'error', 'warn'].forEach((m) => vi.spyOn(console, m).mockImplementation(() => {}));
     registradas = [];
     alContar = () => {};
+    contados = 1;
     responderModelo = () => Response.json({ model: 'm', choices: [{ message: { content: 'Subió.' } }] });
     vi.stubGlobal('fetch', vi.fn(async (url, { body }) => {
         if (!String(url).startsWith('https://kv.example')) return responderModelo();
         const comandos = JSON.parse(body);
         if (comandos[0][0] === 'INCR') alContar();
         else registradas.push({ lista: comandos[0][1], ...JSON.parse(comandos[0][2]) });
-        return Response.json([{ result: 1 }, { result: 1 }]);
+        return Response.json(comandos.map(([c]) => ({ result: c === 'EXPIREAT' ? 1 : contados })));
     }));
 });
 afterEach(() => {
@@ -56,6 +58,15 @@ describe('registro desde la función del chat', () => {
         const { default: handler } = await import('../chat.js');
         await handler(pregunta(), crearRes());
         expect(registradas).toMatchObject([{ lista: 'chat:registro:2026-12-21', fecha: '2026-12-21T23:59:59.000Z', resultado }]);
+    });
+
+    it('con el cupo agotado guarda la pregunta sin la conversación previa', async () => {
+        contados = 51;
+        const { default: handler } = await import('../chat.js');
+        const req = pregunta();
+        req.body.mensajes = [{ rol: 'usuario', texto: 'Hola' }, { rol: 'asistente', texto: 'Hola.' }, ...req.body.mensajes];
+        await handler(req, crearRes());
+        expect(registradas).toMatchObject([{ resultado: 'cupo_agotado', pregunta: '¿Y el dólar?', historial: [] }]);
     });
 
     it('anota la pregunta que se detuvo antes de llamar al modelo', async () => {

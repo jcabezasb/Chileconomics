@@ -180,8 +180,10 @@ queda guardada en la misma base Redis del tope diario (`api/_lib/registro.js`):
   la pregunta), así ninguna entrada queda guardada más de 30 días. Si en Upstash el vencimiento no se
   aplica, la entrada se borra y queda en el log. Si una conversación sigue otro día,
   la entrada nueva copia los mensajes anteriores: esa copia dura hasta 30 días desde la última pregunta.
-- **Cuánto ocupa:** con unas 50 preguntas al día, unos pocos MB. No es un máximo: las preguntas que
-  llegan con el tope del día agotado (`cupo_agotado`) también se guardan, aunque no gasten modelo.
+- **Cuánto ocupa:** con unas 50 preguntas al día, unos pocos MB. Las preguntas que llegan con el tope
+  del día agotado (`cupo_agotado`) también se guardan, pero sin la conversación previa. Para que no
+  llenen la base, que es la misma que cuenta el tope, cada día se guardan como máximo 200 entradas
+  (`MAX_ENTRADAS_DIA`); después el registro deja de escribir hasta el día siguiente (UTC) y lo dice el log.
 - Si no hay Redis, no se guarda nada (lo dice el log). Si guardar falla o tarda más de 1,5 segundos,
   queda en el log y el chat responde igual. En la respuesta en vivo, el registro se guarda después de
   enviar la respuesta, y el sitio la muestra sin esperar a que termine de guardarse.

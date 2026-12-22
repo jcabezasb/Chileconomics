@@ -82,12 +82,14 @@ export default async function handler(req, res) {
     const recibida = Date.now(); // el registro usa este momento: de él depende cuándo se borra
     const hoy = fechaDeChile();
     const cupo = await quedaCupo({ contar: contador.contar, dia: hoy, tope: topeDesde(process.env.CHAT_PREGUNTAS_DIARIAS) });
+    // Estas se anotan sin la conversación previa: no gastan modelo y pueden ser muchas.
+    const soloPregunta = mensajes.slice(-1);
     if (cupo === 'agotado') {
-        await registrar({ inicio: recibida, resultado: 'cupo_agotado', mensajes });
+        await registrar({ inicio: recibida, resultado: 'cupo_agotado', mensajes: soloPregunta });
         return responder(res, 429, { error: 'El asistente ya respondió todas sus preguntas de hoy. Vuelve mañana.' });
     }
     if (cupo === 'falla') {
-        await registrar({ inicio: recibida, resultado: 'cupo_no_disponible', mensajes });
+        await registrar({ inicio: recibida, resultado: 'cupo_no_disponible', mensajes: soloPregunta });
         return responder(res, 503, { error: 'El asistente no está disponible en este momento. Intenta en unos minutos.' });
     }
 

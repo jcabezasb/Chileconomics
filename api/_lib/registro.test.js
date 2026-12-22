@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NO_PUEDO, SIN_RESPUESTA } from './conversar';
 import { ErrorDelModelo } from './openrouter';
 import {
-    anotar, armarEntrada, claveDelDia, DIAS_REGISTRO, guardarRedis, guardarUpstash, MAX_HISTORIAL_ASISTENTE,
+    anotar, armarEntrada, claveDelDia, DIAS_REGISTRO, guardarRedis, guardarUpstash, MAX_ENTRADAS_DIA, MAX_HISTORIAL_ASISTENTE,
     MAX_RESPUESTA, registroDesdeEntorno, resultadoDeError, resultadoDeRespuesta, venceEn
 } from './registro';
 
@@ -69,16 +69,26 @@ describe('registro de conversaciones: qué se guarda', () => {
     });
 });
 
+// Un multi() de node-redis: se encadenan los comandos y exec() entrega un resultado por cada uno.
+const multiFalso = (exec) => () => {
+    const comandos = [];
+    const multi = { exec: () => exec(comandos) };
+    ['rPush', 'lTrim', 'expireAt'].forEach((nombre) => { multi[nombre] = (...datos) => { comandos.push([nombre, ...datos]); return multi; }; });
+    return multi;
+};
+const bien = async () => [1, 'OK', true];
+
 describe('registro de conversaciones: guardar', () => {
     const fecha = new Date('2026-12-21T15:00:00Z');
 
     it('en Upstash agrega la entrada a la lista del día con su vencimiento', async () => {
-        const pedir = vi.fn(async () => ({ ok: true, json: async () => [{ result: 1 }, { result: 1 }] }));
+        const pedir = vi.fn(async () => ({ ok: true, json: async () => [{ result: 1 }, { result: 'OK' }, { result: 1 }] }));
         await guardarUpstash({ url: 'https://kv.example/', token: 't', fetch: pedir })({ id: 'a' }, fecha);
         const [url, opciones] = pedir.mock.calls[0];
         expect(url).toBe('https://kv.example/multi-exec');
         expect(JSON.parse(opciones.body)).toEqual([
             ['RPUSH', 'chat:registro:2026-12-21', '{"id":"a"}'],
+            ['LTRIM', 'chat:registro:2026-12-21', '0', String(MAX_ENTRADAS_DIA - 1)],
             ['EXPIREAT', 'chat:registro:2026-12-21', String(venceEn(fecha))]
         ]);
     });
@@ -87,20 +97,20 @@ describe('registro de conversaciones: guardar', () => {
         const guardarCon = (cuerpo) => guardarUpstash({
             url: 'https://kv.example', token: 't', fetch: async () => ({ ok: true, json: async () => cuerpo })
         })({ id: 'a' }, fecha);
-        await expect(guardarCon([{ error: 'ERR max daily request limit' }, { result: 0 }])).rejects.toThrow(/max daily/);
+        await expect(guardarCon([{ error: 'ERR max daily request limit' }, { result: 'OK' }, { result: 0 }])).rejects.toThrow(/max daily/);
         await expect(guardarCon({ error: 'Unauthorized' })).rejects.toThrow(/Unauthorized/);
         await expect(guardarCon([])).rejects.toThrow(/inesperada/);
     });
 
     it('en Upstash, si la entrada quedó sin vencimiento, la borra', async () => {
         const pedir = vi.fn()
-            .mockResolvedValueOnce({ ok: true, json: async () => [{ result: 1 }, { error: 'ERR expire' }] })
+            .mockResolvedValueOnce({ ok: true, json: async () => [{ result: 1 }, { result: 'OK' }, { error: 'ERR expire' }] })
             .mockResolvedValueOnce({ ok: true, json: async () => [{ result: 1 }] });
         const guardar = guardarUpstash({ url: 'https://kv.example', token: 't', fetch: pedir });
         await expect(guardar({ id: 'a' }, fecha)).rejects.toThrow(/ERR expire/);
         expect(JSON.parse(pedir.mock.calls[1][1].body)).toEqual([['LREM', 'chat:registro:2026-12-21', '-1', '{"id":"a"}']]);
         // Un vencimiento que no se aplicó (0) es la misma falla.
-        pedir.mockResolvedValueOnce({ ok: true, json: async () => [{ result: 1 }, { result: 0 }] })
+        pedir.mockResolvedValueOnce({ ok: true, json: async () => [{ result: 1 }, { result: 'OK' }, { result: 0 }] })
             .mockResolvedValueOnce({ ok: true, json: async () => [{ result: 1 }] });
         await expect(guardar({ id: 'b' }, fecha)).rejects.toThrow(/vencimiento/);
         expect(pedir).toHaveBeenCalledTimes(4);
@@ -112,10 +122,11 @@ describe('registro de conversaciones: guardar', () => {
             const cliente = {
                 isOpen: true, on: vi.fn(), destroy: vi.fn(),
                 connect: vi.fn(async () => cliente),
-                multi: () => ({ rPush: (clave, valor) => ({ expireAt: (c, s) => ({ exec: async () => {
+                multi: multiFalso(async (comandos) => {
                     if (falla) throw new Error('se cortó');
-                    guardadas.push([clave, valor, c, s]);
-                } }) }) })
+                    guardadas.push([comandos[0][1], comandos[0][2], comandos[2][1], comandos[2][2]]);
+                    return [1, 'OK', true];
+                })
             };
             return cliente;
         };
@@ -138,7 +149,7 @@ describe('registro de conversaciones: guardar', () => {
             const cliente = {
                 isOpen: true, on: vi.fn(), destroy: vi.fn(),
                 connect: vi.fn(async () => cliente),
-                multi: () => ({ rPush: () => ({ expireAt: () => ({ exec: async () => {} }) }) })
+                multi: multiFalso(bien)
             };
             return cliente;
         };
@@ -155,12 +166,12 @@ describe('registro de conversaciones: guardar', () => {
             const cliente = {
                 isOpen: true, on: vi.fn(), destroy: vi.fn(() => { cliente.isOpen = false; }),
                 connect: vi.fn(async () => cliente),
-                multi: () => ({ rPush: () => ({ expireAt: () => ({ exec }) }) })
+                multi: multiFalso(exec)
             };
             return cliente;
         };
         const pegado = nuevoCliente(() => new Promise(() => {}));
-        const crear = vi.fn().mockReturnValueOnce(pegado).mockReturnValueOnce(nuevoCliente(async () => {}));
+        const crear = vi.fn().mockReturnValueOnce(pegado).mockReturnValueOnce(nuevoCliente(bien));
         const guardar = guardarRedis({ url: 'redis://x', crear, plazoMs: 10 });
         await expect(guardar({ id: 1 }, fecha)).rejects.toThrow(/a tiempo/);
         expect(pegado.destroy).toHaveBeenCalledTimes(1);
@@ -180,6 +191,27 @@ describe('registro de conversaciones: guardar', () => {
         const entrada = armarEntrada({ inicio: Date.parse('2026-12-21T23:59:00Z'), resultado: 'respondio' });
         await anotar({ guardar, entrada });
         expect(claveDelDia(guardar.mock.calls[0][1])).toBe('chat:registro:2026-12-21');
+    });
+
+    it('cuando la lista del día se llena, deja de escribir hasta el día siguiente', async () => {
+        const silencio = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const largos = [MAX_ENTRADAS_DIA, MAX_ENTRADAS_DIA + 1, 1];
+        const manana = new Date('2026-12-22T15:00:00Z');
+        const pedir = vi.fn(async () => ({ ok: true, json: async () => [{ result: largos.shift() }, { result: 'OK' }, { result: 1 }] }));
+        const upstash = guardarUpstash({ url: 'https://kv.example', token: 't', fetch: pedir });
+        for (let i = 0; i < 4; i += 1) await upstash({ i }, fecha); // la 3.ª y la 4.ª ya no escriben
+        expect(pedir).toHaveBeenCalledTimes(2);
+        await upstash({ i: 5 }, manana);
+        expect(pedir).toHaveBeenCalledTimes(3);
+
+        const exec = vi.fn(async () => [MAX_ENTRADAS_DIA + 1, 'OK', true]);
+        const cliente = { isOpen: true, on: vi.fn(), destroy: vi.fn(), connect: async () => cliente, multi: multiFalso(exec) };
+        const redis = guardarRedis({ url: 'redis://x', crear: () => cliente });
+        await redis({ id: 1 }, fecha);
+        await redis({ id: 2 }, fecha);
+        expect(exec).toHaveBeenCalledTimes(1);
+        expect(exec.mock.calls[0][0][1]).toEqual(['lTrim', 'chat:registro:2026-12-21', 0, MAX_ENTRADAS_DIA - 1]);
+        silencio.mockRestore();
     });
 
     it('sin Redis no guarda nada', () => {

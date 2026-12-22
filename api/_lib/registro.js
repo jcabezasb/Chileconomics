@@ -21,6 +21,9 @@ export const PLAZO_REGISTRO_MS = 1500;
 export const MAX_RESPUESTA = 4000;
 export const MAX_HISTORIAL_ASISTENTE = 500;
 export const MAX_ERROR = 300;
+// Máximo de entradas por día. La base es la misma que cuenta el tope diario: sin este límite, muchas
+// preguntas rechazadas (que no gastan modelo, pero se anotan) podrían llenarla y apagar el chat.
+export const MAX_ENTRADAS_DIA = 200;
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
@@ -80,10 +83,24 @@ export const armarEntrada = ({ inicio, resultado, mensajes = [], respuesta = nul
     };
 };
 
-// Guardar en Upstash: agrega la entrada a la lista del día y le pone el vencimiento, las dos cosas en una
-// sola transacción. Si aun así el vencimiento no se aplicó, borra la entrada: es preferible perder un
+// Recuerda (en cada copia de la función) qué lista ya se llenó, para no seguir escribiendo en ella.
+const crearControl = () => {
+    let llena = null;
+    return {
+        estaLlena: (clave) => clave === llena,
+        revisar: (clave, largo) => {
+            if (!(largo > MAX_ENTRADAS_DIA)) return;
+            llena = clave;
+            console.warn(`Chat: el registro del día llegó a ${MAX_ENTRADAS_DIA} preguntas; las siguientes no se guardan.`);
+        }
+    };
+};
+
+// Guardar en Upstash: agrega la entrada a la lista del día, la recorta al máximo y le pone el vencimiento, todo
+// en una sola transacción. Si aun así el vencimiento no se aplicó, borra la entrada: es preferible perder un
 // registro que guardar una conversación más tiempo del que dice el aviso.
-export const guardarUpstash = ({ url, token, fetch: pedir = fetch }) => async (entrada, fecha) => {
+export const guardarUpstash = ({ url, token, fetch: pedir = fetch }) => {
+    const control = crearControl();
     const enviar = async (comandos) => {
         const res = await pedir(`${url.replace(/\/$/, '')}/multi-exec`, {
             method: 'POST',
@@ -97,16 +114,25 @@ export const guardarUpstash = ({ url, token, fetch: pedir = fetch }) => async (e
         if (!Array.isArray(resultados) || resultados.length !== comandos.length) throw new Error('Upstash entregó una respuesta inesperada');
         return resultados;
     };
-    const clave = claveDelDia(fecha);
-    const texto = JSON.stringify(entrada);
-    // Upstash responde 200 aunque falle un comando: el error viene en el resultado de cada uno.
-    const [agregada, vencimiento] = await enviar([['RPUSH', clave, texto], ['EXPIREAT', clave, String(venceEn(fecha))]]);
-    if (agregada?.error) throw new Error(`Upstash rechazó el registro: ${agregada.error}`);
-    if (vencimiento?.error || vencimiento?.result !== 1) {
-        const [borrada] = await enviar([['LREM', clave, '-1', texto]]);
-        const estado = borrada?.error ? `y no se pudo borrar (${borrada.error}): revisar la lista ${clave}` : 'y se borró la entrada';
-        throw new Error(`Upstash no aplicó el vencimiento (${vencimiento?.error || 'sin efecto'}) ${estado}`);
-    }
+    return async (entrada, fecha) => {
+        const clave = claveDelDia(fecha);
+        if (control.estaLlena(clave)) return;
+        const texto = JSON.stringify(entrada);
+        // Upstash responde 200 aunque falle un comando: el error viene en el resultado de cada uno.
+        const [agregada, recortada, vencimiento] = await enviar([
+            ['RPUSH', clave, texto],
+            ['LTRIM', clave, '0', String(MAX_ENTRADAS_DIA - 1)],
+            ['EXPIREAT', clave, String(venceEn(fecha))]
+        ]);
+        if (agregada?.error) throw new Error(`Upstash rechazó el registro: ${agregada.error}`);
+        if (vencimiento?.error || vencimiento?.result !== 1) {
+            const [borrada] = await enviar([['LREM', clave, '-1', texto]]);
+            const estado = borrada?.error ? `y no se pudo borrar (${borrada.error}): revisar la lista ${clave}` : 'y se borró la entrada';
+            throw new Error(`Upstash no aplicó el vencimiento (${vencimiento?.error || 'sin efecto'}) ${estado}`);
+        }
+        control.revisar(clave, agregada.result);
+        if (recortada?.error) throw new Error(`Upstash no recortó el registro: ${recortada.error}`);
+    };
 };
 
 // Cierra un cliente sin fallar: en node-redis, destroy() lanza un error si el cliente ya estaba cerrado.
@@ -121,6 +147,7 @@ const cerrar = (cliente) => {
 // Guardar en Redis por conexión directa (REDIS_URL). Como en cupoDiario.js, la conexión se abre una
 // vez por copia de la función; si se cerró, falló o no contestó a tiempo, la siguiente pregunta abre otra.
 export const guardarRedis = ({ url, crear, plazoMs = PLAZO_REGISTRO_MS }) => {
+    const control = crearControl();
     let actual = null; // { cliente, lista }: el cliente y la promesa de que terminó de conectarse
     const abrir = () => {
         const cliente = crear({ url, socket: { connectTimeout: 5000, reconnectStrategy: (n) => (n > 2 ? new Error('Redis no responde') : 500) } });
@@ -128,6 +155,8 @@ export const guardarRedis = ({ url, crear, plazoMs = PLAZO_REGISTRO_MS }) => {
         return { cliente, lista: cliente.connect() };
     };
     return async (entrada, fecha) => {
+        const clave = claveDelDia(fecha);
+        if (control.estaLlena(clave)) return;
         if (!actual?.cliente.isOpen) actual = abrir();
         const usada = actual;
         let reloj;
@@ -136,8 +165,15 @@ export const guardarRedis = ({ url, crear, plazoMs = PLAZO_REGISTRO_MS }) => {
         });
         try {
             await Promise.race([usada.lista, vence]);
-            const clave = claveDelDia(fecha);
-            await Promise.race([usada.cliente.multi().rPush(clave, JSON.stringify(entrada)).expireAt(clave, venceEn(fecha)).exec(), vence]);
+            const [largo] = await Promise.race([
+                usada.cliente.multi()
+                    .rPush(clave, JSON.stringify(entrada))
+                    .lTrim(clave, 0, MAX_ENTRADAS_DIA - 1)
+                    .expireAt(clave, venceEn(fecha))
+                    .exec(),
+                vence
+            ]);
+            control.revisar(clave, largo);
         } catch (err) {
             // Se cierra aunque todavía se esté conectando: si no, quedaría abierta para siempre.
             if (actual === usada) actual = null;
