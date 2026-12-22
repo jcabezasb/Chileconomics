@@ -226,6 +226,14 @@ describe('conversar', () => {
         expect(consultas.map((c) => c.herramienta)).toEqual(['semaforo']);
     });
 
+    it('una herramienta inventada con nombre de propiedad heredada (valueOf) no corta la pregunta', async () => {
+        const pedir = respuestaDe({ role: 'assistant', content: null, tool_calls: [pedirHerramienta('t', 'valueOf', '{}')] }, 'tool_calls');
+        const llamar = llamadaFalsa([pedir, respuestaDe({ role: 'assistant', content: 'Listo' })]);
+        const { respuesta, consultas } = await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06' });
+        expect(respuesta).toBe('Listo');
+        expect(consultas).toEqual([{ herramienta: 'valueOf', entrada: {}, ok: false }]);
+    });
+
     it('el plazo de una pregunta termina antes de que Vercel corte la función', () => {
         const vercel = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
         const maximoMs = vercel.functions['api/chat.js'].maxDuration * 1000;

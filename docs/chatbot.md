@@ -178,9 +178,11 @@ queda guardada en la misma base Redis del tope diario (`api/_lib/registro.js`):
 - **Dónde:** una lista por día (UTC), `chat:registro:AAAA-MM-DD`, con un JSON por pregunta. Las que
   rechazó el tope diario van aparte, en `chat:registro:rechazadas:AAAA-MM-DD`.
 - **Cuánto tiempo:** cada lista se borra sola 30 días después del inicio de su día (el día en que llegó
-  la pregunta), así ninguna entrada queda guardada más de 30 días. Si el vencimiento no se
-  aplica, la entrada se borra y queda en el log. Si una conversación sigue otro día,
-  la entrada nueva copia los mensajes anteriores: esa copia dura hasta 30 días desde la última pregunta.
+  la pregunta), así una entrada no dura más de 30 días. Si una conversación sigue otro día, la entrada
+  nueva copia los mensajes anteriores: esa copia dura hasta 30 días desde la última pregunta.
+- **Si falla el vencimiento:** se intenta borrar la entrada y queda en el log. Si tampoco se puede borrar,
+  puede quedar sin vencimiento: el log dice "revisar la lista..." y hay que borrarla a mano (la siguiente
+  pregunta de ese día también le vuelve a poner el vencimiento a la lista).
 - **Cuánto ocupa:** con unas 50 preguntas al día, unos pocos MB. Las preguntas que llegan con el tope
   del día agotado (`cupo_agotado`) también se guardan, pero sin la conversación previa. Para que no
   llenen la base, que es la misma que cuenta el tope, cada día se guardan como máximo 200 preguntas

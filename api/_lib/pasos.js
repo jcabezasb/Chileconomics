@@ -15,6 +15,7 @@ const TEXTOS = {
 };
 
 export const textoDePaso = (herramienta, entrada, fuente) => {
-    const armar = TEXTOS[herramienta];
+    // Solo nombres propios de TEXTOS: el modelo puede inventar uno como "valueOf", que todo objeto hereda.
+    const armar = Object.hasOwn(TEXTOS, herramienta) ? TEXTOS[herramienta] : null;
     return armar ? armar(entrada || {}, fuente) : 'Consultando los datos';
 };
