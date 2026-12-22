@@ -44,7 +44,8 @@ export const resultadoDeError = (err) => {
     return 'error';
 };
 
-const acortar = (texto, max) => (typeof texto === 'string' && texto.length > max ? `${texto.slice(0, max)}…` : texto);
+// Con los puntos suspensivos incluidos, nunca pasa de max caracteres.
+const acortar = (texto, max) => (typeof texto === 'string' && texto.length > max ? `${texto.slice(0, max - 1)}…` : texto);
 
 /**
  * Arma la entrada de una pregunta.
@@ -79,55 +80,68 @@ export const armarEntrada = ({ inicio, resultado, mensajes = [], respuesta = nul
     };
 };
 
-// Guardar en Upstash: agrega la entrada a la lista del día y le pone el vencimiento.
+// Guardar en Upstash: agrega la entrada a la lista del día y le pone el vencimiento, las dos cosas en una
+// sola transacción. Si aun así el vencimiento no se aplicó, borra la entrada: es preferible perder un
+// registro que guardar una conversación más tiempo del que dice el aviso.
 export const guardarUpstash = ({ url, token, fetch: pedir = fetch }) => async (entrada, fecha) => {
+    const enviar = async (comandos) => {
+        const res = await pedir(`${url.replace(/\/$/, '')}/multi-exec`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify(comandos),
+            signal: AbortSignal.timeout(PLAZO_REGISTRO_MS)
+        });
+        if (!res.ok) throw new Error(`Upstash respondió ${res.status}`);
+        const resultados = await res.json();
+        if (resultados?.error) throw new Error(`Upstash rechazó el registro: ${resultados.error}`);
+        if (!Array.isArray(resultados) || resultados.length !== comandos.length) throw new Error('Upstash entregó una respuesta inesperada');
+        return resultados;
+    };
     const clave = claveDelDia(fecha);
-    const res = await pedir(`${url.replace(/\/$/, '')}/pipeline`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify([['RPUSH', clave, JSON.stringify(entrada)], ['EXPIREAT', clave, String(venceEn(fecha))]]),
-        signal: AbortSignal.timeout(PLAZO_REGISTRO_MS)
-    });
-    if (!res.ok) throw new Error(`Upstash respondió ${res.status}`);
-    // Upstash responde 200 aunque falle un comando: el error viene en el resultado de cada uno. Si solo
-    // falla el vencimiento también hay que saberlo, porque esa lista no se borraría sola.
-    const resultados = await res.json();
-    const fallo = Array.isArray(resultados) ? resultados.find((r) => r?.error) : resultados;
-    if (fallo?.error) throw new Error(`Upstash rechazó el registro: ${fallo.error}`);
-    if (!Array.isArray(resultados) || resultados.length !== 2) throw new Error('Upstash entregó una respuesta inesperada');
+    const texto = JSON.stringify(entrada);
+    // Upstash responde 200 aunque falle un comando: el error viene en el resultado de cada uno.
+    const [agregada, vencimiento] = await enviar([['RPUSH', clave, texto], ['EXPIREAT', clave, String(venceEn(fecha))]]);
+    if (agregada?.error) throw new Error(`Upstash rechazó el registro: ${agregada.error}`);
+    if (vencimiento?.error || vencimiento?.result !== 1) {
+        const [borrada] = await enviar([['LREM', clave, '-1', texto]]);
+        const estado = borrada?.error ? `y no se pudo borrar (${borrada.error}): revisar la lista ${clave}` : 'y se borró la entrada';
+        throw new Error(`Upstash no aplicó el vencimiento (${vencimiento?.error || 'sin efecto'}) ${estado}`);
+    }
+};
+
+// Cierra un cliente sin fallar: en node-redis, destroy() lanza un error si el cliente ya estaba cerrado.
+const cerrar = (cliente) => {
+    try {
+        if (cliente.isOpen) cliente.destroy();
+    } catch {
+        // ya estaba cerrado
+    }
 };
 
 // Guardar en Redis por conexión directa (REDIS_URL). Como en cupoDiario.js, la conexión se abre una
 // vez por copia de la función; si se cerró, falló o no contestó a tiempo, la siguiente pregunta abre otra.
 export const guardarRedis = ({ url, crear, plazoMs = PLAZO_REGISTRO_MS }) => {
-    let conexion = null;
+    let actual = null; // { cliente, lista }: el cliente y la promesa de que terminó de conectarse
+    const abrir = () => {
+        const cliente = crear({ url, socket: { connectTimeout: 5000, reconnectStrategy: (n) => (n > 2 ? new Error('Redis no responde') : 500) } });
+        cliente.on('error', (err) => console.error('Chat: error de Redis (registro)', err?.message));
+        return { cliente, lista: cliente.connect() };
+    };
     return async (entrada, fecha) => {
-        if (conexion) {
-            // Mientras se espera, otra pregunta pudo abrir una conexión nueva: esa no se descarta.
-            const previa = conexion;
-            const anterior = await previa.catch(() => null);
-            if (conexion === previa && !anterior?.isOpen) conexion = null;
-        }
-        if (!conexion) {
-            const cliente = crear({ url, socket: { connectTimeout: 5000, reconnectStrategy: (n) => (n > 2 ? new Error('Redis no responde') : 500) } });
-            cliente.on('error', (err) => console.error('Chat: error de Redis (registro)', err?.message));
-            conexion = cliente.connect().catch((err) => {
-                conexion = null;
-                throw err;
-            });
-        }
-        const pendiente = conexion;
+        if (!actual?.cliente.isOpen) actual = abrir();
+        const usada = actual;
         let reloj;
         const vence = new Promise((_, rechazar) => {
             reloj = setTimeout(() => rechazar(new Error('Redis no guardó a tiempo')), plazoMs);
         });
         try {
-            const cliente = await Promise.race([pendiente, vence]);
+            await Promise.race([usada.lista, vence]);
             const clave = claveDelDia(fecha);
-            await Promise.race([cliente.multi().rPush(clave, JSON.stringify(entrada)).expireAt(clave, venceEn(fecha)).exec(), vence]);
+            await Promise.race([usada.cliente.multi().rPush(clave, JSON.stringify(entrada)).expireAt(clave, venceEn(fecha)).exec(), vence]);
         } catch (err) {
-            if (conexion === pendiente) conexion = null;
-            pendiente.then((c) => { try { if (c?.isOpen) c.destroy(); } catch { /* ya cerrado */ } }, () => {});
+            // Se cierra aunque todavía se esté conectando: si no, quedaría abierta para siempre.
+            if (actual === usada) actual = null;
+            cerrar(usada.cliente);
             throw err;
         } finally {
             clearTimeout(reloj);

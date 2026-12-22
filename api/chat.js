@@ -79,7 +79,7 @@ export default async function handler(req, res) {
     res.on('close', () => { if (!res.writableEnded) persona.abort(); });
 
     // El tope del día se revisa al final, para no gastar cupo en peticiones que igual se rechazan.
-    const recibida = Date.now();
+    const recibida = Date.now(); // el registro usa este momento: de él depende cuándo se borra
     const hoy = fechaDeChile();
     const cupo = await quedaCupo({ contar: contador.contar, dia: hoy, tope: topeDesde(process.env.CHAT_PREGUNTAS_DIARIAS) });
     if (cupo === 'agotado') {
@@ -92,7 +92,10 @@ export default async function handler(req, res) {
     }
 
     // Se fue mientras se revisaba el cupo: no hay a quién responderle.
-    if (persona.signal.aborted) return res.end();
+    if (persona.signal.aborted) {
+        await registrar({ inicio: recibida, resultado: 'detenida', mensajes });
+        return res.end();
+    }
 
     const inicio = Date.now();
     const enVivo = String(req.headers.accept || '').includes('application/x-ndjson');
@@ -117,7 +120,7 @@ export default async function handler(req, res) {
         });
         // Queda en los registros de Vercel qué modelo respondió (útil si la calidad cambia).
         console.log('Chat: respondió', modelo || '(sin modelo)', 'con', consultas.length, 'consultas', `(${Date.now() - inicio} ms)`);
-        const anotada = { inicio, resultado: resultadoDeRespuesta(respuesta), mensajes, respuesta, consultas, modelo };
+        const anotada = { inicio: recibida, resultado: resultadoDeRespuesta(respuesta), mensajes, respuesta, consultas, modelo };
         if (!enVivo) {
             await registrar(anotada);
             return responder(res, 200, { respuesta, consultas, graficos });
@@ -130,11 +133,11 @@ export default async function handler(req, res) {
     } catch (err) {
         if (persona.signal.aborted) {
             console.log('Chat: la persona detuvo la pregunta', `(${Date.now() - inicio} ms)`);
-            await registrar({ inicio, resultado: 'detenida', mensajes, consultas, error: err });
+            await registrar({ inicio: recibida, resultado: 'detenida', mensajes, consultas, error: err });
             return res.end();
         }
         console.error('Chat: error', err?.estado || err?.name, err?.message, `(${Date.now() - inicio} ms)`);
-        const anotada = { inicio, resultado: resultadoDeError(err), mensajes, consultas, error: err };
+        const anotada = { inicio: recibida, resultado: resultadoDeError(err), mensajes, consultas, error: err };
         const [estado, texto] = mensajeDeError(err);
         if (!enVivo) {
             await registrar(anotada);

@@ -169,14 +169,16 @@ queda guardada en la misma base Redis del tope diario (`api/_lib/registro.js`):
 - **Qué se guarda:** fecha, ambiente (`production` o `preview`), la pregunta y la conversación previa
   (las respuestas anteriores acortadas a 500 caracteres), la respuesta (hasta 4.000), cuánto tardó,
   el modelo que respondió, las herramientas que pidió y, si falló, el tipo y el mensaje del error. No
-  se guarda la IP ni nada más de la persona.
+  se guarda la IP ni ningún otro dato de quien pregunta, pero el texto queda completo: si alguien escribe
+  datos personales en la pregunta, quedan guardados (por eso el aviso pide no hacerlo).
 - **Cómo terminó** (`resultado`): `respondio`, `sin_respuesta` (el modelo no armó texto), `no_puede`
   (el proveedor filtró la pregunta), `detenida` (la persona la detuvo o cerró la página),
   `tiempo_agotado`, `limite_modelos` (OpenRouter sin cupo o sin saldo), `error_modelo`, `error`,
   `cupo_agotado` (ya se usó el tope del día) o `cupo_no_disponible` (Redis no respondió).
 - **Dónde:** una lista por día (UTC), `chat:registro:AAAA-MM-DD`, con un JSON por pregunta.
 - **Cuánto tiempo:** cada lista se borra sola 30 días después del inicio de su día (el día en que llegó
-  la pregunta), así ninguna entrada queda guardada más de 30 días. Si una conversación sigue otro día,
+  la pregunta), así ninguna entrada queda guardada más de 30 días. Si en Upstash el vencimiento no se
+  aplica, la entrada se borra y queda en el log. Si una conversación sigue otro día,
   la entrada nueva copia los mensajes anteriores: esa copia dura hasta 30 días desde la última pregunta.
 - **Cuánto ocupa:** con unas 50 preguntas al día, unos pocos MB. No es un máximo: las preguntas que
   llegan con el tope del día agotado (`cupo_agotado`) también se guardan, aunque no gasten modelo.

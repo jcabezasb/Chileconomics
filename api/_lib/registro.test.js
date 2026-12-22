@@ -46,8 +46,8 @@ describe('registro de conversaciones: qué se guarda', () => {
         });
         expect(entrada.id).toMatch(/^[0-9a-f-]{36}$/);
         expect(entrada.historial[0]).toEqual({ rol: 'usuario', texto: '¿Y el dólar?' });
-        expect(entrada.historial[1].texto).toHaveLength(MAX_HISTORIAL_ASISTENTE + 1);
-        expect(entrada.respuesta).toHaveLength(MAX_RESPUESTA + 1);
+        expect(entrada.historial[1].texto).toHaveLength(MAX_HISTORIAL_ASISTENTE);
+        expect(entrada.respuesta).toHaveLength(MAX_RESPUESTA);
         // No guarda nada que identifique a la persona (como la IP).
         expect(Object.keys(entrada)).not.toContain('ip');
     });
@@ -76,7 +76,7 @@ describe('registro de conversaciones: guardar', () => {
         const pedir = vi.fn(async () => ({ ok: true, json: async () => [{ result: 1 }, { result: 1 }] }));
         await guardarUpstash({ url: 'https://kv.example/', token: 't', fetch: pedir })({ id: 'a' }, fecha);
         const [url, opciones] = pedir.mock.calls[0];
-        expect(url).toBe('https://kv.example/pipeline');
+        expect(url).toBe('https://kv.example/multi-exec');
         expect(JSON.parse(opciones.body)).toEqual([
             ['RPUSH', 'chat:registro:2026-12-21', '{"id":"a"}'],
             ['EXPIREAT', 'chat:registro:2026-12-21', String(venceEn(fecha))]
@@ -88,10 +88,22 @@ describe('registro de conversaciones: guardar', () => {
             url: 'https://kv.example', token: 't', fetch: async () => ({ ok: true, json: async () => cuerpo })
         })({ id: 'a' }, fecha);
         await expect(guardarCon([{ error: 'ERR max daily request limit' }, { result: 0 }])).rejects.toThrow(/max daily/);
-        // La entrada quedó, pero sin vencimiento: también es una falla.
-        await expect(guardarCon([{ result: 1 }, { error: 'ERR expire' }])).rejects.toThrow(/ERR expire/);
         await expect(guardarCon({ error: 'Unauthorized' })).rejects.toThrow(/Unauthorized/);
         await expect(guardarCon([])).rejects.toThrow(/inesperada/);
+    });
+
+    it('en Upstash, si la entrada quedó sin vencimiento, la borra', async () => {
+        const pedir = vi.fn()
+            .mockResolvedValueOnce({ ok: true, json: async () => [{ result: 1 }, { error: 'ERR expire' }] })
+            .mockResolvedValueOnce({ ok: true, json: async () => [{ result: 1 }] });
+        const guardar = guardarUpstash({ url: 'https://kv.example', token: 't', fetch: pedir });
+        await expect(guardar({ id: 'a' }, fecha)).rejects.toThrow(/ERR expire/);
+        expect(JSON.parse(pedir.mock.calls[1][1].body)).toEqual([['LREM', 'chat:registro:2026-12-21', '-1', '{"id":"a"}']]);
+        // Un vencimiento que no se aplicó (0) es la misma falla.
+        pedir.mockResolvedValueOnce({ ok: true, json: async () => [{ result: 1 }, { result: 0 }] })
+            .mockResolvedValueOnce({ ok: true, json: async () => [{ result: 1 }] });
+        await expect(guardar({ id: 'b' }, fecha)).rejects.toThrow(/vencimiento/);
+        expect(pedir).toHaveBeenCalledTimes(4);
     });
 
     it('en Redis reutiliza la conexión y abre otra si la anterior falló', async () => {
@@ -154,6 +166,13 @@ describe('registro de conversaciones: guardar', () => {
         expect(pegado.destroy).toHaveBeenCalledTimes(1);
         await guardar({ id: 2 }, fecha);
         expect(crear).toHaveBeenCalledTimes(2);
+    }, 1000);
+
+    it('en Redis, si la conexión nunca termina de abrirse, también se cierra al vencer el plazo', async () => {
+        const cliente = { isOpen: true, on: vi.fn(), destroy: vi.fn(() => { cliente.isOpen = false; }), connect: () => new Promise(() => {}) };
+        const guardar = guardarRedis({ url: 'redis://x', crear: () => cliente, plazoMs: 10 });
+        await expect(guardar({ id: 1 }, fecha)).rejects.toThrow(/a tiempo/);
+        expect(cliente.destroy).toHaveBeenCalledTimes(1);
     }, 1000);
 
     it('la lista y el vencimiento son los del día en que llegó la pregunta, aunque termine al día siguiente', async () => {
