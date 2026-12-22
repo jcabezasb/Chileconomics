@@ -95,7 +95,7 @@ const TopNav = ({
                             type="button"
                             className={`top-nav-link top-nav-more-button${inSecondary || moreOpen ? ' is-active' : ''}`}
                             aria-expanded={moreOpen}
-                            aria-controls="top-nav-mas"
+                            aria-controls={moreOpen ? 'top-nav-mas' : undefined}
                             onClick={() => setMoreOpen((open) => !open)}
                         >
                             <Ellipsis className="top-nav-icon" size={19} strokeWidth={1.9} aria-hidden="true" />
