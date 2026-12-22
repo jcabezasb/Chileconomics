@@ -129,7 +129,8 @@ python -m pytest python/tests
   `python/construir_gold.py`, `python/calculos.py` (todas las fórmulas de gold), `python/semaforo.py`
   (semáforo; umbrales en `config/semaforo.yaml`),
   `python/modelos/` (modelos de series de tiempo, ejercicio académico: por variable, modelos que
-  compiten y se vuelven a especificar solos cada vez que corren, como el ARIMA automático;
+  compiten y se vuelven a especificar solos cada vez que corren, como el ARIMA automático, frente a
+  referencias simples (`referencias.py`), con evaluación fuera de muestra (`evaluacion.py`);
   configuración en `config/modelos.yaml`; los estima `python/estimar_modelos.py` en su propio flujo,
   `modelos.yml`, aparte de la sincronización y solo si cambiaron los datos de la variable; salida en
   gold `modelos/<variable>.json`),

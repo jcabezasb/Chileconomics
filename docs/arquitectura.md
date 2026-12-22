@@ -89,6 +89,16 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     cambian los datos o la configuración. Si una variable no se puede estimar, queda su archivo
     anterior.
 
+    Compiten también **referencias simples** (`python/modelos/referencias.py` y un ARIMA de orden fijo):
+    el paseo aleatorio (el próximo dato es el último), el promedio histórico y un AR(1). La **evaluación
+    fuera de muestra** (`python/modelos/evaluacion.py`, bloque `evaluacion` del archivo) repite el
+    pronóstico en cada mes desde 2010 con solo los datos hasta ese mes y lo compara con lo que pasó
+    después: RMSE, MAE y sesgo por modelo y horizonte, el RMSE relativo al paseo aleatorio y el ganador
+    de cada horizonte. La búsqueda de cada modelo se repite cada 12 meses de origen (en los demás solo
+    se reestiman sus coeficientes). Usa los datos de hoy cortados en cada mes: el lago guarda versiones
+    pasadas recién desde diciembre de 2026, así que la evaluación con los datos "como se conocían"
+    queda para cuando haya historia de versiones (para la inflación casi no cambia: el IPC no se revisa).
+
     **La estimación es un proceso aparte de la sincronización**: no la hace `construir_gold.py` sino
     `python/estimar_modelos.py` (`npm run modelos`), que lee los indicadores ya armados en gold. Corre en
     su propio flujo de GitHub (`.github/workflows/modelos.yml`), después de cada sincronización, así los
