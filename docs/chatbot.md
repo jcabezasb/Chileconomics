@@ -175,12 +175,16 @@ queda guardada en la misma base Redis del tope diario (`api/_lib/registro.js`):
   `tiempo_agotado`, `limite_modelos` (OpenRouter sin cupo o sin saldo), `error_modelo`, `error`,
   `cupo_agotado` (ya se usó el tope del día) o `cupo_no_disponible` (Redis no respondió).
 - **Dónde:** una lista por día (UTC), `chat:registro:AAAA-MM-DD`, con un JSON por pregunta.
-- **Cuánto tiempo:** cada lista se borra sola 30 días después del inicio de su día, así nada queda
-  guardado más de 30 días. Con el tope de 50 preguntas al día ocupa unos pocos MB.
+- **Cuánto tiempo:** cada lista se borra sola 30 días después del inicio de su día (el día en que llegó
+  la pregunta), así ninguna entrada queda guardada más de 30 días. Si una conversación sigue otro día,
+  la entrada nueva copia los mensajes anteriores: esa copia dura hasta 30 días desde la última pregunta.
+- **Cuánto ocupa:** con unas 50 preguntas al día, unos pocos MB. No es un máximo: las preguntas que
+  llegan con el tope del día agotado (`cupo_agotado`) también se guardan, aunque no gasten modelo.
 - Si no hay Redis, no se guarda nada (lo dice el log). Si guardar falla o tarda más de 1,5 segundos,
   queda en el log y el chat responde igual. En la respuesta en vivo, el registro se guarda después de
-  enviar la respuesta.
-- El aviso bajo el cuadro de texto dice que las preguntas se guardan 30 días.
+  enviar la respuesta, y el sitio la muestra sin esperar a que termine de guardarse.
+- El aviso bajo el cuadro de texto dice que las preguntas se guardan hasta 30 días después de la última
+  de la conversación.
 
 Para leerlo a mano: en Vercel, *Storage* > la base Redis > abrir el explorador de datos y buscar
 `chat:registro:*`.

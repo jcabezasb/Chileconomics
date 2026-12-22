@@ -62,15 +62,16 @@ const resultadoHerramienta = (llamada, fuente) => {
  * @param {Function} [opciones.avisar]  recibe cada paso ({ tipo: 'paso', texto }) para mostrarlo en vivo
  * @param {number}   [opciones.plazoMs] tiempo máximo total
  * @param {AbortSignal} [opciones.cancelada] se activa si la persona se fue (detuvo o cerró la página)
+ * @param {Array}    [opciones.consultas] lista donde se anotan las herramientas pedidas; quien la entrega
+ *                                        puede leerla aunque la conversación termine en error
  * @returns {Promise<{respuesta: string, consultas: Array, graficos: Array, modelo?: string}>}
  */
-export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', avisar = () => {}, plazoMs = PLAZO_MS, cancelada }) => {
+export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', avisar = () => {}, plazoMs = PLAZO_MS, cancelada, consultas = [] }) => {
     const terminar = (respuesta, modelo) => ({ respuesta, consultas, graficos: armarGraficos(consultas, fuente), modelo });
     const historial = [
         { role: 'system', content: `${INSTRUCCIONES}${resumen ? `\n\n${resumen}` : ''}\n\nHoy es ${hoy}.` },
         ...mensajes
     ];
-    const consultas = [];
     const termina = Date.now() + plazoMs;
 
     avisar({ tipo: 'paso', texto: 'Leyendo tu pregunta' });

@@ -218,6 +218,14 @@ describe('conversar', () => {
         expect(llamar).toHaveBeenCalledTimes(1);
     });
 
+    it('si el modelo falla después de una consulta, la consulta queda anotada para el registro', async () => {
+        const pedir = respuestaDe({ role: 'assistant', content: null, tool_calls: [pedirHerramienta('t', 'semaforo', '{}')] }, 'tool_calls');
+        const llamar = vi.fn().mockResolvedValueOnce(pedir).mockRejectedValueOnce(new ErrorDelModelo(502, 'caído'));
+        const consultas = [];
+        await expect(conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06', consultas })).rejects.toThrow();
+        expect(consultas.map((c) => c.herramienta)).toEqual(['semaforo']);
+    });
+
     it('el plazo de una pregunta termina antes de que Vercel corte la función', () => {
         const vercel = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
         const maximoMs = vercel.functions['api/chat.js'].maxDuration * 1000;

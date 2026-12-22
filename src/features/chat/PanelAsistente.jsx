@@ -212,8 +212,8 @@ const PanelAsistente = ({ theme, onVerEnSitio }) => {
                 </form>
                 <p className="asistente-aviso">
                     Respuestas generadas con IA a partir de los datos del sitio; pueden tener errores. Las preguntas se envían a un
-                    proveedor externo de IA (vía OpenRouter), que puede guardarlas o usarlas para entrenar, y Chileconomics las guarda 30 días
-                    para mejorar el chat: no escribas datos personales.
+                    proveedor externo de IA (vía OpenRouter), que puede guardarlas o usarlas para entrenar, y Chileconomics las guarda hasta
+                    30 días después de la última de la conversación, para mejorar el chat: no escribas datos personales.
                 </p>
             </section>
         </div>

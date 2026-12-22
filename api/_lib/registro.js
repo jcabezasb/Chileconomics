@@ -3,7 +3,7 @@
 //
 // Cómo se guarda: una lista de Redis por día (UTC), `chat:registro:AAAA-MM-DD`, con un JSON por
 // pregunta. La lista vence sola DIAS_REGISTRO días después del inicio de ese día, así ninguna
-// pregunta queda guardada más de 30 días. Usa la misma base que el tope diario (cupoDiario.js):
+// entrada queda guardada más de 30 días. Usa la misma base que el tope diario (cupoDiario.js):
 //   REDIS_URL                            Redis por conexión directa (paquete "redis")
 //   KV_REST_API_URL y KV_REST_API_TOKEN  Upstash por su API REST (o UPSTASH_REDIS_REST_URL/_TOKEN)
 // Sin Redis no se guarda nada (chat.js lo avisa en el log). Guardar nunca rompe la respuesta: si
@@ -89,16 +89,24 @@ export const guardarUpstash = ({ url, token, fetch: pedir = fetch }) => async (e
         signal: AbortSignal.timeout(PLAZO_REGISTRO_MS)
     });
     if (!res.ok) throw new Error(`Upstash respondió ${res.status}`);
+    // Upstash responde 200 aunque falle un comando: el error viene en el resultado de cada uno. Si solo
+    // falla el vencimiento también hay que saberlo, porque esa lista no se borraría sola.
+    const resultados = await res.json();
+    const fallo = Array.isArray(resultados) ? resultados.find((r) => r?.error) : resultados;
+    if (fallo?.error) throw new Error(`Upstash rechazó el registro: ${fallo.error}`);
+    if (!Array.isArray(resultados) || resultados.length !== 2) throw new Error('Upstash entregó una respuesta inesperada');
 };
 
 // Guardar en Redis por conexión directa (REDIS_URL). Como en cupoDiario.js, la conexión se abre una
-// vez por copia de la función; si se cerró o falló, la siguiente pregunta abre otra.
-export const guardarRedis = ({ url, crear }) => {
+// vez por copia de la función; si se cerró, falló o no contestó a tiempo, la siguiente pregunta abre otra.
+export const guardarRedis = ({ url, crear, plazoMs = PLAZO_REGISTRO_MS }) => {
     let conexion = null;
     return async (entrada, fecha) => {
         if (conexion) {
-            const anterior = await conexion.catch(() => null);
-            if (!anterior?.isOpen) conexion = null;
+            // Mientras se espera, otra pregunta pudo abrir una conexión nueva: esa no se descarta.
+            const previa = conexion;
+            const anterior = await previa.catch(() => null);
+            if (conexion === previa && !anterior?.isOpen) conexion = null;
         }
         if (!conexion) {
             const cliente = crear({ url, socket: { connectTimeout: 5000, reconnectStrategy: (n) => (n > 2 ? new Error('Redis no responde') : 500) } });
@@ -109,14 +117,20 @@ export const guardarRedis = ({ url, crear }) => {
             });
         }
         const pendiente = conexion;
+        let reloj;
+        const vence = new Promise((_, rechazar) => {
+            reloj = setTimeout(() => rechazar(new Error('Redis no guardó a tiempo')), plazoMs);
+        });
         try {
-            const cliente = await pendiente;
+            const cliente = await Promise.race([pendiente, vence]);
             const clave = claveDelDia(fecha);
-            await cliente.multi().rPush(clave, JSON.stringify(entrada)).expireAt(clave, venceEn(fecha)).exec();
+            await Promise.race([cliente.multi().rPush(clave, JSON.stringify(entrada)).expireAt(clave, venceEn(fecha)).exec(), vence]);
         } catch (err) {
             if (conexion === pendiente) conexion = null;
             pendiente.then((c) => { try { if (c?.isOpen) c.destroy(); } catch { /* ya cerrado */ } }, () => {});
             throw err;
+        } finally {
+            clearTimeout(reloj);
         }
     };
 };
@@ -130,8 +144,9 @@ export const registroDesdeEntorno = (env = process.env, crearRedis = null) => {
 };
 
 // Anota una entrada sin fallar nunca: si no hay dónde guardar, no hace nada; si guardar falla o tarda
-// más de plazoMs, lo dice en el log y sigue.
-export const anotar = async ({ guardar, entrada, fecha = new Date(), plazoMs = PLAZO_REGISTRO_MS }) => {
+// más de plazoMs, lo dice en el log y sigue. La lista y su vencimiento son los del día en que llegó la
+// pregunta (entrada.fecha), aunque termine de responderse pasada la medianoche.
+export const anotar = async ({ guardar, entrada, fecha = entrada?.fecha ? new Date(entrada.fecha) : new Date(), plazoMs = PLAZO_REGISTRO_MS }) => {
     if (!guardar) return false;
     let reloj;
     const plazo = new Promise((_, rechazar) => {

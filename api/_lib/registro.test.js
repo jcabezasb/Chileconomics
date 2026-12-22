@@ -73,7 +73,7 @@ describe('registro de conversaciones: guardar', () => {
     const fecha = new Date('2026-12-21T15:00:00Z');
 
     it('en Upstash agrega la entrada a la lista del día con su vencimiento', async () => {
-        const pedir = vi.fn(async () => ({ ok: true, json: async () => [] }));
+        const pedir = vi.fn(async () => ({ ok: true, json: async () => [{ result: 1 }, { result: 1 }] }));
         await guardarUpstash({ url: 'https://kv.example/', token: 't', fetch: pedir })({ id: 'a' }, fecha);
         const [url, opciones] = pedir.mock.calls[0];
         expect(url).toBe('https://kv.example/pipeline');
@@ -81,6 +81,17 @@ describe('registro de conversaciones: guardar', () => {
             ['RPUSH', 'chat:registro:2026-12-21', '{"id":"a"}'],
             ['EXPIREAT', 'chat:registro:2026-12-21', String(venceEn(fecha))]
         ]);
+    });
+
+    it('en Upstash avisa si un comando falló aunque la respuesta sea 200', async () => {
+        const guardarCon = (cuerpo) => guardarUpstash({
+            url: 'https://kv.example', token: 't', fetch: async () => ({ ok: true, json: async () => cuerpo })
+        })({ id: 'a' }, fecha);
+        await expect(guardarCon([{ error: 'ERR max daily request limit' }, { result: 0 }])).rejects.toThrow(/max daily/);
+        // La entrada quedó, pero sin vencimiento: también es una falla.
+        await expect(guardarCon([{ result: 1 }, { error: 'ERR expire' }])).rejects.toThrow(/ERR expire/);
+        await expect(guardarCon({ error: 'Unauthorized' })).rejects.toThrow(/Unauthorized/);
+        await expect(guardarCon([])).rejects.toThrow(/inesperada/);
     });
 
     it('en Redis reutiliza la conexión y abre otra si la anterior falló', async () => {
@@ -108,6 +119,48 @@ describe('registro de conversaciones: guardar', () => {
         await guardar({ id: 4 }, fecha);
         expect(crear).toHaveBeenCalledTimes(3);
         expect(guardadas.map(([, valor]) => JSON.parse(valor).id)).toEqual([1, 2, 4]);
+    });
+
+    it('en Redis, dos preguntas a la vez con la conexión cerrada abren una sola nueva', async () => {
+        const nuevoCliente = () => {
+            const cliente = {
+                isOpen: true, on: vi.fn(), destroy: vi.fn(),
+                connect: vi.fn(async () => cliente),
+                multi: () => ({ rPush: () => ({ expireAt: () => ({ exec: async () => {} }) }) })
+            };
+            return cliente;
+        };
+        const crear = vi.fn(nuevoCliente);
+        const guardar = guardarRedis({ url: 'redis://x', crear });
+        await guardar({ id: 1 }, fecha);
+        crear.mock.results[0].value.isOpen = false;
+        await Promise.all([guardar({ id: 2 }, fecha), guardar({ id: 3 }, fecha)]);
+        expect(crear).toHaveBeenCalledTimes(2);
+    });
+
+    it('en Redis, si guardar no termina a tiempo, cierra la conexión y la próxima pregunta abre otra', async () => {
+        const nuevoCliente = (exec) => {
+            const cliente = {
+                isOpen: true, on: vi.fn(), destroy: vi.fn(() => { cliente.isOpen = false; }),
+                connect: vi.fn(async () => cliente),
+                multi: () => ({ rPush: () => ({ expireAt: () => ({ exec }) }) })
+            };
+            return cliente;
+        };
+        const pegado = nuevoCliente(() => new Promise(() => {}));
+        const crear = vi.fn().mockReturnValueOnce(pegado).mockReturnValueOnce(nuevoCliente(async () => {}));
+        const guardar = guardarRedis({ url: 'redis://x', crear, plazoMs: 10 });
+        await expect(guardar({ id: 1 }, fecha)).rejects.toThrow(/a tiempo/);
+        expect(pegado.destroy).toHaveBeenCalledTimes(1);
+        await guardar({ id: 2 }, fecha);
+        expect(crear).toHaveBeenCalledTimes(2);
+    }, 1000);
+
+    it('la lista y el vencimiento son los del día en que llegó la pregunta, aunque termine al día siguiente', async () => {
+        const guardar = vi.fn(async () => {});
+        const entrada = armarEntrada({ inicio: Date.parse('2026-12-21T23:59:00Z'), resultado: 'respondio' });
+        await anotar({ guardar, entrada });
+        expect(claveDelDia(guardar.mock.calls[0][1])).toBe('chat:registro:2026-12-21');
     });
 
     it('sin Redis no guarda nada', () => {
