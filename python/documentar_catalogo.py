@@ -15,6 +15,7 @@ from pathlib import Path
 import catalogo
 import construir_gold
 import semaforo
+from bcch_shared import COMERCIO_EXTERIOR
 from lago import rutas
 
 DOCUMENTO = Path(rutas.RAIZ) / "docs" / "catalogo.md"
@@ -114,6 +115,15 @@ def documento():
                       + _tabla(["Clave", "Partida", "Variación", "Descripción"],
                                [[f"`{e['clave']}`", e["nombre"], e["tipo_variacion"], e["descripcion"]] for e in dipres])
                       + "\n")
+
+    comercio = [e for e in entradas if e["clave"] in COMERCIO_EXTERIOR]
+    partes.append("## Comercio exterior de bienes\n\nMensual, en millones de dólares, desde 2003. Llegan hasta silver; "
+                  "el sitio todavía no las muestra. Exportaciones por sector y producto (`expo_`), importaciones por "
+                  "tipo de bien (`impo_`) y exportaciones según la clasificación CUCI (`expo_cuci_`). La descripción "
+                  "dice de qué serie es parte cada una.\n\n"
+                  + _tabla(["Clave", "Nombre", "Unidad", "Descripción"],
+                           [[f"`{e['clave']}`", e["nombre"] + ("" if e["desde"] else " *(sin datos)*"), e["unidad"],
+                             e["descripcion"]] for e in comercio]) + "\n")
 
     tablas = [e for e in entradas if e["tipo"] == "tabla"]
     partes.append("## Tablas\n\nDatos con varias dimensiones (país, sector, edición), en formato largo: "

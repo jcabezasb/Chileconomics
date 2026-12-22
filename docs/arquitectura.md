@@ -93,7 +93,16 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     `python/estimar_modelos.py` (`npm run modelos`), que lee los indicadores ya armados en gold. Corre en
     su propio flujo de GitHub (`.github/workflows/modelos.yml`), después de cada sincronización, así los
     datos se publican sin esperar a los modelos y una estimación pesada (como la evaluación fuera de
-    muestra) no atrasa la sincronización. Sus dependencias van aparte, en `requirements-modelos.txt`,
+    muestra) no atrasa la sincronización. **Solo se estima con datos nuevos**: cada archivo guarda la
+    huella (`huella_datos`, un sha256) de todo lo que entró a su estimación: los datos de la muestra, la
+    unidad, la frecuencia, la configuración y la versión del código, de sus librerías y de Python. Después de una
+    sincronización, el flujo compara esa huella con la actual (`estimar_modelos.py --pendientes`, sin
+    statsmodels) y estima solo las variables con un dato nuevo o un dato pasado corregido en su muestra,
+    o con un cambio de configuración o de código que todavía no se publicó (por ejemplo, porque la
+    corrida del cambio se cortó). También borra los archivos de variables retiradas de la configuración.
+    Si no hay nada pendiente, termina sin instalar las dependencias de los modelos
+    (`requirements-modelos.txt`) ni estimar nada. Al cambiar el código o la
+    configuración en `main`, o a mano, estima todas (`--todas`). Sus dependencias van aparte, en `requirements-modelos.txt`,
     con versiones fijas de `statsmodels`, `numpy`, `scipy` y `pandas`. Cada proceso revisa lo suyo: la
     sincronización, el gold de los datos (`calidad.py --solo-gold`), y el flujo de los modelos,
     `gold/modelos/` (`calidad.py --solo-modelos`), así un modelo roto no frena la publicación de los
