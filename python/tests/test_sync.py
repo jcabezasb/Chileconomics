@@ -241,3 +241,42 @@ def test_truncated_response_keeps_previous_history(run_sync, monkeypatch):
     assert code == 0
     assert data["a"] == historia
     assert data["b"][-1] == {"date": "2023-02-01", "value": 3.0}
+
+
+# --- Series que son la suma de sus partes ----------------------------------------------------------
+
+SUMAS = {"tolerancia": 0.01, "proporcion_minima": 0.95, "minimo_meses": 24, "maxima_diferencia": 0.10}
+
+
+def _mensual(valores):
+    return [{"date": f"{2020 + i // 12}-{i % 12 + 1:02d}-01", "value": v} for i, v in enumerate(valores)]
+
+
+def test_filler_value_in_a_sum_of_parts_is_discarded():
+    # Como las secciones CUCI en noviembre de 2026: la sección siempre fue la suma de sus divisiones y el
+    # mes nuevo llegó con un valor de relleno.
+    a, b = [100.0 + i for i in range(36)], [50.0 + i for i in range(36)]
+    seccion = [x + y for x, y in zip(a, b, strict=True)]
+    seccion[-1] = 0.008792
+    series = {"sec": _mensual(seccion), "a": _mensual(a), "b": _mensual(b)}
+    descartados = sync_bcch_data.descartar_sumas_inconsistentes(series, {"sec": ["a", "b"]}, SUMAS)
+    assert descartados == [("sec", "2022-12-01", 0.008792, 220.0)]
+    assert series["sec"][-1]["value"] is None and series["sec"][-2]["value"] == 218.0
+
+
+def test_partial_breakdowns_are_not_treated_as_sums():
+    # "Fruta" detalla solo algunas frutas: nunca coincide con la suma, así que no se descarta nada.
+    a = [100.0 + i for i in range(36)]
+    fruta = [x * 1.5 for x in a]
+    fruta[-1] = 1.0
+    series = {"fruta": _mensual(fruta), "a": _mensual(a)}
+    assert sync_bcch_data.descartar_sumas_inconsistentes(series, {"fruta": ["a"]}, SUMAS) == []
+    assert series["fruta"][-1]["value"] == 1.0
+
+
+def test_small_differences_in_a_sum_are_kept():
+    # La minería se aleja hasta 2,4% de la suma de sus productos: es redondeo o revisión, no un error.
+    a = [100.0] * 36
+    total = [100.0] * 35 + [103.0]
+    series = {"total": _mensual(total), "a": _mensual(a)}
+    assert sync_bcch_data.descartar_sumas_inconsistentes(series, {"total": ["a"]}, SUMAS) == []
