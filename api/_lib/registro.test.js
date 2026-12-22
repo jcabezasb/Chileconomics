@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NO_PUEDO, SIN_RESPUESTA } from './conversar';
 import { ErrorDelModelo } from './openrouter';
 import {
-    anotar, armarEntrada, claveDelDia, DIAS_REGISTRO, guardarRedis, guardarUpstash, MAX_ENTRADAS_DIA, MAX_HISTORIAL_ASISTENTE,
+    anotar, armarEntrada, claveDelDia, DIAS_REGISTRO, guardarRedis, guardarUpstash, MAX_ENTRADAS_DIA, MAX_HISTORIAL_ASISTENTE, MAX_RECHAZADAS_DIA,
     MAX_RESPUESTA, registroDesdeEntorno, resultadoDeError, resultadoDeRespuesta, venceEn
 } from './registro';
 
@@ -114,6 +114,33 @@ describe('registro de conversaciones: guardar', () => {
             .mockResolvedValueOnce({ ok: true, json: async () => [{ result: 1 }] });
         await expect(guardar({ id: 'b' }, fecha)).rejects.toThrow(/vencimiento/);
         expect(pedir).toHaveBeenCalledTimes(4);
+    });
+
+    it('en Upstash, si tampoco se puede borrar la entrada, el log dice qué lista revisar', async () => {
+        const silencio = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const pedir = vi.fn()
+            .mockResolvedValueOnce({ ok: true, json: async () => [{ result: 1 }, { result: 'OK' }, { error: 'ERR expire' }] })
+            .mockResolvedValueOnce({ ok: false, status: 503 });
+        await expect(guardarUpstash({ url: 'https://kv.example', token: 't', fetch: pedir })({ id: 'a' }, fecha)).rejects.toThrow(/vencimiento/);
+        expect(silencio.mock.calls.flat().join(' ')).toMatch(/chat:registro:2026-12-21.*503/);
+        silencio.mockRestore();
+    });
+
+    it('las preguntas rechazadas por el cupo van en su propia lista: no le quitan espacio a las demás', async () => {
+        const silencio = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const largos = { 'chat:registro:rechazadas:2026-12-21': MAX_RECHAZADAS_DIA, 'chat:registro:2026-12-21': 0 };
+        const pedir = vi.fn(async (_, { body }) => {
+            const clave = JSON.parse(body)[0][1];
+            largos[clave] += 1;
+            return { ok: true, json: async () => [{ result: largos[clave] }, { result: 'OK' }, { result: 1 }] };
+        });
+        const guardar = guardarUpstash({ url: 'https://kv.example', token: 't', fetch: pedir });
+        await guardar({ resultado: 'cupo_agotado' }, fecha);
+        expect(JSON.parse(pedir.mock.calls[0][1].body)[1]).toEqual(['LTRIM', 'chat:registro:rechazadas:2026-12-21', '0', String(MAX_RECHAZADAS_DIA - 1)]);
+        await guardar({ resultado: 'cupo_agotado' }, fecha); // esa lista ya está llena
+        await guardar({ resultado: 'respondio' }, fecha);
+        expect(largos).toEqual({ 'chat:registro:rechazadas:2026-12-21': MAX_RECHAZADAS_DIA + 1, 'chat:registro:2026-12-21': 1 });
+        silencio.mockRestore();
     });
 
     it('en Redis reutiliza la conexión y abre otra si la anterior falló', async () => {

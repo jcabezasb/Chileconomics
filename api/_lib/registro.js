@@ -2,8 +2,9 @@
 // revisar cada semana qué falló y por qué (el resumen lo arma .github/workflows/registro-chat.yml).
 //
 // Cómo se guarda: una lista de Redis por día (UTC), `chat:registro:AAAA-MM-DD`, con un JSON por
-// pregunta. La lista vence sola DIAS_REGISTRO días después del inicio de ese día, así ninguna
-// entrada queda guardada más de 30 días. Usa la misma base que el tope diario (cupoDiario.js):
+// pregunta; las que rechazó el tope diario van en otra, `chat:registro:rechazadas:AAAA-MM-DD`. Cada
+// lista vence sola DIAS_REGISTRO días después del inicio de ese día, así ninguna entrada queda guardada
+// más de 30 días. Usa la misma base que el tope diario (cupoDiario.js):
 //   REDIS_URL                            Redis por conexión directa (paquete "redis")
 //   KV_REST_API_URL y KV_REST_API_TOKEN  Upstash por su API REST (o UPSTASH_REDIS_REST_URL/_TOKEN)
 // Sin Redis no se guarda nada (chat.js lo avisa en el log). Guardar nunca rompe la respuesta: si
@@ -21,14 +22,20 @@ export const PLAZO_REGISTRO_MS = 1500;
 export const MAX_RESPUESTA = 4000;
 export const MAX_HISTORIAL_ASISTENTE = 500;
 export const MAX_ERROR = 300;
-// Máximo de entradas por día. La base es la misma que cuenta el tope diario: sin este límite, muchas
-// preguntas rechazadas (que no gastan modelo, pero se anotan) podrían llenarla y apagar el chat.
+// Máximo de entradas por día. La base es la misma que cuenta el tope diario: sin un límite, muchas
+// preguntas rechazadas (que no gastan modelo, pero se anotan) podrían llenarla y apagar el chat. Las
+// rechazadas tienen su propia lista para que nunca le quiten espacio a las que sí llegaron al modelo.
 export const MAX_ENTRADAS_DIA = 200;
+export const MAX_RECHAZADAS_DIA = 100;
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 // Lista del día (UTC) de una fecha y el momento (en segundos) en que vence.
 export const claveDelDia = (fecha) => `${PREFIJO_REGISTRO}${fecha.toISOString().slice(0, 10)}`;
+// Dónde va una entrada y cuántas caben ahí.
+const listaDe = (entrada, fecha) => (String(entrada.resultado).startsWith('cupo_')
+    ? { clave: `${PREFIJO_REGISTRO}rechazadas:${fecha.toISOString().slice(0, 10)}`, maximo: MAX_RECHAZADAS_DIA }
+    : { clave: claveDelDia(fecha), maximo: MAX_ENTRADAS_DIA });
 export const venceEn = (fecha) => {
     const inicioDelDia = Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth(), fecha.getUTCDate());
     return Math.floor((inicioDelDia + DIAS_REGISTRO * DIA_MS) / 1000);
@@ -83,15 +90,15 @@ export const armarEntrada = ({ inicio, resultado, mensajes = [], respuesta = nul
     };
 };
 
-// Recuerda (en cada copia de la función) qué lista ya se llenó, para no seguir escribiendo en ella.
+// Recuerda (en cada copia de la función) qué listas ya se llenaron, para no seguir escribiendo en ellas.
 const crearControl = () => {
-    let llena = null;
+    const llenas = new Set();
     return {
-        estaLlena: (clave) => clave === llena,
-        revisar: (clave, largo) => {
-            if (!(largo > MAX_ENTRADAS_DIA)) return;
-            llena = clave;
-            console.warn(`Chat: el registro del día llegó a ${MAX_ENTRADAS_DIA} preguntas; las siguientes no se guardan.`);
+        estaLlena: (clave) => llenas.has(clave),
+        revisar: (clave, largo, maximo) => {
+            if (!(largo > maximo)) return;
+            llenas.add(clave);
+            console.warn(`Chat: la lista ${clave} llegó a ${maximo} preguntas; las siguientes no se guardan.`);
         }
     };
 };
@@ -115,22 +122,27 @@ export const guardarUpstash = ({ url, token, fetch: pedir = fetch }) => {
         return resultados;
     };
     return async (entrada, fecha) => {
-        const clave = claveDelDia(fecha);
+        const { clave, maximo } = listaDe(entrada, fecha);
         if (control.estaLlena(clave)) return;
         const texto = JSON.stringify(entrada);
         // Upstash responde 200 aunque falle un comando: el error viene en el resultado de cada uno.
         const [agregada, recortada, vencimiento] = await enviar([
             ['RPUSH', clave, texto],
-            ['LTRIM', clave, '0', String(MAX_ENTRADAS_DIA - 1)],
+            ['LTRIM', clave, '0', String(maximo - 1)],
             ['EXPIREAT', clave, String(venceEn(fecha))]
         ]);
         if (agregada?.error) throw new Error(`Upstash rechazó el registro: ${agregada.error}`);
         if (vencimiento?.error || vencimiento?.result !== 1) {
-            const [borrada] = await enviar([['LREM', clave, '-1', texto]]);
-            const estado = borrada?.error ? `y no se pudo borrar (${borrada.error}): revisar la lista ${clave}` : 'y se borró la entrada';
-            throw new Error(`Upstash no aplicó el vencimiento (${vencimiento?.error || 'sin efecto'}) ${estado}`);
+            try {
+                const [borrada] = await enviar([['LREM', clave, '-1', texto]]);
+                if (borrada?.error) throw new Error(borrada.error);
+            } catch (err) {
+                // Se anota aquí mismo: si `anotar` ya dejó de esperar, el error que se lanza abajo no se ve.
+                console.error(`Chat: revisar la lista ${clave}: puede haber quedado sin vencimiento y no se pudo borrar la entrada`, err?.message);
+            }
+            throw new Error(`Upstash no aplicó el vencimiento (${vencimiento?.error || 'sin efecto'})`);
         }
-        control.revisar(clave, agregada.result);
+        control.revisar(clave, agregada.result, maximo);
         if (recortada?.error) throw new Error(`Upstash no recortó el registro: ${recortada.error}`);
     };
 };
@@ -155,7 +167,7 @@ export const guardarRedis = ({ url, crear, plazoMs = PLAZO_REGISTRO_MS }) => {
         return { cliente, lista: cliente.connect() };
     };
     return async (entrada, fecha) => {
-        const clave = claveDelDia(fecha);
+        const { clave, maximo } = listaDe(entrada, fecha);
         if (control.estaLlena(clave)) return;
         if (!actual?.cliente.isOpen) actual = abrir();
         const usada = actual;
@@ -168,12 +180,12 @@ export const guardarRedis = ({ url, crear, plazoMs = PLAZO_REGISTRO_MS }) => {
             const [largo] = await Promise.race([
                 usada.cliente.multi()
                     .rPush(clave, JSON.stringify(entrada))
-                    .lTrim(clave, 0, MAX_ENTRADAS_DIA - 1)
+                    .lTrim(clave, 0, maximo - 1)
                     .expireAt(clave, venceEn(fecha))
                     .exec(),
                 vence
             ]);
-            control.revisar(clave, largo);
+            control.revisar(clave, largo, maximo);
         } catch (err) {
             // Se cierra aunque todavía se esté conectando: si no, quedaría abierta para siempre.
             if (actual === usada) actual = null;
