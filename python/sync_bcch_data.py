@@ -11,7 +11,9 @@ Uso: npm run sync-data                    (requiere BCCH_USER y BCCH_PASSWORD en
 
 Si una serie falla, se conserva su versión anterior. Si fallan demasiadas (problema de la API o de
 credenciales) no se escribe nada y el script termina con error, para que el sitio siga mostrando los
-últimos datos buenos.
+últimos datos buenos. Las series de comercio exterior (bcch_shared.COMERCIO_EXTERIOR) se cuentan aparte:
+si fallan demasiadas de ellas, se conservan todas en su versión anterior y el resto de la sincronización
+sigue igual; tampoco ayudan a que las demás series pasen el tope.
 """
 
 import json
@@ -24,7 +26,7 @@ from datetime import datetime
 import requests
 from dotenv import load_dotenv
 
-from bcch_shared import SERIES_CONFIG
+from bcch_shared import COMERCIO_EXTERIOR, SERIES_CONFIG
 from config import ErrorDeConfiguracion, fuente, url_para_credenciales
 from lago import bronze, silver
 
@@ -37,6 +39,10 @@ MIN_HISTORY_SHARE = _CONFIG["minima_proporcion_historia"]  # bajo esto, la respu
 RETRIES = _CONFIG["reintentos"]
 DECIMALS = _CONFIG["decimales"]  # más que suficiente para cualquier serie; reduce el tamaño de los archivos
 TIMEOUT = _CONFIG["timeout_segundos"]
+
+
+# Series que se cuentan aparte para el tope de fallas (ver el docstring del módulo).
+GRUPO_APARTE = set(COMERCIO_EXTERIOR)
 
 
 class ErrorApi(Exception):
@@ -110,6 +116,16 @@ def descargar_con_reintentos(sesion, usuario, clave, codigo):
     return b""
 
 
+def conservadas_y_previas(claves, fallidas):
+    """(fallidas que ya tenían silver, claves que ya tenían silver), dentro de `claves`."""
+    previas = [clave for clave in claves if silver.ruta(FUENTE, f"{clave}.json").exists()]
+    return [clave for clave in fallidas if clave in previas], previas
+
+
+def demasiadas_fallas(conservadas, previas):
+    return bool(previas) and len(conservadas) / len(previas) > MAX_FAILURE_SHARE
+
+
 def construir_silver(claves):
     """Silver de cada serie desde su última versión en bronze. Sin bronze, queda el silver anterior."""
     escritas = 0
@@ -155,13 +171,17 @@ def sync_data():
             fallidas.append(clave)
             print("   sin datos: se conserva la versión anterior (si existe)")
 
-    previas = [clave for clave in SERIES_CONFIG if silver.ruta(FUENTE, f"{clave}.json").exists()]
-    conservadas = [clave for clave in fallidas if clave in previas]
+    conservadas, _ = conservadas_y_previas(SERIES_CONFIG, fallidas)
     print(f"\nResumen: {len(exitosas)} descargadas, {len(conservadas)} conservadas, "
           f"{len(fallidas) - len(conservadas)} sin datos.")
-    if previas and len(conservadas) / len(previas) > MAX_FAILURE_SHARE:
+    principales = [clave for clave in SERIES_CONFIG if clave not in GRUPO_APARTE]
+    if demasiadas_fallas(*conservadas_y_previas(principales, fallidas)):
         print("Demasiadas series fallaron: no se escribe nada para no publicar datos incompletos.")
         return 1
+    aparte = [clave for clave in SERIES_CONFIG if clave in GRUPO_APARTE]
+    if demasiadas_fallas(*conservadas_y_previas(aparte, fallidas)):
+        print("Demasiadas series de comercio exterior fallaron: se conservan todas en su versión anterior.")
+        exitosas = {clave: contenido for clave, contenido in exitosas.items() if clave not in GRUPO_APARTE}
 
     nuevas = [clave for clave, contenido in exitosas.items()
               if bronze.guardar_version(FUENTE, clave, contenido, "json", "git")]

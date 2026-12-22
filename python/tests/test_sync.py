@@ -20,7 +20,35 @@ def test_config_keys_and_ids_are_unique():
     regional = len(bcch_shared.REGIONS) * (7 + len(bcch_shared.PIB_ACTIVITIES))
     ied = 1 + len(bcch_shared.IED_REGION_GROUPS)
     eee = len(bcch_shared.eee_pib_years())
-    assert len(config) == len(bcch_shared.NATIONAL_SERIES) + regional + ied + eee
+    comercio = len(bcch_shared.COMERCIO_EXTERIOR)
+    assert len(config) == len(bcch_shared.NATIONAL_SERIES) + regional + ied + eee + comercio
+
+
+def test_comercio_exterior_codes_follow_bde_patterns():
+    config = bcch_shared.SERIES_CONFIG
+    assert config["expo_total"]["id"] == "F068.B1.FLU.Z.0.C.N.Z.Z.Z.Z.6.0.M"
+    assert config["expo_cobre"]["id"] == "F068.B1.FLU.A1.0.C.N.Z.Z.Z.Z.6.0.M"
+    assert config["impo_total"]["id"] == "F068.B1.FLU.Z.0.M.N.0.Z.Z.Z.6.0.M"
+    assert config["impo_total_fob"]["id"] == "F068.B1.FLU.Z.0.D.N.0.T.Z.Z.6.0.M"
+    assert config["impo_diesel"]["id"] == "F068.B1.FLU.P4.0.M.N.G.Z.Z.Z.6.0.M"
+    assert config["expo_cuci_01"]["id"] == "F068.U1.FLU.H01.0.C.Z.Z.Z.Z.Z.6.0.M"
+    assert all(config[clave]["frequency"] == "M" for clave in bcch_shared.COMERCIO_EXTERIOR)
+
+
+def test_comercio_exterior_parents_are_in_the_same_group():
+    grupos = {"exportaciones": 73, "importaciones": 53, "cuci": 40}
+    ubicaciones = bcch_shared.COMERCIO_EXTERIOR
+    assert {g: sum(1 for u in ubicaciones.values() if u["grupo"] == g) for g in grupos} == grupos
+    for clave, ubicacion in ubicaciones.items():
+        padre = ubicacion["padre"]
+        assert padre is None or ubicaciones[padre]["grupo"] == ubicacion["grupo"], clave
+    assert ubicaciones["expo_cobre_catodos"]["padre"] == "expo_cobre"
+    assert ubicaciones["expo_cobre"]["padre"] == "expo_mineria"
+    assert ubicaciones["expo_total"]["padre"] is None
+    catalogo = bcch_shared.SERIES_CATALOGO
+    assert catalogo["expo_cobre_catodos"]["nombre"] == "Exportaciones de cátodos de cobre"
+    assert "Es parte de «cobre»." in catalogo["expo_cobre_catodos"]["descripcion"]
+    assert catalogo["impo_total_fob"]["unidad"] == "millones de dólares FOB"  # reemplaza a la plantilla (CIF)
 
 
 def test_regional_codes_follow_bde_patterns():
@@ -156,6 +184,41 @@ def test_failed_series_below_threshold_is_preserved(run_sync, monkeypatch):
     assert code == 0
     assert data["a"] == [{"date": "2023-01-01", "value": 1}]
     assert data["b"] == [{"date": "2024-01-01", "value": 3.0}]
+
+
+@pytest.fixture
+def run_sync_con_aparte(run_sync, monkeypatch):
+    """Cuatro series: a y b principales; c y d en el grupo que se cuenta aparte (como comercio exterior)."""
+    monkeypatch.setattr(sync_bcch_data, "SERIES_CONFIG", {
+        clave: {"id": f"ID.{clave.upper()}", "name": clave, "frequency": "M"} for clave in "abcd"})
+    monkeypatch.setattr(sync_bcch_data, "GRUPO_APARTE", {"c", "d"})
+    monkeypatch.setattr(sync_bcch_data, "MAX_FAILURE_SHARE", 0.3)
+
+    def run(responses):
+        previous = {clave: [{"date": "2023-01-01", "value": 1}] for clave in "abcd"}
+        code, _, session = run_sync(responses, previous)
+        return code, {clave: silver.leer("bcch", f"{clave}.json")["datos"] for clave in "abcd"}
+
+    return run
+
+
+def test_falla_del_grupo_aparte_no_frena_las_demas(run_sync_con_aparte):
+    # c falla y d responde: 1 de 2 en el grupo aparte = 50% > 30%. Las principales se publican; c y d se
+    # conservan juntas en su versión anterior (no queda un lote de comercio exterior a medias).
+    nuevo = respuesta([("01-01-2024", "3")])
+    code, data = run_sync_con_aparte({"ID.A": nuevo, "ID.B": nuevo, "ID.C": RuntimeError("caída"), "ID.D": nuevo})
+    assert code == 0
+    assert data["a"] == data["b"] == [{"date": "2024-01-01", "value": 3.0}]
+    assert data["c"] == data["d"] == [{"date": "2023-01-01", "value": 1}]
+
+
+def test_el_grupo_aparte_no_ayuda_a_pasar_el_tope(run_sync_con_aparte):
+    # a falla: 1 de 2 principales = 50% > 30%. Contando c y d sería 1 de 4 = 25%, bajo el tope: las series
+    # de comercio exterior no deben diluir las fallas de las que el sitio sí muestra. Se aborta.
+    nuevo = respuesta([("01-01-2024", "3")])
+    code, data = run_sync_con_aparte({"ID.A": RuntimeError("caída"), "ID.B": nuevo, "ID.C": nuevo, "ID.D": nuevo})
+    assert code == 1
+    assert all(serie == [{"date": "2023-01-01", "value": 1}] for serie in data.values())
 
 
 def test_api_error_codes_raise():
