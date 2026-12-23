@@ -3,7 +3,6 @@ titulo: Informe de Finanzas Públicas, tercer trimestre 2026
 nombre_corto: Informe de Finanzas Públicas, tercer trimestre 2026
 institucion: Dirección de Presupuestos (DIPRES), Ministerio de Hacienda
 fecha: 2026-10-06
-cierre: 2026-08-30
 enlace: https://www.dipres.gob.cl/598/w3-article-433297.html
 enlace_pdf: https://www.dipres.gob.cl/597/articles-433297_doc_pdf.pdf
 tipo: informe oficial
