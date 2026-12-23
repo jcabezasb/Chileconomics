@@ -100,9 +100,16 @@ def leer_texto(texto, nombre):
     return {"id": Path(nombre).stem, **datos, "temas": temas}
 
 
+def _contenido(ruta):
+    try:
+        return ruta.read_text(encoding="utf-8")
+    except UnicodeDecodeError as error:
+        raise FichaInvalida(f"{ruta.name}: no está guardada en UTF-8") from error
+
+
 def leer_fichas(carpeta=CARPETA):
     """Todas las fichas de la carpeta, de la más nueva a la más antigua."""
-    fichas = [leer_texto(ruta.read_text(encoding="utf-8"), ruta.name)
+    fichas = [leer_texto(_contenido(ruta), ruta.name)
               for ruta in sorted(Path(carpeta).glob("*.md")) if ruta.name != "README.md"]
     return sorted(fichas, key=lambda ficha: ficha["fecha"], reverse=True)
 

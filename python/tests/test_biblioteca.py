@@ -90,9 +90,13 @@ def test_an_empty_library_is_published_empty(monkeypatch):
     assert biblioteca.formato_sitio()["documentos"] == []
 
 
-def test_an_invalid_record_does_not_stop_the_other_data(monkeypatch, capsys):
-    def falla():
-        raise biblioteca.FichaInvalida("ipom-2026-12.md: falta titulo")
-    monkeypatch.setattr(biblioteca, "leer_fichas", falla)
+@pytest.mark.parametrize(("contenido", "mensaje"), [
+    (FICHA.replace("titulo: Informe de prueba\n", "").encode(), "falta titulo"),
+    (FICHA.encode("latin-1"), "no está guardada en UTF-8"),
+])
+def test_an_invalid_record_does_not_stop_the_other_data(monkeypatch, capsys, tmp_path, contenido, mensaje):
+    (tmp_path / "ipom-2026-12.md").write_bytes(contenido)
+    leer = biblioteca.leer_fichas
+    monkeypatch.setattr(biblioteca, "leer_fichas", lambda: leer(tmp_path))
     assert construir_gold.gold_biblioteca() is None  # se conserva el archivo anterior
-    assert "falta titulo" in capsys.readouterr().out
+    assert f"ipom-2026-12.md: {mensaje}" in capsys.readouterr().out

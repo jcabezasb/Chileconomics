@@ -216,6 +216,7 @@ describe('citas de documentos', () => {
     });
 
     it('saca la cita de un documento que no existe y no toca otros corchetes', () => {
+        expect(revisar('Subió [ipom-2026-12-anexo, p. 4].').texto).toBe('Subió.');
         expect(revisar('Subió [ipom-2022-03, p. 4]. Ver [nota], [covid-19] y [1; 2].')).toEqual({ texto: 'Subió. Ver [nota], [covid-19] y [1; 2].', citados: [] });
     });
 

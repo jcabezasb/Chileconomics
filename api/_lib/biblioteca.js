@@ -6,7 +6,8 @@
 // arma el enlace. Así una cita inventada no llega a la persona.
 // El id es el nombre de la ficha (documento, año y mes); lo que sigue, hasta cerrar el corchete, son las páginas.
 const ID = '[a-z][a-z0-9]*(?:-[a-z0-9]+)*-[0-9]{4}(?:-[0-9]{2})?';
-const CITA = new RegExp(`\\s*\\[(${ID})(?![a-z0-9-])([^[\\]]*)\\]`, 'gi');
+// Un id con algo más al final ("ipom-2026-12-anexo") también se revisa: no existe, así que se saca.
+const CITA = new RegExp(`\\s*\\[(${ID}(?:-[a-z0-9]+)*)(?![a-z0-9-])([^[\\]]*)\\]`, 'gi');
 const ENTRE_CITAS = new RegExp(`[;,]\\s*(?=${ID})`, 'i');
 
 export const documentosDe = (fuente) => fuente.leer('biblioteca.json')?.documentos || [];
