@@ -393,9 +393,15 @@ def _en_meses(serie, meses):
 
 
 def _arbol_comercio(claves):
-    """{grupo: [{id, label, children}]} con las series de cada grupo anidadas según su padre."""
-    hijos = {}
+    """{grupo: [{id, label, children}]} con las series de cada grupo anidadas según su padre. Si falta un padre, va
+    igual como nodo (sin datos en `series`), para que sus hijos no desaparezcan del árbol."""
+    incluidas = set()
     for clave in claves:
+        while clave is not None and clave not in incluidas:
+            incluidas.add(clave)
+            clave = COMERCIO_EXTERIOR[clave]["padre"]
+    hijos = {}
+    for clave in (c for c in COMERCIO_EXTERIOR if c in incluidas):  # en el orden de la configuración
         hijos.setdefault(COMERCIO_EXTERIOR[clave]["padre"], []).append(clave)
 
     def nodo(clave):
@@ -433,12 +439,11 @@ def gold_comercio_exterior():
             share = porcentaje_de(ultimo, sumas[padre])
             if share:
                 participacion[clave] = round(share[0]["value"], DECIMALES_COMERCIO)
-    unidades = {}
-    for clave in datos:
-        unidades.setdefault(COMERCIO_EXTERIOR[clave]["grupo"], SERIES_CATALOGO[clave]["unidad"])
-    payload = {"last_update": silver.estado("bcch").get("actualizado"), "start": meses[0], "last_period": meses[-1],
-               "units": unidades, "units_note": "impo_total_fob viene en dólares FOB; el resto de las importaciones, "
-                                                "en dólares CIF.",
+    # Fecha propia: la sincronización puede conservar este grupo mientras actualiza las demás series.
+    estado = silver.estado("bcch")
+    payload = {"last_update": estado.get("comercio_exterior_actualizado", estado.get("actualizado")),
+               "start": meses[0], "last_period": meses[-1],
+               "units": {clave: SERIES_CATALOGO[clave]["unidad"] for clave in datos},
                "tree": _arbol_comercio(datos), "series": series, "share_12m": participacion}
     if "expo_total" in datos and "impo_total_fob" in datos:
         balanza = diferencia_por_fecha(datos["expo_total"], datos["impo_total_fob"])

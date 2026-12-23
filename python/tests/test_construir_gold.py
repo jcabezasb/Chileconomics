@@ -133,7 +133,30 @@ def test_comercio_exterior_json(lago):
     assert arbol == [{"id": "expo_total", "label": "Bienes", "children": [
         {"id": "expo_mineria", "label": "Minería", "children": [{"id": "expo_cobre", "label": "Cobre"}]}]}]
     assert datos["tree"]["importaciones"] == [{"id": "impo_total_fob", "label": "Bienes (valor FOB)"}]
-    assert datos["units"] == {"exportaciones": "millones de dólares FOB", "importaciones": "millones de dólares FOB"}
+
+
+def test_comercio_exterior_unidad_de_cada_serie(lago):
+    # El total de importaciones viene en CIF y en FOB: cada serie publica la suya.
+    _sembrar_bcch({clave: _mensual(2024, [70.0] * 24) for clave in ("expo_total", "impo_total", "impo_total_fob")})
+    assert gold.gold_comercio_exterior()["units"] == {
+        "expo_total": "millones de dólares FOB", "impo_total": "millones de dólares CIF",
+        "impo_total_fob": "millones de dólares FOB"}
+
+
+def test_comercio_exterior_arbol_sin_un_padre(lago):
+    # Falta expo_mineria: cobre sigue en su lugar del árbol, y minería va solo como nodo, sin datos inventados.
+    _sembrar_bcch({"expo_total": _mensual(2024, [100.0] * 24), "expo_cobre": _mensual(2024, [50.0] * 24)})
+    datos = gold.gold_comercio_exterior()
+    assert datos["tree"]["exportaciones"] == [{"id": "expo_total", "label": "Bienes", "children": [
+        {"id": "expo_mineria", "label": "Minería", "children": [{"id": "expo_cobre", "label": "Cobre"}]}]}]
+    assert set(datos["series"]) == {"expo_total", "expo_cobre"} and datos["share_12m"] == {}
+
+
+def test_comercio_exterior_fecha_propia(lago):
+    _sembrar_bcch({"expo_total": _mensual(2024, [100.0] * 24)})
+    gold.silver.guardar_estado("bcch", {"actualizado": "2026-12-23 01:00:00",
+                                        "comercio_exterior_actualizado": "2026-12-20 01:00:00"})
+    assert gold.gold_comercio_exterior()["last_update"] == "2026-12-20 01:00:00"
 
 
 def test_comercio_exterior_sin_silver_no_se_escribe(lago):
