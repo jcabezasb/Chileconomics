@@ -401,12 +401,38 @@
         gap: 0.6rem;
     }
 
+    /* Fichas más bajas: etiqueta y detalle a la izquierda, monto a la derecha (issue #91) */
     .fiscal-kpi {
-        padding: 0.8rem 0.95rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "label value"
+            "meta value";
+        align-items: center;
+        column-gap: 0.75rem;
+        padding: 0.65rem 0.9rem;
+    }
+
+    .fiscal-kpi-label {
+        grid-area: label;
     }
 
     .fiscal-kpi-value {
-        font-size: 1.3rem;
+        grid-area: value;
+        font-size: 1.2rem;
+        text-align: right;
+    }
+
+    .fiscal-kpi-meta {
+        grid-area: meta;
+        font-size: 0.72rem;
+    }
+
+    /* Encabezados de columnas angostas: en dos líneas en vez de juntarse con el de al lado */
+    .fiscal-head .fiscal-cell {
+        white-space: normal;
+        letter-spacing: 0.02em;
+        line-height: 1.25;
     }
 
     .fiscal-row {
