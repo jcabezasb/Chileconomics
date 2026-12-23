@@ -3,8 +3,12 @@ public/data/gold/modelos/<variable>.json.
 
 Es un ejercicio académico, no un pronóstico oficial. Se ordena por variable: cada variable de
 config/modelos.yaml tiene su muestra, sus horizontes y una lista de modelos que compiten. Cada tipo de
-modelo vive en su propio archivo (arima.py) con una función
-`estimar(config_modelo, valores, fechas_futuras, bandas) -> {especificacion, pronostico}`.
+modelo vive en un archivo (arima.py; referencias.py para el paseo aleatorio y el promedio histórico) con
+tres funciones:
+  estimar(config_modelo, valores, fechas_futuras, bandas) -> {especificacion, pronostico}
+  especificar(config_modelo, valores) -> especificación elegida con esos datos
+  pronosticar(config_modelo, especificacion, valores, pasos) -> pronóstico puntual (o None)
+Las dos últimas las usa la evaluación fuera de muestra (evaluacion.py).
 """
 
 import hashlib
@@ -13,22 +17,33 @@ import json
 from pathlib import Path
 
 from config import ErrorDeConfiguracion, cargar
+from modelos import evaluacion
 from modelos.series import fechas_siguientes, muestra
 
 # Cada tipo es un archivo de esta carpeta. Se importa recién al estimar: así, revisar qué variables tienen
 # datos nuevos (huella, pendientes) no necesita statsmodels y en GitHub no hay que instalarlo para eso.
-TIPOS = ("arima",)
+# Tipo de modelo -> archivo de esta carpeta que lo estima.
+TIPOS = {"arima": "arima", "paseo_aleatorio": "referencias", "promedio_historico": "referencias"}
 
 
 def _estimador(tipo):
-    return importlib.import_module(f"modelos.{tipo}").estimar
+    return importlib.import_module(f"modelos.{TIPOS[tipo]}").estimar
 
 
 def validar(variables):
     """Error al cargar si una combinación de config/modelos.yaml no se puede estimar."""
     for variable in variables:
+        ids = [m["id"] for m in variable["modelos"]]
+        referencia = (variable.get("evaluacion") or {}).get("referencia")
+        if referencia is not None and referencia not in ids:
+            raise ErrorDeConfiguracion(f"config/modelos.yaml, {variable['id']}: la referencia de la evaluación "
+                                       f"({referencia}) no está entre sus modelos")
         for modelo in variable["modelos"]:
-            if modelo["tipo"] == "arima" and modelo["constante"] and modelo["max_d"] > 1:
+            if modelo["tipo"] not in TIPOS:
+                raise ErrorDeConfiguracion(f"config/modelos.yaml, {variable['id']}/{modelo['id']}: tipo desconocido "
+                                           f"{modelo['tipo']!r} (se puede usar: {', '.join(TIPOS)})")
+            d_maximo = modelo["orden"][1] if "orden" in modelo else modelo.get("max_d", 0)
+            if modelo["tipo"] == "arima" and modelo["constante"] and d_maximo > 1:
                 # Con d = 2, statsmodels solo acepta tendencias de orden 2 o más (una cuadrática, sin sentido
                 # económico aquí): todos los candidatos fallarían.
                 raise ErrorDeConfiguracion(
@@ -109,7 +124,7 @@ def estimar_variable(variable, indicador, bandas=BANDAS):
         estimado = _estimador(modelo["tipo"])(modelo, valores, futuras, bandas)
         resultados.append({"id": modelo["id"], "nombre": modelo["nombre"], "tipo": modelo["tipo"],
                            "explicacion": modelo["explicacion"], **estimado})
-    return {
+    salida = {
         "id": variable["id"],
         "nombre": variable["nombre"],
         "nota": NOTA,
@@ -121,6 +136,10 @@ def estimar_variable(variable, indicador, bandas=BANDAS):
         "modelos": resultados,
         "huella_datos": huella(variable, indicador, bandas),
     }
+    evaluado = evaluacion.evaluar(variable, fechas, valores, TIPOS)
+    if evaluado:
+        salida["evaluacion"] = evaluado
+    return salida
 
 
 def construir(leer_indicador, solo=None):
