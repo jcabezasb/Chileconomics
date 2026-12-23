@@ -47,7 +47,9 @@ const leerArgumentos = (texto) => {
 // Corre una herramienta pedida y arma el mensaje "tool" con su resultado (o el error, para que el
 // modelo lo lea y corrija la pregunta en vez de inventar).
 const resultadoHerramienta = (llamada, fuente) => {
-    const nombre = llamada.function?.name;
+    // El modelo puede mandar cualquier cosa como nombre: si no es texto, se trata como herramienta inexistente.
+    const pedido = llamada.function?.name;
+    const nombre = typeof pedido === 'string' ? pedido : '';
     const entrada = leerArgumentos(llamada.function?.arguments);
     const { ok, resultado, error } = entrada
         ? ejecutarHerramienta(nombre, entrada, fuente)
@@ -132,7 +134,7 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', a
         // Se devuelve el turno del modelo (texto y herramientas pedidas) y un mensaje por resultado.
         historial.push({ role: 'assistant', content: mensaje.content || null, tool_calls: pedidas });
         const resultados = pedidas.map((llamada) => resultadoHerramienta(llamada, fuente));
-        consultas.push(...resultados.map((r) => r.consulta)); // antes de los avisos: si uno falla, el registro las tiene
+        consultas.push(...resultados.map((r) => r.consulta));
         resultados.forEach(({ consulta }) => avisar({ tipo: 'paso', texto: textoDePaso(consulta.herramienta, consulta.entrada, fuente) }));
         historial.push(...resultados.map((r) => r.mensaje));
         avisar({ tipo: 'paso', texto: vuelta + 1 === MAX_VUELTAS ? 'Escribiendo la respuesta' : 'Analizando los datos' });

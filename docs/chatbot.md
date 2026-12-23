@@ -185,8 +185,8 @@ queda guardada en la misma base Redis del tope diario (`api/_lib/registro.js`):
   `tiempo_agotado`, `limite_modelos` (OpenRouter sin cupo o sin saldo), `error_modelo`, `error`,
   `cupo_agotado` (ya se usó el tope del día) o `cupo_no_disponible` (Redis no respondió).
 - **Dónde:** una lista por día (UTC), `chat:registro:AAAA-MM-DD`, con un JSON por pregunta. Las que
-  rechazó el tope diario van aparte, en `chat:registro:rechazadas:AAAA-MM-DD`. Las de
-  las vistas previas tienen sus propias listas (`chat:registro:preview:...`).
+  rechazó el tope diario (`cupo_agotado`) o que no se pudieron contar (`cupo_no_disponible`) van aparte, en
+  `chat:registro:rechazadas:AAAA-MM-DD`. Las de las vistas previas tienen sus propias listas (`chat:registro:preview:...`).
 - **Cuánto tiempo:** cada lista se borra sola 30 días después del inicio de su día (el día en que llegó
   la pregunta), así una entrada no dura más de 30 días. Si una conversación sigue otro día, la entrada
   nueva copia los mensajes anteriores: esa copia dura hasta 30 días desde la última pregunta.
@@ -194,14 +194,16 @@ queda guardada en la misma base Redis del tope diario (`api/_lib/registro.js`):
   puede quedar sin vencimiento: el log dice "revisar la lista..." y hay que borrarla a mano (la siguiente
   pregunta de ese día también le vuelve a poner el vencimiento a la lista).
 - **Cuánto ocupa:** con unas 50 preguntas al día, unos pocos MB. Las preguntas que llegan con el tope
-  del día agotado (`cupo_agotado`) también se guardan, pero sin la conversación previa. Para que no
+  del día agotado o sin poder contarlo también se guardan, pero sin la conversación previa. Para que no
   llenen la base, que es la misma que cuenta el tope, cada día se guardan como máximo 200 preguntas
   (`MAX_ENTRADAS_DIA`) y 100 rechazadas (`MAX_RECHAZADAS_DIA`); cuando una copia de la
   función detecta que una lista está llena, lo dice en el log y no vuelve a escribir en ella hasta el día
   siguiente (UTC). Otra copia puede hacer una escritura más antes de notarlo, pero la lista no crece.
 - Si no hay Redis, no se guarda nada (lo dice el log). Si guardar falla o tarda más de 1,5 segundos,
-  el log dice que no se confirmó (si venció el plazo, pudo alcanzar a guardarse) y el chat responde igual. En la respuesta en vivo, el registro se guarda después de
-  enviar la respuesta, y el sitio la muestra sin esperar a que termine de guardarse.
+  el log dice que no se confirmó (si venció el plazo, pudo alcanzar a guardarse) y el chat responde
+  igual. En la respuesta en vivo, que es la que usa el sitio, el registro se guarda después de enviar la
+  respuesta y no la demora. Quien pide la respuesta en un solo JSON (sin NDJSON) sí espera el registro,
+  como máximo esos 1,5 segundos.
 - **Cifrado:** si `REDIS_URL` empieza con `rediss://` (con dos eses), las preguntas viajan cifradas entre
   Vercel y la base; si empieza con `redis://`, no.
 - El aviso bajo el cuadro de texto dice que las preguntas se guardan hasta 30 días después de la última
