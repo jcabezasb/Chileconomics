@@ -594,6 +594,11 @@
     font-weight: 400;
   }
 
+  /* Que "hoy" no se estire cuando la regla ocupa varias líneas */
+  .semaforo-rango-hoy {
+    align-self: flex-start;
+  }
+
   .semaforo-tabla th:nth-child(2),
   .semaforo-tabla td:nth-child(2) {
     display: none;
