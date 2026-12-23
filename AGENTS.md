@@ -70,6 +70,7 @@ npm run import-proyecciones             # IPoM y FMI (también corre solo en la 
 npm run import-mercados-eeuu            # tasas y mercados de EE.UU. (también corre solo)
 npm run construir-gold                  # arma public/data/gold desde silver (también corre solo)
 npm run calidad                         # avisos de calidad: series atrasadas, recortes, saltos (también corre solo)
+npm run calidad:documento               # regenera docs/calidad-saltos.md: método de cada serie y avisos desde 2016 (también corre solo)
 npm run modelos                         # estima los modelos con datos nuevos desde gold (--todas: todos; corre solo, en su propio flujo)
 npm run catalogo:documento              # regenera docs/catalogo.md (también corre solo)
 npm run lago:cambios -- dipres          # qué cambió en cada versión guardada de una fuente
@@ -134,7 +135,9 @@ python -m pytest python/tests
   `modelos.yml`, aparte de la sincronización y solo si cambiaron los datos de la variable; salida en
   gold `modelos/<variable>.json`),
   `python/revisar_fuentes.py` (aviso de fuentes atrasadas), `python/calidad.py` (guardrails: gold bien
-  formado, series atrasadas, recortes y saltos; issue "Avisos de datos"; umbrales en `config/calidad.yaml`), `python/documentar_catalogo.py`,
+  formado, series atrasadas, recortes y saltos; issue "Avisos de datos"; umbrales en `config/calidad.yaml`),
+  `python/saltos.py` (dato anormal: cada serie contra su propia historia; método por serie en
+  `docs/calidad-saltos.md`, que escribe `python/documentar_saltos.py`), `python/documentar_catalogo.py`,
   `python/lago_cambios.py`, `python/lago_revisiones.py`.
 - `python/`: `bcch_shared.py` (registro de series, desde `config/series/bcch.yaml`), `sync_bcch_data.py`, `import_dipres.py`,
   `import_ied_paises.py` (Excel de IED por país y sector), `import_proyecciones.py` (IPoM y FMI), `import_mercados_eeuu.py` (Tesoro, NY Fed y FRED), `buscar_series.py` (busca códigos en el catálogo

@@ -148,9 +148,11 @@ Piezas:
     trimestral o anual, con excepciones como la DIPRES), una serie que perdió hoy más datos de los
     permitidos (`recortes.maximo_eliminados`, 3; cuenta fechas borradas y valores que pasaron a vacío,
     desde el registro de revisiones) o una fuente que no se pudo consultar en días.
-  - *revisar*: la fuente cambió hoy gran parte de la historia de una serie, o el último dato saltó más de
-    lo razonable (en mensuales y trimestrales se compara la variación en 12 meses, para no confundir la
-    estacionalidad con un error).
+  - *revisar*: la fuente cambió hoy gran parte de la historia de una serie, o el último dato es muy
+    anormal comparado con la historia de esa misma serie (`python/saltos.py`): su cambio está a más de 5
+    desviaciones de lo habitual (6 en las diarias), descontando la estacionalidad cuando la hay. El método
+    de cada serie y los avisos que habría dado desde 2016 están en `docs/calidad-saltos.md`
+    (`npm run calidad:documento`, también lo regenera la sincronización).
 
   Los avisos quedan en `public/data/gold/calidad.json` (solo cambia cuando cambian los avisos; si hubo un
   *error* no se escribe, así que ahí sigue el informe anterior), en el resumen de la corrida de Actions
