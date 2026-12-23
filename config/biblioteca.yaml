@@ -2,7 +2,7 @@
 # python/biblioteca.py, que revisa cada ficha. El formato está explicado en biblioteca/README.md.
 
 # Tipos de documento (campo `tipo` de la ficha).
-tipos: [informe oficial, estudio académico, nota técnica]
+tipos: [informe oficial, boletín estadístico, estudio académico, nota técnica]
 
 # Temas en que se ordena una ficha: identificador -> título exacto de la sección ("## Inflación").
 temas:
@@ -11,7 +11,7 @@ temas:
   empleo: Empleo y salarios
   consumo: Consumo
   inversion: Inversión
-  gasto_publico: Gasto público
+  finanzas_publicas: Finanzas públicas
   sector_externo: Escenario externo
   politica_monetaria: Tasa de interés
   riesgos: Riesgos
@@ -23,6 +23,6 @@ grafico_por_tema:
   empleo: desempleo
   consumo: consumo_privado_var12m
   inversion: inversion_total_var12m
-  gasto_publico: gasto_fiscal_pib
+  finanzas_publicas: balance_fiscal_pib
   sector_externo: dolar
   politica_monetaria: tpm

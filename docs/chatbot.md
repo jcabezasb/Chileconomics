@@ -97,7 +97,7 @@ previa de Vercel o en producción, y cada pregunta gasta cupo.
 | `comparar_regiones` | Ranking de las 16 regiones en un tema (PIB per cápita, desempleo, crecimiento, etc.) |
 | `finanzas_publicas` | Monto, % del PIB y variación real de una partida de la DIPRES |
 | `proyecciones_crecimiento` | IPoM, FMI y Encuesta de Expectativas para un año |
-| `buscar_contexto` | Razones según los informes de la biblioteca, por tema: los 3 más nuevos (`biblioteca.json`) |
+| `buscar_contexto` | Razones según los informes de la biblioteca, por tema: los 5 más nuevos (`biblioteca.json`) |
 
 ### Citas de documentos
 

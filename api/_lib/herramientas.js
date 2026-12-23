@@ -490,22 +490,22 @@ const proyeccionesCrecimiento = {
 
 // Los mismos de config/biblioteca.yaml (una prueba lo revisa): el modelo tiene que verlos en el menú.
 export const TEMAS_BIBLIOTECA = [
-    'inflacion', 'actividad', 'empleo', 'consumo', 'inversion', 'gasto_publico', 'sector_externo',
+    'inflacion', 'actividad', 'empleo', 'consumo', 'inversion', 'finanzas_publicas', 'sector_externo',
     'politica_monetaria', 'riesgos'
 ];
-const MAX_DOCUMENTOS = 3;
+const MAX_DOCUMENTOS = 5;
 
 const buscarContexto = {
     definicion: {
         name: 'buscar_contexto',
-        description: 'Razones y proyecciones según los informes del Banco Central (IPoM): por qué sube o baja algo, qué '
-            + 'espera el Banco Central y qué riesgos ve. Entrega, para un tema, las ideas de los últimos '
+        description: 'Razones y proyecciones según informes oficiales (Banco Central, DIPRES del Ministerio de Hacienda, '
+            + 'Consejo Fiscal Autónomo e INE): por qué sube o baja algo, qué se espera y qué riesgos hay. Entrega, para un tema, las ideas de los últimos '
             + `${MAX_DOCUMENTOS} documentos, del más nuevo al más antiguo, cada una con su cita. No sirve para el dato `
             + 'vigente: ese sale de las otras herramientas.',
         input_schema: {
             type: 'object',
             properties: {
-                tema: { type: 'string', enum: TEMAS_BIBLIOTECA, description: 'Dólar, cobre, petróleo y tasas externas van en sector_externo; la TPM, en politica_monetaria; PIB e IMACEC, en actividad.' },
+                tema: { type: 'string', enum: TEMAS_BIBLIOTECA, description: 'Dólar, cobre, petróleo y tasas externas van en sector_externo; la TPM, en politica_monetaria; PIB e IMACEC, en actividad; ingresos, gasto, déficit, deuda y presupuesto del Estado, en finanzas_publicas.' },
                 desde: { type: 'string', description: 'Solo documentos publicados desde esta fecha, AAAA o AAAA-MM (opcional).' },
                 hasta: { type: 'string', description: 'Solo documentos publicados hasta esta fecha, AAAA o AAAA-MM (opcional).' }
             },
