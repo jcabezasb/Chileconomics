@@ -107,9 +107,15 @@ compraron al menos US$10 de créditos. Para que el chat no se coma el cupo que s
 
 - **Resumen de gold en cada pregunta**: las preguntas simples se responden en 1 llamada.
 - **Máximo 3 vueltas por pregunta** (`MAX_VUELTAS`): una de tendencia ("la inflación en 15 años") usa
-  2 (pedir la serie por años y responder), a veces 3.
-- **50 preguntas al día para todo el sitio** (`CHAT_PREGUNTAS_DIARIAS` lo cambia): como máximo 150
-  llamadas diarias.
+  2 (pedir la serie por años y responder), a veces 3. Si el modelo devuelve la respuesta sin texto,
+  se le pide una vez más (una llamada extra, solo en ese caso).
+- **Razonamiento acotado**: varios modelos gratuitos "piensan" antes de escribir y eso cuenta dentro
+  del límite de tokens de la respuesta. Se pide pensar poco (`reasoning: { effort: 'low' }`) y se deja
+  un tope de 3000 tokens; con 1500, un modelo que pensaba de más se quedaba sin espacio y el chat
+  respondía "No alcancé a armar una respuesta" (pasó el 21 de diciembre de 2026 con la pregunta del
+  cobre, en 29 segundos: no era falta de tiempo).
+- **50 preguntas al día para todo el sitio** (`CHAT_PREGUNTAS_DIARIAS` lo cambia): como máximo unas 150
+  llamadas diarias (200 si todas necesitaran la llamada extra).
 - **5 preguntas por hora por persona**, para que nadie gaste solo el cupo del día.
 
 El tope diario necesita un contador compartido, porque Vercel corre varias copias de la función y cada
