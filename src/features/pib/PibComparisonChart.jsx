@@ -1,6 +1,7 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { colorDeTexto } from '../../shared/utils/chartColors';
 import { PIB_COMPONENT_COLORS } from './pibColors';
+import { formatPibAxis, pibAxisWidth } from './pibFormat';
 
 // Tooltip del gráfico (fuera del componente para que React no lo cree de nuevo en cada render).
 const CustomTooltip = ({ active, payload }) => {
@@ -59,9 +60,11 @@ const PibComparisonChart = ({ data }) => {
         ? Math.max(28, Math.min(70, Math.round(320 / chartData.length)))
         : 120;
 
-    const formatYAxis = (value) => {
-        return `${(value / 1000).toFixed(1)}k`;
-    };
+    // Ancho del eje según las cifras más grandes (positivas y negativas) de los datos.
+    const axisWidth = pibAxisWidth(chartData.flatMap((entry) => [
+        (entry.consumo || 0) + (entry.inversion || 0) + (entry.gasto || 0) + (entry.export || 0),
+        entry.import || 0
+    ]));
 
     return (
         <div style={{ width: '100%', height: '100%', minHeight: '340px' }}>
@@ -81,13 +84,13 @@ const PibComparisonChart = ({ data }) => {
                         dy={10}
                     />
                     <YAxis
-                        tickFormatter={formatYAxis}
+                        tickFormatter={formatPibAxis}
                         axisLine={false}
                         tickLine={false}
-                        width={36}
-                        tickMargin={0}
+                        width={axisWidth}
+                        tickMargin={4}
                         domain={['auto', 'auto']} // Allows negative values to be shown
-                        tick={{ fill: 'var(--text-secondary)', fontSize: 11, dx: -12 }}
+                        tick={{ fill: 'var(--text-secondary)', fontSize: 11 }}
                     />
                     <Tooltip content={<CustomTooltip />} cursor={{ fill: 'transparent' }} />
                     <ReferenceLine y={0} stroke="var(--text-secondary)" strokeWidth={2} />

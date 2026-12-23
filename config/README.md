@@ -30,7 +30,7 @@ Todo lo que se puede querer cambiar **sin tocar el código** vive en esta carpet
 ```bash
 python -m pytest python/tests     # test_config.py revisa que cada archivo esté completo y sea coherente
 npm run construir-gold            # rehace public/data/gold con la configuración nueva
-npm run modelos                   # si cambió modelos.yaml: estima de nuevo (pip install -r requirements-modelos.txt)
+npm run modelos                   # si cambió modelos.yaml: estima las variables afectadas (pip install -r requirements-modelos.txt)
 ```
 
 Si un archivo tiene un error de formato, el script termina con un mensaje que dice cuál
