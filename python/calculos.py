@@ -271,6 +271,20 @@ def ranking_per_capita(por_region):
     return filas, None if promedio is None else round(promedio, DECIMALES)
 
 
+# --- Sumas en el tiempo (comercio exterior) ---------------------------------------------------------
+
+def suma_movil(datos, meses=12):
+    """Suma de los últimos `meses` meses, en cada mes que tiene esa ventana completa y seguida (por ejemplo,
+    las exportaciones de los últimos 12 meses). Un mes sin dato deja sin suma a las ventanas que lo incluyen."""
+    puntos = validos(datos)
+    out = []
+    for i in range(meses - 1, len(puntos)):
+        ventana = puntos[i - meses + 1:i + 1]
+        if _meses_entre(ventana[0]["date"], ventana[-1]["date"]) == meses - 1:
+            out.append({"date": puntos[i]["date"], "value": sum(p["value"] for p in ventana)})
+    return _redondear(out)
+
+
 # --- Sumas entre series ----------------------------------------------------------------------------
 
 def suma_por_fecha(*series):
@@ -361,3 +375,12 @@ def reduccion_por_subsidios(gini_autonomo, gini_monetario):
     if gini_autonomo is None or gini_monetario is None:
         return None
     return round(gini_autonomo - gini_monetario, DECIMALES)
+
+
+def posicion_en_ranking(valores, pais):
+    """(posición, total) de `pais` entre los países con dato, de mayor a menor valor (1 = el valor más alto),
+    o None si `pais` no tiene dato. Los empates comparten la mejor posición. `valores`: {país: valor}."""
+    con_dato = {p: v for p, v in valores.items() if v is not None}
+    if pais not in con_dato:
+        return None
+    return 1 + sum(1 for v in con_dato.values() if v > con_dato[pais]), len(con_dato)

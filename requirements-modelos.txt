@@ -3,8 +3,8 @@
 # sincronización de datos, que no las necesita.
 # Versiones fijas: así los resultados se pueden reproducir, y un cambio en un pronóstico viene de los datos
 # o de config/modelos.yaml, no de una librería nueva.
+# numpy, también con versión fija, viene de requirements.txt.
 -r requirements.txt
 statsmodels==0.15.0
-numpy==2.5.5
 scipy==1.18.1
 pandas==3.1.2

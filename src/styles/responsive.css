@@ -67,16 +67,70 @@
         display: none;
     }
 
+    /* Una columna por pestaña visible: las ocultas (Videos, Contacto, Próximo) no ocupan espacio. */
     .top-nav-links {
         display: grid;
-        grid-template-columns: repeat(7, minmax(0, 1fr));
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
         gap: 0;
         width: 100%;
         overflow: visible;
     }
 
-    .top-nav-link,
-    .top-nav-theme {
+    /* Estas secciones y el cambio de tema van dentro del menú "Más" */
+    .top-nav-link.is-secondary {
+        display: none;
+    }
+
+    .top-nav-more {
+        position: relative;
+        display: flex;
+    }
+
+    .top-nav-more-button {
+        flex: 1;
+    }
+
+    .top-nav-more-menu {
+        position: absolute;
+        right: 0.5rem;
+        bottom: calc(100% + 0.5rem);
+        display: flex;
+        flex-direction: column;
+        min-width: 200px;
+        padding: 0.35rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--bg-card);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .top-nav-more-item {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        min-height: 44px;
+        padding: 0 0.8rem;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--text-primary);
+        font: inherit;
+        font-size: 0.9rem;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .top-nav-more-item:hover,
+    .top-nav-more-item.is-active {
+        background: var(--bg-chip);
+    }
+
+    .top-nav-more-item.is-active {
+        color: var(--accent-text);
+    }
+
+    .top-nav-link {
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -255,19 +309,25 @@
         grid-row: auto;
     }
 
+    /* El título ocupa lo que dejan los botones (y pasa a dos líneas si no cabe), sin quedar debajo de ellos */
     .overview-pib-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.35rem;
+        gap: 0.75rem;
         margin-bottom: 0.85rem;
-        position: relative;
-        padding-right: 2.4rem;
     }
 
     .overview-pib-info {
-        position: absolute;
-        top: 0;
-        right: 0;
+        flex: none;
+    }
+
+    /* Al menos 40 px para tocarlos con el dedo (issue #85) */
+    .overview-pib-detail {
+        min-height: 40px;
+        font-size: 0.75rem;
+    }
+
+    .overview-pib-tooltip {
+        width: 40px;
+        height: 40px;
     }
 
     .overview-pib-title {
@@ -361,7 +421,7 @@
 
     .macro-map-frame {
         max-width: 100%;
-        height: 440px;
+        height: 320px;
     }
 
     .regional-cards {
@@ -394,10 +454,19 @@
         font-size: 0.8rem;
     }
 
+    /* Al menos 40 px para tocarlos con el dedo y texto legible (issue #85) */
     .regional-range-button {
-        padding: 0.3rem 0.55rem;
-        font-size: 0.6rem;
-        min-height: 32px;
+        padding: 0.3rem 0.6rem;
+        font-size: 0.72rem;
+        min-width: 40px;
+        min-height: 40px;
+    }
+
+    /* "Por actividad", "Ranking", "Más detalles" */
+    .regional-download {
+        min-height: 40px;
+        padding: 0.3rem 0.85rem;
+        font-size: 0.75rem;
     }
 
     .regional-pib-chart {
@@ -459,3 +528,15 @@
 }
 
 /* Hover effects for interactive indicators */
+
+/* Menú de secciones de Datos en celular: fondo opaco y a todo el ancho, para que al bajar no se vea
+   el contenido por detrás (issue #84). */
+@media (max-width: 768px) {
+    .datos-menu {
+        margin: 0 -0.85rem;
+        padding: 0.6rem 0.85rem;
+        background: var(--bg-primary);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}

@@ -34,9 +34,10 @@ import pyreadstat
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from config import cargar  # noqa: E402
+from config import cargar, encabezados, fuente  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[2]
+DESCARGA = fuente("casen")  # tiempo de espera y nombre con que se presenta el sitio: config/fuentes.yaml
 TROZO = 1 << 20  # 1 MB por lectura al bajar y al calcular la huella
 
 
@@ -55,7 +56,7 @@ def bajar(url, destino):
         return
     parcial = destino.with_suffix(destino.suffix + ".part")
     print(f"  bajando {url}")
-    with requests.get(url, stream=True, timeout=120) as respuesta:
+    with requests.get(url, stream=True, headers=encabezados(DESCARGA), timeout=DESCARGA["timeout_segundos"]) as respuesta:
         respuesta.raise_for_status()
         with open(parcial, "wb") as archivo:
             for bloque in respuesta.iter_content(TROZO):
@@ -96,7 +97,7 @@ def recortar(dta, columnas):
     disponibles = {nombre.lower(): nombre for nombre in meta.column_names}
     origen, faltantes = {}, []
     for destino, alias in columnas.items():
-        encontrado = next((disponibles[a] for a in alias if a in disponibles), None)
+        encontrado = next((disponibles[a.lower()] for a in alias if a.lower() in disponibles), None)
         if encontrado is None:
             faltantes.append(destino)
         else:

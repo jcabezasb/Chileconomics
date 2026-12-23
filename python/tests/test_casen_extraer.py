@@ -32,6 +32,17 @@ def test_recortar_usa_el_primer_alias_que_existe_y_anota_los_faltantes(tmp_path)
     assert origen == {"folio": "folio", "id_persona": "o", "expr": "expr"}
 
 
+def test_recortar_no_distingue_mayusculas(tmp_path):
+    # Algunas bases traen los nombres en mayúsculas (FOLIO) y un alias se puede escribir de cualquier forma.
+    dta = tmp_path / "casen_1990.dta"
+    escribir_dta(dta, FOLIO=[1.0], expr=[10.0])
+
+    tabla, faltantes, origen = extraer.recortar(dta, {"folio": ["folio"], "expr": ["EXPR"]})
+
+    assert list(tabla.columns) == ["folio", "expr"] and faltantes == []
+    assert origen == {"folio": "FOLIO", "expr": "expr"}
+
+
 def test_ruta_dta_ignora_las_copias_ocultas_de_mac(tmp_path):
     dta = tmp_path / "casen_2006.dta"
     escribir_dta(dta, folio=[1.0])

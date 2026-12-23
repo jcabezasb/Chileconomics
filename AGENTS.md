@@ -68,8 +68,10 @@ npm run import-dipres                   # finanzas públicas (también corre sol
 npm run import-ied-paises               # IED por país (también corre solo en la sincronización)
 npm run import-proyecciones             # IPoM y FMI (también corre solo en la sincronización)
 npm run import-mercados-eeuu            # tasas y mercados de EE.UU. (también corre solo)
+npm run import-banco-mundial            # indicadores del Banco Mundial para todos los países (también corre solo)
 npm run construir-gold                  # arma public/data/gold desde silver (también corre solo)
 npm run calidad                         # avisos de calidad: series atrasadas, recortes, saltos (también corre solo)
+npm run calidad:documento               # regenera docs/calidad-saltos.md: método de cada serie y avisos desde 2016 (también corre solo)
 npm run modelos                         # estima los modelos con datos nuevos desde gold (--todas: todos; corre solo, en su propio flujo)
 npm run catalogo:documento              # regenera docs/catalogo.md (también corre solo)
 npm run lago:cambios -- dipres          # qué cambió en cada versión guardada de una fuente
@@ -129,15 +131,18 @@ python -m pytest python/tests
   `python/construir_gold.py`, `python/calculos.py` (todas las fórmulas de gold), `python/semaforo.py`
   (semáforo; umbrales en `config/semaforo.yaml`),
   `python/modelos/` (modelos de series de tiempo, ejercicio académico: por variable, modelos que
-  compiten y se vuelven a especificar solos cada vez que corren, como el ARIMA automático;
+  compiten y se vuelven a especificar solos cada vez que corren, como el ARIMA automático, frente a
+  referencias simples (`referencias.py`), con evaluación fuera de muestra (`evaluacion.py`);
   configuración en `config/modelos.yaml`; los estima `python/estimar_modelos.py` en su propio flujo,
   `modelos.yml`, aparte de la sincronización y solo si cambiaron los datos de la variable; salida en
   gold `modelos/<variable>.json`),
   `python/revisar_fuentes.py` (aviso de fuentes atrasadas), `python/calidad.py` (guardrails: gold bien
-  formado, series atrasadas, recortes y saltos; issue "Avisos de datos"; umbrales en `config/calidad.yaml`), `python/documentar_catalogo.py`,
+  formado, series atrasadas, recortes y saltos; issue "Avisos de datos"; umbrales en `config/calidad.yaml`),
+  `python/saltos.py` (dato anormal: cada serie contra su propia historia; método por serie en
+  `docs/calidad-saltos.md`, que escribe `python/documentar_saltos.py`), `python/documentar_catalogo.py`,
   `python/lago_cambios.py`, `python/lago_revisiones.py`.
 - `python/`: `bcch_shared.py` (registro de series, desde `config/series/bcch.yaml`), `sync_bcch_data.py`, `import_dipres.py`,
-  `import_ied_paises.py` (Excel de IED por país y sector), `import_proyecciones.py` (IPoM y FMI), `import_mercados_eeuu.py` (Tesoro, NY Fed y FRED), `buscar_series.py` (busca códigos en el catálogo
+  `import_ied_paises.py` (Excel de IED por país y sector), `import_proyecciones.py` (IPoM y FMI), `import_mercados_eeuu.py` (Tesoro, NY Fed y FRED), `import_banco_mundial.py` (indicadores de todos los países; cuáles, en `config/series/banco_mundial.yaml`; gold `mundo/`), `buscar_series.py` (busca códigos en el catálogo
   de la API), pruebas en `python/tests/`.
 - `python/casen/`: microdatos de la CASEN (issue #79), fuera de la sincronización diaria. `extraer.py` (se corre
   a mano en un PC: recorta cada base a parquet; los parquet van al release `casen-data`, su manifiesto a

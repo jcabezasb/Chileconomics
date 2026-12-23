@@ -3,7 +3,7 @@
 Lo usan la IA (para encontrar la serie correcta y explicarla) y quien revise los datos. Escribe
 data/silver/catalogo.json; construir_gold.py lo publica en public/data/gold/catalogo.json.
 
-Los textos de cada serie están en config/series/ (bcch.yaml, mercados_eeuu.yaml y tablas.yaml): las
+Los textos de cada serie están en config/series/ (bcch.yaml, mercados_eeuu.yaml, banco_mundial.yaml y tablas.yaml): las
 nacionales una por una; las regionales, las de IED regional y las de expectativas (EEE), con plantillas.
 Las partidas de la DIPRES se describen desde su tabla de silver (dipres/partidas.json).
 
@@ -37,6 +37,7 @@ NACIONALES = NATIONAL_SERIES
 _EEUU = cargar("series/mercados_eeuu")
 EEUU = _EEUU["series"]
 TABLAS = cargar("series/tablas")["tablas"]
+_BANCO_MUNDIAL = cargar("series/banco_mundial")
 DIPRES_SALDOS = set(cargar("dipres")["saldos"])
 
 
@@ -76,6 +77,15 @@ def _entradas_dipres(partidas):
     return out
 
 
+def _entradas_banco_mundial():
+    """Una tabla por indicador del Banco Mundial (país, año, valor), desde config/series/banco_mundial.yaml."""
+    return [{"clave": clave, "tipo": "tabla", "fuente": _BANCO_MUNDIAL["fuente"], "nombre": datos["nombre"],
+             "descripcion": datos["descripcion"], "categoria": datos["categoria"], "unidad": datos["unidad"],
+             "frecuencia": "A", "tipo_variacion": datos["tipo_variacion"], "sinonimos": datos["sinonimos"],
+             "region": None, "codigo_fuente": datos["codigo"], "archivo": f"banco_mundial/{clave}.json"}
+            for clave, datos in _BANCO_MUNDIAL["indicadores"].items()]
+
+
 def _entradas_tablas():
     return [{"clave": clave, "tipo": "tabla", **tabla, "region": None} for clave, tabla in TABLAS.items()]
 
@@ -104,6 +114,7 @@ def construir_catalogo():
     entradas += _entradas_eeuu(EEUU)
     entradas += _entradas_dipres(silver.leer("dipres", "partidas.json"))
     entradas += _entradas_tablas()
+    entradas += _entradas_banco_mundial()
     for entrada in entradas:
         entrada["desde"], entrada["hasta"] = _rango_de_archivo(entrada["archivo"])
     return [{campo: entrada.get(campo) for campo in CAMPOS} for entrada in entradas]

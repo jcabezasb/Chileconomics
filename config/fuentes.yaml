@@ -24,6 +24,7 @@ revision:
     mercados_eeuu_treasury: "Tesoro de EE.UU.: bonos"
     mercados_eeuu_nyfed: "Fed de Nueva York: tasa de fondos federales"
     mercados_eeuu_fred: "FRED: dólar global y VIX"
+    banco_mundial: "Banco Mundial: indicadores de todos los países (API)"
 
 # Series del Banco Central (python/sync_bcch_data.py). Qué series se bajan: config/series/bcch.yaml.
 bcch:
@@ -37,6 +38,19 @@ bcch:
   # una falla (se conserva la versión anterior): una API que responde a medias no borra historia.
   minima_proporcion_historia: 0.5
   decimales: 6
+  # Series de comercio exterior que son la suma de sus partes (config/series/bcch.yaml, campo padre). A veces
+  # el Banco Central entrega el mes nuevo de una serie con un valor de relleno (en noviembre de 2026, las
+  # secciones CUCI llegaron con 0,0088 millones aunque sus divisiones sumaban miles): ese dato se descarta.
+  sumas:
+    # Una serie cuenta como suma de sus partes si en al menos esta proporción de los meses coincide con la
+    # suma de sus hijas, con esta tolerancia. Calibrado en diciembre de 2026: el total, sus tres sectores, la
+    # minería y las secciones CUCI coinciden en 98% a 100% de los meses (la minería se desvía hasta 2,4%);
+    # las demás (fruta, alimentos, capital...) solo detallan algunos productos y no coinciden nunca.
+    tolerancia: 0.01
+    proporcion_minima: 0.95
+    minimo_meses: 24
+    # Un dato que se aleja más que esto de la suma de sus partes se descarta (queda sin valor).
+    maxima_diferencia: 0.10
 
 # IED por país y sector (python/import_ied_paises.py): Excel público del Banco Central.
 ied_paises:
@@ -95,3 +109,22 @@ mercados_eeuu:
     url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={start}"
     # Clave en el sitio -> código de la serie en FRED.
     series: {dolar_global: DTWEXBGS, vix: VIXCLS}
+
+# Datos internacionales del Banco Mundial, World Development Indicators (python/import_banco_mundial.py, issue #55).
+# API pública, sin clave. Qué indicadores se bajan y sus textos: config/series/banco_mundial.yaml.
+banco_mundial:
+  nombre: Banco Mundial, World Development Indicators
+  pagina: https://data.worldbank.org
+  # Todos los países y agregados (regiones, niveles de ingreso, OCDE, mundo), todos los años, en una sola
+  # página: cada indicador trae ~17.500 filas. Si algún día trae más que esto, el importador avisa en vez de
+  # quedarse con una parte.
+  url_indicador: "https://api.worldbank.org/v2/country/all/indicator/{codigo}?format=json&per_page={por_pagina}"
+  # Países con nombre en español, región y nivel de ingreso.
+  url_paises: "https://api.worldbank.org/v2/es/country?format=json&per_page={por_pagina}"
+  por_pagina: 20000
+  decimales: 4
+
+# Microdatos de la CASEN (python/casen/extraer.py, se corre a mano en un PC). Ediciones y columnas: config/casen.yaml.
+casen:
+  # Las bases pesan hasta 1,6 GB: es la espera máxima entre trozos de la descarga, no la de la descarga completa.
+  timeout_segundos: 120

@@ -83,7 +83,6 @@
     }
 
     .blog-demand-freeze .demand-axis,
-    .blog-demand-freeze .demand-axis-label,
     .blog-demand-freeze .demand-title,
     .blog-demand-freeze .demand-line,
     .blog-demand-freeze .demand-point,
@@ -100,6 +99,12 @@
 
     .blog-demand-freeze .demand-line {
         stroke-dashoffset: 0;
+    }
+
+    /* Sin transform: none, que anularía el giro del rótulo "Precio (P)" */
+    .blog-demand-freeze .demand-axis-label {
+        animation: none !important;
+        opacity: 1;
     }
 
     .blog-demand-freeze .blog-table-price,
@@ -179,6 +184,44 @@
     }
 
     .equilibrium-move-layer {
+        display: none;
+    }
+}
+
+/* En celular la tabla y la curva van una bajo la otra: el vuelo de los números dejaba un hueco y la
+   curva tardaba en aparecer. Se muestran las dos quietas, como con "reducir movimiento" (issue #88). */
+@media (max-width: 768px) {
+    .blog-demand .blog-table-row,
+    .blog-demand .demand-line,
+    .blog-demand .demand-point {
+        opacity: 1;
+        transform: none;
+        transition: none;
+        stroke-dashoffset: 0;
+    }
+
+    .blog-demand-freeze .blog-table,
+    .blog-demand-freeze .demand-axis,
+    .blog-demand-freeze .demand-title,
+    .blog-demand-freeze .demand-line,
+    .blog-demand-freeze .demand-point {
+        animation: none !important;
+        opacity: 1;
+        transform: none;
+    }
+
+    /* Sin transform: none, que anularía el giro del rótulo "Precio (P)" */
+    .blog-demand-freeze .demand-axis-label {
+        animation: none !important;
+        opacity: 1;
+    }
+
+    .blog-demand-freeze.is-ready .blog-table-price,
+    .blog-demand-freeze.is-ready .blog-table-qty {
+        opacity: 1;
+    }
+
+    .demand-animate-layer {
         display: none;
     }
 }
