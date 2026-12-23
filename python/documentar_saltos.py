@@ -112,6 +112,8 @@ normal para las exportaciones de cerezas; por eso cada serie se mide contra sí 
    datos; mensuales: {cfg['ventana']['M']}; trimestrales: {cfg['ventana']['T']}; anuales: toda la historia).
    La dispersión es la mediana de las desviaciones absolutas (MAD × 1,4826, una desviación estándar que no se
    infla con unos pocos datos extremos); en las diarias, la desviación estándar común del último año.
+   En las series de temporada (con piso y estacionales, como la fruta) se usa la dispersión de ese mismo mes en
+   otros años si es mayor: los meses sin exportaciones no varían y harían parecer anormal cualquier noviembre.
 4. **Cuándo avisa**: a más de {cfg['desviaciones']['M']} desviaciones en mensuales, trimestrales y anuales, y
    de {cfg['desviaciones']['D']} en las diarias. Las series con poca historia usan el límite fijo de antes.
 

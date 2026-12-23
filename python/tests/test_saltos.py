@@ -124,3 +124,28 @@ def test_short_series_fall_back_to_the_fixed_limit():
     datos = {"bcch/a.json": [{"date": "2026-01-01", "value": 100}, {"date": "2026-01-02", "value": 130}]}
     avisos = calidad.revisar_saltos([entrada("a", "D")], CFG, datos.get)
     assert len(avisos) == 1 and "límite 15 %" in avisos[0]["detalle"]
+
+
+# --- Series de temporada (fruta) ---------------------------------------------------------------------
+
+def cereza(ultimo_noviembre):
+    """12 temporadas: ene, feb, nov y dic con exportaciones muy variables; el resto del año, casi nada.
+    Termina en un noviembre."""
+    azar = random.Random(7)
+    valores = []
+    for _ in range(12):
+        fuerza = {0: 1000, 1: 300, 10: 60, 11: 600}
+        valores += [fuerza[mes] * math.exp(azar.gauss(0, 0.4)) if mes in fuerza else 0.01 for mes in range(12)]
+    return mensual(valores[:-2] + [ultimo_noviembre])
+
+
+def test_a_normal_season_start_is_not_a_jump_even_if_most_months_are_empty():
+    # El caso real de la cereza en noviembre de 2026: el doble de lo habitual en ese mes es normal.
+    metodo, (_, z, _) = evaluar(cereza(130))
+    assert metodo["piso"] and metodo["estacional"]
+    assert abs(z) < CFG["desviaciones"]["M"]
+
+
+def test_a_season_start_a_thousand_times_larger_is_still_a_jump():
+    _, (_, z, _) = evaluar(cereza(60000))
+    assert z > CFG["desviaciones"]["M"]

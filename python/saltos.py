@@ -26,6 +26,9 @@ Cómo se mide, paso a paso (los números están en config/calidad.yaml, sección
    unos pocos meses extremos como los de 2020, que de otro modo esconderían los saltos futuros. En las
    diarias se usa la desviación estándar común del último año, porque en los mercados la volatilidad va por
    rachas y lo anormal es respecto de la racha actual.
+   En las series de temporada (estacionales y con piso, como la fruta) también se mide la dispersión de ese
+   mismo mes en los años anteriores, y se usa la mayor de las dos: los meses sin exportaciones no varían nada y
+   harían parecer anormal cualquier noviembre de cerezas.
 4. El aviso salta cuando el cambio está a más de N desviaciones de lo habitual (5 en las mensuales,
    trimestrales y anuales; 6 en las diarias, que tienen colas más gordas).
 
@@ -136,8 +139,24 @@ def cambios(puntos, metodo, frecuencia, cfg):
     return salida
 
 
-def _desviaciones(historia, valor, frecuencia, cfg):
-    """Cuántas desviaciones de lo habitual está `valor`, o None si la historia no alcanza."""
+def _mad(valores):
+    return ESCALA_MAD * float(np.median(np.abs(valores - np.median(valores))))
+
+
+def _del_mismo_mes(serie, fecha, metodo, frecuencia, cfg):
+    """Series de temporada (estacionales y con piso): los cambios ajustados de ese mismo mes en los años
+    anteriores que entran en la ventana. None en las demás series o si hay muy pocos años."""
+    if not (metodo["piso"] and metodo["estacional"]):
+        return None
+    ventana = cfg["ventana"].get(frecuencia) or len(serie)
+    mes = _periodo(fecha, frecuencia)
+    mismos = [ajustado for f, _, ajustado in serie[-ventana:] if _periodo(f, frecuencia) == mes]
+    return np.array(mismos, dtype=float) if len(mismos) >= cfg["anios_estacionales"] else None
+
+
+def _desviaciones(historia, valor, frecuencia, cfg, mismo_mes=None):
+    """Cuántas desviaciones de lo habitual está `valor`, o None si la historia no alcanza. Con `mismo_mes`
+    (series de temporada), la dispersión es al menos la de ese mes en otros años."""
     ventana = cfg["ventana"].get(frecuencia)
     if ventana:
         historia = historia[-ventana:]
@@ -147,9 +166,11 @@ def _desviaciones(historia, valor, frecuencia, cfg):
     if cfg["escala"].get(frecuencia) == "desviacion_estandar":
         escala = float(np.std(historia))
     else:
-        escala = ESCALA_MAD * float(np.median(np.abs(historia - centro)))
+        escala = _mad(historia)
         if escala == 0:
             escala = float(np.std(historia))
+    if mismo_mes is not None:
+        escala = max(escala, _mad(mismo_mes))
     return (valor - centro) / escala if escala > 0 else None
 
 
@@ -162,7 +183,7 @@ def historial(puntos, frecuencia, metodo, cfg, desde=None):
     for i, (fecha, bruto, ajustado) in enumerate(serie):
         if desde and fecha < desde:
             continue
-        z = _desviaciones(ajustados[:i], ajustado, frecuencia, cfg)
+        z = _desviaciones(ajustados[:i], ajustado, frecuencia, cfg, _del_mismo_mes(serie[:i], fecha, metodo, frecuencia, cfg))
         if z is not None:
             salida.append((fecha, bruto, z))
     return salida
@@ -188,7 +209,8 @@ def evaluar(puntos, frecuencia, metodo, cfg):
     if not serie or serie[-1][0] != validos(puntos)[-1]["date"]:
         return None
     fecha, bruto, ajustado = serie[-1]
-    z = _desviaciones(np.array([a for _, _, a in serie[:-1]], dtype=float), ajustado, frecuencia, cfg)
+    z = _desviaciones(np.array([a for _, _, a in serie[:-1]], dtype=float), ajustado, frecuencia, cfg,
+                      _del_mismo_mes(serie[:-1], fecha, metodo, frecuencia, cfg))
     if z is None:
         return None
     anterior, ultimo = validos(puntos)[-2:]
