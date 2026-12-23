@@ -518,7 +518,7 @@ body.asistente-abierto {
     color: var(--text-secondary);
   }
 
-  .top-nav-link.top-nav-asistente.is-active {
+  .top-nav-link.top-nav-asistente.is-open {
     color: var(--accent-text);
   }
 }

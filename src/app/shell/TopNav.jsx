@@ -30,7 +30,15 @@ const TopNav = ({
     const ThemeIcon = isDark ? Moon : Sun;
     const [moreOpen, setMoreOpen] = useState(false);
     const moreRef = useRef(null);
+    const moreButtonRef = useRef(null);
     const inSecondary = SECONDARY.some((section) => section.id === activeSection);
+
+    // Al cerrar el menú desaparece la opción que tenía el foco: se devuelve al botón, para que quien usa
+    // el teclado no pierda su lugar en la página.
+    const closeMore = () => {
+        setMoreOpen(false);
+        moreButtonRef.current?.focus();
+    };
 
     // El menú "Más" se cierra con Esc o al tocar fuera de él.
     useEffect(() => {
@@ -39,7 +47,7 @@ const TopNav = ({
             if (moreRef.current && !moreRef.current.contains(event.target)) setMoreOpen(false);
         };
         const onKeyDown = (event) => {
-            if (event.key === 'Escape') setMoreOpen(false);
+            if (event.key === 'Escape') closeMore();
         };
         document.addEventListener('pointerdown', onPointerDown);
         document.addEventListener('keydown', onKeyDown);
@@ -50,7 +58,7 @@ const TopNav = ({
     }, [moreOpen]);
 
     const selectFromMore = (id) => {
-        setMoreOpen(false);
+        closeMore();
         onSelectSection(id);
     };
 
@@ -80,7 +88,7 @@ const TopNav = ({
                     {asistente.activo ? (
                         <button
                             type="button"
-                            className={`top-nav-link top-nav-asistente${asistente.abierto ? ' is-active' : ''}`}
+                            className={`top-nav-link top-nav-asistente${asistente.abierto ? ' is-open' : ''}`}
                             onClick={() => asistente.abrir()}
                             aria-label="Pregúntale a los datos"
                         >
@@ -93,7 +101,8 @@ const TopNav = ({
                     <div className="top-nav-more" ref={moreRef}>
                         <button
                             type="button"
-                            className={`top-nav-link top-nav-more-button${inSecondary || moreOpen ? ' is-active' : ''}`}
+                            ref={moreButtonRef}
+                            className={`top-nav-link top-nav-more-button${inSecondary ? ' is-active' : ''}`}
                             aria-expanded={moreOpen}
                             aria-controls={moreOpen ? 'top-nav-mas' : undefined}
                             onClick={() => setMoreOpen((open) => !open)}
@@ -123,7 +132,7 @@ const TopNav = ({
                                     type="button"
                                     className="top-nav-more-item"
                                     onClick={() => {
-                                        setMoreOpen(false);
+                                        closeMore();
                                         onToggleTheme();
                                     }}
                                 >
