@@ -212,6 +212,19 @@ def test_falla_del_grupo_aparte_no_frena_las_demas(run_sync_con_aparte):
     assert data["c"] == data["d"] == [{"date": "2023-01-01", "value": 1}]
 
 
+def test_fecha_del_grupo_aparte_solo_avanza_si_se_actualizo(run_sync_con_aparte):
+    nuevo = respuesta([("01-01-2024", "3")])
+    todas = {"ID.A": nuevo, "ID.B": nuevo, "ID.C": nuevo, "ID.D": nuevo}
+    ayer = "2020-01-01 00:00:00"
+    silver.guardar_estado("bcch", {"actualizado": ayer})
+    run_sync_con_aparte({**todas, "ID.C": RuntimeError("caída")})  # c y d se conservan
+    estado = silver.estado("bcch")
+    assert estado["actualizado"] > ayer and estado["comercio_exterior_actualizado"] == ayer
+    run_sync_con_aparte(todas)
+    estado = silver.estado("bcch")
+    assert estado["comercio_exterior_actualizado"] == estado["actualizado"]
+
+
 def test_el_grupo_aparte_no_ayuda_a_pasar_el_tope(run_sync_con_aparte):
     # a falla: 1 de 2 principales = 50% > 30%. Contando c y d sería 1 de 4 = 25%, bajo el tope: las series
     # de comercio exterior no deben diluir las fallas de las que el sitio sí muestra. Se aborta.

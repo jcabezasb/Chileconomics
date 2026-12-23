@@ -7384,6 +7384,86 @@
    "archivo": "indicadores/compensacion_inflacion_eeuu_10.json"
   },
   {
+   "id": "exportaciones_bienes_12m",
+   "nombre": "Exportaciones de bienes: últimos 12 meses",
+   "descripcion": "Exportaciones de bienes sumadas en los 12 meses terminados en cada mes, en dólares FOB.",
+   "formula": "Suma de expo_total en los últimos 12 meses",
+   "unidad": "millones de dólares",
+   "frecuencia": "M",
+   "tipo_variacion": "porcentual",
+   "series_origen": [
+    "expo_total"
+   ],
+   "archivo": "indicadores/exportaciones_bienes_12m.json"
+  },
+  {
+   "id": "exportaciones_bienes_var12m",
+   "nombre": "Exportaciones de bienes: variación en 12 meses",
+   "descripcion": "Cuánto cambiaron las exportaciones de bienes del mes respecto del mismo mes del año anterior, en dólares.",
+   "formula": "Variación % de expo_total respecto del mismo mes del año anterior",
+   "unidad": "%",
+   "frecuencia": "M",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "expo_total"
+   ],
+   "archivo": "indicadores/exportaciones_bienes_var12m.json"
+  },
+  {
+   "id": "importaciones_bienes_12m",
+   "nombre": "Importaciones de bienes: últimos 12 meses",
+   "descripcion": "Importaciones de bienes sumadas en los 12 meses terminados en cada mes, en dólares FOB.",
+   "formula": "Suma de impo_total_fob en los últimos 12 meses",
+   "unidad": "millones de dólares",
+   "frecuencia": "M",
+   "tipo_variacion": "porcentual",
+   "series_origen": [
+    "impo_total_fob"
+   ],
+   "archivo": "indicadores/importaciones_bienes_12m.json"
+  },
+  {
+   "id": "importaciones_bienes_var12m",
+   "nombre": "Importaciones de bienes: variación en 12 meses",
+   "descripcion": "Cuánto cambiaron las importaciones de bienes del mes respecto del mismo mes del año anterior, en dólares.",
+   "formula": "Variación % de impo_total_fob respecto del mismo mes del año anterior",
+   "unidad": "%",
+   "frecuencia": "M",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "impo_total_fob"
+   ],
+   "archivo": "indicadores/importaciones_bienes_var12m.json"
+  },
+  {
+   "id": "balanza_comercial",
+   "nombre": "Balanza comercial de bienes",
+   "descripcion": "Exportaciones menos importaciones de bienes en el mes, ambas en dólares FOB. Si es positiva, Chile vendió al exterior más de lo que compró.",
+   "formula": "expo_total − impo_total_fob, en los meses con ambos datos",
+   "unidad": "millones de dólares",
+   "frecuencia": "M",
+   "tipo_variacion": "porcentual",
+   "series_origen": [
+    "expo_total",
+    "impo_total_fob"
+   ],
+   "archivo": "indicadores/balanza_comercial.json"
+  },
+  {
+   "id": "balanza_comercial_12m",
+   "nombre": "Balanza comercial de bienes: últimos 12 meses",
+   "descripcion": "Exportaciones menos importaciones de bienes en los 12 meses terminados en cada mes, en dólares FOB.",
+   "formula": "Suma de los últimos 12 meses de expo_total − impo_total_fob",
+   "unidad": "millones de dólares",
+   "frecuencia": "M",
+   "tipo_variacion": "porcentual",
+   "series_origen": [
+    "expo_total",
+    "impo_total_fob"
+   ],
+   "archivo": "indicadores/balanza_comercial_12m.json"
+  },
+  {
    "id": "inversion_total",
    "nombre": "Inversión total (formación bruta de capital fijo + variación de existencias)",
    "descripcion": "Lo que se gasta en construcción, maquinaria y equipos, más el cambio en los inventarios de las empresas.",
