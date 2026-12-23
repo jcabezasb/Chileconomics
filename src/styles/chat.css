@@ -511,9 +511,14 @@ body.asistente-abierto {
   align-self: center;
 }
 
-/* En celular la navegación es una grilla de pestañas: con el asistente hay una columna más. */
+/* En celular la pestaña del asistente va en gris como las demás: en verde solo con el panel abierto,
+   para que no parezca que hay dos pestañas activas (issue #84). */
 @media (max-width: 768px) {
-  .top-nav-links:has(.top-nav-asistente) {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+  .top-nav-link.top-nav-asistente {
+    color: var(--text-secondary);
+  }
+
+  .top-nav-link.top-nav-asistente.is-open {
+    color: var(--accent-text);
   }
 }
