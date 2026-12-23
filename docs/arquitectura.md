@@ -267,6 +267,13 @@ Datos y gráficos se cargan solo al entrar a /datos (`React.lazy`), y las librer
   Actions); la API solo trae unas pocas ediciones del WEO, así que el importador conserva las que ya
   tiene y el historial crece con cada edición nueva. El crecimiento efectivo se calcula con la suma
   de los cuatro trimestres del PIB real, solo para años completos.
+- **Desigualdad (CASEN)** (`python/casen/indicadores.py`, fórmulas `calculos.gini_ponderado` e
+  `indices_por_decil`): la metodología del Ministerio de Desarrollo Social. La unidad es el hogar (la fila
+  del jefe de hogar, `pco1 = 1`, con el factor `expr`), sin servicio doméstico puertas adentro
+  (`nucleo = 0`). Los deciles son siempre los de ingreso autónomo per cápita del hogar (`dau`), también al
+  medir el ingreso del trabajo o el monetario. El Gini se calcula entre los hogares con ingreso mayor que
+  cero. Así se reproducen las 468 cifras oficiales 2006-2024 (Gini, 10/10, 20/20, 10/40 y participación
+  por decil): el flujo `casen.yml` las compara antes de escribir y termina en rojo si una no calza.
 - **Correlación cobre–dólar** (`shared/utils/correlation.js`): Pearson sobre variaciones semanales.
   Semanales porque el dólar observado de cada día se calcula con transacciones del día anterior,
   lo que hace que la comparación diaria subestime la relación.

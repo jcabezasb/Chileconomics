@@ -18,6 +18,19 @@ tablas:
     sinonimos: [ied, inversión extranjera, países inversionistas]
     codigo_fuente: IED_pais_sector_region.xlsx
     archivo: ied_paises/ied.json
+  casen_desigualdad:
+    fuente: Encuesta CASEN (Ministerio de Desarrollo Social y Familia)
+    nombre: Desigualdad del ingreso de los hogares (CASEN)
+    descripcion: Coeficiente de Gini, índices 10/10, 20/20 y 10/40 y participación de cada decil en el ingreso, por tipo
+      de ingreso (del trabajo, autónomo y monetario; los subsidios, solo por decil), en cada edición de la encuesta.
+      Calculados desde los microdatos con la metodología del Ministerio y validados contra sus cifras oficiales.
+    categoria: desigualdad
+    unidad: Gini de 0 a 1; índices en veces; participación en % del ingreso
+    frecuencia: A
+    tipo_variacion: diferencia
+    sinonimos: [desigualdad, gini, distribución del ingreso, deciles, casen, 10/10, 20/20, 10/40]
+    codigo_fuente: Microdatos CASEN (release casen-data)
+    archivo: casen/desigualdad.json
   proyecciones_ipom:
     fuente: Banco Central de Chile (Informe de Política Monetaria)
     nombre: Proyecciones de crecimiento del PIB del Banco Central (IPoM)

@@ -10512,6 +10512,32 @@
    "hasta": "2025-01-01"
   },
   {
+   "clave": "casen_desigualdad",
+   "fuente": "Encuesta CASEN (Ministerio de Desarrollo Social y Familia)",
+   "tipo": "tabla",
+   "nombre": "Desigualdad del ingreso de los hogares (CASEN)",
+   "descripcion": "Coeficiente de Gini, índices 10/10, 20/20 y 10/40 y participación de cada decil en el ingreso, por tipo de ingreso (del trabajo, autónomo y monetario; los subsidios, solo por decil), en cada edición de la encuesta. Calculados desde los microdatos con la metodología del Ministerio y validados contra sus cifras oficiales.",
+   "categoria": "desigualdad",
+   "unidad": "Gini de 0 a 1; índices en veces; participación en % del ingreso",
+   "frecuencia": "A",
+   "tipo_variacion": "diferencia",
+   "sinonimos": [
+    "desigualdad",
+    "gini",
+    "distribución del ingreso",
+    "deciles",
+    "casen",
+    "10/10",
+    "20/20",
+    "10/40"
+   ],
+   "region": null,
+   "codigo_fuente": "Microdatos CASEN (release casen-data)",
+   "archivo": "casen/desigualdad.json",
+   "desde": "2006-01-01",
+   "hasta": "2024-01-01"
+  },
+  {
    "clave": "proyecciones_ipom",
    "fuente": "Banco Central de Chile (Informe de Política Monetaria)",
    "tipo": "tabla",
