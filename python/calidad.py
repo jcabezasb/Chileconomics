@@ -10,7 +10,7 @@ Revisa:
   - recortes: datos que la fuente dejó de entregar hoy.                                      -> alerta
   - fuentes que no se pudieron consultar en días (python/revisar_fuentes.py).                -> alerta
   - revisiones masivas: la fuente cambió hoy gran parte de la historia de una serie.         -> revisar
-  - saltos: el último dato cambió demasiado respecto del anterior.                           -> revisar
+  - saltos: el último dato es muy anormal comparado con la historia de su serie (saltos.py).  -> revisar
 
 Escribe public/data/gold/calidad.json (solo cambia si cambian los avisos, no cada día) y un resumen en
 Markdown. Termina con error (código 1) solo si hay errores de forma en gold: así la sincronización no
@@ -32,6 +32,7 @@ from fnmatch import fnmatch
 from pathlib import Path
 
 import revisar_fuentes
+import saltos
 from config import cargar
 from lago import revisiones, rutas, silver
 from lago.archivos import escribir_json, leer_json
@@ -133,11 +134,21 @@ def revisar_modelos(carpeta=None):
     carpeta = Path(carpeta or rutas.GOLD)
     contenidos, errores = _leer_gold(carpeta, lambda nombre: nombre.startswith(MODELOS))
     for nombre, contenido in contenidos.items():
-        modelos = (contenido or {}).get("modelos")
+        contenido = contenido if isinstance(contenido, dict) else {}
+        modelos = contenido.get("modelos")
         series = ([(f"{nombre}, modelo {(m or {}).get('id')}", (m or {}).get("pronostico")) for m in modelos]
-                  if isinstance(modelos, list) else [(nombre, None)])
+                  if isinstance(modelos, list) and modelos else [(nombre, None)])
+        horizontes = contenido.get("horizontes")
+        largo = (max(horizontes) if isinstance(horizontes, list) and horizontes
+                 and all(isinstance(h, int) and not isinstance(h, bool) for h in horizontes) else None)
         for detalle, puntos in series:
             problema = problemas_de_serie(puntos, permitir_nulos=False)
+            # Un pronóstico vacío o más corto que el horizonte mayor también es un error: si no, un archivo que
+            # quedó así (con la huella al día) pasaría en verde.
+            if not problema and isinstance(puntos, list) and not puntos:
+                problema = "pronóstico vacío"
+            if not problema and largo is not None and len(puntos) != largo:
+                problema = f"el pronóstico tiene {len(puntos)} puntos y el horizonte mayor es {largo}"
             if problema:
                 errores.append(_aviso("error", "serie_invalida", f"{detalle}: {problema}", nombre))
     return errores
@@ -257,20 +268,37 @@ def salto(puntos, tipo_variacion, frecuencia):
     return cambio, "maximo_porcentual", f"cambió {_numero(cambio)}% respecto del anterior", ultimo["date"]
 
 
+def salto_ignorado(clave, umbrales):
+    """Series que no se revisan (config saltos.ignorar), salvo las que se revisan igual (saltos.revisar_igual)."""
+    return coincide(clave, umbrales.get("ignorar")) and not coincide(clave, umbrales.get("revisar_igual"))
+
+
 def revisar_saltos(catalogo, umbrales, leer_datos=None):
+    """Datos muy anormales para su serie (python/saltos.py). Si la serie se mueve de a escalones o todavía
+    tiene poca historia para saber qué es lo habitual, se usa el límite fijo por frecuencia (salto())."""
     leer_datos = leer_datos or _datos_de_silver
     avisos = []
     for entrada in catalogo:
-        clave = entrada["clave"]
-        if entrada.get("tipo") != "serie" or coincide(clave, umbrales.get("ignorar")):
+        clave, frecuencia = entrada["clave"], entrada.get("frecuencia")
+        if entrada.get("tipo") != "serie" or salto_ignorado(clave, umbrales):
             continue
-        resultado = salto(leer_datos(entrada["archivo"]), entrada.get("tipo_variacion"), entrada.get("frecuencia"))
+        puntos = leer_datos(entrada["archivo"])
+        metodo = saltos.elegir_metodo(puntos, frecuencia, entrada.get("tipo_variacion"), umbrales)
+        medido = saltos.evaluar(puntos, frecuencia, metodo, umbrales)
+        if medido is not None:
+            fecha, desviaciones, texto = medido
+            limite = umbrales["desviaciones"][frecuencia]
+            if abs(desviaciones) > limite:
+                avisos.append(_aviso("revisar", "salto", f"el dato del {fecha} es muy anormal: {texto} (límite "
+                                     f"{limite})", clave, entrada.get("nombre")))
+            continue
+        resultado = salto(puntos, entrada.get("tipo_variacion"), frecuencia)
         if resultado is None:
             continue
         cambio, tabla, texto, fecha = resultado
-        limite = umbrales[tabla].get(entrada.get("frecuencia"))
+        limite = umbrales[tabla].get(frecuencia)
         if limite is not None and abs(cambio) > limite:
-            unidad = "puntos" if tabla == "maximo_puntos" or entrada.get("frecuencia") in ("M", "T") else "%"
+            unidad = "puntos" if tabla == "maximo_puntos" or frecuencia in ("M", "T") else "%"
             avisos.append(_aviso("revisar", "salto", f"el dato del {fecha} {texto} (límite {limite} {unidad})",
                                  clave, entrada.get("nombre")))
     return avisos

@@ -34,6 +34,7 @@
    "explicacion": "La inflación de cada mes se explica por la de los meses anteriores (parte AR, de autorregresiva) y por las sorpresas de los meses anteriores (parte MA, de media móvil). Primero una prueba estadística decide si se modela la inflación tal cual o su cambio mes a mes. Después se prueban todas las combinaciones de hasta 6 rezagos en cada parte y se queda la de menor AIC, un criterio que premia el buen ajuste y castiga los parámetros de más. Todo se repite con cada dato nuevo.",
    "especificacion": {
     "modelo": "ARIMA",
+    "busqueda": "automática",
     "orden": [
      6,
      0,
@@ -735,6 +736,800 @@
      }
     }
    ]
+  },
+  {
+   "id": "paseo_aleatorio",
+   "nombre": "Paseo aleatorio",
+   "tipo": "paseo_aleatorio",
+   "explicacion": "Referencia simple. El pronóstico es el último dato, para todos los meses que vienen (\"la inflación seguirá como está\"). Es difícil de superar en plazos cortos y es la vara con que se miden los demás modelos.",
+   "especificacion": {
+    "modelo": "Paseo aleatorio",
+    "parametros": {
+     "ultimo_valor": 4.8349,
+     "desviacion_mensual": 0.5366
+    }
+   },
+   "pronostico": [
+    {
+     "date": "2026-12-01",
+     "horizonte": 1,
+     "value": 4.8349,
+     "bandas": {
+      "68": [
+       4.3012,
+       5.3685
+      ],
+      "95": [
+       3.7831,
+       5.8866
+      ]
+     }
+    },
+    {
+     "date": "2027-01-01",
+     "horizonte": 2,
+     "value": 4.8349,
+     "bandas": {
+      "68": [
+       4.0802,
+       5.5895
+      ],
+      "95": [
+       3.3475,
+       6.3222
+      ]
+     }
+    },
+    {
+     "date": "2027-02-01",
+     "horizonte": 3,
+     "value": 4.8349,
+     "bandas": {
+      "68": [
+       3.9106,
+       5.7591
+      ],
+      "95": [
+       3.0132,
+       6.6565
+      ]
+     }
+    },
+    {
+     "date": "2027-03-01",
+     "horizonte": 4,
+     "value": 4.8349,
+     "bandas": {
+      "68": [
+       3.7676,
+       5.9021
+      ],
+      "95": [
+       2.7314,
+       6.9383
+      ]
+     }
+    },
+    {
+     "date": "2027-04-01",
+     "horizonte": 5,
+     "value": 4.8349,
+     "bandas": {
+      "68": [
+       3.6416,
+       6.0281
+      ],
+      "95": [
+       2.4831,
+       7.1866
+      ]
+     }
+    },
+    {
+     "date": "2027-05-01",
+     "horizonte": 6,
+     "value": 4.8349,
+     "bandas": {
+      "68": [
+       3.5277,
+       6.142
+      ],
+      "95": [
+       2.2586,
+       7.4111
+      ]
+     }
+    },
+    {
+     "date": "2027-06-01",
+     "horizonte": 7,
+     "value": 4.8349,
+     "bandas": {
+      "68": [
+       3.423,
+       6.2467
+      ],
+      "95": [
+       2.0522,
+       7.6175
+      ]
+     }
+    },
+    {
+     "date": "2027-07-01",
+     "horizonte": 8,
+     "value": 4.8349,
+     "bandas": {
+      "68": [
+       3.3255,
+       6.3442
+      ],
+      "95": [
+       1.8601,
+       7.8096
+      ]
+     }
+    },
+    {
+     "date": "2027-08-01",
+     "horizonte": 9,
+     "value": 4.8349,
+     "bandas": {
+      "68": [
+       3.234,
+       6.4358
+      ],
+      "95": [
+       1.6797,
+       7.9901
+      ]
+     }
+    },
+    {
+     "date": "2027-09-01",
+     "horizonte": 10,
+     "value": 4.8349,
+     "bandas": {
+      "68": [
+       3.1474,
+       6.5224
+      ],
+      "95": [
+       1.509,
+       8.1607
+      ]
+     }
+    },
+    {
+     "date": "2027-10-01",
+     "horizonte": 11,
+     "value": 4.8349,
+     "bandas": {
+      "68": [
+       3.065,
+       6.6047
+      ],
+      "95": [
+       1.3467,
+       8.3231
+      ]
+     }
+    },
+    {
+     "date": "2027-11-01",
+     "horizonte": 12,
+     "value": 4.8349,
+     "bandas": {
+      "68": [
+       2.9863,
+       6.6834
+      ],
+      "95": [
+       1.1915,
+       8.4782
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "promedio_historico",
+   "nombre": "Promedio histórico",
+   "tipo": "promedio_historico",
+   "explicacion": "Referencia simple. El pronóstico es el promedio de la inflación desde 2001, para todos los meses que vienen. Supone que la inflación vuelve rápido a su nivel de siempre.",
+   "especificacion": {
+    "modelo": "Promedio histórico",
+    "parametros": {
+     "promedio": 3.7458,
+     "desviacion": 2.6398
+    }
+   },
+   "pronostico": [
+    {
+     "date": "2026-12-01",
+     "horizonte": 1,
+     "value": 3.7458,
+     "bandas": {
+      "68": [
+       1.1163,
+       6.3752
+      ],
+      "95": [
+       -1.4365,
+       8.928
+      ]
+     }
+    },
+    {
+     "date": "2027-01-01",
+     "horizonte": 2,
+     "value": 3.7458,
+     "bandas": {
+      "68": [
+       1.1163,
+       6.3752
+      ],
+      "95": [
+       -1.4365,
+       8.928
+      ]
+     }
+    },
+    {
+     "date": "2027-02-01",
+     "horizonte": 3,
+     "value": 3.7458,
+     "bandas": {
+      "68": [
+       1.1163,
+       6.3752
+      ],
+      "95": [
+       -1.4365,
+       8.928
+      ]
+     }
+    },
+    {
+     "date": "2027-03-01",
+     "horizonte": 4,
+     "value": 3.7458,
+     "bandas": {
+      "68": [
+       1.1163,
+       6.3752
+      ],
+      "95": [
+       -1.4365,
+       8.928
+      ]
+     }
+    },
+    {
+     "date": "2027-04-01",
+     "horizonte": 5,
+     "value": 3.7458,
+     "bandas": {
+      "68": [
+       1.1163,
+       6.3752
+      ],
+      "95": [
+       -1.4365,
+       8.928
+      ]
+     }
+    },
+    {
+     "date": "2027-05-01",
+     "horizonte": 6,
+     "value": 3.7458,
+     "bandas": {
+      "68": [
+       1.1163,
+       6.3752
+      ],
+      "95": [
+       -1.4365,
+       8.928
+      ]
+     }
+    },
+    {
+     "date": "2027-06-01",
+     "horizonte": 7,
+     "value": 3.7458,
+     "bandas": {
+      "68": [
+       1.1163,
+       6.3752
+      ],
+      "95": [
+       -1.4365,
+       8.928
+      ]
+     }
+    },
+    {
+     "date": "2027-07-01",
+     "horizonte": 8,
+     "value": 3.7458,
+     "bandas": {
+      "68": [
+       1.1163,
+       6.3752
+      ],
+      "95": [
+       -1.4365,
+       8.928
+      ]
+     }
+    },
+    {
+     "date": "2027-08-01",
+     "horizonte": 9,
+     "value": 3.7458,
+     "bandas": {
+      "68": [
+       1.1163,
+       6.3752
+      ],
+      "95": [
+       -1.4365,
+       8.928
+      ]
+     }
+    },
+    {
+     "date": "2027-09-01",
+     "horizonte": 10,
+     "value": 3.7458,
+     "bandas": {
+      "68": [
+       1.1163,
+       6.3752
+      ],
+      "95": [
+       -1.4365,
+       8.928
+      ]
+     }
+    },
+    {
+     "date": "2027-10-01",
+     "horizonte": 11,
+     "value": 3.7458,
+     "bandas": {
+      "68": [
+       1.1163,
+       6.3752
+      ],
+      "95": [
+       -1.4365,
+       8.928
+      ]
+     }
+    },
+    {
+     "date": "2027-11-01",
+     "horizonte": 12,
+     "value": 3.7458,
+     "bandas": {
+      "68": [
+       1.1163,
+       6.3752
+      ],
+      "95": [
+       -1.4365,
+       8.928
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "ar1",
+   "nombre": "AR(1)",
+   "tipo": "arima",
+   "explicacion": "Referencia simple. La inflación de cada mes depende solo de la del mes anterior, y con el tiempo vuelve a su promedio. Es el modelo más chico con memoria; si el ARIMA automático no le gana, sus rezagos extra no aportan.",
+   "especificacion": {
+    "modelo": "ARIMA",
+    "busqueda": "orden fijo",
+    "orden": [
+     1,
+     0,
+     0
+    ],
+    "constante": true,
+    "diferenciacion": {
+     "fija": true
+    },
+    "criterio": null,
+    "coeficientes": [
+     {
+      "nombre": "const",
+      "valor": 3.9708,
+      "error_estandar": 1.3333
+     },
+     {
+      "nombre": "ar.L1",
+      "valor": 0.9771,
+      "error_estandar": 0.008
+     },
+     {
+      "nombre": "sigma2",
+      "valor": 0.2833,
+      "error_estandar": 0.0194
+     }
+    ],
+    "aic": 499.4333,
+    "bic": 510.6527,
+    "candidatos": []
+   },
+   "pronostico": [
+    {
+     "date": "2026-12-01",
+     "horizonte": 1,
+     "value": 4.8151,
+     "bandas": {
+      "68": [
+       4.2857,
+       5.3444
+      ],
+      "95": [
+       3.7718,
+       5.8583
+      ]
+     }
+    },
+    {
+     "date": "2027-01-01",
+     "horizonte": 2,
+     "value": 4.7957,
+     "bandas": {
+      "68": [
+       4.0557,
+       5.5357
+      ],
+      "95": [
+       3.3372,
+       6.2542
+      ]
+     }
+    },
+    {
+     "date": "2027-02-01",
+     "horizonte": 3,
+     "value": 4.7768,
+     "bandas": {
+      "68": [
+       3.8807,
+       5.6729
+      ],
+      "95": [
+       3.0107,
+       6.5429
+      ]
+     }
+    },
+    {
+     "date": "2027-03-01",
+     "horizonte": 4,
+     "value": 4.7583,
+     "bandas": {
+      "68": [
+       3.7352,
+       5.7814
+      ],
+      "95": [
+       2.7419,
+       6.7748
+      ]
+     }
+    },
+    {
+     "date": "2027-04-01",
+     "horizonte": 5,
+     "value": 4.7403,
+     "bandas": {
+      "68": [
+       3.6091,
+       5.8714
+      ],
+      "95": [
+       2.5109,
+       6.9697
+      ]
+     }
+    },
+    {
+     "date": "2027-05-01",
+     "horizonte": 6,
+     "value": 4.7226,
+     "bandas": {
+      "68": [
+       3.4972,
+       5.9481
+      ],
+      "95": [
+       2.3074,
+       7.1378
+      ]
+     }
+    },
+    {
+     "date": "2027-06-01",
+     "horizonte": 7,
+     "value": 4.7054,
+     "bandas": {
+      "68": [
+       3.3963,
+       6.0145
+      ],
+      "95": [
+       2.1253,
+       7.2855
+      ]
+     }
+    },
+    {
+     "date": "2027-07-01",
+     "horizonte": 8,
+     "value": 4.6886,
+     "bandas": {
+      "68": [
+       3.3042,
+       6.0729
+      ],
+      "95": [
+       1.9602,
+       7.4169
+      ]
+     }
+    },
+    {
+     "date": "2027-08-01",
+     "horizonte": 9,
+     "value": 4.6721,
+     "bandas": {
+      "68": [
+       3.2196,
+       6.1246
+      ],
+      "95": [
+       1.8095,
+       7.5348
+      ]
+     }
+    },
+    {
+     "date": "2027-09-01",
+     "horizonte": 10,
+     "value": 4.656,
+     "bandas": {
+      "68": [
+       3.1414,
+       6.1707
+      ],
+      "95": [
+       1.6708,
+       7.6413
+      ]
+     }
+    },
+    {
+     "date": "2027-10-01",
+     "horizonte": 11,
+     "value": 4.6403,
+     "bandas": {
+      "68": [
+       3.0686,
+       6.2121
+      ],
+      "95": [
+       1.5426,
+       7.7381
+      ]
+     }
+    },
+    {
+     "date": "2027-11-01",
+     "horizonte": 12,
+     "value": 4.625,
+     "bandas": {
+      "68": [
+       3.0006,
+       6.2494
+      ],
+      "95": [
+       1.4235,
+       7.8265
+      ]
+     }
+    }
+   ]
   }
- ]
+ ],
+ "huella_datos": "9a78c05cf3690f0c5c6d26329ba35bf8f2d665bf06af8aa65069cc81e1b8cd81",
+ "evaluacion": {
+  "metodo": "Fuera de muestra con origen móvil: en cada mes se estima solo con los datos hasta ese mes y se compara el pronóstico con lo que pasó después.",
+  "nota": "Cada pronóstico se hizo solo con los datos hasta su mes de origen. Se usan los datos de hoy cortados en cada mes, no los que se conocían entonces (el lago guarda las versiones pasadas recién desde diciembre de 2026); para la inflación casi no hay diferencia, porque el IPC prácticamente no se revisa. Un RMSE relativo menor que 1 significa que el modelo le ganó al paseo aleatorio.",
+  "desde": "2010-01-01",
+  "hasta": "2026-10-01",
+  "origenes": 202,
+  "reespecificar_cada": 12,
+  "referencia": "paseo_aleatorio",
+  "modelos": [
+   {
+    "id": "arima_automatico",
+    "nombre": "ARIMA automático",
+    "errores": [
+     {
+      "horizonte": 1,
+      "rmse": 0.4597,
+      "mae": 0.3671,
+      "sesgo": -0.0282,
+      "n": 202,
+      "relativo_referencia": 0.9334
+     },
+     {
+      "horizonte": 3,
+      "rmse": 0.9642,
+      "mae": 0.7315,
+      "sesgo": -0.1044,
+      "n": 200,
+      "relativo_referencia": 0.8893
+     },
+     {
+      "horizonte": 6,
+      "rmse": 1.6651,
+      "mae": 1.1616,
+      "sesgo": -0.2686,
+      "n": 197,
+      "relativo_referencia": 0.8932
+     },
+     {
+      "horizonte": 12,
+      "rmse": 2.7771,
+      "mae": 1.7688,
+      "sesgo": -0.6998,
+      "n": 191,
+      "relativo_referencia": 0.8962
+     }
+    ]
+   },
+   {
+    "id": "paseo_aleatorio",
+    "nombre": "Paseo aleatorio",
+    "errores": [
+     {
+      "horizonte": 1,
+      "rmse": 0.4925,
+      "mae": 0.374,
+      "sesgo": -0.0305,
+      "n": 202,
+      "relativo_referencia": 1.0
+     },
+     {
+      "horizonte": 3,
+      "rmse": 1.0842,
+      "mae": 0.7918,
+      "sesgo": -0.0709,
+      "n": 200,
+      "relativo_referencia": 1.0
+     },
+     {
+      "horizonte": 6,
+      "rmse": 1.8643,
+      "mae": 1.2713,
+      "sesgo": -0.1146,
+      "n": 197,
+      "relativo_referencia": 1.0
+     },
+     {
+      "horizonte": 12,
+      "rmse": 3.0986,
+      "mae": 2.0267,
+      "sesgo": -0.1452,
+      "n": 191,
+      "relativo_referencia": 1.0
+     }
+    ]
+   },
+   {
+    "id": "promedio_historico",
+    "nombre": "Promedio histórico",
+    "errores": [
+     {
+      "horizonte": 1,
+      "rmse": 2.6304,
+      "mae": 1.5123,
+      "sesgo": -0.7089,
+      "n": 202,
+      "relativo_referencia": 5.3409
+     },
+     {
+      "horizonte": 3,
+      "rmse": 2.6476,
+      "mae": 1.5111,
+      "sesgo": -0.7506,
+      "n": 200,
+      "relativo_referencia": 2.442
+     },
+     {
+      "horizonte": 6,
+      "rmse": 2.6835,
+      "mae": 1.5204,
+      "sesgo": -0.8007,
+      "n": 197,
+      "relativo_referencia": 1.4394
+     },
+     {
+      "horizonte": 12,
+      "rmse": 2.7589,
+      "mae": 1.5625,
+      "sesgo": -0.8691,
+      "n": 191,
+      "relativo_referencia": 0.8904
+     }
+    ]
+   },
+   {
+    "id": "ar1",
+    "nombre": "AR(1)",
+    "errores": [
+     {
+      "horizonte": 1,
+      "rmse": 0.4905,
+      "mae": 0.3724,
+      "sesgo": -0.0308,
+      "n": 202,
+      "relativo_referencia": 0.9959
+     },
+     {
+      "horizonte": 3,
+      "rmse": 1.0761,
+      "mae": 0.7708,
+      "sesgo": -0.0719,
+      "n": 200,
+      "relativo_referencia": 0.9925
+     },
+     {
+      "horizonte": 6,
+      "rmse": 1.8421,
+      "mae": 1.2144,
+      "sesgo": -0.1174,
+      "n": 197,
+      "relativo_referencia": 0.9881
+     },
+     {
+      "horizonte": 12,
+      "rmse": 2.9939,
+      "mae": 1.8949,
+      "sesgo": -0.1585,
+      "n": 191,
+      "relativo_referencia": 0.9662
+     }
+    ]
+   }
+  ],
+  "ganadores": [
+   {
+    "horizonte": 1,
+    "modelo": "arima_automatico"
+   },
+   {
+    "horizonte": 3,
+    "modelo": "arima_automatico"
+   },
+   {
+    "horizonte": 6,
+    "modelo": "arima_automatico"
+   },
+   {
+    "horizonte": 12,
+    "modelo": "promedio_historico"
+   }
+  ]
+ }
 }

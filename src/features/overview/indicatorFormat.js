@@ -1,5 +1,6 @@
 // Unidad y formato de cada indicador.
-import { formatNumber } from '../../shared/utils/format';
+import { formatMonthLabelSpace, formatNumber, parseDateParts } from '../../shared/utils/format';
+import { MONTHS_SHORT } from '../../shared/utils/dates';
 
 const PERCENT_INDICATORS = new Set(['ipc', 'desempleo']);
 const CURRENCY_INDICATORS = new Set(['dolar', 'cobre']);
@@ -23,4 +24,25 @@ export const axisUnit = (indicatorId, yoy) => {
     if (isPercentUnit(indicatorId, yoy)) return { suffix: '%' };
     if (CURRENCY_INDICATORS.has(indicatorId)) return { prefix: '$' };
     return {};
+};
+
+// Fechas de los extremos del minigráfico de cada tarjeta, en un mismo formato (issue #90):
+// "oct 2025" y "oct 2026" en series mensuales, "22 dic 2025" y "21 dic 2026" en diarias.
+// Una serie es diaria si sus dos últimos puntos están a menos de 20 días.
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const formatDayMonthYear = (date) => {
+    const parts = parseDateParts(date);
+    if (!parts || !parts.day || !parts.month) return '';
+    return `${parts.day} ${MONTHS_SHORT[parts.month - 1]} ${parts.year}`;
+};
+
+export const cardEdgeDates = (data) => {
+    if (!data?.length) return null;
+    const first = data[0].date;
+    const last = data[data.length - 1].date;
+    const previous = data.length > 1 ? data[data.length - 2].date : null;
+    const daily = Boolean(previous) && (Date.parse(last) - Date.parse(previous)) < 20 * DAY_MS;
+    const format = daily ? formatDayMonthYear : formatMonthLabelSpace;
+    return { start: format(first), end: format(last) };
 };

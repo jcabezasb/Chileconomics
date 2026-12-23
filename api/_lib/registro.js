@@ -1,9 +1,11 @@
 // Registro de conversaciones del chat: una entrada por pregunta, guardada en Redis por 30 días, para
-// revisar cada semana qué falló y por qué (el resumen lo arma .github/workflows/registro-chat.yml).
+// revisar cada semana qué falló y por qué (el resumen lo arma .github/workflows/revision-chat.yml).
 //
 // Cómo se guarda: una lista de Redis por día (UTC), `chat:registro:AAAA-MM-DD`, con un JSON por
-// pregunta. La lista vence sola DIAS_REGISTRO días después del inicio de ese día, así ninguna
-// pregunta queda guardada más de 30 días. Usa la misma base que el tope diario (cupoDiario.js):
+// pregunta; las que rechazó el tope diario van en otra, `chat:registro:rechazadas:AAAA-MM-DD`. Fuera
+// de producción, el ambiente va antes (`chat:registro:preview:...`). Cada
+// lista vence sola DIAS_REGISTRO días después del inicio de ese día, así ninguna entrada queda guardada
+// más de 30 días. Usa la misma base que el tope diario (cupoDiario.js):
 //   REDIS_URL                            Redis por conexión directa (paquete "redis")
 //   KV_REST_API_URL y KV_REST_API_TOKEN  Upstash por su API REST (o UPSTASH_REDIS_REST_URL/_TOKEN)
 // Sin Redis no se guarda nada (chat.js lo avisa en el log). Guardar nunca rompe la respuesta: si
@@ -21,11 +23,26 @@ export const PLAZO_REGISTRO_MS = 1500;
 export const MAX_RESPUESTA = 4000;
 export const MAX_HISTORIAL_ASISTENTE = 500;
 export const MAX_ERROR = 300;
+// Máximo de entradas por día. La base es la misma que cuenta el tope diario: sin un límite, muchas
+// preguntas rechazadas (que no gastan modelo, pero se anotan) podrían llenarla y apagar el chat. Las
+// rechazadas tienen su propia lista para que nunca le quiten espacio a las que sí llegaron al modelo.
+export const MAX_ENTRADAS_DIA = 200;
+export const MAX_RECHAZADAS_DIA = 100;
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 // Lista del día (UTC) de una fecha y el momento (en segundos) en que vence.
 export const claveDelDia = (fecha) => `${PREFIJO_REGISTRO}${fecha.toISOString().slice(0, 10)}`;
+// Dónde va una entrada y cuántas caben ahí. Las vistas previas tienen sus propias listas, para que sus
+// pruebas no se mezclen con las preguntas de producción ni les quiten espacio.
+const listaDe = (entrada, fecha) => {
+    const ambiente = entrada.entorno && entrada.entorno !== 'production' ? `${entrada.entorno}:` : '';
+    const rechazada = String(entrada.resultado).startsWith('cupo_');
+    return {
+        clave: `${PREFIJO_REGISTRO}${ambiente}${rechazada ? 'rechazadas:' : ''}${fecha.toISOString().slice(0, 10)}`,
+        maximo: rechazada ? MAX_RECHAZADAS_DIA : MAX_ENTRADAS_DIA
+    };
+};
 export const venceEn = (fecha) => {
     const inicioDelDia = Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth(), fecha.getUTCDate());
     return Math.floor((inicioDelDia + DIAS_REGISTRO * DIA_MS) / 1000);
@@ -44,7 +61,8 @@ export const resultadoDeError = (err) => {
     return 'error';
 };
 
-const acortar = (texto, max) => (typeof texto === 'string' && texto.length > max ? `${texto.slice(0, max)}…` : texto);
+// Con los puntos suspensivos incluidos, nunca pasa de max caracteres.
+const acortar = (texto, max) => (typeof texto === 'string' && texto.length > max ? `${texto.slice(0, max - 1)}…` : texto);
 
 /**
  * Arma la entrada de una pregunta.
@@ -79,44 +97,112 @@ export const armarEntrada = ({ inicio, resultado, mensajes = [], respuesta = nul
     };
 };
 
-// Guardar en Upstash: agrega la entrada a la lista del día y le pone el vencimiento.
-export const guardarUpstash = ({ url, token, fetch: pedir = fetch }) => async (entrada, fecha) => {
-    const clave = claveDelDia(fecha);
-    const res = await pedir(`${url.replace(/\/$/, '')}/pipeline`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify([['RPUSH', clave, JSON.stringify(entrada)], ['EXPIREAT', clave, String(venceEn(fecha))]]),
-        signal: AbortSignal.timeout(PLAZO_REGISTRO_MS)
-    });
-    if (!res.ok) throw new Error(`Upstash respondió ${res.status}`);
+// Recuerda (en cada copia de la función) qué listas ya se llenaron, para no seguir escribiendo en ellas.
+const crearControl = () => {
+    const llenas = new Set();
+    return {
+        estaLlena: (clave) => llenas.has(clave),
+        revisar: (clave, largo, maximo) => {
+            if (!(largo > maximo)) return;
+            llenas.add(clave);
+            console.warn(`Chat: la lista ${clave} llegó a ${maximo} preguntas; las siguientes no se guardan.`);
+        }
+    };
 };
 
-// Guardar en Redis por conexión directa (REDIS_URL). Como en cupoDiario.js, la conexión se abre una
-// vez por copia de la función; si se cerró o falló, la siguiente pregunta abre otra.
-export const guardarRedis = ({ url, crear }) => {
-    let conexion = null;
+// La entrada quedó guardada pero su vencimiento no se aplicó (una transacción de Redis no deshace lo que
+// ya hizo si falla un comando). Se borra: es preferible perder un registro que guardar una conversación
+// más tiempo del que dice el aviso. Siempre termina en error, para que quede en el log.
+const deshacer = async ({ clave, motivo, borrar }) => {
+    try {
+        await borrar();
+    } catch (err) {
+        // Se anota aquí mismo: si `anotar` ya dejó de esperar, el error que se lanza abajo no se ve.
+        console.error(`Chat: revisar la lista ${clave}: puede haber quedado sin vencimiento y no se pudo borrar la entrada`, err?.message);
+    }
+    throw new Error(`no se aplicó el vencimiento del registro (${motivo})`);
+};
+
+// Guardar en Upstash: agrega la entrada a la lista del día, la recorta al máximo y le pone el vencimiento, todo
+// en una sola transacción.
+export const guardarUpstash = ({ url, token, fetch: pedir = fetch }) => {
+    const control = crearControl();
+    const enviar = async (comandos) => {
+        const res = await pedir(`${url.replace(/\/$/, '')}/multi-exec`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify(comandos),
+            signal: AbortSignal.timeout(PLAZO_REGISTRO_MS)
+        });
+        if (!res.ok) throw new Error(`Upstash respondió ${res.status}`);
+        const resultados = await res.json();
+        if (resultados?.error) throw new Error(`Upstash rechazó el registro: ${resultados.error}`);
+        if (!Array.isArray(resultados) || resultados.length !== comandos.length) throw new Error('Upstash entregó una respuesta inesperada');
+        return resultados;
+    };
     return async (entrada, fecha) => {
-        if (conexion) {
-            const anterior = await conexion.catch(() => null);
-            if (!anterior?.isOpen) conexion = null;
+        const { clave, maximo } = listaDe(entrada, fecha);
+        if (control.estaLlena(clave)) return;
+        const texto = JSON.stringify(entrada);
+        // Upstash responde 200 aunque falle un comando: el error viene en el resultado de cada uno.
+        const [agregada, recortada, vencimiento] = await enviar([
+            ['RPUSH', clave, texto],
+            ['LTRIM', clave, '0', String(maximo - 1)],
+            ['EXPIREAT', clave, String(venceEn(fecha))]
+        ]);
+        if (agregada?.error) throw new Error(`Upstash rechazó el registro: ${agregada.error}`);
+        if (vencimiento?.error || vencimiento?.result !== 1) {
+            await deshacer({ clave, motivo: vencimiento?.error || 'sin efecto', borrar: async () => {
+                const [borrada] = await enviar([['LREM', clave, '-1', texto]]);
+                if (borrada?.error) throw new Error(borrada.error);
+            } });
         }
-        if (!conexion) {
-            const cliente = crear({ url, socket: { connectTimeout: 5000, reconnectStrategy: (n) => (n > 2 ? new Error('Redis no responde') : 500) } });
-            cliente.on('error', (err) => console.error('Chat: error de Redis (registro)', err?.message));
-            conexion = cliente.connect().catch((err) => {
-                conexion = null;
-                throw err;
-            });
-        }
-        const pendiente = conexion;
+        // Si no se recortó, la lista no se marca como llena: la siguiente pregunta vuelve a recortarla.
+        if (recortada?.error) throw new Error(`Upstash no recortó el registro: ${recortada.error}`);
+        control.revisar(clave, agregada.result, maximo);
+    };
+};
+
+// Cierra un cliente sin fallar: en node-redis, destroy() lanza un error si el cliente ya estaba cerrado.
+const cerrar = (cliente) => {
+    try {
+        if (cliente.isOpen) cliente.destroy();
+    } catch {
+        // ya estaba cerrado
+    }
+};
+
+// Guardar en Redis por conexión directa (REDIS_URL). Cada registro abre su propia conexión y la cierra al
+// terminar: son pocos al día, y así la falla de uno no corta el de otra pregunta que llega a la vez.
+export const guardarRedis = ({ url, crear, plazoMs = PLAZO_REGISTRO_MS }) => {
+    const control = crearControl();
+    return async (entrada, fecha) => {
+        const { clave, maximo } = listaDe(entrada, fecha);
+        if (control.estaLlena(clave)) return;
+        const texto = JSON.stringify(entrada);
+        const cliente = crear({ url, socket: { connectTimeout: plazoMs, reconnectStrategy: false } });
+        cliente.on('error', (err) => console.error('Chat: error de Redis (registro)', err?.message));
+        let reloj;
+        const vence = new Promise((_, rechazar) => {
+            reloj = setTimeout(() => rechazar(new Error('Redis no respondió a tiempo')), plazoMs);
+        });
+        const aTiempo = (promesa) => Promise.race([promesa, vence]);
         try {
-            const cliente = await pendiente;
-            const clave = claveDelDia(fecha);
-            await cliente.multi().rPush(clave, JSON.stringify(entrada)).expireAt(clave, venceEn(fecha)).exec();
-        } catch (err) {
-            if (conexion === pendiente) conexion = null;
-            pendiente.then((c) => { try { if (c?.isOpen) c.destroy(); } catch { /* ya cerrado */ } }, () => {});
-            throw err;
+            await aTiempo(cliente.connect());
+            const [largo, , vencimiento] = await aTiempo(cliente.multi()
+                .rPush(clave, texto)
+                .lTrim(clave, 0, maximo - 1)
+                .expireAt(clave, venceEn(fecha))
+                .exec()
+                // Con `replies`, la transacción se ejecutó y falló alguno de sus comandos.
+                .catch((err) => { if (err?.replies) return [null, null, null]; throw err; }));
+            if (Number(vencimiento) !== 1) {
+                await deshacer({ clave, motivo: 'Redis', borrar: () => aTiempo(cliente.lRem(clave, -1, texto)) });
+            }
+            control.revisar(clave, largo, maximo);
+        } finally {
+            clearTimeout(reloj);
+            cerrar(cliente); // también si todavía se estaba conectando: si no, quedaría abierta
         }
     };
 };
@@ -130,8 +216,9 @@ export const registroDesdeEntorno = (env = process.env, crearRedis = null) => {
 };
 
 // Anota una entrada sin fallar nunca: si no hay dónde guardar, no hace nada; si guardar falla o tarda
-// más de plazoMs, lo dice en el log y sigue.
-export const anotar = async ({ guardar, entrada, fecha = new Date(), plazoMs = PLAZO_REGISTRO_MS }) => {
+// más de plazoMs, lo dice en el log y sigue. La lista y su vencimiento son los del día en que llegó la
+// pregunta (entrada.fecha), aunque termine de responderse pasada la medianoche.
+export const anotar = async ({ guardar, entrada, fecha = entrada?.fecha ? new Date(entrada.fecha) : new Date(), plazoMs = PLAZO_REGISTRO_MS }) => {
     if (!guardar) return false;
     let reloj;
     const plazo = new Promise((_, rechazar) => {
@@ -141,7 +228,7 @@ export const anotar = async ({ guardar, entrada, fecha = new Date(), plazoMs = P
         await Promise.race([guardar(entrada, fecha), plazo]);
         return true;
     } catch (err) {
-        console.error('Chat: no se pudo guardar el registro', err?.message);
+        console.error('Chat: no se confirmó que el registro quedara guardado', err?.message);
         return false;
     } finally {
         clearTimeout(reloj);

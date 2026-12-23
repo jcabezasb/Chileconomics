@@ -271,6 +271,20 @@ def ranking_per_capita(por_region):
     return filas, None if promedio is None else round(promedio, DECIMALES)
 
 
+# --- Sumas en el tiempo (comercio exterior) ---------------------------------------------------------
+
+def suma_movil(datos, meses=12):
+    """Suma de los últimos `meses` meses, en cada mes que tiene esa ventana completa y seguida (por ejemplo,
+    las exportaciones de los últimos 12 meses). Un mes sin dato deja sin suma a las ventanas que lo incluyen."""
+    puntos = validos(datos)
+    out = []
+    for i in range(meses - 1, len(puntos)):
+        ventana = puntos[i - meses + 1:i + 1]
+        if _meses_entre(ventana[0]["date"], ventana[-1]["date"]) == meses - 1:
+            out.append({"date": puntos[i]["date"], "value": sum(p["value"] for p in ventana)})
+    return _redondear(out)
+
+
 # --- Sumas entre series ----------------------------------------------------------------------------
 
 def suma_por_fecha(*series):
@@ -314,3 +328,59 @@ def porcentaje_de(serie, total):
     totales = {p["date"]: p["value"] for p in validos(total)}
     return _redondear([{"date": p["date"], "value": p["value"] / totales[p["date"]] * 100}
                        for p in validos(serie) if totales.get(p["date"])])
+
+
+# --- Desigualdad (CASEN) ----------------------------------------------------------------------------
+
+def gini_ponderado(valores, pesos):
+    """Coeficiente de Gini de `valores` con factores de expansión `pesos` (0 = todos iguales, 1 = todo en
+    uno). Es 1 menos dos veces el área bajo la curva de Lorenz: se ordenan los hogares de menor a mayor
+    ingreso y se acumulan población e ingreso. Solo cuentan los valores mayores que cero (como el Ministerio
+    de Desarrollo Social en la CASEN)."""
+    pares = sorted((v, w) for v, w in zip(valores, pesos, strict=True)
+                   if v is not None and w and not math.isnan(v) and v > 0)
+    poblacion = sum(w for _, w in pares)
+    ingreso = sum(v * w for v, w in pares)
+    if not pares or ingreso <= 0:
+        return None
+    area, acumulado = 0.0, 0.0
+    for valor, peso in pares:
+        antes = acumulado
+        acumulado += valor * peso
+        area += (peso / poblacion) * (antes + acumulado) / (2 * ingreso)  # trapecio de la curva de Lorenz
+    return round(1 - 2 * area, DECIMALES)
+
+
+def indices_por_decil(ingreso_por_decil):
+    """Participación (%) de cada decil y los índices 10/10, 20/20 y 10/40, desde el ingreso total de cada
+    decil {1: monto, ..., 10: monto}. 10/10: decil X / decil I; 20/20: IX y X / I y II; 10/40: X / I a IV.
+    Un índice queda en None si su denominador es cero (por ejemplo, decil I sin ingreso del trabajo)."""
+    d = {decil: ingreso_por_decil.get(decil, 0.0) for decil in range(1, 11)}
+    total = sum(d.values())
+
+    def razon(arriba, abajo):
+        return round(arriba / abajo, DECIMALES) if abajo > 0 else None
+
+    return {
+        "participacion": {decil: round(monto / total * 100, DECIMALES) if total else None for decil, monto in d.items()},
+        "indice_10_10": razon(d[10], d[1]),
+        "indice_20_20": razon(d[9] + d[10], d[1] + d[2]),
+        "indice_10_40": razon(d[10], d[1] + d[2] + d[3] + d[4]),
+    }
+
+
+def reduccion_por_subsidios(gini_autonomo, gini_monetario):
+    """Cuánto baja el Gini con los subsidios del Estado: Gini del ingreso autónomo menos el del monetario
+    (autónomo + subsidios), en puntos del coeficiente. None si falta alguno."""
+    if gini_autonomo is None or gini_monetario is None:
+        return None
+    return round(gini_autonomo - gini_monetario, DECIMALES)
+
+
+def posicion_en_ranking(valores, pais):
+    """(posición, total) de `pais` entre los países con dato, de mayor a menor valor (1 = el valor más alto),
+    o None si `pais` no tiene dato. Los empates comparten la mejor posición. `valores`: {país: valor}."""
+    con_dato = {p: v for p, v in valores.items() if v is not None}
+    if pais not in con_dato:
+        return None
+    return 1 + sum(1 for v in con_dato.values() if v > con_dato[pais]), len(con_dato)

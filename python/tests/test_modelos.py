@@ -2,6 +2,9 @@
 
 import json
 import random
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -10,7 +13,7 @@ import estimar_modelos
 import modelos
 from config import ErrorDeConfiguracion
 from lago import silver
-from modelos import arima, series
+from modelos import arima, evaluacion, referencias, series
 
 
 def _mensual(valores, desde=(2001, 1)):
@@ -172,7 +175,7 @@ def test_configuracion_de_modelos_coherente():
         for modelo in variable["modelos"]:
             assert modelo["tipo"] in modelos.TIPOS, modelo["id"]
             assert modelo["explicacion"].strip()
-            if modelo["tipo"] == "arima":
+            if modelo["tipo"] == "arima" and "orden" not in modelo:
                 assert modelo["criterio"] in arima.CRITERIOS and modelo["prueba"] in arima.PRUEBAS
                 assert 0 < modelo["significancia"] < 1 and modelo["max_d"] in (0, 1, 2)
 
@@ -229,3 +232,205 @@ def test_estimar_modelos_borra_las_variables_que_ya_no_estan_en_la_configuracion
     assert gold.construir_gold() == 0
     assert estimar_modelos.main() == 0
     assert sorted(p.name for p in (lago / "gold" / "modelos").iterdir()) == ["inflacion.json"]
+
+
+# --- Solo se estima con datos nuevos ---------------------------------------------------------------
+
+def test_huella_cambia_con_un_dato_nuevo_o_corregido_de_la_muestra():
+    datos = _mensual(_ar1(120), desde=(2000, 1))  # la muestra parte en 2001-01
+    indicador = {"unidad": "%", "frecuencia": "M", "datos": datos}
+    base = modelos.huella(VARIABLE, indicador)
+    assert base == modelos.huella(VARIABLE, json.loads(json.dumps(indicador)))
+
+    nuevo = indicador | {"datos": datos + _mensual([3.1], desde=(2010, 1))}
+    corregido = indicador | {"datos": [d | {"value": 9.9} if d["date"] == "2005-06-01" else d for d in datos]}
+    otra_config = VARIABLE | {"horizontes": [1, 24]}
+    assert modelos.huella(VARIABLE, nuevo) != base
+    assert modelos.huella(VARIABLE, corregido) != base
+    assert modelos.huella(otra_config, indicador) != base
+
+    # Un dato anterior al inicio de la muestra no entra a la estimación: no cambia nada.
+    antes = indicador | {"datos": [d | {"value": 9.9} if d["date"] == "2000-06-01" else d for d in datos]}
+    assert modelos.huella(VARIABLE, antes) == base
+
+
+def test_huella_cambia_con_el_codigo(monkeypatch):
+    indicador = {"unidad": "%", "frecuencia": "M", "datos": _mensual(_ar1(120))}
+    base = modelos.huella(VARIABLE, indicador)
+    monkeypatch.setattr(modelos, "VERSION_CODIGO", "otra version")
+    assert modelos.huella(VARIABLE, indicador) != base
+
+
+def test_version_del_codigo_es_estable():
+    assert modelos.VERSION_CODIGO == modelos._version_codigo()
+    assert len(modelos.VERSION_CODIGO) == 64
+
+
+def test_pendientes_son_las_variables_sin_archivo_o_con_otra_huella(monkeypatch):
+    monkeypatch.setattr(modelos, "VARIABLES", [VARIABLE])
+    indicador = {"unidad": "%", "frecuencia": "M", "datos": _mensual(_ar1(120))}
+    al_dia = {"huella_datos": modelos.huella(VARIABLE, indicador)}
+    assert modelos.pendientes(lambda i: indicador, lambda i: None) == ["inflacion"]
+    assert modelos.pendientes(lambda i: indicador, lambda i: {"huella_datos": "otra"}) == ["inflacion"]
+    assert modelos.pendientes(lambda i: indicador, lambda i: al_dia) == []
+    # Un archivo publicado que no es un objeto JSON se estima de nuevo, sin romper la revisión.
+    assert modelos.pendientes(lambda i: indicador, lambda i: ["no", "es", "un", "objeto"]) == ["inflacion"]
+    # Sin indicador, o con un hueco en la muestra, queda pendiente: al estimarla se avisa el error.
+    assert modelos.pendientes(lambda i: None, lambda i: al_dia) == ["inflacion"]
+    con_hueco = indicador | {"datos": indicador["datos"][:50] + indicador["datos"][51:]}
+    assert modelos.pendientes(lambda i: con_hueco, lambda i: al_dia) == ["inflacion"]
+
+
+def test_estimar_modelos_solo_estima_si_cambiaron_los_datos(lago, monkeypatch, capsys):
+    monkeypatch.setattr(modelos, "VARIABLES", [VARIABLE])
+    inflaciones = _ar1(150)
+    silver.escribir("bcch", "ipc_general.json", {"clave": "ipc_general", "datos": _ipc_desde_inflacion(inflaciones)})
+    assert gold.construir_gold() == 0
+    assert estimar_modelos.main() == 0
+    archivo = lago / "gold" / "modelos" / "inflacion.json"
+    publicado = archivo.read_text(encoding="utf-8")
+    capsys.readouterr()
+
+    # Sin datos nuevos no se estima (si se intentara, esto fallaría) y el archivo queda igual.
+    def sin_estimar(tipo):
+        raise AssertionError(f"no debía estimar {tipo}")
+
+    estimar = modelos._estimador
+    monkeypatch.setattr(modelos, "_estimador", sin_estimar)
+    assert estimar_modelos.main(["--pendientes"]) == 0
+    assert capsys.readouterr().out == ""
+    assert estimar_modelos.main() == 0
+    assert "sin datos nuevos" in capsys.readouterr().out
+    assert archivo.read_text(encoding="utf-8") == publicado
+
+    # Con --todas se estima igual (por ejemplo, para forzarlo a mano) y sale el mismo archivo.
+    usados = []
+
+    def espia(tipo):
+        usados.append(tipo)
+        return estimar(tipo)
+
+    monkeypatch.setattr(modelos, "_estimador", espia)
+    assert estimar_modelos.main(["--todas"]) == 0
+    assert usados == ["arima"]
+    assert archivo.read_text(encoding="utf-8") == publicado
+    monkeypatch.setattr(modelos, "_estimador", estimar)
+
+    # Una corrección de un mes pasado de la muestra sí se estima de nuevo.
+    inflaciones[100] += 1
+    silver.escribir("bcch", "ipc_general.json", {"clave": "ipc_general", "datos": _ipc_desde_inflacion(inflaciones)})
+    assert gold.construir_gold() == 0
+    capsys.readouterr()
+    assert estimar_modelos.main(["--pendientes"]) == 0
+    assert capsys.readouterr().out == "inflacion\n"
+    assert estimar_modelos.main() == 0
+    assert archivo.read_text(encoding="utf-8") != publicado
+
+
+def test_pendientes_avisa_archivos_retirados_y_estimar_los_borra(lago, monkeypatch, capsys):
+    monkeypatch.setattr(modelos, "VARIABLES", [VARIABLE])
+    silver.escribir("bcch", "ipc_general.json", {"clave": "ipc_general", "datos": _ipc_desde_inflacion(_ar1(150))})
+    assert gold.construir_gold() == 0
+    assert estimar_modelos.main() == 0
+    retirado = lago / "gold" / "modelos" / "vieja.json"
+    retirado.write_text("{}", encoding="utf-8")
+    capsys.readouterr()
+
+    # Ninguna variable tiene datos nuevos, pero queda un archivo por borrar: hay trabajo pendiente.
+    def sin_estimar(tipo):
+        raise AssertionError(f"no debía estimar {tipo}")
+
+    monkeypatch.setattr(modelos, "_estimador", sin_estimar)
+    assert estimar_modelos.main(["--pendientes"]) == 0
+    assert capsys.readouterr().out == "vieja (retirada)\n"
+    assert estimar_modelos.main() == 0
+    assert not retirado.exists()
+    capsys.readouterr()
+    assert estimar_modelos.main(["--pendientes"]) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_revisar_pendientes_no_necesita_statsmodels():
+    # En GitHub, la revisión corre antes de instalar requirements-modelos.txt.
+    codigo = ("import sys, estimar_modelos, modelos; "
+              "assert not any(m.split('.')[0] in ('statsmodels', 'numpy', 'scipy', 'pandas') for m in sys.modules)")
+    subprocess.run([sys.executable, "-c", codigo], check=True, cwd=Path(estimar_modelos.__file__).parent)
+
+
+# --- Referencias simples (etapa 2) ------------------------------------------------------------------
+
+FECHAS_FUTURAS = series.fechas_siguientes("2026-11-01", 12, "M")
+
+
+def test_paseo_aleatorio_repite_el_ultimo_dato_y_sus_bandas_se_abren():
+    valores = _paseo_aleatorio(120)
+    estimado = referencias.estimar({"tipo": "paseo_aleatorio"}, valores, FECHAS_FUTURAS, [68, 95])
+    camino = estimado["pronostico"]
+    assert {p["value"] for p in camino} == {series.redondear(valores[-1])}
+    ancho = [p["bandas"]["95"][1] - p["bandas"]["95"][0] for p in camino]
+    # La incertidumbre se acumula: a 4 meses, la banda es el doble de ancha que a 1 (raíz de 4).
+    assert ancho[3] == pytest.approx(2 * ancho[0], rel=1e-3)
+    assert camino[0]["bandas"]["68"][1] - camino[0]["bandas"]["68"][0] < ancho[0]
+
+
+def test_promedio_historico_pronostica_el_promedio_con_bandas_parejas():
+    valores = _ar1(120)
+    estimado = referencias.estimar({"tipo": "promedio_historico"}, valores, FECHAS_FUTURAS, [95])
+    camino = estimado["pronostico"]
+    assert camino[0]["value"] == pytest.approx(sum(valores) / len(valores), abs=1e-4)
+    assert camino[0]["bandas"] == camino[-1]["bandas"]
+    assert estimado["especificacion"]["modelo"] == "Promedio histórico"
+
+
+def test_orden_fijo_estima_un_ar1_sin_buscar():
+    ar1 = {"id": "ar1", "tipo": "arima", "orden": [1, 0, 0], "constante": True}
+    estimado = arima.estimar(ar1, _ar1(200, phi=0.7), FECHAS_FUTURAS, [95])
+    especificacion = estimado["especificacion"]
+    assert especificacion["orden"] == [1, 0, 0] and especificacion["busqueda"] == "orden fijo"
+    assert especificacion["candidatos"] == [] and especificacion["diferenciacion"] == {"fija": True}
+    phi = next(c["valor"] for c in especificacion["coeficientes"] if c["nombre"] == "ar.L1")
+    assert 0.55 < phi < 0.85
+
+
+# --- Evaluación fuera de muestra (etapa 2) ----------------------------------------------------------
+
+def test_evaluacion_usa_solo_los_datos_conocidos_en_cada_origen():
+    # Una serie que sube de a 1 por mes: el paseo aleatorio se equivoca exactamente en h (pronostica el último dato
+    # y el dato real está h más arriba). Si mirara el futuro, el error sería 0.
+    valores = [float(i) for i in range(40)]
+    paseo = {"id": "paseo_aleatorio", "tipo": "paseo_aleatorio"}
+    errores = evaluacion.errores_del_modelo(paseo, valores, range(20, 39), [1, 3], 12, modelos.TIPOS)
+    assert set(errores[1]) == {-1.0} and set(errores[3]) == {-3.0}
+    assert len(errores[1]) == 19 and len(errores[3]) == 17  # los últimos orígenes no tienen dato a 3 meses
+
+
+def test_evaluacion_resume_errores_y_elige_ganador_por_horizonte():
+    fechas = [p["date"] for p in _mensual([0] * 120)]
+    valores = _ar1(120, phi=0.9)
+    variable = VARIABLE | {"horizontes": [1, 12],
+                           "evaluacion": {"desde": "2007-01-01", "reespecificar_cada": 12,
+                                          "referencia": "paseo_aleatorio", "nota": "Nota."},
+                           "modelos": [{"id": "paseo_aleatorio", "nombre": "Paseo", "tipo": "paseo_aleatorio"},
+                                       {"id": "promedio_historico", "nombre": "Promedio",
+                                        "tipo": "promedio_historico"}]}
+    resultado = evaluacion.evaluar(variable, fechas, valores, modelos.TIPOS)
+    assert resultado["desde"] == "2007-01-01" and resultado["origenes"] == 47
+    paseo, promedio = resultado["modelos"]
+    assert [f["relativo_referencia"] for f in paseo["errores"]] == [1.0, 1.0]
+    assert paseo["errores"][0]["n"] == 47 and paseo["errores"][1]["n"] == 36
+    assert all(f["rmse"] >= f["mae"] >= abs(f["sesgo"]) for f in paseo["errores"] + promedio["errores"])
+    # Con mucha memoria (phi = 0,9) el último dato es mejor guía a 1 mes que el promedio.
+    assert resultado["ganadores"][0] == {"horizonte": 1, "modelo": "paseo_aleatorio"}
+
+
+def test_sin_evaluacion_configurada_no_hay_bloque():
+    assert evaluacion.evaluar(VARIABLE, ["2020-01-01", "2020-02-01"], [1.0, 2.0], modelos.TIPOS) is None
+
+
+def test_referencia_de_la_evaluacion_tiene_que_ser_un_modelo_de_la_variable():
+    con_otra = VARIABLE | {"evaluacion": {"desde": "2010-01-01", "reespecificar_cada": 12, "referencia": "no_existe",
+                                          "nota": "Nota."}}
+    with pytest.raises(ErrorDeConfiguracion, match="referencia"):
+        modelos.validar([con_otra])
+    with pytest.raises(ErrorDeConfiguracion, match="tipo desconocido"):
+        modelos.validar([VARIABLE | {"modelos": [ARIMA | {"tipo": "prophet"}]}])

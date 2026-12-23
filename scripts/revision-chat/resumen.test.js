@@ -12,7 +12,8 @@ const entrada = (resultado, extra = {}) => ({
 describe('revisión del chat: la semana', () => {
     it('un miércoles revisa de miércoles a martes', () => {
         expect(DIAS).toEqual(['2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22']);
-        expect(clavesDeLaSemana(DIAS)[0]).toBe('chat:registro:2026-12-16');
+        expect(clavesDeLaSemana(DIAS)).toHaveLength(14);
+        expect(clavesDeLaSemana(DIAS).slice(0, 2)).toEqual(['chat:registro:2026-12-16', 'chat:registro:rechazadas:2026-12-16']);
     });
 
     it('nombra la semana en palabras, también entre meses y años', () => {
@@ -61,13 +62,18 @@ describe('revisión del chat: el issue', () => {
         expect(cuerpo).toContain('con error 1');
         expect(cuerpo).toContain('### Se acabó el tiempo (1)');
         expect(cuerpo).toContain('`TimeoutError: tardó` (1)');
-        expect(cuerpo).toContain('«escríbeme a [correo]»');
+        expect(cuerpo).toContain('`escríbeme a [correo]`');
         expect(cuerpo).toContain('| gemma:free | 5 |');
+    });
+
+    it('las menciones y los enlaces de una pregunta no quedan activos', () => {
+        const fallida = [entrada('error', { pregunta: 'hola @alguien ` ![x](https://ejemplo.cl/a.png)' })];
+        expect(armarRevision({ entradas: fallida, dias: DIAS }).cuerpo).toContain("`hola @alguien ' ![x](https://ejemplo.cl/a.png)`");
     });
 
     it('muestra las preguntas por defecto y se pueden ocultar', () => {
         const fallida = [entrada('error', { pregunta: '¿Cómo va el IPC?' })];
-        expect(armarRevision({ entradas: fallida, dias: DIAS }).cuerpo).toContain('«¿Cómo va el IPC?»');
+        expect(armarRevision({ entradas: fallida, dias: DIAS }).cuerpo).toContain('`¿Cómo va el IPC?`');
         expect(armarRevision({ entradas: fallida, dias: DIAS, conPreguntas: false }).cuerpo).not.toContain('IPC');
     });
 });

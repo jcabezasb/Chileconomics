@@ -20,7 +20,35 @@ def test_config_keys_and_ids_are_unique():
     regional = len(bcch_shared.REGIONS) * (7 + len(bcch_shared.PIB_ACTIVITIES))
     ied = 1 + len(bcch_shared.IED_REGION_GROUPS)
     eee = len(bcch_shared.eee_pib_years())
-    assert len(config) == len(bcch_shared.NATIONAL_SERIES) + regional + ied + eee
+    comercio = len(bcch_shared.COMERCIO_EXTERIOR)
+    assert len(config) == len(bcch_shared.NATIONAL_SERIES) + regional + ied + eee + comercio
+
+
+def test_comercio_exterior_codes_follow_bde_patterns():
+    config = bcch_shared.SERIES_CONFIG
+    assert config["expo_total"]["id"] == "F068.B1.FLU.Z.0.C.N.Z.Z.Z.Z.6.0.M"
+    assert config["expo_cobre"]["id"] == "F068.B1.FLU.A1.0.C.N.Z.Z.Z.Z.6.0.M"
+    assert config["impo_total"]["id"] == "F068.B1.FLU.Z.0.M.N.0.Z.Z.Z.6.0.M"
+    assert config["impo_total_fob"]["id"] == "F068.B1.FLU.Z.0.D.N.0.T.Z.Z.6.0.M"
+    assert config["impo_diesel"]["id"] == "F068.B1.FLU.P4.0.M.N.G.Z.Z.Z.6.0.M"
+    assert config["expo_cuci_01"]["id"] == "F068.U1.FLU.H01.0.C.Z.Z.Z.Z.Z.6.0.M"
+    assert all(config[clave]["frequency"] == "M" for clave in bcch_shared.COMERCIO_EXTERIOR)
+
+
+def test_comercio_exterior_parents_are_in_the_same_group():
+    grupos = {"exportaciones": 73, "importaciones": 53, "cuci": 40}
+    ubicaciones = bcch_shared.COMERCIO_EXTERIOR
+    assert {g: sum(1 for u in ubicaciones.values() if u["grupo"] == g) for g in grupos} == grupos
+    for clave, ubicacion in ubicaciones.items():
+        padre = ubicacion["padre"]
+        assert padre is None or ubicaciones[padre]["grupo"] == ubicacion["grupo"], clave
+    assert ubicaciones["expo_cobre_catodos"]["padre"] == "expo_cobre"
+    assert ubicaciones["expo_cobre"]["padre"] == "expo_mineria"
+    assert ubicaciones["expo_total"]["padre"] is None
+    catalogo = bcch_shared.SERIES_CATALOGO
+    assert catalogo["expo_cobre_catodos"]["nombre"] == "Exportaciones de cátodos de cobre"
+    assert "Es parte de «cobre»." in catalogo["expo_cobre_catodos"]["descripcion"]
+    assert catalogo["impo_total_fob"]["unidad"] == "millones de dólares FOB"  # reemplaza a la plantilla (CIF)
 
 
 def test_regional_codes_follow_bde_patterns():
@@ -158,6 +186,54 @@ def test_failed_series_below_threshold_is_preserved(run_sync, monkeypatch):
     assert data["b"] == [{"date": "2024-01-01", "value": 3.0}]
 
 
+@pytest.fixture
+def run_sync_con_aparte(run_sync, monkeypatch):
+    """Cuatro series: a y b principales; c y d en el grupo que se cuenta aparte (como comercio exterior)."""
+    monkeypatch.setattr(sync_bcch_data, "SERIES_CONFIG", {
+        clave: {"id": f"ID.{clave.upper()}", "name": clave, "frequency": "M"} for clave in "abcd"})
+    monkeypatch.setattr(sync_bcch_data, "GRUPO_APARTE", {"c", "d"})
+    monkeypatch.setattr(sync_bcch_data, "MAX_FAILURE_SHARE", 0.3)
+
+    def run(responses):
+        previous = {clave: [{"date": "2023-01-01", "value": 1}] for clave in "abcd"}
+        code, _, session = run_sync(responses, previous)
+        return code, {clave: silver.leer("bcch", f"{clave}.json")["datos"] for clave in "abcd"}
+
+    return run
+
+
+def test_falla_del_grupo_aparte_no_frena_las_demas(run_sync_con_aparte):
+    # c falla y d responde: 1 de 2 en el grupo aparte = 50% > 30%. Las principales se publican; c y d se
+    # conservan juntas en su versión anterior (no queda un lote de comercio exterior a medias).
+    nuevo = respuesta([("01-01-2024", "3")])
+    code, data = run_sync_con_aparte({"ID.A": nuevo, "ID.B": nuevo, "ID.C": RuntimeError("caída"), "ID.D": nuevo})
+    assert code == 0
+    assert data["a"] == data["b"] == [{"date": "2024-01-01", "value": 3.0}]
+    assert data["c"] == data["d"] == [{"date": "2023-01-01", "value": 1}]
+
+
+def test_fecha_del_grupo_aparte_solo_avanza_si_se_actualizo(run_sync_con_aparte):
+    nuevo = respuesta([("01-01-2024", "3")])
+    todas = {"ID.A": nuevo, "ID.B": nuevo, "ID.C": nuevo, "ID.D": nuevo}
+    ayer = "2020-01-01 00:00:00"
+    silver.guardar_estado("bcch", {"actualizado": ayer})
+    run_sync_con_aparte({**todas, "ID.C": RuntimeError("caída")})  # c y d se conservan
+    estado = silver.estado("bcch")
+    assert estado["actualizado"] > ayer and estado["comercio_exterior_actualizado"] == ayer
+    run_sync_con_aparte(todas)
+    estado = silver.estado("bcch")
+    assert estado["comercio_exterior_actualizado"] == estado["actualizado"]
+
+
+def test_el_grupo_aparte_no_ayuda_a_pasar_el_tope(run_sync_con_aparte):
+    # a falla: 1 de 2 principales = 50% > 30%. Contando c y d sería 1 de 4 = 25%, bajo el tope: las series
+    # de comercio exterior no deben diluir las fallas de las que el sitio sí muestra. Se aborta.
+    nuevo = respuesta([("01-01-2024", "3")])
+    code, data = run_sync_con_aparte({"ID.A": RuntimeError("caída"), "ID.B": nuevo, "ID.C": nuevo, "ID.D": nuevo})
+    assert code == 1
+    assert all(serie == [{"date": "2023-01-01", "value": 1}] for serie in data.values())
+
+
 def test_api_error_codes_raise():
     with pytest.raises(sync_bcch_data.ErrorApi):
         sync_bcch_data.descargar_serie(FakeSession({"ID": respuesta([], codigo=-5)}), "u", "c", "ID")
@@ -178,3 +254,42 @@ def test_truncated_response_keeps_previous_history(run_sync, monkeypatch):
     assert code == 0
     assert data["a"] == historia
     assert data["b"][-1] == {"date": "2023-02-01", "value": 3.0}
+
+
+# --- Series que son la suma de sus partes ----------------------------------------------------------
+
+SUMAS = {"tolerancia": 0.01, "proporcion_minima": 0.95, "minimo_meses": 24, "maxima_diferencia": 0.10}
+
+
+def _mensual(valores):
+    return [{"date": f"{2020 + i // 12}-{i % 12 + 1:02d}-01", "value": v} for i, v in enumerate(valores)]
+
+
+def test_filler_value_in_a_sum_of_parts_is_discarded():
+    # Como las secciones CUCI en noviembre de 2026: la sección siempre fue la suma de sus divisiones y el
+    # mes nuevo llegó con un valor de relleno.
+    a, b = [100.0 + i for i in range(36)], [50.0 + i for i in range(36)]
+    seccion = [x + y for x, y in zip(a, b, strict=True)]
+    seccion[-1] = 0.008792
+    series = {"sec": _mensual(seccion), "a": _mensual(a), "b": _mensual(b)}
+    descartados = sync_bcch_data.descartar_sumas_inconsistentes(series, {"sec": ["a", "b"]}, SUMAS)
+    assert descartados == [("sec", "2022-12-01", 0.008792, 220.0)]
+    assert series["sec"][-1]["value"] is None and series["sec"][-2]["value"] == 218.0
+
+
+def test_partial_breakdowns_are_not_treated_as_sums():
+    # "Fruta" detalla solo algunas frutas: nunca coincide con la suma, así que no se descarta nada.
+    a = [100.0 + i for i in range(36)]
+    fruta = [x * 1.5 for x in a]
+    fruta[-1] = 1.0
+    series = {"fruta": _mensual(fruta), "a": _mensual(a)}
+    assert sync_bcch_data.descartar_sumas_inconsistentes(series, {"fruta": ["a"]}, SUMAS) == []
+    assert series["fruta"][-1]["value"] == 1.0
+
+
+def test_small_differences_in_a_sum_are_kept():
+    # La minería se aleja hasta 2,4% de la suma de sus productos: es redondeo o revisión, no un error.
+    a = [100.0] * 36
+    total = [100.0] * 35 + [103.0]
+    series = {"total": _mensual(total), "a": _mensual(a)}
+    assert sync_bcch_data.descartar_sumas_inconsistentes(series, {"total": ["a"]}, SUMAS) == []

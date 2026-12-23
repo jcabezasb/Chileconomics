@@ -9,9 +9,16 @@ import { INSTRUCCIONES } from './instrucciones.js';
 import { textoDePaso } from './pasos.js';
 
 // Cada vuelta es una llamada a OpenRouter. Con 3 alcanza: pedir datos, (si hace falta) pedir otra
-// serie y responder. Así una pregunta gasta como máximo 3 llamadas.
+// serie y responder. Así una pregunta gasta como máximo 3 llamadas, más una si la respuesta vino sin
+// texto (se le pide de nuevo una sola vez).
 export const MAX_VUELTAS = 3;
-const MAX_TOKENS = 1500;
+// Varios modelos gratuitos "piensan" antes de responder y ese razonamiento cuenta dentro de
+// MAX_TOKENS: con 1500, un modelo que pensaba de más se quedaba sin espacio y terminaba sin escribir
+// nada (finish_reason "length"), y el chat mostraba SIN_RESPUESTA. Por eso se pide pensar poco
+// (effort "low"), no devolver ese razonamiento (exclude) y se deja más espacio. Con modelos gratuitos
+// no cambia el costo; con uno de pago, 3000 es el tope por llamada, no lo que se gasta siempre.
+const MAX_TOKENS = 3000;
+const RAZONAMIENTO = { effort: 'low', exclude: true };
 // Tiempo máximo de una pregunta. Los modelos gratuitos son lentos (una sola llamada puede tardar más
 // de 30 segundos), así que se usa casi todo lo que Vercel permite: la función se corta a los
 // `maxDuration` segundos de vercel.json (300, el máximo) y se dejan 20 de margen para responder un
@@ -40,7 +47,9 @@ const leerArgumentos = (texto) => {
 // Corre una herramienta pedida y arma el mensaje "tool" con su resultado (o el error, para que el
 // modelo lo lea y corrija la pregunta en vez de inventar).
 const resultadoHerramienta = (llamada, fuente) => {
-    const nombre = llamada.function?.name;
+    // El modelo puede mandar cualquier cosa como nombre: si no es texto, se trata como herramienta inexistente.
+    const pedido = llamada.function?.name;
+    const nombre = typeof pedido === 'string' ? pedido : '';
     const entrada = leerArgumentos(llamada.function?.arguments);
     const { ok, resultado, error } = entrada
         ? ejecutarHerramienta(nombre, entrada, fuente)
@@ -62,32 +71,44 @@ const resultadoHerramienta = (llamada, fuente) => {
  * @param {Function} [opciones.avisar]  recibe cada paso ({ tipo: 'paso', texto }) para mostrarlo en vivo
  * @param {number}   [opciones.plazoMs] tiempo máximo total
  * @param {AbortSignal} [opciones.cancelada] se activa si la persona se fue (detuvo o cerró la página)
+ * @param {Array}    [opciones.consultas] lista donde se anotan las herramientas pedidas; quien la entrega
+ *                                        puede leerla aunque la conversación termine en error
  * @returns {Promise<{respuesta: string, consultas: Array, graficos: Array, modelo?: string}>}
  */
-export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', avisar = () => {}, plazoMs = PLAZO_MS, cancelada }) => {
+export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', avisar = () => {}, plazoMs = PLAZO_MS, cancelada, consultas = [] }) => {
     const terminar = (respuesta, modelo) => ({ respuesta, consultas, graficos: armarGraficos(consultas, fuente), modelo });
     const historial = [
         { role: 'system', content: `${INSTRUCCIONES}${resumen ? `\n\n${resumen}` : ''}\n\nHoy es ${hoy}.` },
         ...mensajes
     ];
-    const consultas = [];
     const termina = Date.now() + plazoMs;
+    const pedir = (eleccionHerramientas, restante) => llamar({
+        messages: historial,
+        // Las herramientas van en cada petición; con "none" ya no puede pedirlas y tiene que
+        // responder con lo que tiene.
+        tools: HERRAMIENTAS_CHAT,
+        tool_choice: eleccionHerramientas,
+        max_tokens: MAX_TOKENS,
+        reasoning: RAZONAMIENTO,
+        // Respuestas de datos: poca creatividad.
+        temperature: 0.2
+    }, cancelada ? AbortSignal.any([AbortSignal.timeout(restante), cancelada]) : AbortSignal.timeout(restante));
+    const textoDe = (datos) => {
+        const contenido = datos.choices?.[0]?.message?.content;
+        return typeof contenido === 'string' ? contenido.trim() : '';
+    };
+    // Por qué vino vacía, para los registros de Vercel: modelo, motivo de término y tokens (nunca el
+    // contenido de la conversación).
+    const avisarVacia = (datos, que) => console.warn(`Chat: respuesta vacía (${que})`, datos.model || '(sin modelo)',
+        'fin', datos.choices?.[0]?.finish_reason, 'tokens', datos.usage?.completion_tokens,
+        'razonamiento', datos.usage?.completion_tokens_details?.reasoning_tokens);
 
     avisar({ tipo: 'paso', texto: 'Leyendo tu pregunta' });
     for (let vuelta = 1; vuelta <= MAX_VUELTAS; vuelta += 1) {
         const restante = termina - Date.now();
         if (restante <= 0) break;
         const ultima = vuelta === MAX_VUELTAS;
-        const datos = await llamar({
-            messages: historial,
-            // Las herramientas van en cada petición; en la última vuelta ya no puede pedirlas y tiene
-            // que responder con lo que tiene.
-            tools: HERRAMIENTAS_CHAT,
-            tool_choice: ultima ? 'none' : 'auto',
-            max_tokens: MAX_TOKENS,
-            // Respuestas de datos: poca creatividad.
-            temperature: 0.2
-        }, cancelada ? AbortSignal.any([AbortSignal.timeout(restante), cancelada]) : AbortSignal.timeout(restante));
+        const datos = await pedir(ultima ? 'none' : 'auto', restante);
 
         const eleccion = datos.choices?.[0];
         const mensaje = eleccion?.message;
@@ -95,15 +116,26 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', a
 
         const pedidas = mensaje?.tool_calls || [];
         if (!pedidas.length || ultima) {
-            const texto = typeof mensaje?.content === 'string' ? mensaje.content.trim() : '';
-            return terminar(texto || SIN_RESPUESTA, datos.model);
+            const texto = textoDe(datos);
+            if (texto) return terminar(texto, datos.model);
+            // Sin texto (se quedó sin espacio pensando, o pidió herramientas cuando ya no podía): se le
+            // pide la respuesta una sola vez más, sin herramientas. Con "openrouter/free" puede tocar
+            // otro modelo, y los datos ya consultados siguen en el historial.
+            avisarVacia(datos, 'se pide de nuevo');
+            const quedan = termina - Date.now();
+            if (quedan <= 0) return terminar(SIN_RESPUESTA, datos.model);
+            const otra = await pedir('none', quedan);
+            if (otra.choices?.[0]?.finish_reason === 'content_filter') return terminar(NO_PUEDO, otra.model);
+            const segundo = textoDe(otra);
+            if (!segundo) avisarVacia(otra, 'de nuevo vacía');
+            return terminar(segundo || SIN_RESPUESTA, otra.model || datos.model);
         }
 
         // Se devuelve el turno del modelo (texto y herramientas pedidas) y un mensaje por resultado.
         historial.push({ role: 'assistant', content: mensaje.content || null, tool_calls: pedidas });
         const resultados = pedidas.map((llamada) => resultadoHerramienta(llamada, fuente));
-        resultados.forEach(({ consulta }) => avisar({ tipo: 'paso', texto: textoDePaso(consulta.herramienta, consulta.entrada, fuente) }));
         consultas.push(...resultados.map((r) => r.consulta));
+        resultados.forEach(({ consulta }) => avisar({ tipo: 'paso', texto: textoDePaso(consulta.herramienta, consulta.entrada, fuente) }));
         historial.push(...resultados.map((r) => r.mensaje));
         avisar({ tipo: 'paso', texto: vuelta + 1 === MAX_VUELTAS ? 'Escribiendo la respuesta' : 'Analizando los datos' });
     }

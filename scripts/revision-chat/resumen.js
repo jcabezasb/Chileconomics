@@ -30,7 +30,8 @@ export const semanaAnterior = (hoy) => {
     const inicioHoy = Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), hoy.getUTCDate());
     return Array.from({ length: DIAS_SEMANA }, (_, i) => new Date(inicioHoy - (DIAS_SEMANA - i) * DIA_MS).toISOString().slice(0, 10));
 };
-export const clavesDeLaSemana = (dias) => dias.map((dia) => `${PREFIJO_REGISTRO}${dia}`);
+// Las listas de producción de esos días: las preguntas y las que rechazó el tope diario, que van aparte.
+export const clavesDeLaSemana = (dias) => dias.flatMap((dia) => [`${PREFIJO_REGISTRO}${dia}`, `${PREFIJO_REGISTRO}rechazadas:${dia}`]);
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const partes = (dia) => dia.split('-').map(Number);
@@ -68,6 +69,9 @@ const mediana = (valores) => {
 };
 // "|" rompe las tablas de Markdown; los saltos de línea también.
 const celda = (texto) => String(texto ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+// Texto de afuera (preguntas y errores) como código: así una mención (@alguien), un enlace o una imagen
+// escritos ahí no quedan activos en el issue, que es público.
+const codigo = (texto) => `\`${String(texto ?? '').replace(/`/g, "'").replace(/\s+/g, ' ').trim()}\``;
 
 /**
  * Arma el issue de la semana.
@@ -140,11 +144,11 @@ export const armarRevision = ({ entradas, dias, conPreguntas = true, error = nul
                 errores.set(clave, (errores.get(clave) || 0) + 1);
             });
             [...errores.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5)
-                .forEach(([texto, n]) => lineas.push(`- Error \`${celda(texto).replace(/`/g, "'")}\` (${n})`));
+                .forEach(([texto, n]) => lineas.push(`- Error ${codigo(texto)} (${n})`));
             lista.slice(-EJEMPLOS_POR_CAUSA).forEach((e) => {
                 const detalle = [e.fecha, Number.isFinite(e.duracion_ms) ? segundos(e.duracion_ms) : null, e.modelo,
                     e.consultas?.length ? `${e.consultas.length} consultas` : null].filter(Boolean).join(' · ');
-                const pregunta = conPreguntas ? `: «${celda(limpiarPregunta(e.pregunta))}»` : '';
+                const pregunta = conPreguntas ? `: ${codigo(limpiarPregunta(e.pregunta))}` : '';
                 lineas.push(`- Ejemplo (${detalle})${pregunta}`);
             });
             lineas.push('');

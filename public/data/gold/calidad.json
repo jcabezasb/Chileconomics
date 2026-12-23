@@ -1,6 +1,14 @@
 {
  "nota": "Avisos de la última revisión de calidad (python/calidad.py, umbrales en config/calidad.yaml).",
- "avisos": [],
+ "avisos": [
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cereza",
+   "nombre": "Exportaciones de cereza",
+   "detalle": "el dato del 2026-11-01 es muy anormal: pasó de 0,24 a 142,83 (descontado lo habitual en esa época del año): 6,0 veces su variación habitual (límite 5)"
+  }
+ ],
  "sin_datos": [
   "eee_pib_2029",
   "pib_reg_IX_mineria",

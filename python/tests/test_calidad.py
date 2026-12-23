@@ -97,7 +97,7 @@ def test_jump_needs_two_points():
 
 
 def test_ignored_series_have_no_jump_warnings():
-    umbrales = {"maximo_porcentual": {"D": 15}, "maximo_puntos": {"D": 2}, "ignorar": ["vix"]}
+    umbrales = {**cargar("calidad")["saltos"], "ignorar": ["vix"], "revisar_igual": []}
     datos = {"bcch/vix.json": [{"date": "2026-01-01", "value": 10}, {"date": "2026-01-02", "value": 30}],
              "bcch/cobre.json": [{"date": "2026-01-01", "value": 4}, {"date": "2026-01-02", "value": 2}]}
     avisos = calidad.revisar_saltos([entrada("vix"), entrada("cobre")], umbrales, datos.get)
@@ -178,6 +178,19 @@ def test_pronostico_de_un_modelo_mal_formado_es_error_solo_para_los_modelos(lago
     assert calidad.revisar_gold() == []
     assert calidad.main(["--solo-gold"]) == 0
     assert calidad.main(["--solo-modelos"]) == 1
+
+
+def test_pronostico_vacio_o_mas_corto_que_el_horizonte_es_error(lago):
+    _gold_minimo()
+    puntos = [{"date": f"2027-0{mes}-01", "value": 3.0} for mes in (1, 2, 3)]
+    escribir_json(rutas.GOLD / "modelos/v.json", {"horizontes": [1, 3], "modelos": [{"id": "a", "pronostico": puntos}]})
+    assert calidad.revisar_modelos() == []
+    escribir_json(rutas.GOLD / "modelos/v.json", {"horizontes": [1, 3], "modelos": [{"id": "a", "pronostico": []}]})
+    escribir_json(rutas.GOLD / "modelos/w.json", {"horizontes": [1, 6], "modelos": [{"id": "a", "pronostico": puntos}]})
+    escribir_json(rutas.GOLD / "modelos/x.json", {"horizontes": [1], "modelos": []})
+    errores = calidad.revisar_modelos()
+    assert [e["clave"] for e in errores] == ["modelos/v.json", "modelos/w.json", "modelos/x.json"]
+    assert "vacío" in errores[0]["detalle"] and "3 puntos" in errores[1]["detalle"]
 
 
 def test_main_does_not_write_gold_when_it_is_broken(lago, monkeypatch, tmp_path):

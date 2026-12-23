@@ -3,8 +3,11 @@
 #   - la sincronización (data-sync.yml) baja las fuentes y arma gold, y publica sin esperar a los modelos;
 #   - este flujo corre después, lee los indicadores de gold y estima, con sus propias dependencias
 #     (requirements-modelos.txt).
-# Solo hay commit (y publicación en Vercel) si un modelo cambió, es decir, si cambiaron los datos de su
-# variable o la configuración. GitHub permite hasta 6 horas por tarea; el tope de abajo es nuestro y se
+# Después de una sincronización solo se estiman las variables pendientes: con datos nuevos (un dato nuevo o la
+# corrección de un dato pasado de su muestra) o con un cambio de configuración o de código que aún no se
+# publicó (por ejemplo, porque la corrida del cambio se cortó o GitHub la reemplazó en la cola). También se
+# borran los archivos de variables retiradas. Si no hay nada pendiente, la corrida termina enseguida, sin
+# instalar statsmodels ni estimar. Solo hay commit (y publicación en Vercel) si un modelo cambió. GitHub permite hasta 6 horas por tarea; el tope de abajo es nuestro y se
 # puede subir cuando la estimación (o la evaluación fuera de muestra) se ponga más pesada.
 name: Modelos
 
@@ -20,7 +23,9 @@ on:
       - 'config/modelos.yaml'
       - 'python/modelos/**'
       - 'python/estimar_modelos.py'
+      - 'requirements.txt'
       - 'requirements-modelos.txt'
+      - '.python-version'
       - '.github/workflows/modelos.yml'
   workflow_dispatch:
 
@@ -35,9 +40,18 @@ jobs:
   estimar:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # La evaluación fuera de muestra (python/modelos/evaluacion.py) repite la estimación en ~200 meses: la de la
+    # inflación tardó 2,3 minutos en un PC (con un hilo; ver abajo). El tope deja margen para más variables.
+    timeout-minutes: 45
     permissions:
       contents: write  # commit de los modelos en main
+    # Un solo hilo por cálculo: con modelos chicos como estos, repartir cada álgebra en varios hilos no acelera y
+    # los hilos se estorban. Medido en un PC: la evaluación de la inflación tarda 2,3 minutos con un hilo y 6,8
+    # con todos.
+    env:
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+      MKL_NUM_THREADS: 1
     steps:
       - uses: actions/checkout@v7
         with:
@@ -49,16 +63,48 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
 
-      - name: Instalar dependencias
+      - name: Instalar dependencias básicas
+        run: pip install -r requirements.txt
+
+      # Después de una sincronización: ¿hay algo pendiente? Se compara la huella de cada variable (datos de su
+      # muestra, configuración y versión del código) con la del archivo publicado, y se buscan archivos de
+      # variables retiradas (no hace falta statsmodels). Si cambió el código o la configuración (push), o se
+      # pidió a mano, se estiman todas.
+      - name: Ver si hay datos nuevos
+        id: revisar
+        env:
+          EVENTO: ${{ github.event_name }}
+        run: |
+          if [ "$EVENTO" != "workflow_run" ]; then
+            echo "Cambió el código o la configuración, o se pidió a mano: se estiman todas las variables."
+            echo "hay=si" >> "$GITHUB_OUTPUT"
+            echo "opciones=--todas" >> "$GITHUB_OUTPUT"
+          else
+            pendientes=$(python python/estimar_modelos.py --pendientes)
+            if [ -n "$pendientes" ]; then
+              echo "Pendientes: $(echo $pendientes)"
+              echo "hay=si" >> "$GITHUB_OUTPUT"
+            else
+              echo "Nada pendiente: no se estima nada."
+              echo "hay=no" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      - name: Instalar las dependencias de los modelos
+        if: steps.revisar.outputs.hay == 'si'
         run: pip install -r requirements-modelos.txt
 
       # Si una variable no se puede estimar, queda su archivo anterior y este paso termina en rojo (GitHub
       # avisa por correo), pero las demás variables se publican igual.
       - name: Estimar los modelos
-        run: python python/estimar_modelos.py
+        if: steps.revisar.outputs.hay == 'si'
+        env:
+          OPCIONES: ${{ steps.revisar.outputs.opciones }}
+        run: python python/estimar_modelos.py $OPCIONES
 
       # Si un modelo quedó mal formado (por ejemplo, un pronóstico con NaN), no se hace commit. Solo se revisa
-      # gold/modelos/: el resto lo revisa la sincronización.
+      # gold/modelos/: el resto lo revisa la sincronización. Corre aunque no haya nada pendiente (no necesita
+      # statsmodels): así un archivo publicado que quedó mal, con la huella al día, no pasa en verde.
       - name: Revisar que los modelos estén bien formados
         id: calidad
         if: always()
@@ -66,10 +112,13 @@ jobs:
 
       - name: Commit de los modelos (si cambiaron)
         if: always() && steps.calidad.outcome == 'success'
+        env:
+          OPCIONES: ${{ steps.revisar.outputs.opciones }}
         run: |
           git config user.name "GitHub Action"
           git config user.email "action@github.com"
           estimado_sobre=$(git rev-parse HEAD)
+          fallo=0
           git add public/data/gold/modelos
           if git diff --staged --quiet; then
             echo "Sin cambios en los modelos."
@@ -79,18 +128,37 @@ jobs:
             # se rechaza y se vuelve a intentar sobre el main nuevo.
             for intento in 1 2 3; do
               git pull --rebase origin main
-              # Si mientras se estimaba la sincronización publicó indicadores nuevos, el pronóstico se hizo con
-              # los datos anteriores: se estima de nuevo sobre los nuevos antes de publicar.
-              if ! git diff --quiet "$estimado_sobre" HEAD -- public/data/gold/indicadores; then
-                echo "Entraron datos nuevos mientras se estimaba: se estima de nuevo."
-                python python/estimar_modelos.py
+              # Si mientras se estimaba entró a main algo que cambia la huella (indicadores nuevos, o el código,
+              # la configuración o las librerías de los modelos), el pronóstico se hizo con lo anterior: se parte
+              # de nuevo de los modelos publicados en main y se estiman las variables pendientes. Si una no se
+              # puede estimar, queda su archivo publicado (no el de la primera pasada), las demás se publican
+              # igual y la corrida termina en rojo.
+              if ! git diff --quiet "$estimado_sobre" HEAD -- .python-version; then
+                # Esta corrida ya no tiene el Python que pide main: no publica nada (termina antes del push) y
+                # deja la estimación a la corrida que disparó ese cambio.
+                echo "Cambió la versión de Python mientras se estimaba: no se publican los modelos."
+                exit 1
+              fi
+              if ! git diff --quiet "$estimado_sobre" HEAD -- public/data/gold/indicadores python/modelos \
+                  python/estimar_modelos.py config/modelos.yaml requirements.txt requirements-modelos.txt; then
+                echo "Entraron a main datos, código o configuración de los modelos mientras se estimaba: se estima de nuevo."
+                git restore --source=FETCH_HEAD --staged --worktree -- public/data/gold/modelos
+                # Si con el rebase también llegaron otras versiones de las librerías, se instalan antes de
+                # estimar: si no, el pronóstico quedaría con la huella de las versiones nuevas pero hecho con
+                # las anteriores.
+                if ! git diff --quiet "$estimado_sobre" HEAD -- requirements.txt requirements-modelos.txt; then
+                  pip install -r requirements-modelos.txt
+                fi
+                # Con las mismas opciones de la primera pasada: si esa estimó todas (--todas, por ejemplo una
+                # reparación a mano), esta también, y no se pierde lo que ya se había arreglado.
+                python python/estimar_modelos.py $OPCIONES || fallo=1
                 git add public/data/gold/modelos
                 git diff --staged --quiet || git commit -m "modelos: actualización automática (datos nuevos)"
                 estimado_sobre=$(git rev-parse HEAD)
               fi
               python python/calidad.py --solo-modelos
               if git push; then
-                exit 0
+                exit "$fallo"
               fi
               echo "main cambió justo antes del push: se intenta de nuevo ($intento de 3)."
               sleep $((intento * 5))

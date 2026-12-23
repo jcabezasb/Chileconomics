@@ -1,0 +1,173 @@
+# Microdatos de la CASEN (Ministerio de Desarrollo Social, Observatorio Social). Ver issue #79.
+#
+# Los usa python/casen/extraer.py, que se corre a mano en un PC (no en la sincronización diaria):
+# baja la base oficial de cada edición, lee solo las columnas de abajo y escribe un parquet recortado
+# por edición más un manifiesto.json. Los datos NO van al repositorio.
+#
+# Direcciones: bases unificadas 2006-2024 publicadas en 2026 (metodología actual de factores de
+# expansión y pobreza), sección "Bases de datos" de cada página de edición. Las originales quedan en
+# "Bases históricas" y no se usan.
+#
+# 1990-2003 no tienen base unificada. Se usa la "base complementaria de ingresos, metodología actual"
+# de cada año, que el Ministerio publica para comparar con la serie actual: trae identificación,
+# factor de expansión, sexo, edad, zona, ingresos corregidos, deciles y pobreza con la metodología
+# 2013 (sufijo _mn). No se une con la base original de esos años: antes de 2006 folio y orden no
+# identifican a la persona en todos los años, y el orden de las filas no siempre coincide.
+
+base_url: https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/casen
+
+ediciones:
+  1990: 1990/BD_1990_complementaria_ingresos_Metodologia_Actual.dta.zip
+  1992: 1992/BD_1992_complementaria_ingresos_Metodologia_Actual.dta.zip
+  1994: 1994/BD_1994_complementaria_ingresos_Metodologia_Actual.dta.zip
+  1996: 1996/BD_1996_complementaria_ingresos_Metodologia_Actual.dta.zip
+  1998: 1998/BD_1998_complementaria_ingresos_Metodologia_Actual.dta.zip
+  2000: 2000/BD_2000_complementaria_ingresos_Metodologia_Actual.dta.zip
+  2003: 2003/BD_2003_complementaria_ingresos_Metodologia_Actual.dta.zip
+  2006: 2006/casen_2006.dta.zip
+  2009: 2009/casen_2009.dta.zip
+  2011: 2011/casen_2011.dta.zip
+  2013: 2013/casen_2013.dta.zip
+  2015: 2015/casen_2015.dta.zip
+  2017: 2017/casen_2017.dta.zip
+  2020: 2020/casen_en_pandemia_2020.dta.zip
+  2022: 2022/casen_2022.dta
+  2024: 2024/casen_2024.dta
+
+# Columnas que se guardan: nombre en el parquet -> nombres que puede tener en la base, en orden de
+# preferencia (se usa el primero que exista). Los nombres se confirmaron con las bases unificadas el
+# 21 de diciembre de 2026. Si una edición no trae ninguno, el script lo anota en el manifiesto
+# (columnas_faltantes) y sigue.
+columnas:
+  # Identificación y hogar
+  folio: [folio, f]                # 1990-2003 (salvo 2000): f
+  id_persona: [id_persona, o]      # 2006-2017 no traen id_persona: se usa el orden en el hogar (o)
+  pco1: [pco1]                     # parentesco con el jefe de hogar (1 = jefe)
+  nucleo: [nucleo]                 # 0 = servicio doméstico puertas adentro (fuera de deciles y pobreza)
+  numper: [numper]                 # personas del hogar sin servicio doméstico
+  # Factores de expansión y diseño muestral
+  expr: [expr]                     # factor regional: cifras nacionales, por área y por región
+  varunit: [varunit]               # conglomerado de varianza (no existe en 2006 y 2009)
+  varstrat: [varstrat]             # estrato de varianza (no existe en 2006 y 2009)
+  segmento: [segmento, seg]        # diseño 1992-2009: segmento
+  estrato: [estrato]               # diseño 2006 y 2009: estrato
+  # Características
+  region: [region]
+  area: [area, z]                  # 1 = urbano, 2 = rural (1990-2003: zona, z)
+  edad: [edad]
+  sexo: [sexo]                     # 1 = hombre, 2 = mujer
+  # Ingresos del hogar (corregidos, pesos de cada año)
+  ytrabajocorh: [ytrabajocorh, ytrabcorh_mn]  # del trabajo (1990-2003: sufijo _mn)
+  yautcorh: [yautcorh, yautcorh_mn]           # autónomo
+  ysubh: [ysubh, ysubcorh]         # subsidios monetarios del Estado (2011: ysubcorh)
+  ymonecorh: [ymonecorh, ymonecorh_mn]        # monetario = autónomo + subsidios
+  ytotcorh: [ytotcorh, ytotcorh_mn]           # total (monetario + alquiler imputado)
+  # Ingresos per cápita del hogar
+  ypchtrabcor: [ypchtrabcor]
+  ypchautcor: [ypchautcor, ypchautcor_mn]
+  ypchmonecor: [ypchmonecor]
+  ypchtotcor: [ypchtotcor]
+  # Deciles y quintiles (ingreso autónomo per cápita del hogar)
+  dau: [dau, daut_mn]
+  qaut: [qaut, qaut_mn]
+  dautr: [dautr]
+  qautr: [qautr]
+  # Pobreza
+  pobreza: [pobreza]               # metodología de cada año (2024: nueva); no existe en 2006
+  pobreza_2013: [pobreza_2013, pobreza_mn]  # metodología 2013, comparable 1990-2024
+  pobreza_multi: [pobreza_multi, pobreza_multi_5d]
+  pobreza_multi_2015: [pobreza_multi_2015]  # 5 dimensiones, metodología 2015 (2015-2024)
+  pobreza_multi_4d: [pobreza_multi_4d]
+
+# --- Indicadores de desigualdad (python/casen/indicadores.py, etapa 3 del issue #79) -------------------
+# Se calculan desde los parquet (release casen-data) con la misma metodología del Ministerio, documentada
+# en "Resultados ingresos Casen 2024" (sección 4, Distribución del ingreso de los hogares):
+#   - la unidad es el hogar: una fila por hogar, la del jefe de hogar (pco1 = 1), con el factor de expansión
+#     regional expr;
+#   - se excluye el servicio doméstico puertas adentro y su núcleo (nucleo = 0);
+#   - los deciles son SIEMPRE los de ingreso autónomo per cápita del hogar (dau), también cuando se mide el
+#     ingreso del trabajo o el monetario: así el 10% más pobre es el mismo hogar en los tres;
+#   - índice 10/10: ingreso del decil X / decil I; 20/20: deciles IX y X / I y II; 10/40: decil X / deciles
+#     I a IV; participación: % del ingreso total que recibe cada decil;
+#   - Gini: entre los hogares con ingreso mayor que cero (ordenados por el ingreso que se mide).
+# Con eso se reproducen las 108 cifras oficiales 2006-2024 (abajo) redondeadas igual que el informe.
+indicadores:
+  ediciones: [2006, 2009, 2011, 2013, 2015, 2017, 2020, 2022, 2024]
+  jefe_de_hogar: {columna: pco1, valor: 1}
+  servicio_domestico: {columna: nucleo, valor: 0}
+  factor: expr
+  decil: dau
+  # Tipo de ingreso -> columna del ingreso total del hogar. Subsidios: solo su reparto por decil (no tiene
+  # sentido un Gini de los subsidios).
+  ingresos:
+    trabajo: ytrabajocorh
+    autonomo: yautcorh
+    monetario: ymonecorh
+    subsidios: ysubh
+  con_gini_e_indices: [trabajo, autonomo, monetario]
+
+# Cifras oficiales para validar el cálculo: "Resultados ingresos Casen 2024", Ministerio de Desarrollo Social
+# y Familia (enero de 2026), sección 4. Cada cifra calculada, redondeada a los decimales del informe, tiene
+# que ser igual a la oficial (python/casen/indicadores.py --validar, en el flujo casen.yml).
+cifras_oficiales:
+  fuente: https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/casen/2024/Resultados_ingresos_Casen_2024.pdf
+  anios: [2006, 2009, 2011, 2013, 2015, 2017, 2020, 2022, 2024]
+  decimales: {gini: 3, indice_10_10: 1, indice_20_20: 1, indice_10_40: 1, participacion: 1}
+  gini:
+    trabajo: [0.509, 0.505, 0.506, 0.505, 0.489, 0.495, 0.522, 0.480, 0.470]
+    autonomo: [0.504, 0.507, 0.500, 0.501, 0.491, 0.496, 0.527, 0.491, 0.488]
+    monetario: [0.498, 0.495, 0.489, 0.489, 0.480, 0.484, 0.509, 0.470, 0.464]
+  indice_10_10:
+    trabajo: [30.1, 39.3, 29.6, 32.9, 29.4, 31.6, 301.7, 61.2, 77.8]
+    autonomo: [27.0, 34.5, 25.6, 26.2, 24.5, 25.5, 182.1, 42.7, 50.3]
+    monetario: [20.0, 19.4, 16.6, 16.6, 15.7, 16.0, 28.8, 15.9, 15.4]
+  indice_20_20:
+    trabajo: [12.4, 13.4, 12.3, 12.5, 11.4, 12.3, 31.0, 15.5, 16.4]
+    autonomo: [11.5, 12.7, 11.2, 11.1, 10.3, 10.9, 21.9, 12.9, 13.6]
+    monetario: [9.9, 9.6, 8.9, 8.8, 8.2, 8.5, 11.7, 8.2, 8.1]
+  indice_10_40:
+    trabajo: [2.7, 2.8, 2.6, 2.7, 2.4, 2.5, 4.0, 2.7, 2.5]
+    autonomo: [2.5, 2.7, 2.4, 2.4, 2.3, 2.3, 3.3, 2.4, 2.4]
+    monetario: [2.4, 2.3, 2.2, 2.1, 2.0, 2.0, 2.5, 1.9, 1.8]
+  # Participación (%) de cada decil, del I al X, por año.
+  participacion:
+    trabajo:
+      2006: [1.2, 3.0, 4.2, 5.2, 6.0, 7.5, 9.3, 11.3, 16.2, 36.2]
+      2009: [0.9, 3.0, 4.0, 5.3, 6.2, 7.5, 9.2, 11.4, 15.6, 36.9]
+      2011: [1.2, 3.0, 4.3, 5.2, 6.6, 7.4, 8.9, 11.3, 16.0, 35.9]
+      2013: [1.1, 3.1, 4.1, 5.3, 6.2, 7.8, 8.7, 11.2, 16.3, 36.1]
+      2015: [1.2, 3.2, 4.4, 5.4, 6.7, 8.1, 9.1, 11.8, 15.8, 34.3]
+      2017: [1.1, 3.0, 4.4, 5.4, 6.3, 8.1, 9.4, 11.2, 16.1, 35.0]
+      2020: [0.1, 1.7, 3.5, 4.2, 5.7, 7.4, 9.0, 12.1, 18.2, 38.0]
+      2022: [0.6, 2.7, 4.2, 5.2, 6.7, 8.3, 10.3, 11.4, 16.6, 34.1]
+      2024: [0.4, 2.6, 4.1, 5.7, 7.1, 8.5, 9.7, 12.1, 17.1, 32.6]
+    autonomo:
+      2006: [1.3, 3.2, 4.3, 5.2, 6.1, 7.6, 9.3, 11.4, 16.2, 35.4]
+      2009: [1.1, 3.1, 4.1, 5.3, 6.3, 7.5, 9.2, 11.4, 15.8, 36.2]
+      2011: [1.4, 3.2, 4.4, 5.3, 6.8, 7.5, 9.0, 11.6, 16.1, 34.8]
+      2013: [1.3, 3.3, 4.4, 5.5, 6.5, 8.0, 8.7, 11.3, 16.2, 34.9]
+      2015: [1.4, 3.4, 4.5, 5.5, 6.7, 8.1, 9.1, 11.8, 15.8, 33.6]
+      2017: [1.3, 3.3, 4.6, 5.5, 6.5, 8.1, 9.4, 11.1, 16.0, 34.2]
+      2020: [0.2, 2.3, 4.0, 4.6, 6.1, 7.7, 9.3, 12.0, 17.6, 36.4]
+      2022: [0.8, 3.1, 4.5, 5.5, 6.8, 8.3, 10.1, 11.2, 16.2, 33.6]
+      2024: [0.6, 3.0, 4.4, 5.7, 7.1, 8.6, 9.6, 11.9, 16.7, 32.4]
+    subsidios:
+      2006: [32.3, 17.5, 14.4, 10.9, 8.3, 6.4, 4.7, 3.0, 2.0, 0.6]
+      2009: [27.1, 17.4, 14.3, 11.9, 9.5, 7.2, 5.2, 4.5, 2.2, 0.7]
+      2011: [29.4, 17.1, 14.4, 11.0, 8.4, 6.9, 5.2, 4.2, 2.1, 1.3]
+      2013: [29.2, 17.8, 14.0, 11.3, 8.8, 7.6, 4.4, 3.4, 2.3, 1.3]
+      2015: [27.9, 17.5, 13.9, 11.5, 8.9, 7.5, 5.4, 3.8, 2.3, 1.3]
+      2017: [27.6, 17.0, 14.1, 11.5, 8.7, 7.4, 5.5, 4.0, 2.6, 1.6]
+      2020: [21.0, 21.3, 16.8, 11.6, 9.7, 7.5, 5.5, 4.0, 1.7, 1.0]
+      2022: [24.1, 16.3, 13.9, 12.2, 10.2, 8.5, 6.4, 4.4, 2.8, 1.3]
+      2024: [25.2, 17.2, 13.9, 11.8, 10.1, 8.3, 5.9, 4.3, 2.6, 0.9]
+    monetario:
+      2006: [1.7, 3.4, 4.4, 5.3, 6.2, 7.6, 9.2, 11.3, 16.0, 34.9]
+      2009: [1.8, 3.5, 4.4, 5.5, 6.4, 7.5, 9.1, 11.2, 15.4, 35.2]
+      2011: [2.0, 3.5, 4.7, 5.5, 6.8, 7.5, 8.9, 11.4, 15.7, 34.0]
+      2013: [2.0, 3.6, 4.6, 5.6, 6.5, 8.0, 8.6, 11.1, 15.8, 34.0]
+      2015: [2.1, 3.8, 4.8, 5.7, 6.8, 8.1, 9.0, 11.5, 15.4, 32.8]
+      2017: [2.1, 3.6, 4.9, 5.7, 6.6, 8.1, 9.3, 10.9, 15.6, 33.3]
+      2020: [1.2, 3.2, 4.6, 5.0, 6.3, 7.7, 9.1, 11.6, 16.8, 34.6]
+      2022: [2.0, 3.8, 5.0, 5.8, 7.0, 8.3, 9.9, 10.8, 15.5, 31.9]
+      2024: [2.0, 3.8, 4.9, 6.1, 7.3, 8.6, 9.4, 11.4, 15.9, 30.6]
