@@ -312,10 +312,10 @@
     background: var(--accent);
 }
 
-/* Íconos, etiquetas cortas y la pestaña de tema solo se ven en celular (responsive.css) */
+/* Íconos, etiquetas cortas y el menú "Más" solo se ven en celular (responsive.css) */
 .top-nav-icon,
 .top-nav-label-short,
-.top-nav-theme {
+.top-nav-more {
     display: none;
 }
 

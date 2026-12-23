@@ -44,6 +44,8 @@ const IedLinesChart = ({ series, rows, year, activeId, onHover, onSelect, onChoo
                 </button>
             ))}
         </div>
+        {/* La unidad va como texto y no girada junto al eje: girada se cortaba en celular (issue #87). */}
+        <p className="ied-lines-unit">Miles de millones de US$</p>
         <div className="ied-lines-plot">
             <ResponsiveContainer width="100%" height="100%">
                 <LineChart
@@ -60,8 +62,7 @@ const IedLinesChart = ({ series, rows, year, activeId, onHover, onSelect, onChoo
                         tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
                         axisLine={false}
                         tickLine={false}
-                        width={44}
-                        label={{ value: 'miles de millones de US$', angle: -90, position: 'insideLeft', offset: 8, fill: 'var(--text-secondary)', fontSize: 11 }}
+                        width={40}
                     />
                     <ReferenceLine x={year} stroke="var(--text-secondary)" strokeDasharray="3 3" />
                     <Tooltip content={<LinesTooltip series={series} />} cursor={{ stroke: 'var(--text-secondary)', strokeOpacity: 0.4 }} />

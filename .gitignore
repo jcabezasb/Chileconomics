@@ -26,3 +26,7 @@ coverage/
 .idea/
 .DS_Store
 .claude/
+
+# Microdatos de la CASEN (python/casen/extraer.py): no van al repositorio (issue #79)
+data/casen_raw/
+data/casen/

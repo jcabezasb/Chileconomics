@@ -38,6 +38,19 @@ bcch:
   # una falla (se conserva la versión anterior): una API que responde a medias no borra historia.
   minima_proporcion_historia: 0.5
   decimales: 6
+  # Series de comercio exterior que son la suma de sus partes (config/series/bcch.yaml, campo padre). A veces
+  # el Banco Central entrega el mes nuevo de una serie con un valor de relleno (en noviembre de 2026, las
+  # secciones CUCI llegaron con 0,0088 millones aunque sus divisiones sumaban miles): ese dato se descarta.
+  sumas:
+    # Una serie cuenta como suma de sus partes si en al menos esta proporción de los meses coincide con la
+    # suma de sus hijas, con esta tolerancia. Calibrado en diciembre de 2026: el total, sus tres sectores, la
+    # minería y las secciones CUCI coinciden en 98% a 100% de los meses (la minería se desvía hasta 2,4%);
+    # las demás (fruta, alimentos, capital...) solo detallan algunos productos y no coinciden nunca.
+    tolerancia: 0.01
+    proporcion_minima: 0.95
+    minimo_meses: 24
+    # Un dato que se aleja más que esto de la suma de sus partes se descarta (queda sin valor).
+    maxima_diferencia: 0.10
 
 # IED por país y sector (python/import_ied_paises.py): Excel público del Banco Central.
 ied_paises:
@@ -110,3 +123,8 @@ banco_mundial:
   url_paises: "https://api.worldbank.org/v2/es/country?format=json&per_page={por_pagina}"
   por_pagina: 20000
   decimales: 4
+
+# Microdatos de la CASEN (python/casen/extraer.py, se corre a mano en un PC). Ediciones y columnas: config/casen.yaml.
+casen:
+  # Las bases pesan hasta 1,6 GB: es la espera máxima entre trozos de la descarga, no la de la descarga completa.
+  timeout_segundos: 120

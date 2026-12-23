@@ -8,6 +8,9 @@ q sorpresas anteriores (parte MA), después de diferenciar la serie d veces. Nad
      con distinto d no se puede comparar (miden el ajuste de series distintas).
   2. p y q: se estiman todas las combinaciones hasta max_p y max_q y se elige la de menor criterio.
 
+Con `orden` fijo en la configuración (por ejemplo [1, 0, 0], un AR(1)) no se busca nada: se estima ese
+modelo. Así se arman las referencias simples contra las que compite el ARIMA automático.
+
 Las reglas están en config/modelos.yaml. El resultado no tiene fecha de cálculo: el archivo de gold
 solo cambia si cambian los datos o la configuración.
 """
@@ -90,11 +93,34 @@ def elegir(valores, d, config):
     return min(estimados, key=lambda e: e[:3])[3], candidatos
 
 
-def estimar(config, valores, fechas_futuras, bandas):
-    """Busca y estima el ARIMA de `config` (un modelo de config/modelos.yaml) sobre `valores` y
-    pronostica en `fechas_futuras`. Devuelve {especificacion, pronostico}."""
+def especificar(config, valores):
+    """La especificación elegida con los datos `valores`: {orden, pruebas, candidatos, resultado (el modelo
+    estimado)}. Con `orden` fijo en la configuración no hay búsqueda."""
+    if "orden" in config:
+        orden = tuple(config["orden"])
+        resultado = _ajustar(valores, orden, config["constante"])
+        if resultado is None:
+            raise ValueError(f"el ARIMA{orden} no convergió")
+        return {"orden": list(orden), "pruebas": [], "candidatos": [], "resultado": resultado}
     d, pruebas = elegir_d(valores, config)
     resultado, candidatos = elegir(valores, d, config)
+    return {"orden": list(resultado.model.order), "pruebas": pruebas, "candidatos": candidatos, "resultado": resultado}
+
+
+def pronosticar(config, especificacion, valores, pasos):
+    """Pronóstico puntual (lista de `pasos` valores) con la especificación ya elegida, reestimando sus
+    coeficientes con `valores`. Lo usa la evaluación fuera de muestra. None si no convergió."""
+    resultado = _ajustar(valores, tuple(especificacion["orden"]), config["constante"])
+    if resultado is None:
+        return None
+    return [float(x) for x in np.asarray(resultado.get_forecast(pasos).predicted_mean)]
+
+
+def estimar(config, valores, fechas_futuras, bandas):
+    """Busca (o toma, si el orden es fijo) y estima el ARIMA de `config` (un modelo de config/modelos.yaml)
+    sobre `valores` y pronostica en `fechas_futuras`. Devuelve {especificacion, pronostico}."""
+    elegido = especificar(config, valores)
+    resultado, pruebas, candidatos = elegido["resultado"], elegido["pruebas"], elegido["candidatos"]
     pronostico = resultado.get_forecast(len(fechas_futuras))
     media = np.asarray(pronostico.predicted_mean)
     intervalos = {nivel: np.asarray(pronostico.conf_int(alpha=1 - nivel / 100)) for nivel in bandas}
@@ -102,11 +128,13 @@ def estimar(config, valores, fechas_futuras, bandas):
     return {
         "especificacion": {
             "modelo": "ARIMA",
+            "busqueda": "orden fijo" if "orden" in config else "automática",
             "orden": list(resultado.model.order),
             "constante": config["constante"],
-            "diferenciacion": {"prueba": config["prueba"], "significancia": config["significancia"],
-                               "max_d": config["max_d"], "pruebas": pruebas},
-            "criterio": config["criterio"],
+            "diferenciacion": ({"fija": True} if "orden" in config else
+                               {"prueba": config["prueba"], "significancia": config["significancia"],
+                                "max_d": config["max_d"], "pruebas": pruebas}),
+            "criterio": config.get("criterio"),
             "coeficientes": [{"nombre": nombre, "valor": redondear(valor), "error_estandar": redondear(error)}
                              for nombre, valor, error in coeficientes],
             "aic": redondear(resultado.aic),

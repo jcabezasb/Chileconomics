@@ -106,12 +106,18 @@ jobs:
         id: calidad
         run: python python/calidad.py --issue "$RUNNER_TEMP/avisos.md"
 
+      # Cómo se revisa cada serie en busca de saltos y qué avisos habría dado desde 2016 (cambia con los
+      # datos). Si falla, solo queda el documento anterior: no frena la publicación.
+      - name: Documentar la revisión de saltos
+        continue-on-error: true
+        run: python python/documentar_saltos.py
+
       - name: Commit de los datos (si cambiaron)
         id: commit
         run: |
           git config user.name "GitHub Action"
           git config user.email "action@github.com"
-          git add data public/data/gold docs/catalogo.md
+          git add data public/data/gold docs/catalogo.md docs/calidad-saltos.md
           if git diff --staged --quiet; then
             echo "Sin cambios en los datos."
           else

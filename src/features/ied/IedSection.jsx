@@ -5,8 +5,10 @@ import DataTable from '../../shared/components/DataTable';
 import DataTableModal from '../../shared/components/DataTableModal';
 import { IconButton, Segmented } from '../../shared/components/controls';
 import { downloadCsv } from '../../shared/utils/download';
+import useMediaQuery from '../../app/hooks/useMediaQuery';
 import { IED_GROUPS, IED_UNASSIGNED } from './iedGroups';
 import IedFlowChart from './IedFlowChart';
+import IedGlobeMobile from './IedGlobeMobile';
 import IedHistory from './IedHistory';
 import IedLinesChart from './IedLinesChart';
 import { formatChange, formatMillions, formatShare, iedTable } from './iedTable';
@@ -105,6 +107,8 @@ const FocusList = ({ view }) => {
 // sentido: dónde invierte Chile en el exterior. Toda la sección cabe en una pantalla.
 const IedSection = ({ sectionRef }) => {
     const view = useIedView();
+    // En celular el mapa es solo el globo (IedGlobeMobile); el diagrama completo queda muy chico.
+    const narrow = useMediaQuery('(max-width: 640px)');
     const {
         loading, hasCountries, direction, chooseDirection, chartView, setChartView, lineBreakdown, setLineBreakdown, lines,
         breakdown, setMapBreakdown, hasSectors, sectors, years, year, chooseYear, playing, togglePlay, regional, countries,
@@ -177,7 +181,16 @@ const IedSection = ({ sectionRef }) => {
 
                             <div className="ied-body">
                                 <div className={`ied-stage is-${chartView}`}>
-                                    {chartView === 'mapa' ? (
+                                    {chartView === 'mapa' && narrow ? (
+                                        <IedGlobeMobile
+                                            direction={direction}
+                                            countryItems={countries?.items || []}
+                                            countryValues={animatedValues}
+                                            year={year}
+                                            activeId={activeId}
+                                            onSelect={view.toggleSelected}
+                                        />
+                                    ) : chartView === 'mapa' ? (
                                         <IedFlowChart
                                             direction={direction}
                                             breakdown={breakdown}
