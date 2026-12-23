@@ -172,49 +172,37 @@ const cerrar = (cliente) => {
     }
 };
 
-// Guardar en Redis por conexión directa (REDIS_URL). Como en cupoDiario.js, la conexión se abre una
-// vez por copia de la función; si se cerró, falló o no contestó a tiempo, la siguiente pregunta abre otra.
+// Guardar en Redis por conexión directa (REDIS_URL). Cada registro abre su propia conexión y la cierra al
+// terminar: son pocos al día, y así la falla de uno no corta el de otra pregunta que llega a la vez.
 export const guardarRedis = ({ url, crear, plazoMs = PLAZO_REGISTRO_MS }) => {
     const control = crearControl();
-    let actual = null; // { cliente, lista }: el cliente y la promesa de que terminó de conectarse
-    const abrir = () => {
-        const cliente = crear({ url, socket: { connectTimeout: 5000, reconnectStrategy: (n) => (n > 2 ? new Error('Redis no responde') : 500) } });
-        cliente.on('error', (err) => console.error('Chat: error de Redis (registro)', err?.message));
-        return { cliente, lista: cliente.connect() };
-    };
     return async (entrada, fecha) => {
         const { clave, maximo } = listaDe(entrada, fecha);
         if (control.estaLlena(clave)) return;
-        if (!actual?.cliente.isOpen) actual = abrir();
-        const usada = actual;
+        const texto = JSON.stringify(entrada);
+        const cliente = crear({ url, socket: { connectTimeout: plazoMs, reconnectStrategy: false } });
+        cliente.on('error', (err) => console.error('Chat: error de Redis (registro)', err?.message));
         let reloj;
         const vence = new Promise((_, rechazar) => {
-            reloj = setTimeout(() => rechazar(new Error('Redis no guardó a tiempo')), plazoMs);
+            reloj = setTimeout(() => rechazar(new Error('Redis no respondió a tiempo')), plazoMs);
         });
+        const aTiempo = (promesa) => Promise.race([promesa, vence]);
         try {
-            await Promise.race([usada.lista, vence]);
-            const texto = JSON.stringify(entrada);
-            const [largo, , vencimiento] = await Promise.race([
-                usada.cliente.multi()
-                    .rPush(clave, texto)
-                    .lTrim(clave, 0, maximo - 1)
-                    .expireAt(clave, venceEn(fecha))
-                    .exec()
-                    // Con `replies`, la transacción se ejecutó y falló alguno de sus comandos.
-                    .catch((err) => { if (err?.replies) return [null, null, null]; throw err; }),
-                vence
-            ]);
+            await aTiempo(cliente.connect());
+            const [largo, , vencimiento] = await aTiempo(cliente.multi()
+                .rPush(clave, texto)
+                .lTrim(clave, 0, maximo - 1)
+                .expireAt(clave, venceEn(fecha))
+                .exec()
+                // Con `replies`, la transacción se ejecutó y falló alguno de sus comandos.
+                .catch((err) => { if (err?.replies) return [null, null, null]; throw err; }));
             if (Number(vencimiento) !== 1) {
-                await deshacer({ clave, motivo: 'Redis', borrar: () => Promise.race([usada.cliente.lRem(clave, -1, texto), vence]) });
+                await deshacer({ clave, motivo: 'Redis', borrar: () => aTiempo(cliente.lRem(clave, -1, texto)) });
             }
             control.revisar(clave, largo, maximo);
-        } catch (err) {
-            // Se cierra aunque todavía se esté conectando: si no, quedaría abierta para siempre.
-            if (actual === usada) actual = null;
-            cerrar(usada.cliente);
-            throw err;
         } finally {
             clearTimeout(reloj);
+            cerrar(cliente); // también si todavía se estaba conectando: si no, quedaría abierta
         }
     };
 };
@@ -240,7 +228,7 @@ export const anotar = async ({ guardar, entrada, fecha = entrada?.fecha ? new Da
         await Promise.race([guardar(entrada, fecha), plazo]);
         return true;
     } catch (err) {
-        console.error('Chat: no se pudo guardar el registro', err?.message);
+        console.error('Chat: no se confirmó que el registro quedara guardado', err?.message);
         return false;
     } finally {
         clearTimeout(reloj);

@@ -224,6 +224,13 @@ describe('conversar', () => {
         const consultas = [];
         await expect(conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06', consultas })).rejects.toThrow();
         expect(consultas.map((c) => c.herramienta)).toEqual(['semaforo']);
+        // También si falla el aviso que describe la consulta (una clave que no se puede pasar a texto).
+        const conClaveRara = [];
+        const rara = vi.fn(async () => respuestaDe({
+            role: 'assistant', content: null, tool_calls: [pedirHerramienta('t', 'ultimo_dato', '{"clave":{"toString":null}}')]
+        }, 'tool_calls'));
+        await expect(conversar({ llamar: rara, fuente, mensajes: PREGUNTA, hoy: '2026-12-06', consultas: conClaveRara })).rejects.toThrow();
+        expect(conClaveRara.map((c) => [c.herramienta, c.ok])).toEqual([['ultimo_dato', false]]);
     });
 
     it('una herramienta inventada con nombre de propiedad heredada (valueOf) no corta la pregunta', async () => {

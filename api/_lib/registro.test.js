@@ -168,32 +168,41 @@ describe('registro de conversaciones: guardar', () => {
         ]);
     });
 
-    it('en Redis reutiliza la conexión y abre otra si la anterior falló', async () => {
-        const guardadas = [];
-        const nuevoCliente = (falla = false) => {
-            const cliente = {
-                isOpen: true, on: vi.fn(), destroy: vi.fn(),
-                connect: vi.fn(async () => cliente),
-                multi: multiFalso(async (comandos) => {
-                    if (falla) throw new Error('se cortó');
-                    guardadas.push([comandos[0][1], comandos[0][2], comandos[2][1], comandos[2][2]]);
-                    return [1, 'OK', true];
-                })
-            };
-            return cliente;
+    // Cliente de Redis de mentira: uno por conexión, para ver cuáles se abren y se cierran.
+    const nuevoCliente = (exec = bien) => {
+        const cliente = {
+            isOpen: true, on: vi.fn(), destroy: vi.fn(() => { cliente.isOpen = false; }),
+            connect: vi.fn(async () => cliente),
+            multi: multiFalso(exec)
         };
-        const crear = vi.fn().mockReturnValueOnce(nuevoCliente()).mockReturnValueOnce(nuevoCliente(true)).mockReturnValueOnce(nuevoCliente());
+        return cliente;
+    };
+
+    it('en Redis cada registro abre su conexión y la cierra al terminar', async () => {
+        const exec = vi.fn(bien);
+        const crear = vi.fn(() => nuevoCliente(exec));
         const guardar = guardarRedis({ url: 'redis://x', crear });
         await guardar({ id: 1 }, fecha);
         await guardar({ id: 2 }, fecha);
-        expect(crear).toHaveBeenCalledTimes(1);
-        expect(guardadas[0]).toEqual(['chat:registro:2026-12-21', '{"id":1}', 'chat:registro:2026-12-21', venceEn(fecha)]);
-        // La conexión se cerró: la próxima abre otra, que falla; la siguiente abre otra más.
-        (await crear.mock.results[0].value).isOpen = false;
-        await expect(guardar({ id: 3 }, fecha)).rejects.toThrow(/se cortó/);
-        await guardar({ id: 4 }, fecha);
-        expect(crear).toHaveBeenCalledTimes(3);
-        expect(guardadas.map(([, valor]) => JSON.parse(valor).id)).toEqual([1, 2, 4]);
+        const [agregar, , vencer] = exec.mock.calls[0][0];
+        expect([...agregar.slice(1), ...vencer.slice(1)]).toEqual(['chat:registro:2026-12-21', '{"id":1}', 'chat:registro:2026-12-21', venceEn(fecha)]);
+        expect(crear.mock.results.map(({ value }) => value.destroy.mock.calls.length)).toEqual([1, 1]);
+    });
+
+    it('en Redis, si un registro falla no corta otro que se está guardando a la vez', async () => {
+        let terminar;
+        const lento = nuevoCliente(() => new Promise((resolver, rechazar) => {
+            terminar = () => (lento.isOpen ? resolver([1, 'OK', true]) : rechazar(new Error('se cortó')));
+        }));
+        const conFalla = nuevoCliente(async () => { throw new Error('falló'); });
+        const crear = vi.fn().mockReturnValueOnce(lento).mockReturnValue(conFalla);
+        const guardar = guardarRedis({ url: 'redis://x', crear });
+        const primero = guardar({ id: 1 }, fecha);
+        await expect(guardar({ id: 2 }, fecha)).rejects.toThrow(/falló/);
+        expect(lento.isOpen).toBe(true);
+        terminar();
+        await expect(primero).resolves.toBeUndefined();
+        expect(crear).toHaveBeenCalledTimes(2);
     });
 
     it.each([
@@ -215,39 +224,11 @@ describe('registro de conversaciones: guardar', () => {
         silencio.mockRestore();
     });
 
-    it('en Redis, dos preguntas a la vez con la conexión cerrada abren una sola nueva', async () => {
-        const nuevoCliente = () => {
-            const cliente = {
-                isOpen: true, on: vi.fn(), destroy: vi.fn(),
-                connect: vi.fn(async () => cliente),
-                multi: multiFalso(bien)
-            };
-            return cliente;
-        };
-        const crear = vi.fn(nuevoCliente);
-        const guardar = guardarRedis({ url: 'redis://x', crear });
-        await guardar({ id: 1 }, fecha);
-        crear.mock.results[0].value.isOpen = false;
-        await Promise.all([guardar({ id: 2 }, fecha), guardar({ id: 3 }, fecha)]);
-        expect(crear).toHaveBeenCalledTimes(2);
-    });
-
-    it('en Redis, si guardar no termina a tiempo, cierra la conexión y la próxima pregunta abre otra', async () => {
-        const nuevoCliente = (exec) => {
-            const cliente = {
-                isOpen: true, on: vi.fn(), destroy: vi.fn(() => { cliente.isOpen = false; }),
-                connect: vi.fn(async () => cliente),
-                multi: multiFalso(exec)
-            };
-            return cliente;
-        };
+    it('en Redis, si guardar no termina a tiempo, cierra la conexión', async () => {
         const pegado = nuevoCliente(() => new Promise(() => {}));
-        const crear = vi.fn().mockReturnValueOnce(pegado).mockReturnValueOnce(nuevoCliente(bien));
-        const guardar = guardarRedis({ url: 'redis://x', crear, plazoMs: 10 });
+        const guardar = guardarRedis({ url: 'redis://x', crear: () => pegado, plazoMs: 10 });
         await expect(guardar({ id: 1 }, fecha)).rejects.toThrow(/a tiempo/);
         expect(pegado.destroy).toHaveBeenCalledTimes(1);
-        await guardar({ id: 2 }, fecha);
-        expect(crear).toHaveBeenCalledTimes(2);
     }, 1000);
 
     it('en Redis, si la conexión nunca termina de abrirse, también se cierra al vencer el plazo', async () => {
@@ -298,6 +279,8 @@ describe('registro de conversaciones: guardar', () => {
         expect(await anotar({ guardar: () => new Promise(() => {}), entrada: {}, plazoMs: 10 })).toBe(false);
         expect(await anotar({ guardar: async () => {}, entrada: {} })).toBe(true);
         expect(silencio).toHaveBeenCalledTimes(2);
+        // Si venció el plazo, la entrada pudo alcanzar a guardarse: el log no puede asegurar que falló.
+        expect(silencio.mock.calls[1].join(' ')).toMatch(/no se confirmó/);
         silencio.mockRestore();
     });
 });

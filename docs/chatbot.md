@@ -194,8 +194,10 @@ queda guardada en la misma base Redis del tope diario (`api/_lib/registro.js`):
   función detecta que una lista está llena, lo dice en el log y no vuelve a escribir en ella hasta el día
   siguiente (UTC). Otra copia puede hacer una escritura más antes de notarlo, pero la lista no crece.
 - Si no hay Redis, no se guarda nada (lo dice el log). Si guardar falla o tarda más de 1,5 segundos,
-  queda en el log y el chat responde igual. En la respuesta en vivo, el registro se guarda después de
+  el log dice que no se confirmó (si venció el plazo, pudo alcanzar a guardarse) y el chat responde igual. En la respuesta en vivo, el registro se guarda después de
   enviar la respuesta, y el sitio la muestra sin esperar a que termine de guardarse.
+- **Cifrado:** si `REDIS_URL` empieza con `rediss://` (con dos eses), las preguntas viajan cifradas entre
+  Vercel y la base; si empieza con `redis://`, no.
 - El aviso bajo el cuadro de texto dice que las preguntas se guardan hasta 30 días después de la última
   de la conversación.
 

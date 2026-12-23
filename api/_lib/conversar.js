@@ -103,8 +103,8 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', a
         // Se devuelve el turno del modelo (texto y herramientas pedidas) y un mensaje por resultado.
         historial.push({ role: 'assistant', content: mensaje.content || null, tool_calls: pedidas });
         const resultados = pedidas.map((llamada) => resultadoHerramienta(llamada, fuente));
+        consultas.push(...resultados.map((r) => r.consulta)); // antes de los avisos: si uno falla, el registro las tiene
         resultados.forEach(({ consulta }) => avisar({ tipo: 'paso', texto: textoDePaso(consulta.herramienta, consulta.entrada, fuente) }));
-        consultas.push(...resultados.map((r) => r.consulta));
         historial.push(...resultados.map((r) => r.mensaje));
         avisar({ tipo: 'paso', texto: vuelta + 1 === MAX_VUELTAS ? 'Escribiendo la respuesta' : 'Analizando los datos' });
     }
