@@ -271,6 +271,20 @@ def ranking_per_capita(por_region):
     return filas, None if promedio is None else round(promedio, DECIMALES)
 
 
+# --- Sumas en el tiempo (comercio exterior) ---------------------------------------------------------
+
+def suma_movil(datos, meses=12):
+    """Suma de los últimos `meses` meses, en cada mes que tiene esa ventana completa y seguida (por ejemplo,
+    las exportaciones de los últimos 12 meses). Un mes sin dato deja sin suma a las ventanas que lo incluyen."""
+    puntos = validos(datos)
+    out = []
+    for i in range(meses - 1, len(puntos)):
+        ventana = puntos[i - meses + 1:i + 1]
+        if _meses_entre(ventana[0]["date"], ventana[-1]["date"]) == meses - 1:
+            out.append({"date": puntos[i]["date"], "value": sum(p["value"] for p in ventana)})
+    return _redondear(out)
+
+
 # --- Sumas entre series ----------------------------------------------------------------------------
 
 def suma_por_fecha(*series):
