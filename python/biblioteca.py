@@ -30,6 +30,14 @@ def _exigir(condicion, nombre, mensaje):
         raise FichaInvalida(f"{nombre}: {mensaje}")
 
 
+def _es_https(enlace):
+    try:
+        partes = urlsplit(enlace)
+    except ValueError:  # por ejemplo, un corchete suelto
+        return False
+    return partes.scheme == "https" and bool(partes.hostname)
+
+
 def _paginas(texto, ultima, nombre):
     """"4, 31-32" -> [4, 31, 32], sin páginas que el documento no tiene."""
     paginas = []
@@ -50,8 +58,7 @@ def _revisar_datos(datos, nombre):
         _exigir(campo in OBLIGATORIOS or campo in OPCIONALES, nombre, f"el campo {campo} no existe")
         _exigir(campo not in OPCIONALES or type(valor) is OPCIONALES[campo], nombre, f"{campo} no es válido")
         if campo in ("enlace", "enlace_pdf", "copia_leida"):
-            partes = urlsplit(valor)
-            _exigir(partes.scheme == "https" and partes.hostname, nombre, f"{campo} no es un enlace https")
+            _exigir(_es_https(valor), nombre, f"{campo} no es un enlace https")
     _exigir(datos["tipo"] in cargar("biblioteca")["tipos"], nombre, f"el tipo {datos['tipo']!r} no existe")
     _exigir(datos["paginas"] > datos["desfase_pdf"] >= 0, nombre, "paginas o desfase_pdf no son válidos")
 
@@ -62,8 +69,8 @@ def leer_texto(texto, nombre):
     _exigir(len(partes) == 3 and not partes[0].strip(), nombre, "debe partir con los datos entre dos líneas ---")
     try:
         datos = yaml.safe_load(partes[1])
-    except yaml.YAMLError as error:
-        raise FichaInvalida(f"{nombre}: los datos del documento no son YAML válido: {error}") from error
+    except (yaml.YAMLError, ValueError) as error:  # ValueError: una fecha que no existe
+        raise FichaInvalida(f"{nombre}: los datos del documento no son válidos: {error}") from error
     _revisar_datos(datos, nombre)
 
     identificador = {titulo: tema for tema, titulo in cargar("biblioteca")["temas"].items()}

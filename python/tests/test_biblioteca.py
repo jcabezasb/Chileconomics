@@ -49,7 +49,9 @@ def test_reads_ideas_with_their_pages():
 @pytest.mark.parametrize(("antes", "despues", "mensaje"), [
     ("enlace: https://www.bcentral.cl/informe\n", "", "falta enlace"),
     ("https://www", "http://www", "no es un enlace https"),
+    ("https://www", "https://[www", "informe.md: enlace no es un enlace https"),
     ("fecha: 2026-06-17", "fecha: junio", "fecha no es válido"),
+    ("fecha: 2026-06-17", "fecha: 2026-13-45", "informe.md: los datos del documento no son"),
     ("series: [ipc_general]", "series: []", "series no es válido"),
     ("tipo: informe oficial", "tipo: noticia", "el tipo 'noticia' no existe"),
     ("desfase_pdf: 1", "desfase_pdf: 1\nautor: X", "el campo autor no existe"),
