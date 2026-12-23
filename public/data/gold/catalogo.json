@@ -6901,6 +6901,135 @@
    "archivo": "proyecciones/fmi.json",
    "desde": "2025-10-01",
    "hasta": "2026-10-01"
+  },
+  {
+   "clave": "mundo_poblacion",
+   "fuente": "Banco Mundial (World Development Indicators)",
+   "tipo": "tabla",
+   "nombre": "Población (todos los países)",
+   "descripcion": "Población total de cada país a mitad de año, según la División de Población de la ONU y las oficinas de estadística de cada país.",
+   "categoria": "mundo",
+   "unidad": "personas",
+   "frecuencia": "A",
+   "tipo_variacion": "porcentual",
+   "sinonimos": [
+    "población mundial",
+    "habitantes por país",
+    "población de otros países"
+   ],
+   "region": null,
+   "codigo_fuente": "SP.POP.TOTL",
+   "archivo": "banco_mundial/mundo_poblacion.json",
+   "desde": "1960-01-01",
+   "hasta": "2025-01-01"
+  },
+  {
+   "clave": "mundo_pib_per_capita_ppa",
+   "fuente": "Banco Mundial (World Development Indicators)",
+   "tipo": "tabla",
+   "nombre": "PIB per cápita en paridad de poder de compra (todos los países)",
+   "descripcion": "PIB por habitante en dólares internacionales a precios constantes, ajustado por paridad de poder de compra (PPA) para que se pueda comparar el nivel de vida entre países.",
+   "categoria": "mundo",
+   "unidad": "dólares internacionales constantes (PPA)",
+   "frecuencia": "A",
+   "tipo_variacion": "porcentual",
+   "sinonimos": [
+    "pib per cápita ppa",
+    "ingreso por habitante",
+    "nivel de vida",
+    "comparar países"
+   ],
+   "region": null,
+   "codigo_fuente": "NY.GDP.PCAP.PP.KD",
+   "archivo": "banco_mundial/mundo_pib_per_capita_ppa.json",
+   "desde": "1990-01-01",
+   "hasta": "2025-01-01"
+  },
+  {
+   "clave": "mundo_crecimiento_pib",
+   "fuente": "Banco Mundial (World Development Indicators)",
+   "tipo": "tabla",
+   "nombre": "Crecimiento del PIB (todos los países)",
+   "descripcion": "Variación anual del PIB real de cada país, a precios constantes.",
+   "categoria": "mundo",
+   "unidad": "% anual",
+   "frecuencia": "A",
+   "tipo_variacion": "diferencia",
+   "sinonimos": [
+    "crecimiento económico",
+    "crecimiento de otros países",
+    "pib real"
+   ],
+   "region": null,
+   "codigo_fuente": "NY.GDP.MKTP.KD.ZG",
+   "archivo": "banco_mundial/mundo_crecimiento_pib.json",
+   "desde": "1961-01-01",
+   "hasta": "2025-01-01"
+  },
+  {
+   "clave": "mundo_fbkf_pib",
+   "fuente": "Banco Mundial (World Development Indicators)",
+   "tipo": "tabla",
+   "nombre": "Inversión (formación bruta de capital fijo) como % del PIB (todos los países)",
+   "descripcion": "Gasto en maquinaria, equipos, construcción e infraestructura de cada país, como porcentaje de su PIB.",
+   "categoria": "mundo",
+   "unidad": "% del PIB",
+   "frecuencia": "A",
+   "tipo_variacion": "diferencia",
+   "sinonimos": [
+    "inversión",
+    "fbkf",
+    "tasa de inversión",
+    "inversión de otros países"
+   ],
+   "region": null,
+   "codigo_fuente": "NE.GDI.FTOT.ZS",
+   "archivo": "banco_mundial/mundo_fbkf_pib.json",
+   "desde": "1960-01-01",
+   "hasta": "2025-01-01"
+  },
+  {
+   "clave": "mundo_inflacion",
+   "fuente": "Banco Mundial (World Development Indicators)",
+   "tipo": "tabla",
+   "nombre": "Inflación (todos los países)",
+   "descripcion": "Variación anual del índice de precios al consumidor de cada país (promedio del año).",
+   "categoria": "mundo",
+   "unidad": "% anual",
+   "frecuencia": "A",
+   "tipo_variacion": "diferencia",
+   "sinonimos": [
+    "inflación mundial",
+    "ipc de otros países",
+    "precios"
+   ],
+   "region": null,
+   "codigo_fuente": "FP.CPI.TOTL.ZG",
+   "archivo": "banco_mundial/mundo_inflacion.json",
+   "desde": "1960-01-01",
+   "hasta": "2025-01-01"
+  },
+  {
+   "clave": "mundo_gini",
+   "fuente": "Banco Mundial (World Development Indicators)",
+   "tipo": "tabla",
+   "nombre": "Índice de Gini (todos los países)",
+   "descripcion": "Desigualdad del ingreso o del consumo de cada país, de 0 (todos iguales) a 100 (todo en una persona), según la Plataforma de Pobreza y Desigualdad del Banco Mundial. Se basa en las encuestas de hogares de cada país, así que no todos los años tienen dato y no es exactamente comparable con el Gini oficial de la CASEN.",
+   "categoria": "mundo",
+   "unidad": "índice de 0 a 100",
+   "frecuencia": "A",
+   "tipo_variacion": "diferencia",
+   "sinonimos": [
+    "gini",
+    "desigualdad",
+    "desigualdad mundial",
+    "comparar desigualdad"
+   ],
+   "region": null,
+   "codigo_fuente": "SI.POV.GINI",
+   "archivo": "banco_mundial/mundo_gini.json",
+   "desde": "1963-01-01",
+   "hasta": "2025-01-01"
   }
  ],
  "indicadores": [
