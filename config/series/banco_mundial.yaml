@@ -1,0 +1,63 @@
+# Indicadores del Banco Mundial (World Development Indicators) para todos los países: python/import_banco_mundial.py
+# (issue #55). Cada uno queda en silver como una tabla larga (país, año, valor) y en el catálogo como una tabla.
+# La dirección de la API está en config/fuentes.yaml (banco_mundial).
+#
+# Campos: codigo (el del Banco Mundial) y los del catálogo (ver config/series/bcch.yaml). Todos son anuales.
+# Para agregar un indicador basta una entrada nueva aquí (buscar el código en https://data.worldbank.org).
+
+fuente: Banco Mundial (World Development Indicators)
+
+indicadores:
+  mundo_poblacion:
+    codigo: SP.POP.TOTL
+    nombre: Población (todos los países)
+    descripcion: Población total de cada país a mitad de año, según la División de Población de la ONU y las oficinas
+      de estadística de cada país.
+    categoria: mundo
+    unidad: personas
+    tipo_variacion: porcentual
+    sinonimos: [población mundial, habitantes por país, población de otros países]
+  mundo_pib_per_capita_ppa:
+    codigo: NY.GDP.PCAP.PP.KD
+    nombre: PIB per cápita en paridad de poder de compra (todos los países)
+    descripcion: PIB por habitante en dólares internacionales a precios constantes, ajustado por paridad de poder de
+      compra (PPA) para que se pueda comparar el nivel de vida entre países.
+    categoria: mundo
+    unidad: dólares internacionales constantes (PPA)
+    tipo_variacion: porcentual
+    sinonimos: [pib per cápita ppa, ingreso por habitante, nivel de vida, comparar países]
+  mundo_crecimiento_pib:
+    codigo: NY.GDP.MKTP.KD.ZG
+    nombre: Crecimiento del PIB (todos los países)
+    descripcion: Variación anual del PIB real de cada país, a precios constantes.
+    categoria: mundo
+    unidad: '% anual'
+    tipo_variacion: diferencia
+    sinonimos: [crecimiento económico, crecimiento de otros países, pib real]
+  mundo_fbkf_pib:
+    codigo: NE.GDI.FTOT.ZS
+    nombre: Inversión (formación bruta de capital fijo) como % del PIB (todos los países)
+    descripcion: Gasto en maquinaria, equipos, construcción e infraestructura de cada país, como porcentaje de su
+      PIB.
+    categoria: mundo
+    unidad: '% del PIB'
+    tipo_variacion: diferencia
+    sinonimos: [inversión, fbkf, tasa de inversión, inversión de otros países]
+  mundo_inflacion:
+    codigo: FP.CPI.TOTL.ZG
+    nombre: Inflación (todos los países)
+    descripcion: Variación anual del índice de precios al consumidor de cada país (promedio del año).
+    categoria: mundo
+    unidad: '% anual'
+    tipo_variacion: diferencia
+    sinonimos: [inflación mundial, ipc de otros países, precios]
+  mundo_gini:
+    codigo: SI.POV.GINI
+    nombre: Índice de Gini (todos los países)
+    descripcion: Desigualdad del ingreso o del consumo de cada país, de 0 (todos iguales) a 100 (todo en una persona),
+      según la Plataforma de Pobreza y Desigualdad del Banco Mundial. Se basa en las encuestas de hogares de cada
+      país, así que no todos los años tienen dato y no es exactamente comparable con el Gini oficial de la CASEN.
+    categoria: mundo
+    unidad: índice de 0 a 100
+    tipo_variacion: diferencia
+    sinonimos: [gini, desigualdad, desigualdad mundial, comparar desigualdad]

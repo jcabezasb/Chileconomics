@@ -152,6 +152,13 @@ def test_porcentaje_de():
     assert c.porcentaje_de(s(("2024-01-01", 60), ("2024-04-01", 1)), s(("2024-01-01", 200))) == s(("2024-01-01", 30.0))
 
 
+def test_ranking_position_from_highest_value():
+    valores = {"CHL": 30, "URY": 40, "PER": 20, "ARG": None, "BRA": 30}
+    assert c.posicion_en_ranking(valores, "CHL") == (2, 4)  # empata con Brasil: comparten el 2.º lugar
+    assert c.posicion_en_ranking(valores, "URY") == (1, 4)
+    assert c.posicion_en_ranking(valores, "ARG") is None  # sin dato ese año
+
+
 def test_suma_movil_solo_con_ventanas_completas_y_seguidas():
     meses = [f"2025-{m:02d}-01" for m in range(1, 13)] + ["2026-01-01", "2026-03-01"]
     serie = s(*[(fecha, 1.0) for fecha in meses])

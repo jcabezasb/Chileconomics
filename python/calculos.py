@@ -328,3 +328,12 @@ def porcentaje_de(serie, total):
     totales = {p["date"]: p["value"] for p in validos(total)}
     return _redondear([{"date": p["date"], "value": p["value"] / totales[p["date"]] * 100}
                        for p in validos(serie) if totales.get(p["date"])])
+
+
+def posicion_en_ranking(valores, pais):
+    """(posición, total) de `pais` entre los países con dato, de mayor a menor valor (1 = el valor más alto),
+    o None si `pais` no tiene dato. Los empates comparten la mejor posición. `valores`: {país: valor}."""
+    con_dato = {p: v for p, v in valores.items() if v is not None}
+    if pais not in con_dato:
+        return None
+    return 1 + sum(1 for v in con_dato.values() if v > con_dato[pais]), len(con_dato)

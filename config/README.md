@@ -9,6 +9,7 @@ Todo lo que se puede querer cambiar **sin tocar el código** vive en esta carpet
 | `fuentes.yaml` | Dirección de cada fuente, tiempo de espera, reintentos, tolerancias de las sumas, fechas de inicio y el aviso de fuentes atrasadas | Los importadores (`sync_bcch_data.py`, `import_*.py`) y `revisar_fuentes.py` |
 | `series/bcch.yaml` | Series del Banco Central: código, frecuencia y textos del catálogo (nacionales, regionales, IED por región y expectativas) | `bcch_shared.py` y `catalogo.py` |
 | `series/mercados_eeuu.yaml` | Textos del catálogo de las series de EE.UU. | `catalogo.py` |
+| `series/banco_mundial.yaml` | Indicadores del Banco Mundial que se bajan para todos los países (código y textos del catálogo) | `import_banco_mundial.py`, `catalogo.py`, `construir_gold.py` |
 | `series/tablas.yaml` | Textos del catálogo de las tablas (IED por país, proyecciones) | `catalogo.py` |
 | `dipres.yaml` | Partidas de finanzas públicas: de qué fila del Excel de la DIPRES sale cada una | `import_dipres.py` y `catalogo.py` |
 | `semaforo.yaml` | Criterios y umbrales del semáforo, y cuántos meses de historia guarda | `semaforo.py` |

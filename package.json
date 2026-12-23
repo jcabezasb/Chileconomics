@@ -15,6 +15,7 @@
     "import-ied-paises": "python python/import_ied_paises.py",
     "import-proyecciones": "python python/import_proyecciones.py",
     "import-mercados-eeuu": "python python/import_mercados_eeuu.py",
+    "import-banco-mundial": "python python/import_banco_mundial.py",
     "construir-gold": "python python/construir_gold.py",
     "catalogo:documento": "python python/documentar_catalogo.py",
     "calidad": "python python/calidad.py",

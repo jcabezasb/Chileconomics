@@ -24,6 +24,7 @@ revision:
     mercados_eeuu_treasury: "Tesoro de EE.UU.: bonos"
     mercados_eeuu_nyfed: "Fed de Nueva York: tasa de fondos federales"
     mercados_eeuu_fred: "FRED: dólar global y VIX"
+    banco_mundial: "Banco Mundial: indicadores de todos los países (API)"
 
 # Series del Banco Central (python/sync_bcch_data.py). Qué series se bajan: config/series/bcch.yaml.
 bcch:
@@ -108,6 +109,20 @@ mercados_eeuu:
     url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={start}"
     # Clave en el sitio -> código de la serie en FRED.
     series: {dolar_global: DTWEXBGS, vix: VIXCLS}
+
+# Datos internacionales del Banco Mundial, World Development Indicators (python/import_banco_mundial.py, issue #55).
+# API pública, sin clave. Qué indicadores se bajan y sus textos: config/series/banco_mundial.yaml.
+banco_mundial:
+  nombre: Banco Mundial, World Development Indicators
+  pagina: https://data.worldbank.org
+  # Todos los países y agregados (regiones, niveles de ingreso, OCDE, mundo), todos los años, en una sola
+  # página: cada indicador trae ~17.500 filas. Si algún día trae más que esto, el importador avisa en vez de
+  # quedarse con una parte.
+  url_indicador: "https://api.worldbank.org/v2/country/all/indicator/{codigo}?format=json&per_page={por_pagina}"
+  # Países con nombre en español, región y nivel de ingreso.
+  url_paises: "https://api.worldbank.org/v2/es/country?format=json&per_page={por_pagina}"
+  por_pagina: 20000
+  decimales: 4
 
 # Microdatos de la CASEN (python/casen/extraer.py, se corre a mano en un PC). Ediciones y columnas: config/casen.yaml.
 casen:

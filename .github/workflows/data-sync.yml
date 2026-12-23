@@ -79,6 +79,12 @@ jobs:
         continue-on-error: true
         run: python python/import_mercados_eeuu.py
 
+      # Datos internacionales del Banco Mundial (API pública, todos los países). Cambian pocas veces al año: si
+      # no hay versión nueva, bronze y silver quedan iguales. Si falla, se conserva lo anterior.
+      - name: Descargar datos del Banco Mundial
+        continue-on-error: true
+        run: python python/import_banco_mundial.py
+
       # Finanzas públicas: el informe de ejecución presupuestaria más reciente de la DIPRES (público).
       # La DIPRES publica cada trimestre; mientras no haya uno nuevo, los datos quedan iguales.
       - name: Descargar finanzas públicas (DIPRES)

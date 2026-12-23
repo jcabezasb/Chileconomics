@@ -68,6 +68,7 @@ npm run import-dipres                   # finanzas públicas (también corre sol
 npm run import-ied-paises               # IED por país (también corre solo en la sincronización)
 npm run import-proyecciones             # IPoM y FMI (también corre solo en la sincronización)
 npm run import-mercados-eeuu            # tasas y mercados de EE.UU. (también corre solo)
+npm run import-banco-mundial            # indicadores del Banco Mundial para todos los países (también corre solo)
 npm run construir-gold                  # arma public/data/gold desde silver (también corre solo)
 npm run calidad                         # avisos de calidad: series atrasadas, recortes, saltos (también corre solo)
 npm run calidad:documento               # regenera docs/calidad-saltos.md: método de cada serie y avisos desde 2016 (también corre solo)
@@ -141,7 +142,7 @@ python -m pytest python/tests
   `docs/calidad-saltos.md`, que escribe `python/documentar_saltos.py`), `python/documentar_catalogo.py`,
   `python/lago_cambios.py`, `python/lago_revisiones.py`.
 - `python/`: `bcch_shared.py` (registro de series, desde `config/series/bcch.yaml`), `sync_bcch_data.py`, `import_dipres.py`,
-  `import_ied_paises.py` (Excel de IED por país y sector), `import_proyecciones.py` (IPoM y FMI), `import_mercados_eeuu.py` (Tesoro, NY Fed y FRED), `buscar_series.py` (busca códigos en el catálogo
+  `import_ied_paises.py` (Excel de IED por país y sector), `import_proyecciones.py` (IPoM y FMI), `import_mercados_eeuu.py` (Tesoro, NY Fed y FRED), `import_banco_mundial.py` (indicadores de todos los países; cuáles, en `config/series/banco_mundial.yaml`; gold `mundo/`), `buscar_series.py` (busca códigos en el catálogo
   de la API), pruebas en `python/tests/`.
 
 ## Convenciones
