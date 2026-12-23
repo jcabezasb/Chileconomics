@@ -78,7 +78,8 @@ def test_rejects_repeated_topics():
         biblioteca.leer_texto(FICHA + "\n## Inflación\n\n- Otra idea. (p. 5)\n", "informe-2026-06.md")
 
 
-@pytest.mark.parametrize("nombre", ["politica_monetaria-2027-03.md", "ipom.md", "IPoM-2026-12.md"])
+@pytest.mark.parametrize("nombre", ["politica_monetaria-2027-03.md", "ipom.md", "ipom-２０２６-12.md", "2026-12-ipom.md",
+                                    "IPoM-2026-12.md"])
 def test_rejects_names_the_chat_cannot_cite(nombre):
     with pytest.raises(biblioteca.FichaInvalida, match="nombre del archivo"):
         biblioteca.leer_texto(FICHA, nombre)

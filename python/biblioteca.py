@@ -22,7 +22,7 @@ IDEA = re.compile(r"^(?P<texto>.+?)\s*\(p\. (?P<paginas>\d+(?:-\d+)?(?:, \d+(?:-
 
 
 # El nombre del archivo es el id con que el chat cita el documento: "ipom-2026-12".
-NOMBRE = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)*-\d{4}-\d{2}\.md")
+NOMBRE = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)*-[0-9]{4}-[0-9]{2}\.md")
 
 
 class FichaInvalida(ValueError):

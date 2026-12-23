@@ -204,6 +204,17 @@ describe('citas de documentos', () => {
         expect(revisar('Subió [ipom-2026-12, p. 4; ipom-2026-09, p. 48].').texto).toBe('Subió [ipom-2026-12, p. 4] [ipom-2026-09, p. 48].');
     });
 
+    it.each([
+        ['p. 99–100', ''], ['p. 99 a 100', ''], ['p. 4, p. 99', ', p. 4'], ['pp. 4–5', ', p. 4'], ['págs. 4 y 48.', ', p. 4, 48'],
+        ['p. 99/100', ''], ['recuadro 4', ''], ['p. 4; nota', '']
+    ])('revisa las páginas en cualquier forma: "%s"', (paginas, quedan) => {
+        expect(revisar(`Subió [ipom-2026-12, ${paginas}].`).texto).toBe(`Subió [ipom-2026-12${quedan}].`);
+    });
+
+    it('separa también las citas unidas con coma', () => {
+        expect(revisar('Subió [ipom-2026-12, p. 4, ipom-2026-09, p. 48].').texto).toBe('Subió [ipom-2026-12, p. 4] [ipom-2026-09, p. 48].');
+    });
+
     it('saca la cita de un documento que no existe y no toca otros corchetes', () => {
         expect(revisar('Subió [ipom-2022-03, p. 4]. Ver [nota], [covid-19] y [1; 2].')).toEqual({ texto: 'Subió. Ver [nota], [covid-19] y [1; 2].', citados: [] });
     });

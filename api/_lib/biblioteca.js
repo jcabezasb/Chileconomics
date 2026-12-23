@@ -4,7 +4,10 @@
 // El modelo no escribe enlaces: copia una cita corta, "[ipom-2026-12, p. 4]", que le entrega la herramienta
 // buscar_contexto. Aquí se revisa que el documento exista y que la página sea una de las de su ficha, y se
 // arma el enlace. Así una cita inventada no llega a la persona.
-const CITA = /\s*\[([a-z][a-z0-9]*(?:-[a-z0-9]+)+)\s*(?:,?\s*(?:p\.?|pp\.?|págs?\.?|páginas?)?\s*([\d][\d\s,y-]*))?\]/gi;
+// El id es el nombre de la ficha (documento, año y mes); lo que sigue, hasta cerrar el corchete, son las páginas.
+const ID = '[a-z][a-z0-9]*(?:-[a-z0-9]+)*-[0-9]{4}(?:-[0-9]{2})?';
+const CITA = new RegExp(`\\s*\\[(${ID})(?![a-z0-9-])([^[\\]]*)\\]`, 'gi');
+const ENTRE_CITAS = new RegExp(`[;,]\\s*(?=${ID})`, 'i');
 
 export const documentosDe = (fuente) => fuente.leer('biblioteca.json')?.documentos || [];
 
@@ -12,18 +15,19 @@ export const escribirCita = (id, paginas) => `[${id}${paginas.length ? `, p. ${p
 
 const paginasDe = (documento) => new Set(Object.values(documento.temas).flat().flatMap((idea) => idea.paginas));
 
-// "4, 31-32" -> [4, 31, 32]
-const leerPaginas = (texto) => (texto || '').split(/[,y\s]+/).filter(Boolean).flatMap((tramo) => {
-    const [desde, hasta = desde] = tramo.split('-').map(Number);
-    if (!desde || !hasta || hasta < desde || hasta - desde > 20) return [];
-    return Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i);
-});
+// ", págs. 4, 31-32" -> [4, 31, 32]. Si dice otra cosa que páginas (", recuadro 4"), ninguna.
+const leerPaginas = (texto) => {
+    const sinPalabras = texto.replace(/p[áa]ginas?|p[áa]gs?|pp?|al?|y/gi, '');
+    if (/[^\d\s,./–—-]/.test(sinPalabras)) return [];
+    return [...texto.matchAll(/(\d+)(?:\s*(?:[-–—]|al?)\s*(\d+))?/gi)].flatMap(([, primera, ultima = primera]) => {
+        const [desde, hasta] = [Number(primera), Number(ultima)];
+        if (hasta < desde || hasta - desde > 20) return [];
+        return Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i);
+    });
+};
 
 // "[ipom-2026-12, p. 4; ipom-2026-09, p. 5]" -> una cita por documento.
-const separar = (respuesta) => respuesta.replace(/\[([^[\]]*;[^[\]]*)\]/g, (junta, dentro) => {
-    const citas = dentro.split(';').map((cita) => `[${cita.trim()}]`);
-    return citas.every((cita) => cita.replace(CITA, '') === '') ? citas.join(' ') : junta;
-});
+const separar = (respuesta) => respuesta.replace(CITA, (cita) => cita.split(ENTRE_CITAS).join('] ['));
 
 // Los documentos citados en un texto (sirve para saber qué citó una respuesta anterior).
 export const idsCitados = (texto) => [...separar(texto).matchAll(CITA)].map(([, id]) => id.toLowerCase());
@@ -33,11 +37,10 @@ export const idsCitados = (texto) => [...separar(texto).matchAll(CITA)].map(([, 
 export const revisarCitas = (respuesta, fuente, leidos) => {
     const documentos = new Map(documentosDe(fuente).filter((d) => leidos.has(d.id)).map((d) => [d.id, d]));
     const citados = new Set();
-    const texto = separar(respuesta).replace(CITA, (cita, crudo, numeros) => {
+    const texto = separar(respuesta).replace(CITA, (_, crudo, numeros) => {
         const id = crudo.toLowerCase();
         const documento = documentos.get(id);
-        // Los documentos llevan el año en su id: otro corchete ("[covid-19]") no es una cita y se deja.
-        if (!documento) return /-\d{4}/.test(id) ? '' : cita;
+        if (!documento) return '';
         citados.add(id);
         const existen = paginasDe(documento);
         return ` ${escribirCita(id, [...new Set(leerPaginas(numeros))].filter((p) => existen.has(p)))}`;

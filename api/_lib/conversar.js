@@ -80,6 +80,7 @@ const resultadoHerramienta = (llamada, fuente) => {
 export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', avisar = () => {}, plazoMs = PLAZO_MS, cancelada, consultas = [] }) => {
     const leidos = new Set(); // documentos que entregó buscar_contexto
     // En una conversación que sigue, se puede volver a citar lo que ya citó una respuesta anterior.
+    // El historial lo manda el navegador: quien lo altere solo cambia lo que ve en su propia pantalla.
     const anteriores = mensajes.filter((m) => m.role === 'assistant').flatMap((m) => idsCitados(m.content));
     const terminar = (respuesta, modelo) => {
         const { texto, citados } = revisarCitas(respuesta, fuente, new Set([...leidos, ...anteriores]));
