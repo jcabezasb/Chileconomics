@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { conversar, MAX_VUELTAS, PLAZO_MS } from './conversar';
 import { crearLlamada, ErrorDelModelo, MODELOS_POR_DEFECTO, modelosDesde } from './openrouter';
 import { crearFuente } from './datos';
-import { ejecutarHerramienta } from './herramientas';
+import { revisarCitas } from './biblioteca';
+import { ejecutarHerramienta, TEMAS_BIBLIOTECA } from './herramientas';
 import { limitar, MAX_PREGUNTAS, VENTANA_MS } from './limites';
 import { contadorDesdeEntorno, contadorEnMemoria, contadorRedis, contadorUpstash, PREGUNTAS_DIARIAS, quedaCupo, topeDesde } from './cupoDiario';
 import { armarResumen } from './resumen';
@@ -54,6 +55,11 @@ const GOLD = {
         stats: { iva: { 2025: { value: 100, pct_pib: 8.4, real_change: 2.3 }, '2026-ytd': { value: 9, pct_pib: null, real_change: null } } }
     },
     'proyecciones.json': { ipom: { vintages: [{ date: '2026-09-01', label: 'IPoM septiembre 2026', values: { 2027: [2, 3] } }] } },
+    'biblioteca.json': { temas: { inflacion: 'Inflación', riesgos: 'Riesgos' }, documentos: ['12', '09', '06', '03'].map((mes) => ({
+        id: `ipom-2026-${mes}`, titulo: `Informe ${mes}`, nombre_corto: `IPoM ${mes}`, institucion: 'Banco Central',
+        fecha: `2026-${mes}-16`, enlace: `https://www.bcentral.cl/${mes}`, desfase_pdf: 1,
+        ...(mes === '12' ? { enlace_pdf: 'https://www.bcentral.cl/12.pdf' } : {}),
+        temas: { inflacion: [{ texto: 'Subió por los combustibles.', paginas: [4, 48] }] } })) },
     'semaforo.json': { nota: 'Propuesta', items: [{ nombre: 'Inflación', color: 'amarillo', valor: 4.5, unidad: '%',
         fecha: '2026-10-01', resumen: 'último dato', indicador: 'inflacion', regla: 'Verde entre 2% y 4%', fundamento: 'Meta 3%',
         frecuencia: 'M', cambio: { desde: '2026-08-01', anterior: 'verde' } },
@@ -149,6 +155,27 @@ describe('herramientas', () => {
         expect(correr('semaforo', {}).resultado.items[2].color_desde_nota).toMatch(/primer trimestre/);
     });
 
+    it('buscar_contexto entrega los 3 documentos más nuevos del tema, con la cita de cada idea', () => {
+        const { documentos, nota } = correr('buscar_contexto', { tema: 'inflacion' }).resultado;
+        expect(documentos.map((d) => d.publicado)).toEqual(['2026-12-16', '2026-09-16', '2026-06-16']);
+        expect(documentos[0].ideas).toEqual([{ texto: 'Subió por los combustibles.', cita: '[ipom-2026-12, p. 4, 48]' }]);
+        expect(nota).toMatch(/entre 2026-03-16 y 2026-12-16/);
+        expect(correr('buscar_contexto', { tema: 'inflacion', hasta: '2026-03' }).resultado.documentos).toHaveLength(1);
+    });
+
+    it('buscar_contexto dice cuando ningún documento lo explica y rechaza un tema que no existe', () => {
+        const antes = correr('buscar_contexto', { tema: 'inflacion', hasta: '2022' }).resultado;
+        expect(antes.documentos).toEqual([]);
+        expect(antes.nota).toMatch(/no hay uno que lo explique/);
+        expect(correr('buscar_contexto', { tema: 'riesgos' }).resultado.documentos).toEqual([]);
+        expect(correr('buscar_contexto', { tema: 'clima' }).error).toMatch(/No existe el tema/);
+    });
+
+    it('el menú de temas es el mismo de la biblioteca publicada', () => {
+        const { temas } = JSON.parse(readFileSync('public/data/gold/biblioteca.json', 'utf8'));
+        expect(TEMAS_BIBLIOTECA).toEqual(Object.keys(temas));
+    });
+
     it('una herramienta que no existe es un error, no una excepción', () => {
         expect(correr('borrar_todo', {})).toEqual({ ok: false, error: 'No existe la herramienta "borrar_todo".' });
     });
@@ -163,6 +190,68 @@ const llamadaFalsa = (respuestas) => {
     return llamar;
 };
 const PREGUNTA = [{ role: 'user', content: '¿Cómo va la inflación?' }];
+
+describe('citas de documentos', () => {
+    const revisar = (t) => revisarCitas(t, fuente, new Set(['ipom-2026-12', 'ipom-2026-09']));
+
+    it('ordena la forma de la cita y deja solo las páginas de la ficha', () => {
+        expect(revisar('Subió [IPoM-2026-12, pág. 4 y 48].')).toEqual({ texto: 'Subió [ipom-2026-12, p. 4, 48].', citados: ['ipom-2026-12'] });
+        expect(revisar('Subió [ipom-2026-12 p.4, 99].').texto).toBe('Subió [ipom-2026-12, p. 4].');
+        expect(revisar('Subió [ipom-2026-12, p. 99].').texto).toBe('Subió [ipom-2026-12].');
+    });
+
+    it('separa las citas que vienen juntas en un corchete', () => {
+        expect(revisar('Subió [ipom-2026-12, p. 4; ipom-2026-09, p. 48].').texto).toBe('Subió [ipom-2026-12, p. 4] [ipom-2026-09, p. 48].');
+    });
+
+    it.each([
+        ['p. 99–100', ''], ['p. 99 a 100', ''], ['p. 4, p. 99', ', p. 4'], ['pp. 4–5', ', p. 4'], ['págs. 4 y 48.', ', p. 4, 48'],
+        ['p. 99/100', ''], ['recuadro 4', ''], ['p. 4; nota', '']
+    ])('revisa las páginas en cualquier forma: "%s"', (paginas, quedan) => {
+        expect(revisar(`Subió [ipom-2026-12, ${paginas}].`).texto).toBe(`Subió [ipom-2026-12${quedan}].`);
+    });
+
+    it('separa también las citas unidas con coma', () => {
+        expect(revisar('Subió [ipom-2026-12, p. 4, ipom-2026-09, p. 48].').texto).toBe('Subió [ipom-2026-12, p. 4] [ipom-2026-09, p. 48].');
+    });
+
+    it('saca la cita de un documento que no existe y no toca otros corchetes', () => {
+        expect(revisar('Subió [ipom-2026-12-anexo, p. 4].').texto).toBe('Subió.');
+        expect(revisar('Subió [ipom-2022-03, p. 4]. Ver [nota], [covid-19] y [1; 2].')).toEqual({ texto: 'Subió. Ver [nota], [covid-19] y [1; 2].', citados: [] });
+    });
+
+    it('la respuesta trae los documentos leídos, aunque el modelo olvide citarlos', async () => {
+        const responder = async (content) => conversar({ fuente, mensajes: PREGUNTA, hoy: '2026-12-23', llamar: llamadaFalsa([
+            respuestaDe({ role: 'assistant', content: null, tool_calls: [
+                pedirHerramienta('t1', 'buscar_contexto', '{"tema":"inflacion","desde":"2026-12"}')] }, 'tool_calls'),
+            respuestaDe({ role: 'assistant', content })
+        ]) });
+        const citada = await responder('Subió por los combustibles [ipom-2026-12, p. 4].');
+        expect(citada.respuesta).toBe('Subió por los combustibles [ipom-2026-12, p. 4].');
+        expect(citada.documentos).toEqual([{ id: 'ipom-2026-12', nombre_corto: 'IPoM 12', titulo: 'Informe 12', institucion: 'Banco Central',
+            fecha: '2026-12-16', enlace: 'https://www.bcentral.cl/12', enlace_pdf: 'https://www.bcentral.cl/12.pdf', desfase_pdf: 1 }]);
+        expect(citada.graficos).toEqual([]);
+        expect((await responder('Subió por los combustibles.')).documentos).toHaveLength(1);
+        // Un informe que existe, pero que no se leyó en esta conversación, no se cita ni se muestra.
+        const ajena = await responder('Subió [ipom-2026-06, p. 4].');
+        expect(ajena.respuesta).toBe('Subió.');
+        expect(ajena.documentos.map((d) => d.id)).toEqual(['ipom-2026-12']);
+        // Si al sacar las citas no queda texto, va el aviso de siempre y no una respuesta vacía.
+        expect((await responder('[ipom-2022-03, p. 4]')).respuesta).toMatch(/\w{3}/);
+    });
+});
+
+describe('citas en una conversación que sigue', () => {
+    it('se puede volver a citar un informe que ya citó una respuesta anterior', async () => {
+        const { respuesta, documentos } = await conversar({ fuente, hoy: '2026-12-23', mensajes: [
+            { role: 'user', content: '¿Por qué sube?' },
+            { role: 'assistant', content: 'Por los combustibles [ipom-2026-09, p. 4].' },
+            { role: 'user', content: '¿Qué más dice?' }
+        ], llamar: llamadaFalsa([respuestaDe({ role: 'assistant', content: 'Lo mismo [ipom-2026-09, p. 48] [ipom-2026-06, p. 4].' })]) });
+        expect(respuesta).toBe('Lo mismo [ipom-2026-09, p. 48].');
+        expect(documentos.map((d) => d.id)).toEqual(['ipom-2026-09']);
+    });
+});
 
 describe('conversar', () => {
     it('corre las herramientas que pide el modelo y devuelve su respuesta', async () => {

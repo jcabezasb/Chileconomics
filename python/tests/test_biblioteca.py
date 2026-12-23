@@ -6,10 +6,12 @@ from pathlib import Path
 import pytest
 
 import biblioteca
+import construir_gold
 
 RAIZ = Path(__file__).resolve().parents[2]
 FICHA = """---
 titulo: Informe de prueba
+nombre_corto: Informe junio
 institucion: Banco Central de Chile
 fecha: 2026-06-17
 enlace: https://www.bcentral.cl/informe
@@ -38,6 +40,11 @@ def test_published_records_use_series_of_the_catalog():
         assert set(ficha["series"]) <= claves, ficha["id"]
 
 
+def test_published_gold_matches_the_records():
+    gold = json.loads((RAIZ / "public/data/gold/biblioteca.json").read_text(encoding="utf-8"))
+    assert gold == biblioteca.formato_sitio(), "falta correr npm run construir-gold"
+
+
 def test_reads_ideas_with_their_pages():
     ficha = biblioteca.leer_texto(FICHA, "informe-2026-06.md")
     assert ficha["id"] == "informe-2026-06"
@@ -49,9 +56,9 @@ def test_reads_ideas_with_their_pages():
 @pytest.mark.parametrize(("antes", "despues", "mensaje"), [
     ("enlace: https://www.bcentral.cl/informe\n", "", "falta enlace"),
     ("https://www", "http://www", "no es un enlace https"),
-    ("https://www", "https://[www", "informe.md: enlace no es un enlace https"),
+    ("https://www", "https://[www", "informe-2026-06.md: enlace no es un enlace https"),
     ("fecha: 2026-06-17", "fecha: junio", "fecha no es válido"),
-    ("fecha: 2026-06-17", "fecha: 2026-13-45", "informe.md: los datos del documento no son"),
+    ("fecha: 2026-06-17", "fecha: 2026-13-45", "informe-2026-06.md: los datos del documento no son"),
     ("series: [ipc_general]", "series: []", "series no es válido"),
     ("tipo: informe oficial", "tipo: noticia", "el tipo 'noticia' no existe"),
     ("desfase_pdf: 1", "desfase_pdf: 1\nautor: X", "el campo autor no existe"),
@@ -63,9 +70,33 @@ def test_reads_ideas_with_their_pages():
 def test_rejects_incomplete_records(antes, despues, mensaje):
     assert antes in FICHA
     with pytest.raises(biblioteca.FichaInvalida, match=mensaje):
-        biblioteca.leer_texto(FICHA.replace(antes, despues), "informe.md")
+        biblioteca.leer_texto(FICHA.replace(antes, despues), "informe-2026-06.md")
 
 
 def test_rejects_repeated_topics():
     with pytest.raises(biblioteca.FichaInvalida, match="está repetido"):
-        biblioteca.leer_texto(FICHA + "\n## Inflación\n\n- Otra idea. (p. 5)\n", "informe.md")
+        biblioteca.leer_texto(FICHA + "\n## Inflación\n\n- Otra idea. (p. 5)\n", "informe-2026-06.md")
+
+
+@pytest.mark.parametrize("nombre", ["politica_monetaria-2027-03.md", "ipom.md", "ipom-２０２６-12.md", "2026-12-ipom.md",
+                                    "IPoM-2026-12.md"])
+def test_rejects_names_the_chat_cannot_cite(nombre):
+    with pytest.raises(biblioteca.FichaInvalida, match="nombre del archivo"):
+        biblioteca.leer_texto(FICHA, nombre)
+
+
+def test_an_empty_library_is_published_empty(monkeypatch):
+    monkeypatch.setattr(biblioteca, "leer_fichas", lambda: [])
+    assert biblioteca.formato_sitio()["documentos"] == []
+
+
+@pytest.mark.parametrize(("contenido", "mensaje"), [
+    (FICHA.replace("titulo: Informe de prueba\n", "").encode(), "falta titulo"),
+    (FICHA.encode("latin-1"), "no está guardada en UTF-8"),
+])
+def test_an_invalid_record_does_not_stop_the_other_data(monkeypatch, capsys, tmp_path, contenido, mensaje):
+    (tmp_path / "ipom-2026-12.md").write_bytes(contenido)
+    leer = biblioteca.leer_fichas
+    monkeypatch.setattr(biblioteca, "leer_fichas", lambda: leer(tmp_path))
+    assert construir_gold.gold_biblioteca() is None  # se conserva el archivo anterior
+    assert f"ipom-2026-12.md: {mensaje}" in capsys.readouterr().out

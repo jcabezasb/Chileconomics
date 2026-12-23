@@ -14,11 +14,15 @@ import yaml
 from config import cargar
 
 CARPETA = Path(__file__).resolve().parents[1] / "biblioteca"
-OBLIGATORIOS = {"titulo": str, "institucion": str, "fecha": date, "enlace": str, "tipo": str,
-                "paginas": int, "desfase_pdf": int, "series": list}
+OBLIGATORIOS = {"titulo": str, "nombre_corto": str, "institucion": str, "fecha": date, "enlace": str,
+                "tipo": str, "paginas": int, "desfase_pdf": int, "series": list}
 OPCIONALES = {"cierre": date, "enlace_pdf": str, "copia_leida": str}
 # "Texto de la idea. (p. 4, 31-32)": la idea y sus páginas impresas.
 IDEA = re.compile(r"^(?P<texto>.+?)\s*\(p\. (?P<paginas>\d+(?:-\d+)?(?:, \d+(?:-\d+)?)*)\)$")
+
+
+# El nombre del archivo es el id con que el chat cita el documento: "ipom-2026-12".
+NOMBRE = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)*-[0-9]{4}-[0-9]{2}\.md")
 
 
 class FichaInvalida(ValueError):
@@ -65,6 +69,7 @@ def _revisar_datos(datos, nombre):
 
 def leer_texto(texto, nombre):
     """La ficha como diccionario: datos del documento y `temas` ({tema: [{"texto", "paginas"}]})."""
+    _exigir(NOMBRE.fullmatch(nombre), nombre, "el nombre del archivo debe ser como ipom-2026-12.md")
     partes = re.split(r"^---$", texto, maxsplit=2, flags=re.MULTILINE)
     _exigir(len(partes) == 3 and not partes[0].strip(), nombre, "debe partir con los datos entre dos líneas ---")
     try:
@@ -95,8 +100,22 @@ def leer_texto(texto, nombre):
     return {"id": Path(nombre).stem, **datos, "temas": temas}
 
 
+def _contenido(ruta):
+    try:
+        return ruta.read_text(encoding="utf-8")
+    except UnicodeDecodeError as error:
+        raise FichaInvalida(f"{ruta.name}: no está guardada en UTF-8") from error
+
+
 def leer_fichas(carpeta=CARPETA):
     """Todas las fichas de la carpeta, de la más nueva a la más antigua."""
-    fichas = [leer_texto(ruta.read_text(encoding="utf-8"), ruta.name)
+    fichas = [leer_texto(_contenido(ruta), ruta.name)
               for ruta in sorted(Path(carpeta).glob("*.md")) if ruta.name != "README.md"]
     return sorted(fichas, key=lambda ficha: ficha["fecha"], reverse=True)
+
+
+def formato_sitio():
+    """Contenido de gold biblioteca.json: los temas y los documentos, con las fechas como texto."""
+    documentos = [{campo: valor.isoformat() if isinstance(valor, date) else valor for campo, valor in ficha.items()}
+                  for ficha in leer_fichas()]
+    return {"temas": cargar("biblioteca")["temas"], "documentos": documentos}

@@ -13,11 +13,13 @@ estas fichas dicen qué razones da cada informe, y en qué página. Plan complet
 
 ## Formato
 
-Un archivo Markdown por documento, con nombre `<documento>-<año>-<mes>.md`. Arriba, los datos del documento:
+Un archivo Markdown por documento, con nombre `<documento>-<año>-<mes>.md` (parte con una letra; solo
+minúsculas sin tilde, números y guiones: es el código con que lo cita el chat). Arriba, los datos del documento:
 
 | Campo | Qué es |
 |---|---|
 | `titulo`, `institucion` | Como aparecen en el documento |
+| `nombre_corto` | Cómo se cita en el chat ("IPoM diciembre 2026") |
 | `fecha` | Día de publicación (`AAAA-MM-DD`) |
 | `cierre` | Opcional: hasta qué día llegan los datos que usó el documento |
 | `enlace` | Página oficial del documento |
@@ -32,3 +34,5 @@ Después, una sección por tema (`## Inflación`; los temas están en `config/bi
 punto. Cada punto termina con la **página impresa**: `(p. 4)`, `(p. 4, 18)` o `(p. 45-46)`.
 
 Las fichas las lee y las revisa `python/biblioteca.py`; las pruebas, en `python/tests/test_biblioteca.py`.
+`python/construir_gold.py` las publica en `public/data/gold/biblioteca.json`, que es lo que lee el chat: después de
+cambiar una ficha, correr `npm run construir-gold`.

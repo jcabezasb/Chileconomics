@@ -1,0 +1,661 @@
+{
+ "temas": {
+  "inflacion": "Inflación",
+  "actividad": "Actividad",
+  "empleo": "Empleo y salarios",
+  "consumo": "Consumo",
+  "inversion": "Inversión",
+  "gasto_publico": "Gasto público",
+  "sector_externo": "Escenario externo",
+  "politica_monetaria": "Tasa de interés",
+  "riesgos": "Riesgos"
+ },
+ "documentos": [
+  {
+   "id": "ipom-2026-12",
+   "titulo": "Informe de Política Monetaria, diciembre 2026",
+   "nombre_corto": "IPoM diciembre 2026",
+   "institucion": "Banco Central de Chile",
+   "fecha": "2026-12-16",
+   "cierre": "2026-12-09",
+   "enlace": "https://www.bcentral.cl/web/banco-central/contenido/-/detalle/publicaciones/politica-monetaria/informe-de-politica-monetaria-diciembre-2026",
+   "enlace_pdf": "https://www.bcentral.cl/documents/33528/8921486/IPoM+Diciembre+2026.pdf/8a4da20a-0a71-3366-d4b1-ec923e4afcdf?t=1797388396857",
+   "copia_leida": "https://media-front.elmostrador.cl/2026/12/IPoM-Diciembre-2026.pdf",
+   "tipo": "informe oficial",
+   "paginas": 52,
+   "desfase_pdf": 1,
+   "series": [
+    "ipc_general",
+    "ipc_core",
+    "ipc_volatile",
+    "pib_total",
+    "imacec",
+    "imacec_mineria",
+    "imacec_no_minero",
+    "desempleo",
+    "consumo_privado",
+    "inversion",
+    "tpm",
+    "dolar",
+    "tcr",
+    "petroleo_wti",
+    "cobre"
+   ],
+   "temas": {
+    "inflacion": [
+     {
+      "texto": "La inflación llegó a 4,8% anual en noviembre, más de lo previsto, principalmente por los combustibles, cuya alza duró más de lo esperado al prolongarse el conflicto en Medio Oriente.",
+      "paginas": [
+       4
+      ]
+     },
+     {
+      "texto": "También empujaron los precios la depreciación del peso, algunos alimentos y el costo del transporte.",
+      "paginas": [
+       4
+      ]
+     },
+     {
+      "texto": "La inflación subyacente se mantuvo en 3,4%: la debilidad de la economía contuvo el traspaso de los costos y las empresas redujeron sus márgenes.",
+      "paginas": [
+       4,
+       48
+      ]
+     },
+     {
+      "texto": "El alza del dólar presiona a más precios que la del petróleo: cerca de 50% de la canasta del IPC está expuesta, directa o indirectamente, al tipo de cambio.",
+      "paginas": [
+       49
+      ]
+     },
+     {
+      "texto": "Proyección: 5,0% a diciembre de 2026 (antes 4,3%), 3,6% a diciembre de 2027 y vuelta a 3% recién a mediados de 2028.",
+      "paginas": [
+       6,
+       7
+      ]
+     },
+     {
+      "texto": "La inflación subyacente subiría a valores entre 3,5 y 4% durante algunos trimestres.",
+      "paginas": [
+       5
+      ]
+     }
+    ],
+    "actividad": [
+     {
+      "texto": "El PIB cayó 1,1% anual en el tercer trimestre. La producción minera se redujo 14,7%; el PIB sin minería creció 1% anual, pero bajó 0,2% respecto del trimestre anterior.",
+      "paginas": [
+       5
+      ]
+     },
+     {
+      "texto": "La minería cayó por el mal tiempo, mantenciones, accidentes y la menor ley del cobre. Lo primero es pasajero; la menor ley es una tendencia de largo plazo.",
+      "paginas": [
+       5,
+       32,
+       33
+      ]
+     },
+     {
+      "texto": "El fenómeno de El Niño habría restado cerca de 0,3 puntos al crecimiento de 2026, sobre todo en la fruta y la minería.",
+      "paginas": [
+       4,
+       28
+      ]
+     },
+     {
+      "texto": "Las lluvias de primavera dejarían las exportaciones de cinco frutas (entre ellas la cereza) cerca de 25% por debajo de una temporada normal entre noviembre de 2026 y enero de 2027.",
+      "paginas": [
+       29
+      ]
+     },
+     {
+      "texto": "Proyección de crecimiento: -0,5% en 2026 (antes 0,25-0,75%), 1,75-2,75% en 2027 (antes 2-3%) y 2,5-3,5% en 2028. Sin la minería, 0,5% en 2026.",
+      "paginas": [
+       6,
+       7
+      ]
+     }
+    ],
+    "empleo": [
+     {
+      "texto": "El desempleo llegó a 10% en el trimestre terminado en octubre; el empleo cayó y buscar trabajo tomaba más tiempo que el promedio histórico.",
+      "paginas": [
+       5
+      ]
+     },
+     {
+      "texto": "Se combinan la debilidad de la economía, la incorporación de tecnología y mayores costos laborales por cambios legales, como la reducción de la jornada y el alza de las cotizaciones previsionales.",
+      "paginas": [
+       5
+      ]
+     },
+     {
+      "texto": "Los salarios por hora seguían creciendo a tasas altas, pero la masa salarial real perdía fuerza por la caída del empleo, las menores horas trabajadas y la inflación.",
+      "paginas": [
+       18
+      ]
+     }
+    ],
+    "consumo": [
+     {
+      "texto": "El consumo privado cayó 0,3% en el tercer trimestre respecto del anterior, por la debilidad del empleo, la menor confianza de los hogares y los temporales de julio.",
+      "paginas": [
+       18,
+       19
+      ]
+     },
+     {
+      "texto": "Proyección de consumo privado: 1,1% en 2026, 1,6% en 2027 y 2,8% en 2028.",
+      "paginas": [
+       6,
+       7
+      ]
+     }
+    ],
+    "inversion": [
+     {
+      "texto": "La inversión cayó 3,6% en el tercer trimestre respecto del anterior: terminaron grandes proyectos, el sector inmobiliario siguió débil, bajó la inversión pública y se postergaron proyectos.",
+      "paginas": [
+       16
+      ]
+     },
+     {
+      "texto": "Proyección de inversión: -3,2% en 2026, 5,8% en 2027 y 8,5% en 2028. La recuperación se apoya en la Ley de Reconstrucción.",
+      "paginas": [
+       6
+      ]
+     }
+    ],
+    "gasto_publico": [
+     {
+      "texto": "Para 2027 el informe supone el gasto del presupuesto aprobado: un crecimiento real levemente positivo, con una recuperación de la inversión pública.",
+      "paginas": [
+       41
+      ]
+     }
+    ],
+    "sector_externo": [
+     {
+      "texto": "El peso se depreció cerca de 12% frente al dólar desde septiembre, por la caída del cobre, la menor diferencia de tasas de interés con Estados Unidos y la debilidad de Chile frente al resto del mundo.",
+      "paginas": [
+       14
+      ]
+     },
+     {
+      "texto": "Supuesto para el petróleo: US$93 el barril en 2026, US$81 en 2027 y US$72 en 2028.",
+      "paginas": [
+       7
+      ]
+     },
+     {
+      "texto": "Supuesto para el cobre: US$6,05 la libra en 2026, US$5,35 en 2027 y US$5,6 en 2028.",
+      "paginas": [
+       7
+      ]
+     },
+     {
+      "texto": "La tasa a 10 años de Estados Unidos estaba en torno a 5%. Cerca de la mitad de su alza se explica por factores de riesgo, entre ellos las cuentas fiscales de los países desarrollados.",
+      "paginas": [
+       22
+      ]
+     },
+     {
+      "texto": "La Reserva Federal subió su tasa en 25 puntos base en septiembre y en diciembre, y el informe supone dos alzas más en 2027.",
+      "paginas": [
+       45
+      ]
+     }
+    ],
+    "politica_monetaria": [
+     {
+      "texto": "El Banco Central subió la tasa en 25 puntos base, a 4,75%, porque proyecta una inflación más alta y quiere mantener un impulso real similar al previsto en septiembre.",
+      "paginas": [
+       4,
+       6
+      ]
+     },
+     {
+      "texto": "La tasa tendría que ser mayor si las alzas de costos se propagan más al resto de los precios, y menor si la demanda interna resulta más débil que lo previsto.",
+      "paginas": [
+       6
+      ]
+     }
+    ],
+    "riesgos": [
+     {
+      "texto": "Hay dos fuerzas opuestas: una inflación ya alta que podría durar más, y una economía cuya debilidad también podría ser más persistente.",
+      "paginas": [
+       6
+      ]
+     },
+     {
+      "texto": "Con la inflación cerca de 5%, personas y empresas podrían prestarle más atención, y las empresas tienen menos margen para absorber costos: ambas cosas podrían amplificar nuevas alzas.",
+      "paginas": [
+       49
+      ]
+     },
+     {
+      "texto": "El auge de la inteligencia artificial sostiene el crecimiento mundial, pero las dudas sobre su rentabilidad ya causaron caídas en las bolsas y una baja importante del cobre.",
+      "paginas": [
+       5
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "ipom-2026-09",
+   "titulo": "Informe de Política Monetaria, septiembre 2026",
+   "nombre_corto": "IPoM septiembre 2026",
+   "institucion": "Banco Central de Chile",
+   "fecha": "2026-09-09",
+   "cierre": "2026-09-02",
+   "enlace": "https://www.bcentral.cl/web/banco-central/contenido/-/detalle/publicaciones/politica-monetaria/ipom-septiembre-2026",
+   "copia_leida": "https://media-front.elmostrador.cl/2026/09/IPoM-Septiembre-2026.pdf",
+   "tipo": "informe oficial",
+   "paginas": 74,
+   "desfase_pdf": 1,
+   "series": [
+    "ipc_general",
+    "ipc_core",
+    "ipc_volatile",
+    "pib_total",
+    "imacec",
+    "imacec_mineria",
+    "desempleo",
+    "consumo_privado",
+    "inversion",
+    "tpm",
+    "petroleo_wti",
+    "cobre"
+   ],
+   "temas": {
+    "inflacion": [
+     {
+      "texto": "La inflación se movió en torno a 4% anual y la subyacente entre 3,2 y 3,4%, como se esperaba en junio. La explicación principal seguía siendo el alza de los combustibles.",
+      "paginas": [
+       4
+      ]
+     },
+     {
+      "texto": "Los combustibles bajaron en parte, pero lo compensaron alzas de algunos alimentos, asociadas en parte al clima, y de servicios como el transporte aéreo.",
+      "paginas": [
+       15
+      ]
+     },
+     {
+      "texto": "Los mayores costos laborales empujaban los precios al alza, y la debilidad de la demanda los contenía.",
+      "paginas": [
+       6,
+       45
+      ]
+     },
+     {
+      "texto": "Proyección: 4,3% a diciembre de 2026 y vuelta a cerca de 3% en el segundo trimestre de 2027.",
+      "paginas": [
+       6,
+       8
+      ]
+     }
+    ],
+    "actividad": [
+     {
+      "texto": "La economía se debilitó durante el año: al principio por factores de oferta y después porque se frenó la demanda interna, tanto pública como privada.",
+      "paginas": [
+       4
+      ]
+     },
+     {
+      "texto": "En el segundo trimestre el PIB cayó 0,2% anual y el PIB sin minería creció 0,7%.",
+      "paginas": [
+       4,
+       18
+      ]
+     },
+     {
+      "texto": "El Imacec de julio cayó 1,5% anual, en buena parte por la menor producción minera y el mal tiempo.",
+      "paginas": [
+       18
+      ]
+     },
+     {
+      "texto": "Proyección de crecimiento: 0,25-0,75% en 2026 (antes 1,0-1,75%), 2-3% en 2027 y 2,25-3,25% en 2028.",
+      "paginas": [
+       6
+      ]
+     },
+     {
+      "texto": "La Ley de Reconstrucción agregaría cerca de 0,5 puntos de crecimiento al año en 2027 y 2028, aunque depende de cómo se implemente.",
+      "paginas": [
+       6,
+       39
+      ]
+     }
+    ],
+    "empleo": [
+     {
+      "texto": "El desempleo subió a 9,5% en el trimestre terminado en julio y se perdieron puestos de trabajo, sobre todo formales.",
+      "paginas": [
+       5,
+       20
+      ]
+     },
+     {
+      "texto": "El informe distingue causas persistentes (mayores costos laborales y automatización) y una causa pasajera: la debilidad de la economía.",
+      "paginas": [
+       28,
+       29
+      ]
+     },
+     {
+      "texto": "Comparado con mediados de 2019, la tasa de ocupación era 2,1 puntos menor, la participación laboral 0,9 puntos menor y el desempleo 2 puntos mayor.",
+      "paginas": [
+       28
+      ]
+     },
+     {
+      "texto": "Cerca de la mitad de las empresas consultadas postergó o canceló contrataciones.",
+      "paginas": [
+       32
+      ]
+     }
+    ],
+    "consumo": [
+     {
+      "texto": "El consumo privado cayó 0,5% en el segundo trimestre respecto del anterior, junto con el deterioro del empleo y de la confianza y el mayor gasto en combustibles.",
+      "paginas": [
+       4,
+       20
+      ]
+     },
+     {
+      "texto": "La confianza de hogares y empresas bajó por el conflicto entre Estados Unidos e Irán, las cifras locales de actividad y desempleo, y la incertidumbre sobre la política económica.",
+      "paginas": [
+       32
+      ]
+     },
+     {
+      "texto": "Proyección de consumo privado: 1,5% en 2026, 2,1% en 2027 y 2,7% en 2028.",
+      "paginas": [
+       36,
+       37
+      ]
+     }
+    ],
+    "inversion": [
+     {
+      "texto": "La inversión cayó 0,3% en el segundo trimestre respecto del anterior: terminaron grandes proyectos, el sector inmobiliario siguió débil y bajó la inversión pública.",
+      "paginas": [
+       22
+      ]
+     },
+     {
+      "texto": "Una parte de las empresas aplazó proyectos por el deterioro de la economía y a la espera de la Ley de Reconstrucción.",
+      "paginas": [
+       5
+      ]
+     },
+     {
+      "texto": "Proyección de inversión: -0,3% en 2026, 8,1% en 2027 y 7,1% en 2028, con impulso de esa ley.",
+      "paginas": [
+       6
+      ]
+     }
+    ],
+    "gasto_publico": [
+     {
+      "texto": "El gasto fiscal crecería algo más de 2% real en 2026, menos que lo previsto en junio (2,6%), y cerca de 1% real en promedio en los dos años siguientes.",
+      "paginas": [
+       38
+      ]
+     }
+    ],
+    "sector_externo": [
+     {
+      "texto": "Supuesto para el petróleo: US$87 el barril en 2026, US$77 en 2027 y US$72 en 2028. Suben más los productos refinados, como la gasolina y el diésel, por la menor capacidad de refinación.",
+      "paginas": [
+       40
+      ]
+     },
+     {
+      "texto": "Supuesto para el cobre: US$6,1 la libra en 2026, US$5,4 en 2027 y US$5,6 en 2028.",
+      "paginas": [
+       40
+      ]
+     },
+     {
+      "texto": "El cobre estaba cerca de US$6,5 la libra, en parte por un factor pasajero: Estados Unidos acumuló inventarios ante la posibilidad de aranceles. Desde 2029 se espera que falte oferta.",
+      "paginas": [
+       49
+      ]
+     },
+     {
+      "texto": "Las tasas de interés de largo plazo subieron en el mundo por la preocupación por la inflación, las necesidades fiscales y la competencia por financiar la inversión en inteligencia artificial.",
+      "paginas": [
+       5
+      ]
+     }
+    ],
+    "politica_monetaria": [
+     {
+      "texto": "El Banco Central seguirá decidiendo la tasa reunión a reunión, con la meta de una inflación proyectada de 3% en dos años.",
+      "paginas": [
+       7
+      ]
+     },
+     {
+      "texto": "La tasa tendría que ser menor si la demanda interna se recupera menos de lo esperado, y mayor si el alza de costos, o su traspaso a otros precios, supera lo previsto.",
+      "paginas": [
+       7
+      ]
+     }
+    ],
+    "riesgos": [
+     {
+      "texto": "El conflicto en Medio Oriente se había intensificado, y no se podía descartar que la debilidad de la economía chilena durara más de lo previsto.",
+      "paginas": [
+       7
+      ]
+     },
+     {
+      "texto": "Había dudas sobre si las empresas de inteligencia artificial podrían mantener su ritmo de inversión.",
+      "paginas": [
+       5
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "ipom-2026-06",
+   "titulo": "Informe de Política Monetaria, junio 2026",
+   "nombre_corto": "IPoM junio 2026",
+   "institucion": "Banco Central de Chile",
+   "fecha": "2026-06-17",
+   "cierre": "2026-06-10",
+   "enlace": "https://www.bcentral.cl/web/banco-central/contenido/-/detalle/publicaciones/politica-monetaria/ipom-junio-2026",
+   "copia_leida": "https://media-front.elmostrador.cl/2026/06/IPoM-junio-2026.pdf",
+   "tipo": "informe oficial",
+   "paginas": 50,
+   "desfase_pdf": 1,
+   "series": [
+    "ipc_general",
+    "ipc_core",
+    "ipc_volatile",
+    "pib_total",
+    "imacec",
+    "imacec_mineria",
+    "desempleo",
+    "consumo_privado",
+    "inversion",
+    "tpm",
+    "petroleo_wti",
+    "cobre"
+   ],
+   "temas": {
+    "inflacion": [
+     {
+      "texto": "La inflación anual subió de 2,4% en febrero a 3,9% en mayo, sobre todo por el alza de los combustibles que causó el conflicto en Medio Oriente.",
+      "paginas": [
+       4
+      ]
+     },
+     {
+      "texto": "La inflación subyacente (sin los precios más volátiles) estaba en 3,2%, en línea con lo previsto: el alza de costos se pasaba al resto de los precios al ritmo histórico.",
+      "paginas": [
+       4
+      ]
+     },
+     {
+      "texto": "Regla práctica del informe: si el petróleo sube 10%, la gasolina local sube cerca de 5% en un año y eso agrega unos 0,2 puntos al IPC, más otros 0,1 a 0,3 puntos por los costos de los demás bienes y servicios.",
+      "paginas": [
+       45
+      ]
+     },
+     {
+      "texto": "El petróleo y sus derivados subieron cerca de 60% desde el inicio del conflicto hasta mayo, y los combustibles en Chile, casi 30%. Parte del alza de costos la absorbieron las empresas con menores márgenes.",
+      "paginas": [
+       46
+      ]
+     },
+     {
+      "texto": "Proyección: 4,2% a diciembre de 2026 y vuelta a cerca de 3% en el segundo trimestre de 2027.",
+      "paginas": [
+       6,
+       8
+      ]
+     }
+    ],
+    "actividad": [
+     {
+      "texto": "El PIB cayó 0,5% anual en el primer trimestre, un resultado peor que el esperado, principalmente por los sectores de recursos naturales.",
+      "paginas": [
+       5,
+       31
+      ]
+     },
+     {
+      "texto": "La minería del cobre bajó por una menor ley del mineral y por mantenciones. También cayeron el agro, por una menor producción de fruta, y la pesca, por factores climáticos.",
+      "paginas": [
+       31
+      ]
+     },
+     {
+      "texto": "El informe considera pasajeros casi todos esos efectos, salvo los de la minería del cobre, que serían más persistentes.",
+      "paginas": [
+       5,
+       31,
+       32
+      ]
+     },
+     {
+      "texto": "Proyección de crecimiento: 1,0-1,75% en 2026 (antes 1,5-2,5%), 2,0-3,0% en 2027 y 1,75-2,75% en 2028.",
+      "paginas": [
+       6
+      ]
+     }
+    ],
+    "empleo": [
+     {
+      "texto": "El desempleo aumentó, se crearon pocos puestos de trabajo y parte del empleo pasó de formal a informal.",
+      "paginas": [
+       5
+      ]
+     },
+     {
+      "texto": "Los salarios reales crecieron menos porque la inflación subió rápido.",
+      "paginas": [
+       5
+      ]
+     }
+    ],
+    "consumo": [
+     {
+      "texto": "El consumo de los hogares creció 1% en el primer trimestre respecto del anterior, pero lo que lo sostiene se debilitó: empleo, salarios reales y expectativas.",
+      "paginas": [
+       5
+      ]
+     },
+     {
+      "texto": "Proyección de consumo privado: 1,8% en 2026, 2,0% en 2027 y 2,2% en 2028.",
+      "paginas": [
+       8
+      ]
+     }
+    ],
+    "inversion": [
+     {
+      "texto": "La inversión cayó 3,8% en el primer trimestre respecto del anterior, por menos maquinaria y equipos, sobre todo del sector energético. La construcción siguió rezagada por la vivienda.",
+      "paginas": [
+       20
+      ]
+     },
+     {
+      "texto": "A mediano plazo las perspectivas mejoraron: los montos previstos en grandes proyectos para 2026-2029 subieron 33%, con apoyo del alto precio del cobre.",
+      "paginas": [
+       6
+      ]
+     }
+    ],
+    "gasto_publico": [
+     {
+      "texto": "El informe supone un gasto fiscal mayor que en marzo, en 1,2 puntos del PIB: ya no incluye todos los recortes anunciados ese mes y reconoce más gastos comprometidos.",
+      "paginas": [
+       5
+      ]
+     }
+    ],
+    "sector_externo": [
+     {
+      "texto": "Supuesto para el petróleo: US$90 el barril en 2026, US$78 en 2027 y US$74 en 2028, algo más que en marzo.",
+      "paginas": [
+       6
+      ]
+     },
+     {
+      "texto": "Supuesto para el cobre: US$5,8 la libra en 2026, US$5,2 en 2027 y US$5 en 2028, por mejores precios efectivos y una demanda mundial firme (defensa, transición energética y nuevas tecnologías).",
+      "paginas": [
+       6
+      ]
+     },
+     {
+      "texto": "Después del cierre de los datos se anunció un acuerdo entre Estados Unidos e Irán y el petróleo bajó a algo menos de US$80. Las proyecciones del informe no lo incorporan.",
+      "paginas": [
+       7
+      ]
+     }
+    ],
+    "politica_monetaria": [
+     {
+      "texto": "El Banco Central decidirá la tasa reunión a reunión, para que la inflación proyectada llegue a 3% en un plazo de dos años.",
+      "paginas": [
+       7
+      ]
+     },
+     {
+      "texto": "La tasa tendría que ser menor si se debilitan más el empleo y la demanda, y mayor si el alza de costos, o su traspaso a otros precios, supera lo esperado.",
+      "paginas": [
+       7
+      ]
+     }
+    ],
+    "riesgos": [
+     {
+      "texto": "Los riesgos para la inflación se habían ido equilibrando, pero la incertidumbre seguía siendo mayor que la habitual: el conflicto en Medio Oriente no estaba resuelto.",
+      "paginas": [
+       7
+      ]
+     },
+     {
+      "texto": "Las reservas de petróleo estaban disminuyendo, y eso abría la posibilidad de alzas más extremas del precio.",
+      "paginas": [
+       6
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -41,7 +41,8 @@ NIVELES = ("error", "alerta", "revisar")
 FECHA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # Lo que construir_gold.py siempre debe dejar en gold.
 ARCHIVOS_GOLD = ("bcch_series.json", "mercados_eeuu.json", "finanzas_publicas.json", "ied_paises.json",
-                 "proyecciones.json", "pib_per_capita.json", "semaforo.json", "catalogo.json", "fuentes.json")
+                 "proyecciones.json", "pib_per_capita.json", "semaforo.json", "catalogo.json", "fuentes.json",
+                 "biblioteca.json")
 
 
 def _aviso(nivel, tipo, detalle, clave=None, nombre=None):

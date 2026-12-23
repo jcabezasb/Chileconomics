@@ -3,6 +3,7 @@
 // que el modelo responde con texto (como máximo MAX_VUELTAS veces).
 //
 // Usa el formato "chat completions" (el de OpenAI), que es el que habla OpenRouter con todos sus modelos.
+import { paraMostrar, revisarCitas, idsCitados } from './biblioteca.js';
 import { DEFINICIONES, ejecutarHerramienta } from './herramientas.js';
 import { armarGraficos } from './graficos.js';
 import { INSTRUCCIONES } from './instrucciones.js';
@@ -56,6 +57,7 @@ const resultadoHerramienta = (llamada, fuente) => {
         : { ok: false, error: 'Los argumentos no son un JSON válido. Vuelve a pedir la herramienta.' };
     return {
         consulta: { herramienta: nombre, entrada: entrada || {}, ok },
+        documentos: (ok && nombre === 'buscar_contexto' && resultado.documentos.map((d) => d.id)) || [],
         mensaje: { role: 'tool', tool_call_id: llamada.id, content: ok ? JSON.stringify(resultado) : `Error: ${error}` }
     };
 };
@@ -73,10 +75,17 @@ const resultadoHerramienta = (llamada, fuente) => {
  * @param {AbortSignal} [opciones.cancelada] se activa si la persona se fue (detuvo o cerró la página)
  * @param {Array}    [opciones.consultas] lista donde se anotan las herramientas pedidas; quien la entrega
  *                                        puede leerla aunque la conversación termine en error
- * @returns {Promise<{respuesta: string, consultas: Array, graficos: Array, modelo?: string}>}
+ * @returns {Promise<{respuesta: string, consultas: Array, graficos: Array, documentos: Array, modelo?: string}>}
  */
 export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', avisar = () => {}, plazoMs = PLAZO_MS, cancelada, consultas = [] }) => {
-    const terminar = (respuesta, modelo) => ({ respuesta, consultas, graficos: armarGraficos(consultas, fuente), modelo });
+    const leidos = new Set(); // documentos que entregó buscar_contexto
+    // En una conversación que sigue, se puede volver a citar lo que ya citó una respuesta anterior.
+    // El historial lo manda el navegador: quien lo altere solo cambia lo que ve en su propia pantalla.
+    const anteriores = mensajes.filter((m) => m.role === 'assistant').flatMap((m) => idsCitados(m.content));
+    const terminar = (respuesta, modelo) => {
+        const { texto, citados } = revisarCitas(respuesta, fuente, new Set([...leidos, ...anteriores]));
+        return { respuesta: texto || SIN_RESPUESTA, consultas, graficos: armarGraficos(consultas, fuente), documentos: paraMostrar([...leidos, ...citados], fuente), modelo };
+    };
     const historial = [
         { role: 'system', content: `${INSTRUCCIONES}${resumen ? `\n\n${resumen}` : ''}\n\nHoy es ${hoy}.` },
         ...mensajes
@@ -135,6 +144,7 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', a
         historial.push({ role: 'assistant', content: mensaje.content || null, tool_calls: pedidas });
         const resultados = pedidas.map((llamada) => resultadoHerramienta(llamada, fuente));
         consultas.push(...resultados.map((r) => r.consulta));
+        resultados.flatMap((r) => r.documentos).forEach((id) => leidos.add(id));
         resultados.forEach(({ consulta }) => avisar({ tipo: 'paso', texto: textoDePaso(consulta.herramienta, consulta.entrada, fuente) }));
         historial.push(...resultados.map((r) => r.mensaje));
         avisar({ tipo: 'paso', texto: vuelta + 1 === MAX_VUELTAS ? 'Escribiendo la respuesta' : 'Analizando los datos' });
