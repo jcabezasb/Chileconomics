@@ -81,6 +81,7 @@ body.asistente-abierto {
 
 .asistente-panel {
   position: relative;
+  outline: none;
   display: flex;
   flex-direction: column;
   width: min(780px, 100%);
@@ -485,9 +486,14 @@ body.asistente-abierto {
 /* --- Celular ------------------------------------------------------------------------------------ */
 
 @media (max-width: 640px) {
+  /* Alto y posición de la parte visible de la pantalla (PanelAsistente.jsx): con el teclado abierto
+     el panel se achica y el campo queda sobre el teclado. Sin el dato, toda la pantalla. */
   .asistente-fondo {
     padding: 0;
     align-items: stretch;
+    top: var(--asistente-arriba, 0px);
+    bottom: auto;
+    height: var(--asistente-alto, 100dvh);
   }
 
   .asistente-panel {
