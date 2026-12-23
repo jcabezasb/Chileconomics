@@ -1,9 +1,8 @@
 import { memo } from 'react';
 import TrendChart from '../../shared/components/TrendChart';
-import { formatShortDate } from '../../shared/utils/format';
 import useIndicatorSeries from './useIndicatorSeries';
 import BotonExplicame from '../chat/BotonExplicame';
-import { formatIndicatorValue } from './indicatorFormat';
+import { cardEdgeDates, formatIndicatorValue } from './indicatorFormat';
 import '../../styles/indicatorCard.css';
 
 const RANGE_OPTIONS = [
@@ -22,6 +21,7 @@ const preguntaSobre = (indicator) => (
 // Al hacer clic abre la vista de detalle (onOpen).
 const IndicatorCard = ({ indicator, theme, onOpen, featured = false }) => {
     const { displayData, timeRange, setTimeRange } = useIndicatorSeries(indicator.id);
+    const edges = cardEdgeDates(displayData);
     const format = (value) => formatIndicatorValue(indicator.id, value);
     const open = () => onOpen?.(indicator);
     const trendClass = indicator.trend === 'up' || indicator.trend === 'down' ? ` is-${indicator.trend}` : '';
@@ -84,10 +84,12 @@ const IndicatorCard = ({ indicator, theme, onOpen, featured = false }) => {
                     valueFormatter={format}
                     theme={theme}
                 />
-                {displayData.length ? (
-                    <span className="indicator-card-edge is-start">{formatShortDate(displayData[0].date)}</span>
+                {edges ? (
+                    <>
+                        <span className="indicator-card-edge is-start">{edges.start}</span>
+                        <span className="indicator-card-edge is-end">{edges.end}</span>
+                    </>
                 ) : null}
-                {indicator.period ? <span className="indicator-card-edge is-end">{indicator.period}</span> : null}
             </div>
         </div>
     );

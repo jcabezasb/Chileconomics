@@ -16,9 +16,16 @@
 #     desde                 primer dato de la muestra (YYYY-MM-DD)
 #     minimo_observaciones  con menos datos no se estima (y queda el archivo anterior)
 #     horizontes            a cuántos períodos se mira el pronóstico; se pronostica hasta el mayor
+#     evaluacion            evaluación fuera de muestra (python/modelos/evaluacion.py), opcional:
+#       desde               primer mes "origen": desde ahí, en cada mes se estima solo con los datos hasta ese mes
+#                           y se compara el pronóstico con lo que pasó después
+#       reespecificar_cada  cada cuántos orígenes se repite la búsqueda de cada modelo (en los demás solo se
+#                           reestiman sus coeficientes): 1 es lo más fiel, pero la búsqueda del ARIMA tarda ~15 s
+#       referencia          id del modelo contra el que se compara el error de los demás (RMSE relativo)
+#       nota                cómo leer la evaluación (va a gold)
 #     modelos               los modelos que compiten. Cada uno:
 #       id, nombre, explicacion   identificador, cómo se muestra y qué hace, en palabras simples
-#       tipo                      arima (por ahora el único)
+#       tipo                      arima, paseo_aleatorio o promedio_historico (estos dos no tienen más campos)
 #
 # Campos del tipo arima (búsqueda automática):
 #   max_d           cuántas veces se puede diferenciar la serie como máximo. La diferenciación (d) se elige con
@@ -31,6 +38,8 @@
 #   max_p, max_q    rezagos máximos de la parte AR (p) y MA (q). Se estiman todas las combinaciones de 0 a max_p
 #                   y de 0 a max_q, y se elige la de menor criterio
 #   criterio        aic o bic (el BIC castiga más los parámetros extra y suele elegir modelos más chicos)
+#   orden           opcional: [p, d, q] fijo, sin búsqueda (por ejemplo [1, 0, 0], un AR(1)). Entonces solo
+#                   se usan constante y orden
 
 nota: Ejercicio académico de Chileconomics para aprender cómo funcionan los modelos de series de tiempo. No es un
   pronóstico oficial. Para eso están las proyecciones del Banco Central, el FMI y la Encuesta de Expectativas.
@@ -44,6 +53,15 @@ variables:
   desde: '2001-01-01'
   minimo_observaciones: 60
   horizontes: [1, 3, 6, 12]
+  evaluacion:
+    # Desde 2010 hay al menos 9 años de meta de inflación para estimar en el primer origen.
+    desde: '2010-01-01'
+    reespecificar_cada: 12
+    referencia: paseo_aleatorio
+    nota: Cada pronóstico se hizo solo con los datos hasta su mes de origen. Se usan los datos de hoy cortados en
+      cada mes, no los que se conocían entonces (el lago guarda las versiones pasadas recién desde diciembre de
+      2026); para la inflación casi no hay diferencia, porque el IPC prácticamente no se revisa. Un RMSE relativo
+      menor que 1 significa que el modelo le ganó al paseo aleatorio.
   modelos:
   - id: arima_automatico
     nombre: ARIMA automático
@@ -60,3 +78,21 @@ variables:
       si se modela la inflación tal cual o su cambio mes a mes. Después se prueban todas las combinaciones de hasta
       6 rezagos en cada parte y se queda la de menor AIC, un criterio que premia el buen ajuste y castiga los
       parámetros de más. Todo se repite con cada dato nuevo.
+  - id: paseo_aleatorio
+    nombre: Paseo aleatorio
+    tipo: paseo_aleatorio
+    explicacion: Referencia simple. El pronóstico es el último dato, para todos los meses que vienen ("la inflación
+      seguirá como está"). Es difícil de superar en plazos cortos y es la vara con que se miden los demás modelos.
+  - id: promedio_historico
+    nombre: Promedio histórico
+    tipo: promedio_historico
+    explicacion: Referencia simple. El pronóstico es el promedio de la inflación desde 2001, para todos los meses
+      que vienen. Supone que la inflación vuelve rápido a su nivel de siempre.
+  - id: ar1
+    nombre: AR(1)
+    tipo: arima
+    orden: [1, 0, 0]
+    constante: true
+    explicacion: Referencia simple. La inflación de cada mes depende solo de la del mes anterior, y con el tiempo
+      vuelve a su promedio. Es el modelo más chico con memoria; si el ARIMA automático no le gana, sus rezagos extra
+      no aportan.

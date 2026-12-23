@@ -51,14 +51,61 @@ revisiones:
   minimo_datos: 12
 
 # --- ¿El último dato es razonable? -------------------------------------------------------------------
-# Detecta datos mal cargados (un valor 10 veces más grande, una unidad cambiada). Cómo se mide:
-#   - tasas (tipo_variacion diferencia): puntos entre los dos últimos datos  -> maximo_puntos
-#   - mensuales y trimestrales: cuántos puntos cambió la variación en 12 meses entre el penúltimo y el
-#     último dato (así no avisan los vaivenes propios de cada época del año) -> maximo_porcentual
-#   - diarias y anuales: % entre los dos últimos datos                        -> maximo_porcentual
-# Calibrado con la historia desde 2016: 27 avisos en 11 años en todo el sitio, 20 de ellos en la
-# pandemia de 2020 (sobre todo el petróleo); fuera de eso, uno al año. Todos fueron movimientos reales.
+# Cada serie se compara con su propia historia (python/saltos.py explica el método completo): el aviso salta
+# cuando el último cambio está a más de N desviaciones de lo habitual EN ESA SERIE. Un cambio de 3 puntos es
+# enorme para el IPC y normal para las exportaciones de cerezas. El método de cada serie (qué cambio se mide,
+# si se descuenta la estacionalidad) y los avisos que habría dado desde 2016 están en docs/calidad-saltos.md
+# (npm run calidad:documento).
+#
+# Calibrado en diciembre de 2026 recorriendo la historia de las ~490 series desde 2016 (cada dato medido con
+# la historia que había ese día). Con estos números salen ~20 avisos al año en todo el sitio fuera de las
+# diarias, casi todos en el estallido de 2019, la pandemia y la inflación de 2022. Con 4 desviaciones serían
+# casi el doble, sobre todo por las colas gordas: en series económicas los cambios grandes son mucho más comunes
+# que en una distribución normal (donde 4 desviaciones pasan una vez cada 16 mil datos).
 saltos:
+  desviaciones:
+    D: 6   # los mercados diarios tienen las colas más gordas: con 5 serían ~16 avisos al año, con 6 ~8
+    M: 5
+    T: 5
+    A: 5
+  # Historia con la que se compara cada dato ("lo habitual"), en número de datos. Sin número: toda la historia.
+  ventana:
+    D: 250    # un año de días hábiles: en los mercados la volatilidad va por rachas
+    M: 120    # 10 años
+    T: 40     # 10 años
+    A:
+  # Con menos historia no se puede saber qué es lo habitual: se usa el límite fijo de más abajo.
+  minimo_datos:
+    D: 60
+    M: 36
+    T: 20
+    A: 15
+  # Cómo se mide la dispersión: mad (mediana de las desviaciones absolutas, no se infla con unos pocos datos
+  # extremos como los de 2020) o desviacion_estandar (la común).
+  escala:
+    D: desviacion_estandar
+    M: mad
+    T: mad
+    A: mad
+  # Una serie mensual o trimestral es estacional si el mes (o trimestre) del año explica al menos esta parte
+  # de la varianza de sus cambios. Entonces se le descuenta lo que suele cambiar en ese mes: la mediana del
+  # cambio del mismo mes en los últimos años.
+  estacionalidad_minima: 0.25
+  anios_estacionales: 5
+  # Series positivas con períodos en cero o casi cero (fruta fuera de temporada): antes de medir el cambio
+  # porcentual se les suma este piso, como fracción de su nivel promedio del último año.
+  piso_relativo: 0.05
+  # Series que se mueven de a escalones (la TPM, la tasa de la Fed): si al menos esta parte de sus últimos
+  # cambios son cero, su desviación habitual es casi cero y se revisan con el límite fijo en puntos.
+  escalonada:
+    ultimos: 250
+    proporcion_sin_cambio: 0.6
+
+  # Límite fijo, para las series escalonadas y las que tienen poca historia. Cómo se mide:
+  #   - tasas (tipo_variacion diferencia): puntos entre los dos últimos datos  -> maximo_puntos
+  #   - mensuales y trimestrales: cuántos puntos cambió la variación en 12 meses entre el penúltimo y el
+  #     último dato                                                             -> maximo_porcentual
+  #   - diarias y anuales: % entre los dos últimos datos                        -> maximo_porcentual
   maximo_porcentual:
     D: 15
     M: 25
@@ -69,12 +116,17 @@ saltos:
     M: 3
     T: 5
     A: 5
-  # Series donde los saltos grandes son normales.
+  # Series que no se revisan.
   ignorar:
-    - vix              # índice de volatilidad: puede duplicarse en un día
-    - tc_ars           # peso argentino: devaluaciones bruscas
-    - existencias      # variación de inventarios: cambia de signo
-    - "eee_pib_*"      # expectativas: cambian mucho cuando hay una crisis
-    - "dipres_*"       # flujos mensuales del fisco: muy estacionales (operación renta, aguinaldos)
-    - "pob_*"          # población: los años futuros son proyecciones con saltos de metodología
-    - "pib_reg_*_*"    # PIB regional por actividad: sectores chicos, muy volátiles (~13 avisos falsos al año)
+    - "pob_*"     # población: los años futuros son proyecciones, con saltos de metodología, no datos
+    - "dipres_*"  # partidas de la DIPRES: muy erráticas (la operación renta cae en abril, mayo o junio según
+                  # el año, pagos únicos), ~15 avisos al año aun midiéndolas contra su historia
+  # Excepciones a ignorar: los grandes agregados de la DIPRES sí se revisan (13 avisos desde 2016, en la
+  # pandemia, los retiros y la operación renta de 2022): si están mal cargados, se nota en todo Finanzas públicas.
+  revisar_igual:
+    - dipres_ingresos
+    - dipres_tributarios
+    - dipres_gastos
+    - dipres_gasto_corriente
+    - dipres_gasto_capital
+    - dipres_balance

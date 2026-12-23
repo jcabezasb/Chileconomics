@@ -427,7 +427,8 @@
     }
 
     .detail-icon-btn.has-label {
-        width: 32px;
+        width: 40px;
+        height: 40px;
         padding: 0;
     }
 
@@ -564,7 +565,6 @@
     .date-range-button {
         min-width: 0;
         width: 100%;
-        min-height: 36px;
         font-size: 0.85rem;
     }
 
@@ -580,6 +580,21 @@
     .range-option {
         padding: 0.5rem 0;
         font-size: 0.78rem;
+    }
+}
+
+/* Botones del detalle: al menos 40 px de alto para tocarlos con el dedo (issue #85). Hasta 768 px, como el
+   resto de los botones del detalle en controls.css. */
+@media (max-width: 768px) {
+    .detail-panel-actions .detail-icon-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .detail-legend-item.is-toggle,
+    .date-range-button,
+    .range-option {
+        min-height: 40px;
     }
 }
 

@@ -11,7 +11,9 @@ Uso: npm run sync-data                    (requiere BCCH_USER y BCCH_PASSWORD en
 
 Si una serie falla, se conserva su versión anterior. Si fallan demasiadas (problema de la API o de
 credenciales) no se escribe nada y el script termina con error, para que el sitio siga mostrando los
-últimos datos buenos.
+últimos datos buenos. Las series de comercio exterior (bcch_shared.COMERCIO_EXTERIOR) se cuentan aparte:
+si fallan demasiadas de ellas, se conservan todas en su versión anterior y el resto de la sincronización
+sigue igual; tampoco ayudan a que las demás series pasen el tope.
 """
 
 import json
@@ -24,7 +26,7 @@ from datetime import datetime
 import requests
 from dotenv import load_dotenv
 
-from bcch_shared import SERIES_CONFIG
+from bcch_shared import COMERCIO_EXTERIOR, SERIES_CONFIG
 from config import ErrorDeConfiguracion, fuente, url_para_credenciales
 from lago import bronze, silver
 
@@ -37,6 +39,10 @@ MIN_HISTORY_SHARE = _CONFIG["minima_proporcion_historia"]  # bajo esto, la respu
 RETRIES = _CONFIG["reintentos"]
 DECIMALS = _CONFIG["decimales"]  # más que suficiente para cualquier serie; reduce el tamaño de los archivos
 TIMEOUT = _CONFIG["timeout_segundos"]
+
+
+# Series que se cuentan aparte para el tope de fallas (ver el docstring del módulo).
+GRUPO_APARTE = set(COMERCIO_EXTERIOR)
 
 
 class ErrorApi(Exception):
@@ -110,16 +116,73 @@ def descargar_con_reintentos(sesion, usuario, clave, codigo):
     return b""
 
 
+def conservadas_y_previas(claves, fallidas):
+    """(fallidas que ya tenían silver, claves que ya tenían silver), dentro de `claves`."""
+    previas = [clave for clave in claves if silver.ruta(FUENTE, f"{clave}.json").exists()]
+    return [clave for clave in fallidas if clave in previas], previas
+
+
+def demasiadas_fallas(conservadas, previas):
+    return bool(previas) and len(conservadas) / len(previas) > MAX_FAILURE_SHARE
+
+
+def _hijas(claves):
+    """{padre: [hijas]} de las series de comercio exterior incluidas en `claves`."""
+    hijas = {}
+    for clave in claves:
+        padre = COMERCIO_EXTERIOR.get(clave, {}).get("padre")
+        if padre:
+            hijas.setdefault(padre, []).append(clave)
+    return hijas
+
+
+def descartar_sumas_inconsistentes(series, hijas, cfg):
+    """Deja sin valor los datos de una serie que es la suma de sus partes cuando se alejan demasiado de esa suma.
+
+    `series`: {clave: [{"date", "value"}]} (se modifica). Una serie es "suma de sus partes" si en casi todos
+    los meses coincide con la suma de sus hijas (cfg: tolerancia, proporcion_minima, minimo_meses); entonces
+    un dato que se aleja más de cfg["maxima_diferencia"] es un error de la fuente, no un dato.
+    Devuelve [(clave, fecha, valor, suma de las partes)] de lo descartado."""
+    descartados = []
+    for padre, claves_hijas in hijas.items():
+        if padre not in series or not all(h in series for h in claves_hijas):
+            continue
+        partes = [{r["date"]: r["value"] for r in series[h] if r["value"] is not None} for h in claves_hijas]
+        comparables = []
+        for registro in series[padre]:
+            if registro["value"] is None or not all(registro["date"] in p for p in partes):
+                continue
+            suma = sum(p[registro["date"]] for p in partes)
+            if suma:
+                comparables.append((registro, suma, abs(registro["value"] - suma) / abs(suma)))
+        if len(comparables) < cfg["minimo_meses"]:
+            continue
+        dentro = sum(1 for _, _, diferencia in comparables if diferencia <= cfg["tolerancia"])
+        if dentro / len(comparables) < cfg["proporcion_minima"]:
+            continue  # no es la suma de sus partes (detalla solo algunos productos)
+        for registro, suma, diferencia in comparables:
+            if diferencia > cfg["maxima_diferencia"]:
+                descartados.append((padre, registro["date"], registro["value"], suma))
+                registro["value"] = None
+    return descartados
+
+
 def construir_silver(claves):
-    """Silver de cada serie desde su última versión en bronze. Sin bronze, queda el silver anterior."""
-    escritas = 0
+    """Silver de cada serie desde su última versión en bronze. Sin bronze, queda el silver anterior.
+    Antes de escribir se descartan los datos imposibles de las series que son suma de sus partes."""
+    series = {}
     for clave in claves:
         ruta = bronze.ultima_version(FUENTE, clave, "json", "git")
         if ruta is None:
             continue
         datos = leer_respuesta(ruta.read_bytes())
         if datos:
-            escritas += silver.escribir(FUENTE, f"{clave}.json", {"clave": clave, "datos": datos})
+            series[clave] = datos
+    for clave, fecha, valor, suma in descartar_sumas_inconsistentes(series, _hijas(series), _CONFIG["sumas"]):
+        print(f"Descartado {clave} {fecha}: la fuente entregó {valor}, pero sus partes suman {round(suma, 2)}")
+    escritas = 0
+    for clave, datos in series.items():
+        escritas += silver.escribir(FUENTE, f"{clave}.json", {"clave": clave, "datos": datos})
     return escritas
 
 
@@ -155,20 +218,30 @@ def sync_data():
             fallidas.append(clave)
             print("   sin datos: se conserva la versión anterior (si existe)")
 
-    previas = [clave for clave in SERIES_CONFIG if silver.ruta(FUENTE, f"{clave}.json").exists()]
-    conservadas = [clave for clave in fallidas if clave in previas]
+    conservadas, _ = conservadas_y_previas(SERIES_CONFIG, fallidas)
     print(f"\nResumen: {len(exitosas)} descargadas, {len(conservadas)} conservadas, "
           f"{len(fallidas) - len(conservadas)} sin datos.")
-    if previas and len(conservadas) / len(previas) > MAX_FAILURE_SHARE:
+    principales = [clave for clave in SERIES_CONFIG if clave not in GRUPO_APARTE]
+    if demasiadas_fallas(*conservadas_y_previas(principales, fallidas)):
         print("Demasiadas series fallaron: no se escribe nada para no publicar datos incompletos.")
         return 1
+    aparte = [clave for clave in SERIES_CONFIG if clave in GRUPO_APARTE]
+    ahora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    fecha_aparte = ahora
+    if demasiadas_fallas(*conservadas_y_previas(aparte, fallidas)):
+        print("Demasiadas series de comercio exterior fallaron: se conservan todas en su versión anterior.")
+        exitosas = {clave: contenido for clave, contenido in exitosas.items() if clave not in GRUPO_APARTE}
+        # Si no se actualizan, tampoco avanza su fecha (antes de tener fecha propia, era la general).
+        anterior = silver.estado(FUENTE)
+        fecha_aparte = anterior.get("comercio_exterior_actualizado", anterior.get("actualizado"))
 
     nuevas = [clave for clave, contenido in exitosas.items()
               if bronze.guardar_version(FUENTE, clave, contenido, "json", "git")]
     print(f"Bronze: {len(nuevas)} series con versión nueva" + (f" ({', '.join(nuevas[:15])}...)" if nuevas else ""))
     construir_silver(SERIES_CONFIG)
     silver.guardar_estado(FUENTE, {
-        "actualizado": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "actualizado": ahora,
+        "comercio_exterior_actualizado": fecha_aparte,
         "fuente": _CONFIG["descripcion"],
     })
     print("Silver actualizado en data/silver/bcch/")

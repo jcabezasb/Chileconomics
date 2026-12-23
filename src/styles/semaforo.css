@@ -323,6 +323,11 @@
   font-weight: 600;
 }
 
+/* Color y estado dentro de cada celda: solo en celular, donde no se ve el encabezado */
+.semaforo-celda-estado {
+  display: none;
+}
+
 .semaforo-desde {
   color: var(--text-primary);
   font-size: 0.82rem;
@@ -537,9 +542,61 @@
     grid-template-columns: 1fr;
   }
 
-  /* En el celular, "Qué se mira" ya está en cada tarjeta: la tabla deja espacio para los tres colores. */
+  /* En el celular la tabla se apila: cada criterio es un bloque con sus tres reglas una bajo otra,
+     sin deslizar hacia el lado (issue #91). "Qué se mira" ya está en cada tarjeta. */
   .semaforo-tabla {
-    min-width: 460px;
+    min-width: 0;
+  }
+
+  .semaforo-tabla thead {
+    display: none;
+  }
+
+  .semaforo-tabla,
+  .semaforo-tabla tbody,
+  .semaforo-tabla tr {
+    display: block;
+  }
+
+  .semaforo-tabla tr {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .semaforo-tabla tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .semaforo-tabla tbody th,
+  .semaforo-tabla td {
+    border-bottom: none;
+  }
+
+  .semaforo-tabla tbody th {
+    display: block;
+    padding-bottom: 0.25rem;
+  }
+
+  .semaforo-tabla td {
+    display: flex;
+    gap: 0.5rem;
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+  }
+
+  .semaforo-celda-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex: none;
+    min-width: 8.5rem;
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+
+  /* Que "hoy" no se estire cuando la regla ocupa varias líneas */
+  .semaforo-rango-hoy {
+    align-self: flex-start;
   }
 
   .semaforo-tabla th:nth-child(2),
