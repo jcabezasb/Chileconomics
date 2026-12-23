@@ -498,8 +498,8 @@ const MAX_DOCUMENTOS = 5;
 const buscarContexto = {
     definicion: {
         name: 'buscar_contexto',
-        description: 'Razones y proyecciones según informes oficiales (Banco Central, DIPRES del Ministerio de Hacienda e '
-            + 'INE): por qué sube o baja algo, qué se espera y qué riesgos hay. Entrega, para un tema, las ideas de los últimos '
+        description: 'Razones y proyecciones según informes oficiales (Banco Central, DIPRES del Ministerio de Hacienda, '
+            + 'Consejo Fiscal Autónomo e INE): por qué sube o baja algo, qué se espera y qué riesgos hay. Entrega, para un tema, las ideas de los últimos '
             + `${MAX_DOCUMENTOS} documentos, del más nuevo al más antiguo, cada una con su cita. No sirve para el dato `
             + 'vigente: ese sale de las otras herramientas.',
         input_schema: {
