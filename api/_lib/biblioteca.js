@@ -25,10 +25,13 @@ const separar = (respuesta) => respuesta.replace(/\[([^[\]]*;[^[\]]*)\]/g, (junt
     return citas.every((cita) => cita.replace(CITA, '') === '') ? citas.join(' ') : junta;
 });
 
-// Deja solo las citas que existen, todas escritas igual. Una página que no está en la ficha se saca; si el
-// documento no existe, se saca la cita completa.
-export const revisarCitas = (respuesta, fuente) => {
-    const documentos = new Map(documentosDe(fuente).map((d) => [d.id, d]));
+// Los documentos citados en un texto (sirve para saber qué citó una respuesta anterior).
+export const idsCitados = (texto) => [...separar(texto).matchAll(CITA)].map(([, id]) => id.toLowerCase());
+
+// Deja solo las citas de los documentos que el modelo leyó (`leidos`, un Set de ids), todas escritas igual. Una
+// página que no está en la ficha se saca; si el documento no existe o no se leyó, se saca la cita completa.
+export const revisarCitas = (respuesta, fuente, leidos) => {
+    const documentos = new Map(documentosDe(fuente).filter((d) => leidos.has(d.id)).map((d) => [d.id, d]));
     const citados = new Set();
     const texto = separar(respuesta).replace(CITA, (cita, crudo, numeros) => {
         const id = crudo.toLowerCase();

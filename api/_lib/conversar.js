@@ -3,7 +3,7 @@
 // que el modelo responde con texto (como máximo MAX_VUELTAS veces).
 //
 // Usa el formato "chat completions" (el de OpenAI), que es el que habla OpenRouter con todos sus modelos.
-import { paraMostrar, revisarCitas } from './biblioteca.js';
+import { paraMostrar, revisarCitas, idsCitados } from './biblioteca.js';
 import { DEFINICIONES, ejecutarHerramienta } from './herramientas.js';
 import { armarGraficos } from './graficos.js';
 import { INSTRUCCIONES } from './instrucciones.js';
@@ -79,9 +79,11 @@ const resultadoHerramienta = (llamada, fuente) => {
  */
 export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', avisar = () => {}, plazoMs = PLAZO_MS, cancelada, consultas = [] }) => {
     const leidos = new Set(); // documentos que entregó buscar_contexto
+    // En una conversación que sigue, se puede volver a citar lo que ya citó una respuesta anterior.
+    const anteriores = mensajes.filter((m) => m.role === 'assistant').flatMap((m) => idsCitados(m.content));
     const terminar = (respuesta, modelo) => {
-        const { texto, citados } = revisarCitas(respuesta, fuente);
-        return { respuesta: texto, consultas, graficos: armarGraficos(consultas, fuente), documentos: paraMostrar([...leidos, ...citados], fuente), modelo };
+        const { texto, citados } = revisarCitas(respuesta, fuente, new Set([...leidos, ...anteriores]));
+        return { respuesta: texto || SIN_RESPUESTA, consultas, graficos: armarGraficos(consultas, fuente), documentos: paraMostrar([...leidos, ...citados], fuente), modelo };
     };
     const historial = [
         { role: 'system', content: `${INSTRUCCIONES}${resumen ? `\n\n${resumen}` : ''}\n\nHoy es ${hoy}.` },

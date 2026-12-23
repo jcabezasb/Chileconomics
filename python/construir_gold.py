@@ -561,6 +561,15 @@ def gold_per_capita():
     }
 
 
+def gold_biblioteca():
+    """Una ficha con errores la rechaza el CI; aquí solo se avisa, para no detener los datos del sitio."""
+    try:
+        return biblioteca.formato_sitio()
+    except biblioteca.FichaInvalida as error:
+        print(f"Biblioteca: {error}")
+        return None
+
+
 ARCHIVOS_SITIO = {
     "bcch_series.json": (gold_bcch, True),
     "mercados_eeuu.json": (gold_mercados, True),
@@ -570,7 +579,7 @@ ARCHIVOS_SITIO = {
     "pib_per_capita.json": (gold_per_capita, False),
     "desigualdad.json": (gold_desigualdad, False),
     "comercio_exterior.json": (gold_comercio_exterior, True),
-    "biblioteca.json": (biblioteca.formato_sitio, False),
+    "biblioteca.json": (gold_biblioteca, False),
 }
 
 
@@ -578,7 +587,7 @@ def construir_gold():
     for nombre, (armar, compacto) in ARCHIVOS_SITIO.items():
         datos = armar()
         if datos is None:
-            print(f"{nombre}: sin silver, se conserva el archivo anterior")
+            print(f"{nombre}: sin datos para armarlo, se conserva el archivo anterior")
             continue
         cambio = escribir_json(_gold(nombre), datos, compacto)
         print(f"{nombre}: {'actualizado' if cambio else 'sin cambios'}")

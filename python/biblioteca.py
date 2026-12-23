@@ -21,6 +21,10 @@ OPCIONALES = {"cierre": date, "enlace_pdf": str, "copia_leida": str}
 IDEA = re.compile(r"^(?P<texto>.+?)\s*\(p\. (?P<paginas>\d+(?:-\d+)?(?:, \d+(?:-\d+)?)*)\)$")
 
 
+# El nombre del archivo es el id con que el chat cita el documento: "ipom-2026-12".
+NOMBRE = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)*-\d{4}-\d{2}\.md")
+
+
 class FichaInvalida(ValueError):
     """A una ficha le falta algo o no sigue el formato."""
 
@@ -65,6 +69,7 @@ def _revisar_datos(datos, nombre):
 
 def leer_texto(texto, nombre):
     """La ficha como diccionario: datos del documento y `temas` ({tema: [{"texto", "paginas"}]})."""
+    _exigir(NOMBRE.fullmatch(nombre), nombre, "el nombre del archivo debe ser como ipom-2026-12.md")
     partes = re.split(r"^---$", texto, maxsplit=2, flags=re.MULTILINE)
     _exigir(len(partes) == 3 and not partes[0].strip(), nombre, "debe partir con los datos entre dos líneas ---")
     try:
@@ -106,4 +111,4 @@ def formato_sitio():
     """Contenido de gold biblioteca.json: los temas y los documentos, con las fechas como texto."""
     documentos = [{campo: valor.isoformat() if isinstance(valor, date) else valor for campo, valor in ficha.items()}
                   for ficha in leer_fichas()]
-    return {"temas": cargar("biblioteca")["temas"], "documentos": documentos} if documentos else None
+    return {"temas": cargar("biblioteca")["temas"], "documentos": documentos}

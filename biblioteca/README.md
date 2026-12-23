@@ -13,7 +13,8 @@ estas fichas dicen qué razones da cada informe, y en qué página. Plan complet
 
 ## Formato
 
-Un archivo Markdown por documento, con nombre `<documento>-<año>-<mes>.md`. Arriba, los datos del documento:
+Un archivo Markdown por documento, con nombre `<documento>-<año>-<mes>.md` (minúsculas
+sin tilde, números y guiones: es el código con que lo cita el chat). Arriba, los datos del documento:
 
 | Campo | Qué es |
 |---|---|

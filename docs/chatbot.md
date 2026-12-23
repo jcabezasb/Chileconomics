@@ -101,7 +101,8 @@ previa de Vercel o en producción, y cada pregunta gasta cupo.
 
 Para explicar **por qué** pasa algo, el modelo usa solo la biblioteca (`biblioteca/README.md`). `buscar_contexto` le
 entrega cada idea con su cita lista, por ejemplo `[ipom-2026-12, p. 4]`, y el modelo la copia. Después,
-`api/_lib/biblioteca.js` revisa cada cita: si el documento no existe la saca, y si la página no está en la ficha saca
+`api/_lib/biblioteca.js` revisa cada cita: si el documento no existe, o el
+modelo no lo leyó en esa conversación, la saca, y si la página no está en la ficha saca
 la página. El modelo nunca escribe enlaces: los pone el sitio (`formatoRespuesta.js`), con los que vienen en
 `documentos`. Eso asegura que el documento y la página existen, **no** que la frase diga lo mismo que el informe: por
 eso cada cita se puede abrir.

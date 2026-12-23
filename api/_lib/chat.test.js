@@ -192,7 +192,7 @@ const llamadaFalsa = (respuestas) => {
 const PREGUNTA = [{ role: 'user', content: '¿Cómo va la inflación?' }];
 
 describe('citas de documentos', () => {
-    const revisar = (t) => revisarCitas(t, fuente);
+    const revisar = (t) => revisarCitas(t, fuente, new Set(['ipom-2026-12', 'ipom-2026-09']));
 
     it('ordena la forma de la cita y deja solo las páginas de la ficha', () => {
         expect(revisar('Subió [IPoM-2026-12, pág. 4 y 48].')).toEqual({ texto: 'Subió [ipom-2026-12, p. 4, 48].', citados: ['ipom-2026-12'] });
@@ -220,6 +220,24 @@ describe('citas de documentos', () => {
             fecha: '2026-12-16', enlace: 'https://www.bcentral.cl/12', enlace_pdf: 'https://www.bcentral.cl/12.pdf', desfase_pdf: 1 }]);
         expect(citada.graficos).toEqual([]);
         expect((await responder('Subió por los combustibles.')).documentos).toHaveLength(1);
+        // Un informe que existe, pero que no se leyó en esta conversación, no se cita ni se muestra.
+        const ajena = await responder('Subió [ipom-2026-06, p. 4].');
+        expect(ajena.respuesta).toBe('Subió.');
+        expect(ajena.documentos.map((d) => d.id)).toEqual(['ipom-2026-12']);
+        // Si al sacar las citas no queda texto, va el aviso de siempre y no una respuesta vacía.
+        expect((await responder('[ipom-2022-03, p. 4]')).respuesta).toMatch(/\w{3}/);
+    });
+});
+
+describe('citas en una conversación que sigue', () => {
+    it('se puede volver a citar un informe que ya citó una respuesta anterior', async () => {
+        const { respuesta, documentos } = await conversar({ fuente, hoy: '2026-12-23', mensajes: [
+            { role: 'user', content: '¿Por qué sube?' },
+            { role: 'assistant', content: 'Por los combustibles [ipom-2026-09, p. 4].' },
+            { role: 'user', content: '¿Qué más dice?' }
+        ], llamar: llamadaFalsa([respuestaDe({ role: 'assistant', content: 'Lo mismo [ipom-2026-09, p. 48] [ipom-2026-06, p. 4].' })]) });
+        expect(respuesta).toBe('Lo mismo [ipom-2026-09, p. 48].');
+        expect(documentos.map((d) => d.id)).toEqual(['ipom-2026-09']);
     });
 });
 
