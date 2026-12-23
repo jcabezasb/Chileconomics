@@ -15,8 +15,13 @@
   catalogo.json
       qué es cada serie (silver/catalogo.json) y cada indicador, sin las series que gold todavía no publica
 
-Las series de comercio exterior (bcch_shared.COMERCIO_EXTERIOR) llegan hasta silver y quedan fuera de
-bcch_series.json y del catálogo de gold: el sitio y el asistente las usarán desde su propio archivo de gold.
+  comercio_exterior.json
+      comercio exterior de bienes: cada serie mes a mes con su suma de 12 meses y sus variaciones, la
+      balanza comercial, el árbol de cada grupo (de qué serie es parte cada una) y la participación de
+      cada serie en la que la contiene
+
+Las series de comercio exterior (bcch_shared.COMERCIO_EXTERIOR) quedan fuera de bcch_series.json (que carga
+cada página) y del catálogo de gold: el sitio las lee de comercio_exterior.json.
   fuentes.json
       último día en que se revisó con éxito cada fuente (para saber si los datos están al día)
   semaforo.json
@@ -34,14 +39,14 @@ from pathlib import Path
 import catalogo
 from calculos import (diferencia_12_meses, diferencia_por_fecha, estadisticas_fiscales, gasto_de_gobierno,
                       ipc_mensual, per_capita_anual, periodos_fiscales, pib_trimestral_millones, porcentaje_de,
-                      porcentaje_del_pib_anual, posicion_en_ranking, ranking_per_capita, suma_por_fecha,
-                      tasa_desocupacion, ultimo_per_capita_movil, var_12_meses, var_por_rezago)
+                      porcentaje_del_pib_anual, posicion_en_ranking, ranking_per_capita, suma_movil, suma_por_fecha,
+                      tasa_desocupacion, ultimo_per_capita_movil, validos, var_12_meses, var_por_rezago)
 import import_dipres
 import import_ied_paises
 import import_proyecciones
 import revisar_fuentes
 import semaforo
-from bcch_shared import COMERCIO_EXTERIOR, REGION_IDS, REGION_NOMBRES, SERIES_CONFIG
+from bcch_shared import COMERCIO_EXTERIOR, REGION_IDS, REGION_NOMBRES, SERIES_CATALOGO, SERIES_CONFIG
 from config import cargar
 from lago import rutas, silver
 from lago.archivos import escribir_json, leer_json
@@ -143,6 +148,7 @@ def _definiciones():
                      f"ust_{plazo} − tips_{plazo}, en los días con dato en ambos", "puntos porcentuales", "D",
                      [f"ust_{plazo}", f"tips_{plazo}"],
                      lambda s, plazo=plazo: diferencia_por_fecha(s[f"ust_{plazo}"], s[f"tips_{plazo}"])))
+    defs += _comercio_exterior()
     defs += _composicion_pib()
     defs += _empleo_regiones()
     for rid in REGION_IDS:
@@ -156,6 +162,35 @@ def _definiciones():
                      "Suma de los 4 trimestres del PIB regional real × 10⁹ / población regional del año",
                      "pesos por habitante", "A", [f"pib_reg_{rid}", f"pob_reg_{rid}"],
                      lambda s, rid=rid: per_capita_anual(s[f"pib_reg_{rid}"], s[f"pob_reg_{rid}"])))
+    return defs
+
+
+MILLONES_USD = "millones de dólares"
+
+
+def _comercio_exterior():
+    """Exportaciones e importaciones de bienes del año móvil, su variación y la balanza comercial (FOB con FOB)."""
+    defs = []
+    for clave, nombre in (("expo_total", "Exportaciones de bienes"), ("impo_total_fob", "Importaciones de bienes")):
+        ident = "exportaciones_bienes" if clave.startswith("expo") else "importaciones_bienes"
+        defs.append((f"{ident}_12m", f"{nombre}: últimos 12 meses",
+                     f"{nombre} sumadas en los 12 meses terminados en cada mes, en dólares FOB.",
+                     f"Suma de {clave} en los últimos 12 meses", MILLONES_USD, "M", [clave],
+                     lambda s, clave=clave: suma_movil(s[clave])))
+        defs.append((f"{ident}_var12m", f"{nombre}: variación en 12 meses",
+                     f"Cuánto cambiaron las {nombre.lower()} del mes respecto del mismo mes del año anterior, en dólares.",
+                     f"Variación % de {clave} respecto del mismo mes del año anterior", "%", "M", [clave],
+                     lambda s, clave=clave: var_12_meses(s[clave])))
+    defs.append(("balanza_comercial", "Balanza comercial de bienes",
+                 "Exportaciones menos importaciones de bienes en el mes, ambas en dólares FOB. Si es positiva, Chile "
+                 "vendió al exterior más de lo que compró.",
+                 "expo_total − impo_total_fob, en los meses con ambos datos", MILLONES_USD, "M",
+                 ["expo_total", "impo_total_fob"], lambda s: diferencia_por_fecha(s["expo_total"], s["impo_total_fob"])))
+    defs.append(("balanza_comercial_12m", "Balanza comercial de bienes: últimos 12 meses",
+                 "Exportaciones menos importaciones de bienes en los 12 meses terminados en cada mes, en dólares FOB.",
+                 "Suma de los últimos 12 meses de expo_total − impo_total_fob", MILLONES_USD, "M",
+                 ["expo_total", "impo_total_fob"],
+                 lambda s: suma_movil(diferencia_por_fecha(s["expo_total"], s["impo_total_fob"]))))
     return defs
 
 
@@ -382,6 +417,84 @@ def gold_mundo():
     return salida
 
 
+DECIMALES_COMERCIO = 1  # millones de dólares y porcentajes: un decimal basta y achica el archivo
+
+
+def _meses(desde, hasta):
+    """['2003-01', '2003-02', ..., hasta] (meses como 'YYYY-MM')."""
+    anio, mes = map(int, desde.split("-"))
+    out = []
+    while f"{anio}-{mes:02d}" <= hasta:
+        out.append(f"{anio}-{mes:02d}")
+        anio, mes = (anio + 1, 1) if mes == 12 else (anio, mes + 1)
+    return out
+
+
+def _en_meses(serie, meses):
+    """Serie [{date, value}] como arreglo alineado con `meses` (null en los meses sin dato)."""
+    por_mes = {p["date"][:7]: p["value"] for p in validos(serie)}
+    return [round(por_mes[m], DECIMALES_COMERCIO) if m in por_mes else None for m in meses]
+
+
+def _arbol_comercio(claves):
+    """{grupo: [{id, label, children}]} con las series de cada grupo anidadas según su padre. Si falta un padre, va
+    igual como nodo (sin datos en `series`), para que sus hijos no desaparezcan del árbol."""
+    incluidas = set()
+    for clave in claves:
+        while clave is not None and clave not in incluidas:
+            incluidas.add(clave)
+            clave = COMERCIO_EXTERIOR[clave]["padre"]
+    hijos = {}
+    for clave in (c for c in COMERCIO_EXTERIOR if c in incluidas):  # en el orden de la configuración
+        hijos.setdefault(COMERCIO_EXTERIOR[clave]["padre"], []).append(clave)
+
+    def nodo(clave):
+        out = {"id": clave, "label": COMERCIO_EXTERIOR[clave]["nombre"]}
+        if hijos.get(clave):
+            out["children"] = [nodo(hijo) for hijo in hijos[clave]]
+        return out
+
+    arboles = {}
+    for clave in hijos.get(None, []):
+        arboles.setdefault(COMERCIO_EXTERIOR[clave]["grupo"], []).append(nodo(clave))
+    return arboles
+
+
+def gold_comercio_exterior():
+    """Comercio exterior de bienes (sección Comercio exterior): series mensuales alineadas desde el primer mes con
+    dato, su suma de 12 meses y variaciones en 12 meses, la balanza comercial y la participación de cada serie en
+    la que la contiene en los últimos 12 meses."""
+    datos = {clave: _serie_silver(clave) for clave in COMERCIO_EXTERIOR}
+    datos = {clave: serie for clave, serie in datos.items() if validos(serie)}
+    if not datos:
+        return None
+    fechas = sorted(p["date"][:7] for serie in datos.values() for p in validos(serie))
+    meses = _meses(fechas[0], fechas[-1])
+    sumas = {clave: suma_movil(serie) for clave, serie in datos.items()}
+    series, participacion = {}, {}
+    for clave, serie in datos.items():
+        series[clave] = {"values": _en_meses(serie, meses), "sum_12m": _en_meses(sumas[clave], meses),
+                         "var_12m": _en_meses(var_12_meses(serie), meses),
+                         "var_12m_sum": _en_meses(var_12_meses(sumas[clave]), meses)}
+        # Participación en el último mes del archivo; sin dato de la serie o de su padre ese mes, no se publica.
+        padre = COMERCIO_EXTERIOR[clave]["padre"]
+        ultimo = [p for p in sumas[clave] if p["date"][:7] == meses[-1]]
+        if padre in sumas and ultimo:
+            share = porcentaje_de(ultimo, sumas[padre])
+            if share:
+                participacion[clave] = round(share[0]["value"], DECIMALES_COMERCIO)
+    # Fecha propia: la sincronización puede conservar este grupo mientras actualiza las demás series.
+    estado = silver.estado("bcch")
+    payload = {"last_update": estado.get("comercio_exterior_actualizado", estado.get("actualizado")),
+               "start": meses[0], "last_period": meses[-1],
+               "units": {clave: SERIES_CATALOGO[clave]["unidad"] for clave in datos},
+               "tree": _arbol_comercio(datos), "series": series, "share_12m": participacion}
+    if "expo_total" in datos and "impo_total_fob" in datos:
+        balanza = diferencia_por_fecha(datos["expo_total"], datos["impo_total_fob"])
+        payload["trade_balance"] = {"values": _en_meses(balanza, meses), "sum_12m": _en_meses(suma_movil(balanza), meses)}
+    return payload
+
+
 def gold_fuentes():
     fechas = revisar_fuentes.fechas_revision()
     return {"maximo_dias_sin_revisar": revisar_fuentes.MAXIMO_DIAS,
@@ -417,6 +530,7 @@ ARCHIVOS_SITIO = {
     "ied_paises.json": (gold_ied, True),
     "proyecciones.json": (gold_proyecciones, False),
     "pib_per_capita.json": (gold_per_capita, False),
+    "comercio_exterior.json": (gold_comercio_exterior, True),
 }
 
 

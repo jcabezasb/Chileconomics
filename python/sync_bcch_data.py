@@ -179,16 +179,22 @@ def sync_data():
         print("Demasiadas series fallaron: no se escribe nada para no publicar datos incompletos.")
         return 1
     aparte = [clave for clave in SERIES_CONFIG if clave in GRUPO_APARTE]
+    ahora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    fecha_aparte = ahora
     if demasiadas_fallas(*conservadas_y_previas(aparte, fallidas)):
         print("Demasiadas series de comercio exterior fallaron: se conservan todas en su versión anterior.")
         exitosas = {clave: contenido for clave, contenido in exitosas.items() if clave not in GRUPO_APARTE}
+        # Si no se actualizan, tampoco avanza su fecha (antes de tener fecha propia, era la general).
+        anterior = silver.estado(FUENTE)
+        fecha_aparte = anterior.get("comercio_exterior_actualizado", anterior.get("actualizado"))
 
     nuevas = [clave for clave, contenido in exitosas.items()
               if bronze.guardar_version(FUENTE, clave, contenido, "json", "git")]
     print(f"Bronze: {len(nuevas)} series con versión nueva" + (f" ({', '.join(nuevas[:15])}...)" if nuevas else ""))
     construir_silver(SERIES_CONFIG)
     silver.guardar_estado(FUENTE, {
-        "actualizado": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "actualizado": ahora,
+        "comercio_exterior_actualizado": fecha_aparte,
         "fuente": _CONFIG["descripcion"],
     })
     print("Silver actualizado en data/silver/bcch/")
