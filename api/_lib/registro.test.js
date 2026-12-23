@@ -143,6 +143,20 @@ describe('registro de conversaciones: guardar', () => {
         silencio.mockRestore();
     });
 
+    it('en Upstash, si el recorte falló, la siguiente pregunta vuelve a intentarlo', async () => {
+        const silencio = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const largo = MAX_ENTRADAS_DIA + 1;
+        const pedir = vi.fn()
+            .mockResolvedValueOnce({ ok: true, json: async () => [{ result: largo }, { error: 'ERR ltrim' }, { result: 1 }] })
+            .mockResolvedValueOnce({ ok: true, json: async () => [{ result: largo + 1 }, { result: 'OK' }, { result: 1 }] });
+        const guardar = guardarUpstash({ url: 'https://kv.example', token: 't', fetch: pedir });
+        await expect(guardar({ id: 1 }, fecha)).rejects.toThrow(/ERR ltrim/);
+        await guardar({ id: 2 }, fecha); // recorta también lo que sobró de la anterior
+        await guardar({ id: 3 }, fecha); // ahora sí está llena
+        expect(pedir).toHaveBeenCalledTimes(2);
+        silencio.mockRestore();
+    });
+
     it('cada ambiente tiene sus listas: una vista previa no ocupa espacio de producción', async () => {
         const pedir = vi.fn(async () => ({ ok: true, json: async () => [{ result: 1 }, { result: 'OK' }, { result: 1 }] }));
         const guardar = guardarUpstash({ url: 'https://kv.example', token: 't', fetch: pedir });

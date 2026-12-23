@@ -157,8 +157,9 @@ export const guardarUpstash = ({ url, token, fetch: pedir = fetch }) => {
                 if (borrada?.error) throw new Error(borrada.error);
             } });
         }
-        control.revisar(clave, agregada.result, maximo);
+        // Si no se recortó, la lista no se marca como llena: la siguiente pregunta vuelve a recortarla.
         if (recortada?.error) throw new Error(`Upstash no recortó el registro: ${recortada.error}`);
+        control.revisar(clave, agregada.result, maximo);
     };
 };
 

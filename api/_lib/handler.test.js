@@ -27,6 +27,7 @@ beforeEach(() => {
     vi.stubEnv('OPENROUTER_API_KEY', 'x');
     vi.stubEnv('CHAT_PREGUNTAS_DIARIAS', '50');
     vi.stubEnv('CHAT_MODELOS', '');
+    vi.stubEnv('VERCEL_ENV', 'production');
     vi.stubEnv('REDIS_URL', '');
     vi.stubEnv('KV_REST_API_URL', 'https://kv.example');
     vi.stubEnv('KV_REST_API_TOKEN', 't');
