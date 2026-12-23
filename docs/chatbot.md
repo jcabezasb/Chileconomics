@@ -207,10 +207,28 @@ queda guardada en la misma base Redis del tope diario (`api/_lib/registro.js`):
 - **Cifrado:** si `REDIS_URL` empieza con `rediss://` (con dos eses), las preguntas viajan cifradas entre
   Vercel y la base; si empieza con `redis://`, no.
 - El aviso bajo el cuadro de texto dice que las preguntas se guardan hasta 30 días después de la última
-  de la conversación.
+  de la conversación y que algunas aparecen en la revisión pública de los miércoles.
 
 Para leerlo a mano: en Vercel, *Storage* > la base Redis > abrir el explorador de datos y buscar
 `chat:registro:*`.
+
+### Revisión de los miércoles
+
+`.github/workflows/revision-chat.yml` corre cada miércoles a las 10:00 UTC (07:00 en Chile con horario
+de verano) y también a mano (*Actions* > *Revisión del chat* > *Run workflow*). Con
+`scripts/revision-chat.js` lee el registro de los 7 días anteriores (de miércoles a martes) y abre un
+issue nuevo, **"Revisión del chat: semana del 16 al 22 de diciembre de 2026"**, con el total de
+preguntas, la tasa de éxito, los tiempos, los modelos y las fallas agrupadas por causa (con el error y
+ejemplos). Se abre aunque no haya habido conversaciones, y si no pudo leer Redis lo dice en el issue.
+Las preguntas de las vistas previas no se cuentan.
+
+- **Secreto necesario:** `CHAT_REDIS_URL` (*Settings > Secrets and variables > Actions*), con el mismo
+  valor que `REDIS_URL` en Vercel.
+- **Preguntas en el issue:** el issue es público y muestra hasta 3 preguntas de ejemplo por causa de
+  falla, recortadas a 200 caracteres y sin lo que parezca correo, teléfono o RUT (el chat no pide
+  datos personales, pero alguien podría escribirlos). Van como código, para que una mención (`@alguien`) o
+  un enlace escritos en la pregunta no queden activos. Completas siguen solo en Redis, hasta 30 días.
+- Para probarlo sin tocar GitHub: `CHAT_REDIS_URL=... SOLO_MOSTRAR=1 node scripts/revision-chat.js`.
 
 ## Protecciones
 

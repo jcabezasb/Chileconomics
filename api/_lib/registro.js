@@ -1,5 +1,5 @@
 // Registro de conversaciones del chat: una entrada por pregunta, guardada en Redis por 30 días, para
-// revisar cada semana qué falló y por qué (el resumen lo arma .github/workflows/registro-chat.yml).
+// revisar cada semana qué falló y por qué (el resumen lo arma .github/workflows/revision-chat.yml).
 //
 // Cómo se guarda: una lista de Redis por día (UTC), `chat:registro:AAAA-MM-DD`, con un JSON por
 // pregunta; las que rechazó el tope diario van en otra, `chat:registro:rechazadas:AAAA-MM-DD`. Fuera

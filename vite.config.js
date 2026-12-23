@@ -27,6 +27,6 @@ export default defineConfig({
         }
     },
     test: {
-        include: ['src/**/*.test.js', 'api/**/*.test.js']
+        include: ['src/**/*.test.js', 'api/**/*.test.js', 'scripts/**/*.test.js']
     }
 });
