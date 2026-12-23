@@ -143,6 +143,17 @@ describe('registro de conversaciones: guardar', () => {
         silencio.mockRestore();
     });
 
+    it('cada ambiente tiene sus listas: una vista previa no ocupa espacio de producción', async () => {
+        const pedir = vi.fn(async () => ({ ok: true, json: async () => [{ result: 1 }, { result: 'OK' }, { result: 1 }] }));
+        const guardar = guardarUpstash({ url: 'https://kv.example', token: 't', fetch: pedir });
+        for (const [entorno, resultado] of [['production', 'respondio'], ['preview', 'respondio'], ['preview', 'cupo_agotado']]) {
+            await guardar({ entorno, resultado }, fecha);
+        }
+        expect(pedir.mock.calls.map(([, { body }]) => JSON.parse(body)[0][1])).toEqual([
+            'chat:registro:2026-12-21', 'chat:registro:preview:2026-12-21', 'chat:registro:preview:rechazadas:2026-12-21'
+        ]);
+    });
+
     it('en Redis reutiliza la conexión y abre otra si la anterior falló', async () => {
         const guardadas = [];
         const nuevoCliente = (falla = false) => {

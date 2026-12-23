@@ -129,8 +129,11 @@ una sola clave, entre ellos modelos **gratuitos** (los que terminan en `:free`).
    visitantes bajo el cuadro de texto.
 3. En Vercel: *Settings > Environment Variables*, agregar `OPENROUTER_API_KEY` con esa clave para
    *Production* (y *Preview* si se quiere probar en las vistas previas). **Nunca** en el repositorio.
-4. En Vercel: *Storage* > *Redis* > plan *Free* > conectarla al proyecto en todos los ambientes.
-   Vercel agrega solo `REDIS_URL`.
+4. En Vercel: *Storage* > *Redis* > plan *Free* > conectarla al proyecto solo en *Production*.
+   Vercel agrega solo `REDIS_URL`. Esa base guarda las preguntas de las personas (ver "Registro de
+   preguntas"): si también se conecta a *Preview*, cualquier vista previa puede leerlas. Para probar el chat
+   en las vistas previas conviene otra base, conectada solo a *Preview*; cada base cuenta su propio tope
+   diario, pero el cupo de OpenRouter es uno solo si comparten la clave.
 5. Volver a publicar (*Redeploy*). El botón "Pregúntale a los datos" aparece solo.
 
 Sin la clave, el sitio funciona igual y el botón no aparece.
@@ -176,7 +179,8 @@ queda guardada en la misma base Redis del tope diario (`api/_lib/registro.js`):
   `tiempo_agotado`, `limite_modelos` (OpenRouter sin cupo o sin saldo), `error_modelo`, `error`,
   `cupo_agotado` (ya se usó el tope del día) o `cupo_no_disponible` (Redis no respondió).
 - **Dónde:** una lista por día (UTC), `chat:registro:AAAA-MM-DD`, con un JSON por pregunta. Las que
-  rechazó el tope diario van aparte, en `chat:registro:rechazadas:AAAA-MM-DD`.
+  rechazó el tope diario van aparte, en `chat:registro:rechazadas:AAAA-MM-DD`. Las de
+  las vistas previas tienen sus propias listas (`chat:registro:preview:...`).
 - **Cuánto tiempo:** cada lista se borra sola 30 días después del inicio de su día (el día en que llegó
   la pregunta), así una entrada no dura más de 30 días. Si una conversación sigue otro día, la entrada
   nueva copia los mensajes anteriores: esa copia dura hasta 30 días desde la última pregunta.

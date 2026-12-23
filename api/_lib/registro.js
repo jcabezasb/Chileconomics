@@ -2,7 +2,8 @@
 // revisar cada semana qué falló y por qué (el resumen lo arma .github/workflows/registro-chat.yml).
 //
 // Cómo se guarda: una lista de Redis por día (UTC), `chat:registro:AAAA-MM-DD`, con un JSON por
-// pregunta; las que rechazó el tope diario van en otra, `chat:registro:rechazadas:AAAA-MM-DD`. Cada
+// pregunta; las que rechazó el tope diario van en otra, `chat:registro:rechazadas:AAAA-MM-DD`. Fuera
+// de producción, el ambiente va antes (`chat:registro:preview:...`). Cada
 // lista vence sola DIAS_REGISTRO días después del inicio de ese día, así ninguna entrada queda guardada
 // más de 30 días. Usa la misma base que el tope diario (cupoDiario.js):
 //   REDIS_URL                            Redis por conexión directa (paquete "redis")
@@ -32,10 +33,16 @@ const DIA_MS = 24 * 60 * 60 * 1000;
 
 // Lista del día (UTC) de una fecha y el momento (en segundos) en que vence.
 export const claveDelDia = (fecha) => `${PREFIJO_REGISTRO}${fecha.toISOString().slice(0, 10)}`;
-// Dónde va una entrada y cuántas caben ahí.
-const listaDe = (entrada, fecha) => (String(entrada.resultado).startsWith('cupo_')
-    ? { clave: `${PREFIJO_REGISTRO}rechazadas:${fecha.toISOString().slice(0, 10)}`, maximo: MAX_RECHAZADAS_DIA }
-    : { clave: claveDelDia(fecha), maximo: MAX_ENTRADAS_DIA });
+// Dónde va una entrada y cuántas caben ahí. Las vistas previas tienen sus propias listas, para que sus
+// pruebas no se mezclen con las preguntas de producción ni les quiten espacio.
+const listaDe = (entrada, fecha) => {
+    const ambiente = entrada.entorno && entrada.entorno !== 'production' ? `${entrada.entorno}:` : '';
+    const rechazada = String(entrada.resultado).startsWith('cupo_');
+    return {
+        clave: `${PREFIJO_REGISTRO}${ambiente}${rechazada ? 'rechazadas:' : ''}${fecha.toISOString().slice(0, 10)}`,
+        maximo: rechazada ? MAX_RECHAZADAS_DIA : MAX_ENTRADAS_DIA
+    };
+};
 export const venceEn = (fecha) => {
     const inicioDelDia = Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth(), fecha.getUTCDate());
     return Math.floor((inicioDelDia + DIAS_REGISTRO * DIA_MS) / 1000);
