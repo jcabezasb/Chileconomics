@@ -108,3 +108,8 @@ mercados_eeuu:
     url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={start}"
     # Clave en el sitio -> código de la serie en FRED.
     series: {dolar_global: DTWEXBGS, vix: VIXCLS}
+
+# Microdatos de la CASEN (python/casen/extraer.py, se corre a mano en un PC). Ediciones y columnas: config/casen.yaml.
+casen:
+  # Las bases pesan hasta 1,6 GB: es la espera máxima entre trozos de la descarga, no la de la descarga completa.
+  timeout_segundos: 120

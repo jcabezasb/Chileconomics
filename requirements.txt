@@ -4,3 +4,5 @@ requests>=2.34.2
 PyYAML>=6.0.5
 python-dotenv>=1.2.4
 openpyxl>=3.1.5
+# Revisión de saltos (python/saltos.py) y modelos. Versión fija: de ella depende que los modelos se puedan reproducir.
+numpy==2.5.5
