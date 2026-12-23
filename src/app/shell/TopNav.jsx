@@ -16,6 +16,9 @@ const SECTIONS = [
 
 const SECONDARY = SECTIONS.filter((section) => section.secondary);
 
+// Mismo límite que la barra de celular en responsive.css.
+const MOBILE = '(max-width: 768px)';
+
 // Navegación del sitio. En escritorio: botones flotantes abajo y el interruptor de tema.
 // En celular (ver responsive.css): barra de pestañas fija abajo con Inicio, Datos, Blog, IA y "Más".
 const TopNav = ({
@@ -40,7 +43,8 @@ const TopNav = ({
         moreButtonRef.current?.focus();
     };
 
-    // El menú "Más" se cierra con Esc o al tocar fuera de él.
+    // El menú "Más" se cierra con Esc, al tocar fuera de él o al pasar al ancho de escritorio (por
+    // ejemplo, al girar el celular), donde no se muestra.
     useEffect(() => {
         if (!moreOpen) return undefined;
         const onPointerDown = (event) => {
@@ -49,9 +53,13 @@ const TopNav = ({
         const onKeyDown = (event) => {
             if (event.key === 'Escape') closeMore();
         };
+        const mobile = window.matchMedia(MOBILE);
+        const onWidthChange = () => setMoreOpen(false);
+        mobile.addEventListener('change', onWidthChange);
         document.addEventListener('pointerdown', onPointerDown);
         document.addEventListener('keydown', onKeyDown);
         return () => {
+            mobile.removeEventListener('change', onWidthChange);
             document.removeEventListener('pointerdown', onPointerDown);
             document.removeEventListener('keydown', onKeyDown);
         };
