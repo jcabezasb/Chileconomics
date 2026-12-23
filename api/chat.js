@@ -3,10 +3,10 @@
 //
 //   GET  /api/chat  -> { activo }  (el sitio muestra el chat solo si hay clave configurada)
 //   POST /api/chat  { mensajes: [{ rol: 'usuario' | 'asistente', texto }] }
-//                   -> { respuesta, consultas: [{ herramienta, entrada, ok }], graficos }
+//                   -> { respuesta, consultas: [{ herramienta, entrada, ok }], graficos, documentos }
 //   Con el encabezado "Accept: application/x-ndjson" responde en vivo, una línea JSON por evento:
 //     { tipo: 'paso', texto }                      lo que está haciendo ("Buscando datos: Dólar")
-//     { tipo: 'fin', respuesta, consultas, graficos }
+//     { tipo: 'fin', respuesta, consultas, graficos, documentos }
 //     { tipo: 'error', error }
 //
 // Variables de entorno (en Vercel: Settings > Environment Variables; nunca en el repositorio):
@@ -110,7 +110,7 @@ export default async function handler(req, res) {
     }
     const consultas = []; // conversar la va llenando: sirve para el registro aunque la pregunta falle
     try {
-        const { respuesta, graficos, modelo } = await conversar({
+        const { respuesta, graficos, documentos, modelo } = await conversar({
             llamar: crearLlamada({ clave, modelos: modelosDesde(process.env.CHAT_MODELOS) }),
             fuente,
             mensajes,
@@ -125,11 +125,11 @@ export default async function handler(req, res) {
         const anotada = { inicio: recibida, resultado: resultadoDeRespuesta(respuesta), mensajes, respuesta, consultas, modelo };
         if (!enVivo) {
             await registrar(anotada);
-            return responder(res, 200, { respuesta, consultas, graficos });
+            return responder(res, 200, { respuesta, consultas, graficos, documentos });
         }
         // En vivo, la respuesta sale antes de guardar el registro y el sitio la muestra al recibir "fin",
         // sin esperar a que se cierre la conexión: la persona no espera por el registro.
-        enviar({ tipo: 'fin', respuesta, consultas, graficos });
+        enviar({ tipo: 'fin', respuesta, consultas, graficos, documentos });
         await registrar(anotada);
         return res.end();
     } catch (err) {

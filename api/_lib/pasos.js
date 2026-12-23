@@ -11,6 +11,7 @@ const TEXTOS = {
     semaforo: () => 'Revisando el semáforo de la economía',
     comparar_regiones: (e) => `Comparando las 16 regiones${e.tema ? `: ${String(e.tema).replace(/_/g, ' ')}` : ''}`,
     finanzas_publicas: () => 'Leyendo las finanzas públicas (DIPRES)',
+    buscar_contexto: () => 'Leyendo los informes del Banco Central',
     proyecciones_crecimiento: () => 'Revisando proyecciones (IPoM, FMI y expectativas)'
 };
 

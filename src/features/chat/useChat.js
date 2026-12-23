@@ -65,7 +65,8 @@ const useChat = () => {
             }
             if (!final || final.tipo === 'error') throw new Error(final?.error || ERROR_GENERICO);
             setMensajes((actuales) => [...actuales, {
-                rol: 'asistente', texto: final.respuesta, consultas: final.consultas, graficos: final.graficos || [], nuevo: true
+                rol: 'asistente', texto: final.respuesta, consultas: final.consultas, graficos: final.graficos || [],
+                documentos: final.documentos || [], nuevo: true
             }]);
         } catch (err) {
             // Si la persona la detuvo, no es un error: `detener` ya dejó todo como antes.

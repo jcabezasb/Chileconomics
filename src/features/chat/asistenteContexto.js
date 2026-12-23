@@ -11,6 +11,7 @@ export const ATAJO = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(
 
 export const EJEMPLOS = [
     '¿Cómo ha sido la inflación en los últimos 15 años?',
+    '¿Por qué está subiendo la inflación?',
     '¿Cuánto ha subido el dólar este año?',
     '¿Qué región tiene el mayor PIB per cápita?',
     '¿Cómo está el semáforo de la economía?'

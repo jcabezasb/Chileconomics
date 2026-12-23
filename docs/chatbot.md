@@ -20,6 +20,7 @@ navegador (src/features/chat)  ->  POST /api/chat  ->  modelo de IA (OpenRouter)
 - `api/_lib/openrouter.js`: la conexión con OpenRouter y la lista de modelos por defecto.
 - `api/_lib/herramientas.js`: el menú de herramientas. Cada una tiene una descripción para el modelo y
   una función que calcula.
+- `api/_lib/biblioteca.js`: los documentos que explican el porqué, y la revisión de cada cita.
 - `api/_lib/instrucciones.js`: las instrucciones fijas del modelo (cómo responder y qué no hacer).
 - `api/_lib/resumen.js`: el último dato de los indicadores principales, que va con cada pregunta.
 - `api/_lib/cupoDiario.js`: el tope de preguntas al día para todo el sitio (contado en Redis).
@@ -40,7 +41,7 @@ navegador (src/features/chat)  ->  POST /api/chat  ->  modelo de IA (OpenRouter)
 
 Con el encabezado `Accept: application/x-ndjson`, `/api/chat` envía una línea por evento mientras
 trabaja: `{ tipo: 'paso', texto }` por cada cosa que hace, y al final
-`{ tipo: 'fin', respuesta, consultas, graficos }` (o `{ tipo: 'error', error }`). Sin ese encabezado
+`{ tipo: 'fin', respuesta, consultas, graficos, documentos }` (o `{ tipo: 'error', error }`). Sin ese encabezado
 responde todo junto al final, como antes.
 
 Las pruebas (`api/_lib/chat.test.js`) usan datos de ejemplo y un modelo simulado: no gastan en la API.
@@ -94,6 +95,16 @@ previa de Vercel o en producción, y cada pregunta gasta cupo.
 | `comparar_regiones` | Ranking de las 16 regiones en un tema (PIB per cápita, desempleo, crecimiento, etc.) |
 | `finanzas_publicas` | Monto, % del PIB y variación real de una partida de la DIPRES |
 | `proyecciones_crecimiento` | IPoM, FMI y Encuesta de Expectativas para un año |
+| `buscar_contexto` | Razones según los informes de la biblioteca, por tema: los 3 más nuevos (`biblioteca.json`) |
+
+### Citas de documentos
+
+Para explicar **por qué** pasa algo, el modelo usa solo la biblioteca (`biblioteca/README.md`). `buscar_contexto` le
+entrega cada idea con su cita lista, por ejemplo `[ipom-2026-12, p. 4]`, y el modelo la copia. Después,
+`api/_lib/biblioteca.js` revisa cada cita: si el documento no existe la saca, y si la página no está en la ficha saca
+la página. El modelo nunca escribe enlaces: los pone el sitio (`formatoRespuesta.js`), con los que vienen en
+`documentos`. Eso asegura que el documento y la página existen, **no** que la frase diga lo mismo que el informe: por
+eso cada cita se puede abrir.
 
 Para agregar una herramienta: escribir su `definicion` y `ejecutar` en `herramientas.js`, sumarla a
 `HERRAMIENTAS` y agregar su prueba. Si necesita un cálculo nuevo que también mostrará el sitio, el

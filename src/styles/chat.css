@@ -232,6 +232,18 @@ body.asistente-abierto {
   color: var(--text-secondary);
 }
 
+.asistente-fuentes a {
+  color: var(--accent-text);
+}
+
+/* Cita de un documento dentro de la respuesta: chica, para no cortar la lectura. */
+.asistente-cita {
+  font-size: 0.8em;
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .asistente-grafico {
   margin: 0;
   padding: 0.9rem 1rem 0.5rem;

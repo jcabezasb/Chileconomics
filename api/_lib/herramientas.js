@@ -4,6 +4,8 @@
 // Cada herramienta tiene `definicion` (lo que ve el modelo: nombre, para qué sirve y qué recibe) y
 // `ejecutar(entrada, fuente)` (lo que corre aquí). Si la entrada no sirve, `ejecutar` lanza un Error
 // con un mensaje que el modelo puede leer para corregir la pregunta.
+import { documentosDe, escribirCita } from './biblioteca.js';
+
 const FRECUENCIAS = { D: 'diaria', M: 'mensual', T: 'trimestral', A: 'anual' };
 const MAX_PUNTOS = 150;
 
@@ -486,9 +488,59 @@ const proyeccionesCrecimiento = {
     }
 };
 
+// Los mismos de config/biblioteca.yaml (una prueba lo revisa): el modelo tiene que verlos en el menú.
+export const TEMAS_BIBLIOTECA = [
+    'inflacion', 'actividad', 'empleo', 'consumo', 'inversion', 'gasto_publico', 'sector_externo',
+    'politica_monetaria', 'riesgos'
+];
+const MAX_DOCUMENTOS = 3;
+
+const buscarContexto = {
+    definicion: {
+        name: 'buscar_contexto',
+        description: 'Razones y proyecciones según los informes del Banco Central (IPoM): por qué sube o baja algo, qué '
+            + 'espera el Banco Central y qué riesgos ve. Entrega, para un tema, las ideas de los últimos '
+            + `${MAX_DOCUMENTOS} documentos, del más nuevo al más antiguo, cada una con su cita. No sirve para el dato `
+            + 'vigente: ese sale de las otras herramientas.',
+        input_schema: {
+            type: 'object',
+            properties: {
+                tema: { type: 'string', enum: TEMAS_BIBLIOTECA, description: 'Dólar, cobre, petróleo y tasas externas van en sector_externo; la TPM, en politica_monetaria; PIB e IMACEC, en actividad.' },
+                desde: { type: 'string', description: 'Solo documentos publicados desde esta fecha, AAAA o AAAA-MM (opcional).' },
+                hasta: { type: 'string', description: 'Solo documentos publicados hasta esta fecha, AAAA o AAAA-MM (opcional).' }
+            },
+            required: ['tema']
+        }
+    },
+    ejecutar: (entrada, fuente) => {
+        const tema = texto(entrada.tema, 'tema');
+        if (!TEMAS_BIBLIOTECA.includes(tema)) throw new Error(`No existe el tema "${tema}". Temas: ${TEMAS_BIBLIOTECA.join(', ')}.`);
+        const todos = documentosDe(fuente);
+        if (!todos.length) throw new Error('La biblioteca de documentos no está disponible.');
+        const desde = fechaOpcional(entrada.desde, 'desde');
+        const hasta = hastaOpcional(entrada.hasta);
+        const elegidos = todos
+            .filter((d) => d.temas[tema]?.length && (!desde || d.fecha >= desde) && (!hasta || d.fecha <= hasta))
+            .sort((a, b) => b.fecha.localeCompare(a.fecha))
+            .slice(0, MAX_DOCUMENTOS);
+        const fechas = todos.map((d) => d.fecha).sort();
+        return {
+            tema,
+            documentos: elegidos.map((d) => ({
+                id: d.id, documento: d.titulo, institucion: d.institucion, publicado: d.fecha,
+                ...(d.cierre ? { datos_hasta: d.cierre } : {}),
+                ideas: d.temas[tema].map((idea) => ({ texto: idea.texto, cita: escribirCita(d.id, idea.paginas) }))
+            })),
+            nota: `${elegidos.length ? '' : 'Ningún documento calza: no hay uno que lo explique. '}La biblioteca tiene `
+                + `${todos.length} documentos, publicados entre ${fechas[0]} y ${fechas[fechas.length - 1]}. Las cifras y `
+                + 'proyecciones de cada documento son las de su fecha.'
+        };
+    }
+};
+
 export const HERRAMIENTAS = [
     buscarDatos, ultimoDato, serie, variacion, estadisticas, semaforo, compararRegiones, finanzasPublicas,
-    proyeccionesCrecimiento
+    proyeccionesCrecimiento, buscarContexto
 ];
 
 export const DEFINICIONES = HERRAMIENTAS.map((h) => h.definicion);

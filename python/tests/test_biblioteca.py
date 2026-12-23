@@ -10,6 +10,7 @@ import biblioteca
 RAIZ = Path(__file__).resolve().parents[2]
 FICHA = """---
 titulo: Informe de prueba
+nombre_corto: Informe junio
 institucion: Banco Central de Chile
 fecha: 2026-06-17
 enlace: https://www.bcentral.cl/informe
@@ -36,6 +37,11 @@ def test_published_records_use_series_of_the_catalog():
     claves = {serie["clave"] for serie in catalogo["series"]}
     for ficha in biblioteca.leer_fichas():
         assert set(ficha["series"]) <= claves, ficha["id"]
+
+
+def test_published_gold_matches_the_records():
+    gold = json.loads((RAIZ / "public/data/gold/biblioteca.json").read_text(encoding="utf-8"))
+    assert gold == biblioteca.formato_sitio(), "falta correr npm run construir-gold"
 
 
 def test_reads_ideas_with_their_pages():

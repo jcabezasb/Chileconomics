@@ -27,6 +27,9 @@ cada página) y del catálogo de gold: el sitio las lee de comercio_exterior.jso
   desigualdad.json
       desigualdad del ingreso según la CASEN: Gini, índices 10/10, 20/20 y 10/40 y participación de cada
       decil por tipo de ingreso, y cuánto baja el Gini con los subsidios (silver de python/casen/indicadores.py)
+  biblioteca.json
+      documentos que explican el porqué de los datos (IPoM): enlace y resumen por tema con sus páginas, desde las
+      fichas de biblioteca/ (biblioteca.py). Lo lee el chat
   semaforo.json
       verde, amarillo o rojo para inflación, actividad, desempleo, dólar y balance fiscal, con la regla y
       su fundamento (criterios en semaforo.py)
@@ -39,6 +42,7 @@ Uso: npm run construir-gold
 import sys
 from pathlib import Path
 
+import biblioteca
 import catalogo
 from calculos import (diferencia_12_meses, diferencia_por_fecha, estadisticas_fiscales, gasto_de_gobierno,
                       ipc_mensual, per_capita_anual, periodos_fiscales, pib_trimestral_millones, porcentaje_de,
@@ -566,6 +570,7 @@ ARCHIVOS_SITIO = {
     "pib_per_capita.json": (gold_per_capita, False),
     "desigualdad.json": (gold_desigualdad, False),
     "comercio_exterior.json": (gold_comercio_exterior, True),
+    "biblioteca.json": (biblioteca.formato_sitio, False),
 }
 
 

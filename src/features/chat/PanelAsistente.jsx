@@ -5,12 +5,17 @@ import { formatNumber } from '../../shared/utils/format';
 import { EJEMPLOS, useAsistente } from './asistenteContexto';
 import { datosConsultados, formatoRespuesta } from './formatoRespuesta';
 
-const Partes = ({ partes }) => partes.map((parte, i) => (
-    parte.negrita ? <strong key={i}>{parte.texto}</strong> : <span key={i}>{parte.texto}</span>
-));
+const Enlace = ({ href, className, children }) => (
+    <a className={className} href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+);
+
+const Partes = ({ partes }) => partes.map((parte, i) => {
+    if (parte.enlace) return <Enlace key={i} className="asistente-cita" href={parte.enlace}>{parte.texto}</Enlace>;
+    return parte.negrita ? <strong key={i}>{parte.texto}</strong> : <span key={i}>{parte.texto}</span>;
+});
 
 // Cada bloque entra con un pequeño retraso (--i) para que la respuesta aparezca de a poco.
-const Respuesta = ({ texto }) => formatoRespuesta(texto).map((bloque, i) => (
+const Respuesta = ({ texto, documentos }) => formatoRespuesta(texto, documentos).map((bloque, i) => (
     bloque.tipo === 'lista'
         ? <ul key={i} style={{ '--i': i }}>{bloque.items.map((item, j) => <li key={j}><Partes partes={item} /></li>)}</ul>
         : <p key={i} style={{ '--i': i }}><Partes partes={bloque.partes} /></p>
@@ -169,7 +174,8 @@ const PanelAsistente = ({ theme, onVerEnSitio }) => {
                             <p className="asistente-vacio-titulo">¿Qué quieres saber de la economía chilena?</p>
                             <p className="asistente-vacio-texto">
                                 Responde con los datos del sitio: inflación, crecimiento, empleo, regiones, dólar, tasas,
-                                finanzas públicas y proyecciones. Si preguntas por una tendencia, te muestra el gráfico.
+                                finanzas públicas y proyecciones. Si preguntas por una tendencia, te muestra el gráfico; si preguntas
+                                por qué, cita los informes del Banco Central.
                             </p>
                             <div className="asistente-ejemplos">
                                 {EJEMPLOS.map((ejemplo) => (
@@ -185,12 +191,20 @@ const PanelAsistente = ({ theme, onVerEnSitio }) => {
                         <p key={i} className="asistente-pregunta">{mensaje.texto}</p>
                     ) : (
                         <article key={i} className={`asistente-respuesta${mensaje.nuevo ? ' is-nueva' : ''}`}>
-                            <div className="asistente-respuesta-texto"><Respuesta texto={mensaje.texto} /></div>
+                            <div className="asistente-respuesta-texto"><Respuesta texto={mensaje.texto} documentos={mensaje.documentos} /></div>
                             {(mensaje.graficos || []).map((grafico) => (
                                 <Grafico key={grafico.clave} grafico={grafico} theme={theme} onVerEnSitio={verEnSitio} />
                             ))}
                             {datosConsultados(mensaje.consultas).length ? (
                                 <p className="asistente-fuentes">Datos consultados: {datosConsultados(mensaje.consultas).join(', ')}</p>
+                            ) : null}
+                            {mensaje.documentos?.length ? (
+                                <p className="asistente-fuentes">
+                                    Documentos consultados:{' '}
+                                    {mensaje.documentos.map((d, j) => (
+                                        <span key={d.id}>{j ? '; ' : ''}<Enlace href={d.enlace}>{d.titulo}</Enlace> ({d.institucion})</span>
+                                    ))}
+                                </p>
                             ) : null}
                         </article>
                     )))}

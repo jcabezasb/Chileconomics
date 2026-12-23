@@ -14,8 +14,8 @@ import yaml
 from config import cargar
 
 CARPETA = Path(__file__).resolve().parents[1] / "biblioteca"
-OBLIGATORIOS = {"titulo": str, "institucion": str, "fecha": date, "enlace": str, "tipo": str,
-                "paginas": int, "desfase_pdf": int, "series": list}
+OBLIGATORIOS = {"titulo": str, "nombre_corto": str, "institucion": str, "fecha": date, "enlace": str,
+                "tipo": str, "paginas": int, "desfase_pdf": int, "series": list}
 OPCIONALES = {"cierre": date, "enlace_pdf": str, "copia_leida": str}
 # "Texto de la idea. (p. 4, 31-32)": la idea y sus páginas impresas.
 IDEA = re.compile(r"^(?P<texto>.+?)\s*\(p\. (?P<paginas>\d+(?:-\d+)?(?:, \d+(?:-\d+)?)*)\)$")
@@ -100,3 +100,10 @@ def leer_fichas(carpeta=CARPETA):
     fichas = [leer_texto(ruta.read_text(encoding="utf-8"), ruta.name)
               for ruta in sorted(Path(carpeta).glob("*.md")) if ruta.name != "README.md"]
     return sorted(fichas, key=lambda ficha: ficha["fecha"], reverse=True)
+
+
+def formato_sitio():
+    """Contenido de gold biblioteca.json: los temas y los documentos, con las fechas como texto."""
+    documentos = [{campo: valor.isoformat() if isinstance(valor, date) else valor for campo, valor in ficha.items()}
+                  for ficha in leer_fichas()]
+    return {"temas": cargar("biblioteca")["temas"], "documentos": documentos} if documentos else None
