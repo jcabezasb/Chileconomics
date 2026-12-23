@@ -178,8 +178,9 @@ queda guardada en la misma base Redis del tope diario (`api/_lib/registro.js`):
 - **Qué se guarda:** fecha, ambiente (`production` o `preview`), la pregunta y la conversación previa
   (las respuestas anteriores acortadas a 500 caracteres), la respuesta (hasta 4.000), cuánto tardó,
   el modelo que respondió, las herramientas que pidió y, si falló, el tipo y el mensaje del error. No
-  se guarda la IP ni ningún otro dato de quien pregunta, pero el texto queda completo: si alguien escribe
-  datos personales en la pregunta, quedan guardados (por eso el aviso pide no hacerlo).
+  se guarda la IP ni ningún otro dato de quien pregunta, y antes de guardar se borra de sus
+  preguntas lo que parezca correo, RUT o teléfono. Un nombre o una dirección no se detectan (por eso el aviso
+  pide no escribirlos).
 - **Cómo terminó** (`resultado`): `respondio`, `sin_respuesta` (el modelo no armó texto), `no_puede`
   (el proveedor filtró la pregunta), `detenida` (la persona la detuvo o cerró la página),
   `tiempo_agotado`, `limite_modelos` (OpenRouter sin cupo o sin saldo), `error_modelo`, `error`,
@@ -218,7 +219,7 @@ Para leerlo a mano: en Vercel, *Storage* > la base Redis > abrir el explorador d
 de verano) y también a mano (*Actions* > *Revisión del chat* > *Run workflow*). Con
 `scripts/revision-chat.js` lee el registro de los 7 días anteriores (de miércoles a martes) y abre un
 issue nuevo, **"Revisión del chat: semana del 16 al 22 de diciembre de 2026"**, con el total de
-preguntas, la tasa de éxito, los tiempos, los modelos y las fallas agrupadas por causa (con el error y
+preguntas, la tasa de éxito, los tiempos, los datos más consultados, los modelos y las fallas agrupadas por causa (con el error y
 ejemplos). Se abre aunque no haya habido conversaciones, y si no pudo leer Redis lo dice en el issue.
 Las preguntas de las vistas previas no se cuentan.
 
@@ -227,7 +228,7 @@ Las preguntas de las vistas previas no se cuentan.
 - **Preguntas en el issue:** el issue es público y muestra hasta 3 preguntas de ejemplo por causa de
   falla, recortadas a 200 caracteres y sin lo que parezca correo, teléfono o RUT (el chat no pide
   datos personales, pero alguien podría escribirlos). Van como código, para que una mención (`@alguien`) o
-  un enlace escritos en la pregunta no queden activos. Completas siguen solo en Redis, hasta 30 días.
+  un enlace escritos en la pregunta no queden activos. Sin recortar siguen solo en Redis, hasta 30 días.
 - Para probarlo sin tocar GitHub: `CHAT_REDIS_URL=... SOLO_MOSTRAR=1 node scripts/revision-chat.js`.
 
 ## Protecciones

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { armarRevision, clavesDeLaSemana, limpiarPregunta, rangoEnPalabras, semanaAnterior, tituloDeLaSemana } from './resumen';
+import { armarRevision, clavesDeLaSemana, datosConsultados, limpiarPregunta, rangoEnPalabras, semanaAnterior, tituloDeLaSemana } from './resumen';
 
 const DIAS = semanaAnterior(new Date('2026-12-23T10:00:00Z'));
 
@@ -28,6 +28,7 @@ describe('revisión del chat: datos personales', () => {
         expect(limpiarPregunta('soy ana@correo.cl, RUT 12.345.678-9, fono +56 9 8765 4321')).toBe('soy [correo], RUT [RUT], fono [número]');
         expect(limpiarPregunta('rut 12345678-K')).toBe('rut [RUT]');
         expect(limpiarPregunta('¿El dólar subió 3% en 2025?')).toBe('¿El dólar subió 3% en 2025?');
+        expect(limpiarPregunta('inflación 2010-2020 y el 2024-01-15')).toBe('inflación 2010-2020 y el 2024-01-15');
         expect(limpiarPregunta('a'.repeat(300))).toHaveLength(201);
     });
 });
@@ -64,6 +65,17 @@ describe('revisión del chat: el issue', () => {
         expect(cuerpo).toContain('`TimeoutError: tardó` (1)');
         expect(cuerpo).toContain('`escríbeme a [correo]`');
         expect(cuerpo).toContain('| gemma:free | 5 |');
+    });
+
+    it('cuenta en cuántas preguntas se consultó cada dato, sin búsquedas ni errores', () => {
+        const con = (...consultas) => entrada('respondio', { consultas: consultas.map(([herramienta, clave, ok = true]) => ({ herramienta, entrada: clave ? { clave } : {}, ok })) });
+        const entradas = [
+            con(['buscar_datos'], ['serie', 'ipc'], ['variacion', 'ipc']),
+            con(['ultimo_dato', 'ipc'], ['finanzas_publicas']),
+            con(['serie', 'no_existe', false])
+        ];
+        expect(datosConsultados(entradas)).toEqual([['ipc', 2], ['finanzas_publicas', 1]]);
+        expect(armarRevision({ entradas, dias: DIAS }).cuerpo).toContain('| `ipc` | 2 |');
     });
 
     it('las menciones y los enlaces de una pregunta no quedan activos', () => {

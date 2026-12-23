@@ -27,6 +27,8 @@ normal para las exportaciones de cerezas; por eso cada serie se mide contra sí 
    datos; mensuales: 120; trimestrales: 40; anuales: toda la historia).
    La dispersión es la mediana de las desviaciones absolutas (MAD × 1,4826, una desviación estándar que no se
    infla con unos pocos datos extremos); en las diarias, la desviación estándar común del último año.
+   En las series de temporada (con piso y estacionales, como la fruta) se usa la dispersión de ese mismo mes en
+   otros años si es mayor: los meses sin exportaciones no varían y harían parecer anormal cualquier noviembre.
 4. **Cuándo avisa**: a más de 5 desviaciones en mensuales, trimestrales y anuales, y
    de 6 en las diarias. Las series con poca historia usan el límite fijo de antes.
 
@@ -36,9 +38,9 @@ Cada dato desde 2016 medido con la historia que había hasta el dato anterior, c
 corrido ese día. Los avisos de una serie aparecen en su fila, con las desviaciones entre paréntesis (signo:
 subió o bajó).
 
-**Avisos por año:** 2016: 9, 2017: 5, 2018: 12, 2019: 30, 2020: 127, 2021: 36, 2022: 27, 2023: 17, 2024: 6, 2025: 6, 2026: 18.
+**Avisos por año:** 2016: 8, 2017: 5, 2018: 9, 2019: 29, 2020: 124, 2021: 34, 2022: 23, 2023: 17, 2024: 6, 2025: 5, 2026: 13.
 
-**Por frecuencia:** diaria 94, mensual 176, trimestral 23.
+**Por frecuencia:** diaria 94, mensual 156, trimestral 23.
 
 **Métodos:** % (log), estacional: 207; % (log): 123; diferencia: 41; % (log), con piso: 10; % (log), con piso, estacional: 9; diferencia, estacional: 7; escalonada (límite fijo): 7.
 
@@ -55,12 +57,10 @@ subió o bajó).
 | `imacec_mineria` | IMACEC minería | mensual | % (log), estacional (69%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 69% de sus cambios) | 0 | — |
 | `imacec_resto_bienes` | IMACEC resto de bienes | mensual | % (log), estacional (88%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 88% de sus cambios) | 0 | — |
 
-## Comercio exterior (166 series, 62 avisos)
+## Comercio exterior (166 series, 42 avisos)
 
 | Clave | Serie | Frecuencia | Método | Por qué | Avisos | Cuándo |
 |---|---|---|---|---|---|---|
-| `expo_cereza` | Exportaciones de cereza | mensual | % (log), con piso, estacional (95%) | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero; estacional (el mes del año explica el 95% de sus cambios) | 10 | 2018-02 (+5,5), 2018-03 (-7,2), 2021-02 (+7,5), 2022-02 (+7,7), 2022-04 (-5,1), 2025-11 (+6,5), 2026-01 (-5,9), 2026-02 (-7,7) y 2 más |
-| `expo_uva` | Exportaciones de uva | mensual | % (log), con piso, estacional (94%) | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero; estacional (el mes del año explica el 94% de sus cambios) | 7 | 2016-06 (-5,5), 2018-12 (-7,8), 2019-12 (-9,7), 2020-01 (+6,0), 2020-12 (-7,0), 2021-02 (+5,8), 2022-12 (-5,0) |
 | `impo_gas_natural_gaseoso` | Importaciones de gas natural gaseoso | mensual | % (log), con piso | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero | 4 | 2017-09 (+9,9), 2017-10 (+9,7), 2017-11 (-9,4), 2018-01 (+8,4) |
 | `impo_gasolinas` | Importaciones de gasolinas | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 4 | 2020-08 (-5,5), 2021-05 (-5,3), 2026-01 (-10,3), 2026-02 (+10,7) |
 | `expo_cuci_12` | Exportaciones de otras bebidas y tabaco (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 3 | 2024-09 (-5,4), 2024-10 (+6,8), 2025-09 (+5,1) |
@@ -75,12 +75,9 @@ subió o bajó).
 | `expo_oro` | Exportaciones de oro | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 2 | 2023-04 (-6,3), 2023-05 (+8,3) |
 | `expo_alambre_cobre` | Exportaciones de alambre de cobre | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2026-02 (-5,5) |
 | `expo_cartulina` | Exportaciones de cartulina | mensual | % (log), estacional (30%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 30% de sus cambios) | 1 | 2017-11 (-7,3) |
-| `expo_ciruela` | Exportaciones de ciruela | mensual | % (log), con piso, estacional (92%) | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero; estacional (el mes del año explica el 92% de sus cambios) | 1 | 2026-02 (-5,1) |
 | `expo_cuci_66` | Exportaciones de otros artículos manufacturados según el material (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2020-05 (-6,1) |
 | `expo_cuci_82` | Exportaciones de otros artículos manufacturados diversos (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2020-04 (-7,0) |
 | `expo_litio_sulfato` | Exportaciones de sulfato de litio | mensual | % (log), con piso | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero | 1 | 2022-02 (-5,1) |
-| `expo_palta` | Exportaciones de palta | mensual | % (log), con piso, estacional (83%) | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero; estacional (el mes del año explica el 83% de sus cambios) | 1 | 2020-08 (-5,2) |
-| `expo_pera` | Exportaciones de pera | mensual | % (log), con piso, estacional (87%) | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero; estacional (el mes del año explica el 87% de sus cambios) | 1 | 2022-01 (-6,3) |
 | `impo_automoviles` | Importaciones de automóviles | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2020-07 (+5,2) |
 | `impo_fibra_tejido` | Importaciones de fibra y tejido | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2020-04 (+6,1) |
 | `impo_petroleo` | Importaciones de petróleo | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2020-05 (-6,1) |
@@ -96,7 +93,9 @@ subió o bajó).
 | `expo_celulosa_blanqueada_eucaliptus` | Exportaciones de celulosa blanqueada y semiblanqueada de eucaliptus | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `expo_celulosa_cruda_conifera` | Exportaciones de celulosa cruda de conífera | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `expo_celulosa_papel` | Exportaciones de celulosa, papel y otros | mensual | % (log), estacional (25%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 25% de sus cambios) | 0 | — |
+| `expo_cereza` | Exportaciones de cereza | mensual | % (log), con piso, estacional (95%) | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero; estacional (el mes del año explica el 95% de sus cambios) | 0 | — |
 | `expo_chips_madera` | Exportaciones de chips de madera | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
+| `expo_ciruela` | Exportaciones de ciruela | mensual | % (log), con piso, estacional (92%) | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero; estacional (el mes del año explica el 92% de sus cambios) | 0 | — |
 | `expo_cobre` | Exportaciones de cobre | mensual | % (log), estacional (57%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 57% de sus cambios) | 0 | — |
 | `expo_cobre_catodos` | Exportaciones de cátodos de cobre | mensual | % (log), estacional (53%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 53% de sus cambios) | 0 | — |
 | `expo_cobre_concentrados` | Exportaciones de concentrados de cobre | mensual | % (log), estacional (38%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 38% de sus cambios) | 0 | — |
@@ -164,6 +163,8 @@ subió o bajó).
 | `expo_otros_agropecuarios` | Exportaciones de otros agropecuarios | mensual | % (log), estacional (66%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 66% de sus cambios) | 0 | — |
 | `expo_otros_industriales` | Exportaciones de otros productos industriales | mensual | % (log), estacional (25%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 25% de sus cambios) | 0 | — |
 | `expo_oxido_molibdeno` | Exportaciones de óxido de molibdeno | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
+| `expo_palta` | Exportaciones de palta | mensual | % (log), con piso, estacional (83%) | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero; estacional (el mes del año explica el 83% de sus cambios) | 0 | — |
+| `expo_pera` | Exportaciones de pera | mensual | % (log), con piso, estacional (87%) | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero; estacional (el mes del año explica el 87% de sus cambios) | 0 | — |
 | `expo_pesca_extractiva` | Exportaciones de pesca extractiva | mensual | % (log), estacional (32%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 32% de sus cambios) | 0 | — |
 | `expo_quimicos` | Exportaciones de productos químicos | mensual | % (log), estacional (35%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 35% de sus cambios) | 0 | — |
 | `expo_sal` | Exportaciones de sal marina y de mesa | mensual | % (log), estacional (28%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 28% de sus cambios) | 0 | — |
@@ -174,6 +175,7 @@ subió o bajó).
 | `expo_tableros_fibra` | Exportaciones de tableros de fibra de madera | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `expo_total` | Exportaciones de bienes | mensual | % (log), estacional (54%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 54% de sus cambios) | 0 | — |
 | `expo_trucha` | Exportaciones de trucha | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
+| `expo_uva` | Exportaciones de uva | mensual | % (log), con piso, estacional (94%) | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero; estacional (el mes del año explica el 94% de sus cambios) | 0 | — |
 | `expo_vino_embotellado` | Exportaciones de vino embotellado | mensual | % (log), estacional (58%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 58% de sus cambios) | 0 | — |
 | `expo_vino_granel` | Exportaciones de vino a granel y otros | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `expo_yodo` | Exportaciones de yodo | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |

@@ -81,7 +81,8 @@ saltos:
     T: 20
     A: 15
   # Cómo se mide la dispersión: mad (mediana de las desviaciones absolutas, no se infla con unos pocos datos
-  # extremos como los de 2020) o desviacion_estandar (la común).
+  # extremos como los de 2020) o desviacion_estandar (la común). En la fruta y otras series de temporada se usa
+  # la de ese mismo mes en otros años, si es mayor (python/saltos.py).
   escala:
     D: desviacion_estandar
     M: mad
