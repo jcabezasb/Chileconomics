@@ -200,7 +200,7 @@ const PanelAsistente = ({ theme, onVerEnSitio }) => {
                             <p className="asistente-vacio-texto">
                                 Responde con los datos del sitio: inflación, crecimiento, empleo, regiones, dólar, tasas,
                                 finanzas públicas y proyecciones. Si preguntas por una tendencia, te muestra el gráfico; si preguntas
-                                por qué, cita los informes del Banco Central.
+                                por qué, cita informes oficiales.
                             </p>
                             <div className="asistente-ejemplos">
                                 {EJEMPLOS.map((ejemplo) => (

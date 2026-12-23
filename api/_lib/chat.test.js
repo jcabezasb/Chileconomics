@@ -55,7 +55,7 @@ const GOLD = {
         stats: { iva: { 2025: { value: 100, pct_pib: 8.4, real_change: 2.3 }, '2026-ytd': { value: 9, pct_pib: null, real_change: null } } }
     },
     'proyecciones.json': { ipom: { vintages: [{ date: '2026-09-01', label: 'IPoM septiembre 2026', values: { 2027: [2, 3] } }] } },
-    'biblioteca.json': { temas: { inflacion: 'Inflación', riesgos: 'Riesgos' }, documentos: ['12', '09', '06', '03'].map((mes) => ({
+    'biblioteca.json': { temas: { inflacion: 'Inflación', riesgos: 'Riesgos' }, documentos: ['12', '09', '06', '03', '02', '01'].map((mes) => ({
         id: `ipom-2026-${mes}`, titulo: `Informe ${mes}`, nombre_corto: `IPoM ${mes}`, institucion: 'Banco Central',
         fecha: `2026-${mes}-16`, enlace: `https://www.bcentral.cl/${mes}`, desfase_pdf: 1,
         ...(mes === '12' ? { enlace_pdf: 'https://www.bcentral.cl/12.pdf' } : {}),
@@ -155,12 +155,12 @@ describe('herramientas', () => {
         expect(correr('semaforo', {}).resultado.items[2].color_desde_nota).toMatch(/primer trimestre/);
     });
 
-    it('buscar_contexto entrega los 3 documentos más nuevos del tema, con la cita de cada idea', () => {
+    it('buscar_contexto entrega los 5 documentos más nuevos del tema, con la cita de cada idea', () => {
         const { documentos, nota } = correr('buscar_contexto', { tema: 'inflacion' }).resultado;
-        expect(documentos.map((d) => d.publicado)).toEqual(['2026-12-16', '2026-09-16', '2026-06-16']);
+        expect(documentos.map((d) => d.publicado)).toEqual(['2026-12-16', '2026-09-16', '2026-06-16', '2026-03-16', '2026-02-16']);
         expect(documentos[0].ideas).toEqual([{ texto: 'Subió por los combustibles.', cita: '[ipom-2026-12, p. 4, 48]' }]);
-        expect(nota).toMatch(/entre 2026-03-16 y 2026-12-16/);
-        expect(correr('buscar_contexto', { tema: 'inflacion', hasta: '2026-03' }).resultado.documentos).toHaveLength(1);
+        expect(nota).toMatch(/entre 2026-01-16 y 2026-12-16/);
+        expect(correr('buscar_contexto', { tema: 'inflacion', hasta: '2026-03' }).resultado.documentos).toHaveLength(3);
     });
 
     it('buscar_contexto dice cuando ningún documento lo explica y rechaza un tema que no existe', () => {

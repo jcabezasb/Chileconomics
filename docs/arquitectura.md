@@ -120,7 +120,7 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     antes de publicar. Los dos flujos publican en `main`: si uno publica justo antes que el otro, el
     segundo vuelve a intentarlo sobre el `main` nuevo (hasta 3 veces). El archivo de una variable que
     se sacó de `config/modelos.yaml` (por ejemplo, porque se renombró) se borra en la corrida siguiente.
-  - `biblioteca.json`: documentos que explican el porqué de los datos (por ahora, el IPoM), desde las fichas de
+  - `biblioteca.json`: documentos que explican el porqué de los datos (IPoM, Informe de Finanzas Públicas y boletines del INE), desde las fichas de
     `biblioteca/`: enlace y resumen por tema, con la página de cada idea. Lo usa el chat.
   - `catalogo.json` (series e indicadores) y `fuentes.json` (último día en que se revisó cada fuente).
 
