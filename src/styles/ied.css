@@ -361,6 +361,12 @@
     opacity: 0.45;
 }
 
+.ied-lines-unit {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
 .ied-lines-plot {
     flex: 1;
     min-height: 0;
@@ -608,6 +614,12 @@
 }
 
 @media (max-width: 640px) {
+    /* La lista crece con la página: sin scroll propio, que en el teléfono atrapa el dedo (issue #87). */
+    .ied-list {
+        max-height: none;
+        overflow-y: visible;
+    }
+
     .ied-section {
         --ied-stage-h: 320px;
     }
