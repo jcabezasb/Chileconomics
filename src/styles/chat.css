@@ -236,12 +236,42 @@ body.asistente-abierto {
   color: var(--accent-text);
 }
 
-/* Cita de un documento dentro de la respuesta: chica, para no cortar la lectura. */
+/* Cita dentro de la respuesta: un número chico con enlace, para no cortar la lectura. */
 .asistente-cita {
-  font-size: 0.8em;
+  position: relative;
+  margin-left: 0.3em;
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.68em;
+  text-decoration: none;
+  vertical-align: 0.3em;
   color: var(--accent-text);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+}
+
+/* Zona para tocar más grande que el número. */
+.asistente-cita::after {
+  content: '';
+  position: absolute;
+  inset: -0.6rem -0.35rem;
+}
+
+.asistente-cita:hover,
+.asistente-cita:focus-visible {
+  border-color: currentColor;
+}
+
+.asistente-referencias a {
+  display: inline-block;
+  padding: 0.25rem 0;
+}
+
+.asistente-referencias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  padding: 0;
+  list-style: none;
 }
 
 .asistente-grafico {

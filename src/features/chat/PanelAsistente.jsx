@@ -3,14 +3,20 @@ import { ArrowRight, ArrowUp, Check, Sparkles, Square, X } from 'lucide-react';
 import TrendChart from '../../shared/components/TrendChart';
 import { formatNumber } from '../../shared/utils/format';
 import { EJEMPLOS, useAsistente } from './asistenteContexto';
-import { datosConsultados, formatoRespuesta } from './formatoRespuesta';
+import { datosConsultados, formatoRespuesta, referenciasDe } from './formatoRespuesta';
 
-const Enlace = ({ href, className, children }) => (
-    <a className={className} href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+const Enlace = ({ href, children, ...resto }) => (
+    <a href={href} target="_blank" rel="noopener noreferrer" {...resto}>{children}</a>
 );
 
 const Partes = ({ partes }) => partes.map((parte, i) => {
-    if (parte.enlace) return <Enlace key={i} className="asistente-cita" href={parte.enlace}>{parte.texto}</Enlace>;
+    if (parte.cita) {
+        return (
+            <Enlace key={i} className="asistente-cita" href={parte.enlace} title={parte.detalle} aria-label={`Fuente ${parte.cita}: ${parte.detalle}`}>
+                {parte.cita}
+            </Enlace>
+        );
+    }
     return parte.negrita ? <strong key={i}>{parte.texto}</strong> : <span key={i}>{parte.texto}</span>;
 });
 
@@ -20,6 +26,25 @@ const Respuesta = ({ texto, documentos }) => formatoRespuesta(texto, documentos)
         ? <ul key={i} style={{ '--i': i }}>{bloque.items.map((item, j) => <li key={j}><Partes partes={item} /></li>)}</ul>
         : <p key={i} style={{ '--i': i }}><Partes partes={bloque.partes} /></p>
 ));
+
+// Las fuentes citadas, con el mismo número que en el texto. Si la respuesta no citó ninguna, los documentos que leyó.
+const Fuentes = ({ texto, documentos = [] }) => {
+    const referencias = referenciasDe(formatoRespuesta(texto, documentos));
+    if (referencias.length) {
+        return (
+            <ol className="asistente-fuentes asistente-referencias" aria-label="Fuentes">
+                {referencias.map((r) => <li key={r.cita}><span>{r.cita}</span> <Enlace href={r.enlace}>{r.detalle}</Enlace></li>)}
+            </ol>
+        );
+    }
+    if (!documentos.length) return null;
+    return (
+        <p className="asistente-fuentes">
+            Documentos consultados:{' '}
+            {documentos.map((d, i) => <span key={d.id}>{i ? '; ' : ''}<Enlace href={d.enlace}>{d.nombre_corto}</Enlace></span>)}
+        </p>
+    );
+};
 
 const decimalesPara = (puntos) => (Math.max(...puntos.map((p) => Math.abs(p.value))) >= 100 ? 0 : 1);
 
@@ -198,14 +223,7 @@ const PanelAsistente = ({ theme, onVerEnSitio }) => {
                             {datosConsultados(mensaje.consultas).length ? (
                                 <p className="asistente-fuentes">Datos consultados: {datosConsultados(mensaje.consultas).join(', ')}</p>
                             ) : null}
-                            {mensaje.documentos?.length ? (
-                                <p className="asistente-fuentes">
-                                    Documentos consultados:{' '}
-                                    {mensaje.documentos.map((d, j) => (
-                                        <span key={d.id}>{j ? '; ' : ''}<Enlace href={d.enlace}>{d.titulo}</Enlace> ({d.institucion})</span>
-                                    ))}
-                                </p>
-                            ) : null}
+                            <Fuentes texto={mensaje.texto} documentos={mensaje.documentos} />
                         </article>
                     )))}
 

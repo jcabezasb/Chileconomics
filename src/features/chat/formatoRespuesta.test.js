@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { datosConsultados, formatoRespuesta } from './formatoRespuesta';
+import { datosConsultados, formatoRespuesta, referenciasDe } from './formatoRespuesta';
 
 describe('formatoRespuesta', () => {
     it('separa párrafos y listas y marca las negritas', () => {
@@ -19,12 +19,13 @@ describe('formatoRespuesta', () => {
             { id: 'ipom-2026-12', nombre_corto: 'IPoM diciembre 2026', enlace: 'https://b.cl/dic', enlace_pdf: 'https://b.cl/dic.pdf?t=1', desfase_pdf: 1 },
             { id: 'ipom-2026-09', nombre_corto: 'IPoM septiembre 2026', enlace: 'https://b.cl/sep' }
         ];
-        const partes = formatoRespuesta('Subió **a 4,8%** [ipom-2026-12, p. 4, 48] y [ipom-2026-09].', documentos)[0].partes;
-        expect(partes.filter((p) => p.enlace)).toEqual([
-            { texto: '(IPoM diciembre 2026, p. 4, 48)', negrita: false, enlace: 'https://b.cl/dic.pdf?t=1#page=5' },
-            { texto: '(IPoM septiembre 2026)', negrita: false, enlace: 'https://b.cl/sep' }
-        ]);
-        expect(partes[1]).toEqual({ texto: 'a 4,8%', negrita: true });
+        const bloques = formatoRespuesta('Subió **a 4,8%** [ipom-2026-12, p. 4, 48] y [ipom-2026-09].\n- Otra vez [ipom-2026-12, p. 4, 48].', documentos);
+        const dic = { cita: 1, detalle: 'IPoM diciembre 2026, p. 4, 48', enlace: 'https://b.cl/dic.pdf?t=1#page=5' };
+        const sep = { cita: 2, detalle: 'IPoM septiembre 2026', enlace: 'https://b.cl/sep' };
+        expect(bloques[0].partes.filter((p) => p.cita)).toEqual([dic, sep]);
+        expect(bloques[0].partes[1]).toEqual({ texto: 'a 4,8%', negrita: true });
+        expect(bloques[1].items[0].filter((p) => p.cita)).toEqual([dic]);
+        expect(referenciasDe(bloques)).toEqual([dic, sep]);
     });
 
     it('sin texto no hay bloques', () => {

@@ -40,6 +40,14 @@ def test_published_records_use_series_of_the_catalog():
         assert set(ficha["series"]) <= claves, ficha["id"]
 
 
+def test_every_topic_chart_is_a_series_of_the_catalog():
+    catalogo = json.loads((RAIZ / "public/data/gold/catalogo.json").read_text(encoding="utf-8"))
+    claves = {serie["clave"] for serie in catalogo["series"]} | {item["id"] for item in catalogo["indicadores"]}
+    sitio = biblioteca.formato_sitio()
+    assert set(sitio["grafico_por_tema"]) <= set(sitio["temas"])
+    assert set(sitio["grafico_por_tema"].values()) <= claves
+
+
 def test_published_gold_matches_the_records():
     gold = json.loads((RAIZ / "public/data/gold/biblioteca.json").read_text(encoding="utf-8"))
     assert gold == biblioteca.formato_sitio(), "falta correr npm run construir-gold"
