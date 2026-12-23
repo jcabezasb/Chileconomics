@@ -249,7 +249,7 @@
    "codigo_fuente": "F073.TCO.PRE.Z.D",
    "archivo": "bcch/dolar.json",
    "desde": "1982-08-09",
-   "hasta": "2026-12-21"
+   "hasta": "2026-12-23"
   },
   {
    "clave": "tcr",
@@ -311,7 +311,7 @@
    "codigo_fuente": "F072.CLP.CNY.N.O.D",
    "archivo": "bcch/tc_cny.json",
    "desde": "1994-01-03",
-   "hasta": "2026-12-21"
+   "hasta": "2026-12-23"
   },
   {
    "clave": "tc_eur",
@@ -331,7 +331,7 @@
    "codigo_fuente": "F072.CLP.EUR.N.O.D",
    "archivo": "bcch/tc_eur.json",
    "desde": "1999-01-04",
-   "hasta": "2026-12-21"
+   "hasta": "2026-12-23"
   },
   {
    "clave": "tc_ars",
@@ -351,7 +351,7 @@
    "codigo_fuente": "F072.CLP.ARS.N.O.D",
    "archivo": "bcch/tc_ars.json",
    "desde": "1994-01-03",
-   "hasta": "2026-12-21"
+   "hasta": "2026-12-23"
   },
   {
    "clave": "tc_jpy",
@@ -371,7 +371,7 @@
    "codigo_fuente": "F072.CLP.JPY.N.O.D",
    "archivo": "bcch/tc_jpy.json",
    "desde": "1994-01-03",
-   "hasta": "2026-12-21"
+   "hasta": "2026-12-23"
   },
   {
    "clave": "cobre",
@@ -393,7 +393,7 @@
    "codigo_fuente": "F019.PPB.PRE.100.D",
    "archivo": "bcch/cobre.json",
    "desde": "2012-10-05",
-   "hasta": "2026-12-21"
+   "hasta": "2026-12-23"
   },
   {
    "clave": "petroleo_wti",
@@ -437,7 +437,7 @@
    "codigo_fuente": "F022.TPM.TIN.D001.NO.Z.D",
    "archivo": "bcch/tpm.json",
    "desde": "1997-02-07",
-   "hasta": "2026-12-21"
+   "hasta": "2026-12-23"
   },
   {
    "clave": "bcp_2",
@@ -479,7 +479,7 @@
    "codigo_fuente": "F022.BCLP.TIS.AN05.NO.Z.D",
    "archivo": "bcch/bcp_5.json",
    "desde": "2002-09-12",
-   "hasta": "2026-12-17"
+   "hasta": "2026-12-21"
   },
   {
    "clave": "bcp_10",
@@ -500,7 +500,7 @@
    "codigo_fuente": "F022.BCLP.TIS.AN10.NO.Z.D",
    "archivo": "bcch/bcp_10.json",
    "desde": "2004-07-15",
-   "hasta": "2026-12-17"
+   "hasta": "2026-12-21"
   },
   {
    "clave": "bcu_5",
@@ -522,7 +522,7 @@
    "codigo_fuente": "F022.BUF.TIS.AN05.UF.Z.D",
    "archivo": "bcch/bcu_5.json",
    "desde": "2002-09-10",
-   "hasta": "2026-12-17"
+   "hasta": "2026-12-21"
   },
   {
    "clave": "bcu_10",
@@ -545,7 +545,7 @@
    "codigo_fuente": "F022.BUF.TIS.AN10.UF.Z.D",
    "archivo": "bcch/bcu_10.json",
    "desde": "2002-09-10",
-   "hasta": "2026-12-17"
+   "hasta": "2026-12-21"
   },
   {
    "clave": "desempleo",
@@ -5706,7 +5706,7 @@
    "codigo_fuente": "ust_1",
    "archivo": "mercados_eeuu/ust_1.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-18"
+   "hasta": "2026-12-22"
   },
   {
    "clave": "ust_2",
@@ -5726,7 +5726,7 @@
    "codigo_fuente": "ust_2",
    "archivo": "mercados_eeuu/ust_2.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-18"
+   "hasta": "2026-12-22"
   },
   {
    "clave": "ust_3",
@@ -5746,7 +5746,7 @@
    "codigo_fuente": "ust_3",
    "archivo": "mercados_eeuu/ust_3.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-18"
+   "hasta": "2026-12-22"
   },
   {
    "clave": "ust_5",
@@ -5766,7 +5766,7 @@
    "codigo_fuente": "ust_5",
    "archivo": "mercados_eeuu/ust_5.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-18"
+   "hasta": "2026-12-22"
   },
   {
    "clave": "ust_10",
@@ -5787,7 +5787,7 @@
    "codigo_fuente": "ust_10",
    "archivo": "mercados_eeuu/ust_10.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-18"
+   "hasta": "2026-12-22"
   },
   {
    "clave": "tips_5",
@@ -5807,7 +5807,7 @@
    "codigo_fuente": "tips_5",
    "archivo": "mercados_eeuu/tips_5.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-18"
+   "hasta": "2026-12-22"
   },
   {
    "clave": "tips_10",
@@ -5827,7 +5827,7 @@
    "codigo_fuente": "tips_10",
    "archivo": "mercados_eeuu/tips_10.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-18"
+   "hasta": "2026-12-22"
   },
   {
    "clave": "effr",
@@ -5849,7 +5849,7 @@
    "codigo_fuente": "effr",
    "archivo": "mercados_eeuu/effr.json",
    "desde": "2016-03-01",
-   "hasta": "2026-12-18"
+   "hasta": "2026-12-21"
   },
   {
    "clave": "fed_low",
@@ -5870,7 +5870,7 @@
    "codigo_fuente": "fed_low",
    "archivo": "mercados_eeuu/fed_low.json",
    "desde": "2016-03-01",
-   "hasta": "2026-12-18"
+   "hasta": "2026-12-21"
   },
   {
    "clave": "fed_high",
@@ -5891,7 +5891,7 @@
    "codigo_fuente": "fed_high",
    "archivo": "mercados_eeuu/fed_high.json",
    "desde": "2016-03-01",
-   "hasta": "2026-12-18"
+   "hasta": "2026-12-21"
   },
   {
    "clave": "dolar_global",
@@ -5912,7 +5912,7 @@
    "codigo_fuente": "dolar_global",
    "archivo": "mercados_eeuu/dolar_global.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-11"
+   "hasta": "2026-12-18"
   },
   {
    "clave": "vix",
@@ -5933,7 +5933,7 @@
    "codigo_fuente": "vix",
    "archivo": "mercados_eeuu/vix.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-17"
+   "hasta": "2026-12-21"
   },
   {
    "clave": "dipres_ingresos",
@@ -7382,6 +7382,86 @@
     "tips_10"
    ],
    "archivo": "indicadores/compensacion_inflacion_eeuu_10.json"
+  },
+  {
+   "id": "exportaciones_bienes_12m",
+   "nombre": "Exportaciones de bienes: últimos 12 meses",
+   "descripcion": "Exportaciones de bienes sumadas en los 12 meses terminados en cada mes, en dólares FOB.",
+   "formula": "Suma de expo_total en los últimos 12 meses",
+   "unidad": "millones de dólares",
+   "frecuencia": "M",
+   "tipo_variacion": "porcentual",
+   "series_origen": [
+    "expo_total"
+   ],
+   "archivo": "indicadores/exportaciones_bienes_12m.json"
+  },
+  {
+   "id": "exportaciones_bienes_var12m",
+   "nombre": "Exportaciones de bienes: variación en 12 meses",
+   "descripcion": "Cuánto cambiaron las exportaciones de bienes del mes respecto del mismo mes del año anterior, en dólares.",
+   "formula": "Variación % de expo_total respecto del mismo mes del año anterior",
+   "unidad": "%",
+   "frecuencia": "M",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "expo_total"
+   ],
+   "archivo": "indicadores/exportaciones_bienes_var12m.json"
+  },
+  {
+   "id": "importaciones_bienes_12m",
+   "nombre": "Importaciones de bienes: últimos 12 meses",
+   "descripcion": "Importaciones de bienes sumadas en los 12 meses terminados en cada mes, en dólares FOB.",
+   "formula": "Suma de impo_total_fob en los últimos 12 meses",
+   "unidad": "millones de dólares",
+   "frecuencia": "M",
+   "tipo_variacion": "porcentual",
+   "series_origen": [
+    "impo_total_fob"
+   ],
+   "archivo": "indicadores/importaciones_bienes_12m.json"
+  },
+  {
+   "id": "importaciones_bienes_var12m",
+   "nombre": "Importaciones de bienes: variación en 12 meses",
+   "descripcion": "Cuánto cambiaron las importaciones de bienes del mes respecto del mismo mes del año anterior, en dólares.",
+   "formula": "Variación % de impo_total_fob respecto del mismo mes del año anterior",
+   "unidad": "%",
+   "frecuencia": "M",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "impo_total_fob"
+   ],
+   "archivo": "indicadores/importaciones_bienes_var12m.json"
+  },
+  {
+   "id": "balanza_comercial",
+   "nombre": "Balanza comercial de bienes",
+   "descripcion": "Exportaciones menos importaciones de bienes en el mes, ambas en dólares FOB. Si es positiva, Chile vendió al exterior más de lo que compró.",
+   "formula": "expo_total − impo_total_fob, en los meses con ambos datos",
+   "unidad": "millones de dólares",
+   "frecuencia": "M",
+   "tipo_variacion": "porcentual",
+   "series_origen": [
+    "expo_total",
+    "impo_total_fob"
+   ],
+   "archivo": "indicadores/balanza_comercial.json"
+  },
+  {
+   "id": "balanza_comercial_12m",
+   "nombre": "Balanza comercial de bienes: últimos 12 meses",
+   "descripcion": "Exportaciones menos importaciones de bienes en los 12 meses terminados en cada mes, en dólares FOB.",
+   "formula": "Suma de los últimos 12 meses de expo_total − impo_total_fob",
+   "unidad": "millones de dólares",
+   "frecuencia": "M",
+   "tipo_variacion": "porcentual",
+   "series_origen": [
+    "expo_total",
+    "impo_total_fob"
+   ],
+   "archivo": "indicadores/balanza_comercial_12m.json"
   },
   {
    "id": "inversion_total",

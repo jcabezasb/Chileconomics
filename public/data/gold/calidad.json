@@ -1,6 +1,581 @@
 {
  "nota": "Avisos de la última revisión de calidad (python/calidad.py, umbrales en config/calidad.yaml).",
- "avisos": [],
+ "avisos": [
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cobre_concentrados",
+   "nombre": "Exportaciones de concentrados de cobre",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -15,0% a +11,4% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_hierro",
+   "nombre": "Exportaciones de hierro",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -58,3% a -14,4% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_plata",
+   "nombre": "Exportaciones de plata",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +80,9% a +27,3% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_molibdeno_concentrado",
+   "nombre": "Exportaciones de concentrado de molibdeno",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -5,9% a -31,7% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_litio_carbonato",
+   "nombre": "Exportaciones de carbonato de litio",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +52,7% a +134,8% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_sal",
+   "nombre": "Exportaciones de sal marina y de mesa",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +86,5% a -1,6% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_manzana",
+   "nombre": "Exportaciones de manzana",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -11,4% a +22,7% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_pera",
+   "nombre": "Exportaciones de pera",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +3,5% a -50,7% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_arandano",
+   "nombre": "Exportaciones de arándano",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -64,1% a -37,1% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_kiwi",
+   "nombre": "Exportaciones de kiwi",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +55,0% a +110,0% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cereza",
+   "nombre": "Exportaciones de cereza",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -83,9% a -28,8% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_otros_agropecuarios",
+   "nombre": "Exportaciones de otros agropecuarios",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -6,9% a +39,5% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_semilla_maiz",
+   "nombre": "Exportaciones de semilla de maíz",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -33,6% a +2136,4% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_silvicola",
+   "nombre": "Exportaciones de sector silvícola",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -16,6% a +31,4% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_pesca_extractiva",
+   "nombre": "Exportaciones de pesca extractiva",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +28,5% a +54,7% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_conservas_pescado",
+   "nombre": "Exportaciones de conservas de pescado",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -24,9% a +2,0% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_jugo_fruta",
+   "nombre": "Exportaciones de jugo de fruta",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +4,3% a -33,1% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_fruta_conserva",
+   "nombre": "Exportaciones de fruta en conserva",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +34,0% a -9,8% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_vino_granel",
+   "nombre": "Exportaciones de vino a granel y otros",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +15,7% a -15,1% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_tableros_fibra",
+   "nombre": "Exportaciones de tableros de fibra de madera",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -9,4% a +21,4% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_celulosa_blanqueada_eucaliptus",
+   "nombre": "Exportaciones de celulosa blanqueada y semiblanqueada de eucaliptus",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -3,3% a -29,6% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_celulosa_cruda_conifera",
+   "nombre": "Exportaciones de celulosa cruda de conífera",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +96,1% a -4,8% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_metanol",
+   "nombre": "Exportaciones de metanol",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +213,6% a -15,1% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_nitrato_potasio",
+   "nombre": "Exportaciones de nitrato de potasio",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +43,4% a -57,6% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_abonos",
+   "nombre": "Exportaciones de abonos",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +6,4% a -49,6% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_oxido_molibdeno",
+   "nombre": "Exportaciones de óxido de molibdeno",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -10,3% a +36,2% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_neumaticos",
+   "nombre": "Exportaciones de neumáticos",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +18,3% a -24,4% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_litio_hidroxido",
+   "nombre": "Exportaciones de hidróxido de litio",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -33,4% a +113,4% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_litio_sulfato",
+   "nombre": "Exportaciones de sulfato de litio",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +1189,9% a +143,1% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_metalica_basica",
+   "nombre": "Exportaciones de industria metálica básica",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -4,3% a +44,2% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_ferromolibdeno",
+   "nombre": "Exportaciones de ferromolibdeno",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +20,3% a -6,4% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_alambre_cobre",
+   "nombre": "Exportaciones de alambre de cobre",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -28,4% a +82,1% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_material_transporte",
+   "nombre": "Exportaciones de material de transporte",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +132,4% a +68,1% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_total",
+   "nombre": "Importaciones de bienes",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -4,3% a +23,8% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_total_fob",
+   "nombre": "Importaciones de bienes (valor FOB)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -5,3% a +22,5% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_computadores",
+   "nombre": "Importaciones de computadores",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +1,6% a +43,6% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_televisores",
+   "nombre": "Importaciones de televisores",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +17,7% a +87,7% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_gasolinas",
+   "nombre": "Importaciones de gasolinas",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +143,9% a +30,9% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_intermedios",
+   "nombre": "Importaciones de bienes intermedios",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +3,2% a +38,4% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_petroleo",
+   "nombre": "Importaciones de petróleo",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +49,4% a -10,7% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_diesel",
+   "nombre": "Importaciones de diésel",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +29,0% a +175,9% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_carbon",
+   "nombre": "Importaciones de carbón mineral",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -80,6% a -18,6% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_gas_natural_licuado",
+   "nombre": "Importaciones de gas natural licuado",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +108,2% a -22,7% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_gas_natural_gaseoso",
+   "nombre": "Importaciones de gas natural gaseoso",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -3,4% a -37,1% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_aceite_lubricante",
+   "nombre": "Importaciones de aceite lubricante",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +31,1% a +129,3% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_resto_intermedios",
+   "nombre": "Importaciones de resto de bienes intermedios",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -6,4% a +30,9% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_quimicos",
+   "nombre": "Importaciones de productos químicos",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +3,8% a +36,3% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_abono",
+   "nombre": "Importaciones de abono",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -43,0% a +67,7% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_productos_metalicos",
+   "nombre": "Importaciones de productos metálicos",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -6,1% a +53,1% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_partes_maquinaria_mineria",
+   "nombre": "Importaciones de partes y piezas de maquinaria para la minería y la construcción",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -8,4% a +34,4% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_partes_otras_maquinarias",
+   "nombre": "Importaciones de partes y piezas de otras maquinarias y equipos",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -39,5% a +4,3% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_molibdeno_concentrado",
+   "nombre": "Importaciones de concentrado de molibdeno",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +25,9% a +98,2% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_trigo_maiz",
+   "nombre": "Importaciones de trigo y maíz",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -3,1% a +27,4% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_azucar",
+   "nombre": "Importaciones de azúcar y endulzantes",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -19,5% a +66,2% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_carton_papel",
+   "nombre": "Importaciones de cartón y papel elaborados, y otros",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -9,9% a +19,3% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_capital",
+   "nombre": "Importaciones de bienes de capital",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -29,3% a -2,6% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_camiones",
+   "nombre": "Importaciones de camiones y vehículos de carga",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -18,1% a +15,8% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_otros_vehiculos",
+   "nombre": "Importaciones de otros vehículos de transporte",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -81,8% a +10,8% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_motores_generadores",
+   "nombre": "Importaciones de motores, generadores y transformadores eléctricos",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -88,0% a -58,7% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_motores_turbinas",
+   "nombre": "Importaciones de motores y turbinas",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -22,8% a +22,1% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_bombas_compresores",
+   "nombre": "Importaciones de bombas y compresores",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -3,3% a +23,5% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_calderas",
+   "nombre": "Importaciones de calderas de vapor",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +543,9% a +0,8% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "impo_equipos_computacionales",
+   "nombre": "Importaciones de equipos computacionales",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +29,4% a +63,3% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_0",
+   "nombre": "Exportaciones de productos alimenticios y animales vivos (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +4,8% a -100,0% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_05",
+   "nombre": "Exportaciones de productos y preparados comestibles diversos (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +42,6% a +1,7% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_06",
+   "nombre": "Exportaciones de cereales y preparados de cereales (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -18,4% a +17,0% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_1",
+   "nombre": "Exportaciones de bebidas y tabaco (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -2,8% a -100,0% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_12",
+   "nombre": "Exportaciones de otras bebidas y tabaco (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +193,6% a +132,5% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_2",
+   "nombre": "Exportaciones de materiales crudos no comestibles, excepto los combustibles (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -15,3% a -100,0% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_21",
+   "nombre": "Exportaciones de concentrados y desechos de metales (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de -15,9% a +10,7% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_25",
+   "nombre": "Exportaciones de otros materiales crudos no comestibles (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +64,2% a +8,2% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_3",
+   "nombre": "Exportaciones de combustibles y lubricantes, minerales y productos conexos (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +37,4% a -100,0% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_31",
+   "nombre": "Exportaciones de petróleo, sus derivados y productos conexos (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +31,9% a +70,1% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_32",
+   "nombre": "Exportaciones de otros combustibles y lubricantes (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +76,4% a -14,0% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_5",
+   "nombre": "Exportaciones de productos químicos y productos conexos (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +36,7% a -100,0% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_51",
+   "nombre": "Exportaciones de productos químicos orgánicos (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +155,0% a -8,4% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_52",
+   "nombre": "Exportaciones de productos químicos inorgánicos (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +38,6% a +79,6% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_53",
+   "nombre": "Exportaciones de abonos (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +6,9% a -49,7% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_6",
+   "nombre": "Exportaciones de artículos manufacturados, clasificados según el material (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +16,2% a -100,0% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_66",
+   "nombre": "Exportaciones de otros artículos manufacturados según el material (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +16,1% a -9,5% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_7",
+   "nombre": "Exportaciones de maquinaria y equipo de transporte (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +62,6% a -100,0% (límite 25 puntos)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "expo_cuci_8",
+   "nombre": "Exportaciones de artículos manufacturados diversos (clasificación CUCI)",
+   "detalle": "el dato del 2026-11-01 su variación en 12 meses pasó de +11,6% a -100,0% (límite 25 puntos)"
+  }
+ ],
  "sin_datos": [
   "eee_pib_2029",
   "pib_reg_IX_mineria",
