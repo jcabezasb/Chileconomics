@@ -1350,7 +1350,7 @@
    ]
   }
  ],
- "huella_datos": "bfc14157a7c2c9052fa519364833e8d3392300f826e9e3f46dc41dfbb798b4a8",
+ "huella_datos": "9a78c05cf3690f0c5c6d26329ba35bf8f2d665bf06af8aa65069cc81e1b8cd81",
  "evaluacion": {
   "metodo": "Fuera de muestra con origen móvil: en cada mes se estima solo con los datos hasta ese mes y se compara el pronóstico con lo que pasó después.",
   "nota": "Cada pronóstico se hizo solo con los datos hasta su mes de origen. Se usan los datos de hoy cortados en cada mes, no los que se conocían entonces (el lago guarda las versiones pasadas recién desde diciembre de 2026); para la inflación casi no hay diferencia, porque el IPC prácticamente no se revisa. Un RMSE relativo menor que 1 significa que el modelo le ganó al paseo aleatorio.",
@@ -1366,35 +1366,35 @@
     "errores": [
      {
       "horizonte": 1,
-      "rmse": 0.4587,
-      "mae": 0.365,
-      "sesgo": -0.0261,
+      "rmse": 0.4597,
+      "mae": 0.3671,
+      "sesgo": -0.0282,
       "n": 202,
-      "relativo_referencia": 0.9314
+      "relativo_referencia": 0.9334
      },
      {
       "horizonte": 3,
-      "rmse": 0.9703,
-      "mae": 0.7377,
-      "sesgo": -0.0981,
+      "rmse": 0.9642,
+      "mae": 0.7315,
+      "sesgo": -0.1044,
       "n": 200,
-      "relativo_referencia": 0.8949
+      "relativo_referencia": 0.8893
      },
      {
       "horizonte": 6,
-      "rmse": 1.6908,
-      "mae": 1.1764,
-      "sesgo": -0.2539,
+      "rmse": 1.6651,
+      "mae": 1.1616,
+      "sesgo": -0.2686,
       "n": 197,
-      "relativo_referencia": 0.9069
+      "relativo_referencia": 0.8932
      },
      {
       "horizonte": 12,
-      "rmse": 2.8042,
-      "mae": 1.7949,
-      "sesgo": -0.6695,
+      "rmse": 2.7771,
+      "mae": 1.7688,
+      "sesgo": -0.6998,
       "n": 191,
-      "relativo_referencia": 0.905
+      "relativo_referencia": 0.8962
      }
     ]
    },
