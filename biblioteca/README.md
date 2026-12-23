@@ -1,0 +1,34 @@
+# Biblioteca
+
+Fichas de documentos que explican **por qué** se mueve la economía. Los datos del sitio dicen qué pasó;
+estas fichas dicen qué razones da cada informe, y en qué página. Plan completo en el issue #54.
+
+## Reglas
+
+- **No se guardan los PDF ni su texto completo**: solo el enlace oficial y un resumen propio.
+- **Cada idea lleva su página.** Sin página no entra (lo revisa una prueba).
+- **Nada sin fuente**: la ficha resume lo que dice el documento, sin opiniones ni explicaciones agregadas.
+- **Las cifras son las de ese momento.** El dato vigente sale siempre de los datos del sitio, no de la ficha.
+- Las fichas las prepara la IA leyendo el documento y **las aprueba el dueño en un PR**.
+
+## Formato
+
+Un archivo Markdown por documento, con nombre `<documento>-<año>-<mes>.md`. Arriba, los datos del documento:
+
+| Campo | Qué es |
+|---|---|
+| `titulo`, `institucion` | Como aparecen en el documento |
+| `fecha` | Día de publicación (`AAAA-MM-DD`) |
+| `cierre` | Opcional: hasta qué día llegan los datos que usó el documento |
+| `enlace` | Página oficial del documento |
+| `enlace_pdf` | Opcional: PDF oficial |
+| `copia_leida` | Opcional: si no se pudo leer el PDF oficial, de dónde salió la copia con que se hizo la ficha |
+| `tipo` | Uno de los de `config/biblioteca.yaml` |
+| `paginas` | Cuántas páginas tiene el PDF |
+| `desfase_pdf` | Cuánto se suma a la página impresa para llegar a la página del PDF |
+| `series` | Claves del catálogo (`docs/catalogo.md`) que el documento ayuda a explicar |
+
+Después, una sección por tema (`## Inflación`; los temas están en `config/biblioteca.yaml`) con una idea por
+punto. Cada punto termina con la **página impresa**: `(p. 4)`, `(p. 4, 18)` o `(p. 45-46)`.
+
+Las fichas las lee y las revisa `python/biblioteca.py`; las pruebas, en `python/tests/test_biblioteca.py`.
