@@ -1,0 +1,17 @@
+# Biblioteca de documentos (carpeta biblioteca/): valores permitidos en las fichas. Los lee
+# python/biblioteca.py, que revisa cada ficha. El formato está explicado en biblioteca/README.md.
+
+# Tipos de documento (campo `tipo` de la ficha).
+tipos: [informe oficial, estudio académico, nota técnica]
+
+# Temas en que se ordena una ficha: identificador -> título exacto de la sección ("## Inflación").
+temas:
+  inflacion: Inflación
+  actividad: Actividad
+  empleo: Empleo y salarios
+  consumo: Consumo
+  inversion: Inversión
+  gasto_publico: Gasto público
+  sector_externo: Escenario externo
+  politica_monetaria: Tasa de interés
+  riesgos: Riesgos
