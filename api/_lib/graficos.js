@@ -67,6 +67,24 @@ const leerFecha = (valor, leer) => {
     }
 };
 
+// El modelo puede pedir un gráfico sin gastar una consulta: escribe "[grafico: inflacion]" al final. La marca se
+// saca del texto; si la clave no existe, simplemente no hay gráfico.
+const MARCA = /[ \t]*\[gr[áa]fico:?\s*([^\]]*)\]/gi;
+export const sacarMarcas = (respuesta) => ({
+    texto: respuesta.replace(MARCA, '').trim(),
+    claves: [...respuesta.matchAll(MARCA)].flatMap(([, claves]) => claves.split(/[\s,;"`]+/).filter(Boolean))
+});
+
+// Las series consultadas y las que pidió el modelo; si no hay ninguna, la del tema que buscó en la biblioteca.
+export const graficosDeRespuesta = (consultas, claves, fuente) => {
+    const comoConsulta = (clave) => ({ herramienta: 'ultimo_dato', entrada: { clave }, ok: true });
+    const graficos = armarGraficos([...consultas, ...claves.map(comoConsulta)], fuente);
+    if (graficos.length) return graficos;
+    const porTema = fuente.leer('biblioteca.json')?.grafico_por_tema || {};
+    const temas = consultas.filter((c) => c.ok && c.herramienta === 'buscar_contexto').map((c) => porTema[c.entrada.tema]);
+    return armarGraficos(temas.filter(Boolean).slice(0, 1).map(comoConsulta), fuente);
+};
+
 export const armarGraficos = (consultas, fuente) => {
     const vistos = new Set();
     const graficos = [];

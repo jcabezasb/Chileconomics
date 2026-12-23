@@ -28,7 +28,9 @@ navegador (src/features/chat)  ->  POST /api/chat  ->  modelo de IA (OpenRouter)
 - `api/_lib/registro.js`: el registro de cada pregunta (30 días en Redis), para revisar qué falla.
 - `api/_lib/datos.js`: lee gold. Solo acepta claves que están en el catálogo.
 - `api/_lib/pasos.js`: el texto de cada paso que se muestra en vivo ("Revisando la historia: Inflación").
-- `api/_lib/graficos.js`: los gráficos de la respuesta. Por cada serie consultada, los puntos de gold en
+- `api/_lib/graficos.js`: los gráficos de la respuesta. El modelo también puede pedir uno sin gastar una consulta, con
+  `[grafico: inflacion]` al final (la marca se saca del texto). Si no hay ninguno y buscó un tema en la biblioteca,
+  va la serie de ese tema (`grafico_por_tema` en `config/biblioteca.yaml`). Por cada serie consultada, los puntos de gold en
   el mismo rango de fechas (sin pasar por el modelo: no gastan llamadas ni se pueden inventar).
 - `src/features/chat/`: la interfaz. Solo aparece si `GET /api/chat` dice `activo: true`.
   - `ChatProvider.jsx`: un solo chat para todo el sitio, y el atajo Ctrl+K (⌘K en Mac) o "/".
@@ -66,7 +68,7 @@ const { chromium } = require('playwright');
         if (route.request().method() === 'GET') return route.fulfill({ json: { activo: true } });
         const eventos = [
             { tipo: 'paso', texto: 'Buscando datos: Inflación anual (IPC)' },
-            { tipo: 'fin', respuesta: 'La inflación fue **4,8%** a noviembre.', consultas: [], graficos: [] }
+            { tipo: 'fin', respuesta: 'La inflación fue **4,8%** a noviembre.', consultas: [], graficos: [], documentos: [] }
         ];
         return route.fulfill({
             headers: { 'content-type': 'application/x-ndjson' },
@@ -105,7 +107,7 @@ entrega cada idea con su cita lista, por ejemplo `[ipom-2026-12, p. 4]`, y el mo
 en esa conversación, la saca; si la página no está en la ficha, saca la página. (Lo leído en turnos anteriores se
 sabe por el historial que manda el navegador: quien lo altere solo cambia lo que ve en su propia pantalla.) El modelo nunca escribe enlaces: los pone el sitio (`formatoRespuesta.js`), con los que vienen en
 `documentos`. Eso asegura que el documento y la página existen, **no** que la frase diga lo mismo que el informe: por
-eso cada cita se puede abrir.
+eso cada cita se puede abrir. En la respuesta, la cita es un número con enlace, y bajo ella va la lista de fuentes.
 
 Para agregar una herramienta: escribir su `definicion` y `ejecutar` en `herramientas.js`, sumarla a
 `HERRAMIENTAS` y agregar su prueba. Si necesita un cálculo nuevo que también mostrará el sitio, el

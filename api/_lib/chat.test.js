@@ -8,7 +8,7 @@ import { ejecutarHerramienta, TEMAS_BIBLIOTECA } from './herramientas';
 import { limitar, MAX_PREGUNTAS, VENTANA_MS } from './limites';
 import { contadorDesdeEntorno, contadorEnMemoria, contadorRedis, contadorUpstash, PREGUNTAS_DIARIAS, quedaCupo, topeDesde } from './cupoDiario';
 import { armarResumen } from './resumen';
-import { armarGraficos, indicadorDe, seccionDe } from './graficos';
+import { armarGraficos, graficosDeRespuesta, sacarMarcas, indicadorDe, seccionDe } from './graficos';
 import { textoDePaso } from './pasos';
 import { validarMensajes } from './mensajes';
 
@@ -190,6 +190,32 @@ const llamadaFalsa = (respuestas) => {
     return llamar;
 };
 const PREGUNTA = [{ role: 'user', content: '¿Cómo va la inflación?' }];
+
+describe('gráfico sin consultar la serie', () => {
+    const claves = (graficos) => graficos.map((g) => g.clave);
+    const buscar = [{ herramienta: 'buscar_contexto', entrada: { tema: 'inflacion' }, ok: true }];
+    const conTema = { ...fuente, leer: (n) => (n === 'biblioteca.json' ? { grafico_por_tema: { inflacion: 'desempleo' } } : fuente.leer(n)) };
+
+    it('saca la marca del texto y grafica la serie pedida; una clave inventada no rompe nada', () => {
+        expect(sacarMarcas('Bajó a 8%.\n[grafico: desempleo]')).toEqual({ texto: 'Bajó a 8%.', claves: ['desempleo'] });
+        expect(sacarMarcas('Bajó.\n\n[Gráfico: desempleo, dolar]').claves).toEqual(['desempleo', 'dolar']);
+        expect(claves(graficosDeRespuesta([], ['desempleo', 'inventada'], fuente))).toEqual(['desempleo']);
+        expect(graficosDeRespuesta([], ['inventada'], fuente)).toEqual([]);
+    });
+
+    it('si no hay otra serie, muestra la del tema que buscó en la biblioteca', () => {
+        expect(claves(graficosDeRespuesta(buscar, [], conTema))).toEqual(['desempleo']);
+        expect(claves(graficosDeRespuesta(buscar, ['dolar'], conTema))).toEqual(['dolar']);
+        expect(graficosDeRespuesta([], [], conTema)).toEqual([]);
+    });
+
+    it('la marca no llega a la persona', async () => {
+        const { respuesta, graficos } = await conversar({ fuente, mensajes: PREGUNTA, hoy: '2026-12-23',
+            llamar: llamadaFalsa([respuestaDe({ role: 'assistant', content: 'Es 9%.\n[grafico: desempleo]' })]) });
+        expect(respuesta).toBe('Es 9%.');
+        expect(claves(graficos)).toEqual(['desempleo']);
+    });
+});
 
 describe('citas de documentos', () => {
     const revisar = (t) => revisarCitas(t, fuente, new Set(['ipom-2026-12', 'ipom-2026-09']));

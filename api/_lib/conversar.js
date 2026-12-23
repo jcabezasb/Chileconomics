@@ -5,7 +5,7 @@
 // Usa el formato "chat completions" (el de OpenAI), que es el que habla OpenRouter con todos sus modelos.
 import { paraMostrar, revisarCitas, idsCitados } from './biblioteca.js';
 import { DEFINICIONES, ejecutarHerramienta } from './herramientas.js';
-import { armarGraficos } from './graficos.js';
+import { graficosDeRespuesta, sacarMarcas } from './graficos.js';
 import { INSTRUCCIONES } from './instrucciones.js';
 import { textoDePaso } from './pasos.js';
 
@@ -83,8 +83,13 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', a
     // El historial lo manda el navegador: quien lo altere solo cambia lo que ve en su propia pantalla.
     const anteriores = mensajes.filter((m) => m.role === 'assistant').flatMap((m) => idsCitados(m.content));
     const terminar = (respuesta, modelo) => {
-        const { texto, citados } = revisarCitas(respuesta, fuente, new Set([...leidos, ...anteriores]));
-        return { respuesta: texto || SIN_RESPUESTA, consultas, graficos: armarGraficos(consultas, fuente), documentos: paraMostrar([...leidos, ...citados], fuente), modelo };
+        const { texto: sinMarcas, claves } = sacarMarcas(respuesta);
+        const { texto, citados } = revisarCitas(sinMarcas, fuente, new Set([...leidos, ...anteriores]));
+        return {
+            respuesta: texto || SIN_RESPUESTA, consultas, modelo,
+            graficos: graficosDeRespuesta(consultas, claves, fuente),
+            documentos: paraMostrar([...leidos, ...citados], fuente)
+        };
     };
     const historial = [
         { role: 'system', content: `${INSTRUCCIONES}${resumen ? `\n\n${resumen}` : ''}\n\nHoy es ${hoy}.` },

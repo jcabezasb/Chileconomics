@@ -15,3 +15,14 @@ temas:
   sector_externo: Escenario externo
   politica_monetaria: Tasa de interés
   riesgos: Riesgos
+
+# Serie que el chat grafica al explicar un tema, si no consultó otra: tema -> clave del catálogo.
+grafico_por_tema:
+  inflacion: inflacion
+  actividad: imacec_var12m
+  empleo: desempleo
+  consumo: consumo_privado_var12m
+  inversion: inversion_total_var12m
+  gasto_publico: gasto_fiscal_pib
+  sector_externo: dolar
+  politica_monetaria: tpm

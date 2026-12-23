@@ -118,4 +118,5 @@ def formato_sitio():
     """Contenido de gold biblioteca.json: los temas y los documentos, con las fechas como texto."""
     documentos = [{campo: valor.isoformat() if isinstance(valor, date) else valor for campo, valor in ficha.items()}
                   for ficha in leer_fichas()]
-    return {"temas": cargar("biblioteca")["temas"], "documentos": documentos}
+    config = cargar("biblioteca")
+    return {"temas": config["temas"], "grafico_por_tema": config["grafico_por_tema"], "documentos": documentos}
