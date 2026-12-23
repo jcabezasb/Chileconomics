@@ -403,8 +403,15 @@ Datos con varias dimensiones (país, sector, edición), en formato largo: una fi
 | Clave | Nombre | Unidad | Frecuencia | Descripción |
 |---|---|---|---|---|
 | `ied_paises` | Inversión extranjera directa por país y sector | millones de dólares | anual | Flujos y stock anual de inversión directa hacia Chile y desde Chile, por continente, país y sector económico. |
+| `casen_desigualdad` | Desigualdad del ingreso de los hogares (CASEN) | Gini de 0 a 1; índices en veces; participación en % del ingreso | anual | Coeficiente de Gini, índices 10/10, 20/20 y 10/40 y participación de cada decil en el ingreso, por tipo de ingreso (del trabajo, autónomo y monetario; los subsidios, solo por decil), en cada edición de la encuesta. Calculados desde los microdatos con la metodología del Ministerio y validados contra sus cifras oficiales. |
 | `proyecciones_ipom` | Proyecciones de crecimiento del PIB del Banco Central (IPoM) | % de crecimiento anual [mínimo, máximo] | trimestral | Rango de crecimiento del PIB que proyecta el Banco Central para cada año, en cada Informe de Política Monetaria. |
 | `proyecciones_fmi` | Proyecciones de crecimiento del PIB de Chile del FMI | % de crecimiento anual | trimestral | Crecimiento del PIB de Chile que proyecta el FMI para cada año, en cada edición del World Economic Outlook. |
+| `mundo_poblacion` | Población (todos los países) | personas | anual | Población total de cada país a mitad de año, según la División de Población de la ONU y las oficinas de estadística de cada país. |
+| `mundo_pib_per_capita_ppa` | PIB per cápita en paridad de poder de compra (todos los países) | dólares internacionales constantes (PPA) | anual | PIB por habitante en dólares internacionales a precios constantes, ajustado por paridad de poder de compra (PPA) para que se pueda comparar el nivel de vida entre países. |
+| `mundo_crecimiento_pib` | Crecimiento del PIB (todos los países) | % anual | anual | Variación anual del PIB real de cada país, a precios constantes. |
+| `mundo_fbkf_pib` | Inversión (formación bruta de capital fijo) como % del PIB (todos los países) | % del PIB | anual | Gasto en maquinaria, equipos, construcción e infraestructura de cada país, como porcentaje de su PIB. |
+| `mundo_inflacion` | Inflación (todos los países) | % anual | anual | Variación anual del índice de precios al consumidor de cada país (promedio del año). |
+| `mundo_gini` | Índice de Gini (todos los países) | índice de 0 a 100 | anual | Desigualdad del ingreso o del consumo de cada país, de 0 (todos iguales) a 100 (todo en una persona), según la Plataforma de Pobreza y Desigualdad del Banco Mundial. Se basa en las encuestas de hogares de cada país, así que no todos los años tienen dato y no es exactamente comparable con el Gini oficial de la CASEN. |
 
 ## Indicadores calculados (gold)
 

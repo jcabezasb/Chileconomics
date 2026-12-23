@@ -76,8 +76,12 @@ def main(argv=()):
     salidas = modelos.construir(_leer_indicador, solo)
     for ident, salida in salidas.items():
         cambio = escribir_json(_gold(f"modelos/{ident}.json"), salida, compacto=False)
-        elegidos = ", ".join(f"{m['id']} {m['especificacion']['modelo']}{tuple(m['especificacion']['orden'])}"
+        elegidos = ", ".join(f"{m['id']} {m['especificacion']['modelo']}"
+                             + (str(tuple(m["especificacion"]["orden"])) if "orden" in m["especificacion"] else "")
                              for m in salida["modelos"])
+        if salida.get("evaluacion"):
+            elegidos += "; ganadores: " + ", ".join(f"h={g['horizonte']} {g['modelo']}"
+                                                    for g in salida["evaluacion"]["ganadores"])
         print(f"{ident}: {elegidos}, con {salida['muestra']['observaciones']} datos "
               f"({'actualizado' if cambio else 'sin cambios'})")
     # Un archivo de una variable que ya no está en config/modelos.yaml (por ejemplo, porque se renombró) se

@@ -73,13 +73,37 @@ const PanelAsistente = ({ theme, onVerEnSitio }) => {
     const finRef = useRef(null);
     const entradaRef = useRef(null);
     const panelRef = useRef(null);
+    const fondoRef = useRef(null);
+
+    // Con el teclado del teléfono abierto, el panel ocupa solo la parte visible de la pantalla, para
+    // que el campo y el botón Enviar queden sobre el teclado (Safari de iPhone no achica position:
+    // fixed al abrir el teclado; visualViewport sí cambia). Issue #92.
+    useEffect(() => {
+        const viewport = window.visualViewport;
+        const fondo = fondoRef.current;
+        if (!abierto || !viewport || !fondo) return undefined;
+        const ajustar = () => {
+            fondo.style.setProperty('--asistente-alto', `${viewport.height}px`);
+            fondo.style.setProperty('--asistente-arriba', `${viewport.offsetTop}px`);
+        };
+        ajustar();
+        viewport.addEventListener('resize', ajustar);
+        viewport.addEventListener('scroll', ajustar);
+        return () => {
+            viewport.removeEventListener('resize', ajustar);
+            viewport.removeEventListener('scroll', ajustar);
+        };
+    }, [abierto]);
 
     // Mientras está abierto: Esc cierra, Tab recorre solo los controles del panel y, al cerrar, el foco
     // vuelve al botón que lo abrió.
     useEffect(() => {
         if (!abierto) return undefined;
         const anterior = document.activeElement;
-        entradaRef.current?.focus();
+        // En pantallas táctiles no se enfoca el campo al abrir: eso abriría el teclado y taparía las
+        // preguntas de ejemplo (issue #92). El foco va al panel, para que Esc y Tab sigan funcionando.
+        if (window.matchMedia?.('(pointer: coarse)').matches) panelRef.current?.focus();
+        else entradaRef.current?.focus();
         const alTeclear = (event) => {
             if (event.key === 'Escape') cerrar();
             if (event.key !== 'Tab' || !panelRef.current) return;
@@ -121,8 +145,8 @@ const PanelAsistente = ({ theme, onVerEnSitio }) => {
     };
 
     return (
-        <div className="asistente-fondo" onMouseDown={(event) => { if (event.target === event.currentTarget) cerrar(); }}>
-            <section ref={panelRef} className="asistente-panel" role="dialog" aria-modal="true" aria-label="Asistente de datos">
+        <div ref={fondoRef} className="asistente-fondo" onMouseDown={(event) => { if (event.target === event.currentTarget) cerrar(); }}>
+            <section ref={panelRef} className="asistente-panel" role="dialog" tabIndex={-1} aria-modal="true" aria-label="Asistente de datos">
                 <header className="asistente-cabecera">
                     <div className="asistente-marca">
                         <Sparkles size={16} aria-hidden="true" />

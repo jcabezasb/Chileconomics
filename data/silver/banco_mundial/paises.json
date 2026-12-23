@@ -1,0 +1,2086 @@
+{
+ "clave": "mundo_paises",
+ "fuente": "Banco Mundial, World Development Indicators",
+ "nota": "Agregados: regiones, niveles de ingreso, OCDE y mundo, tal como los define el Banco Mundial.",
+ "columnas": [
+  "pais",
+  "nombre",
+  "region",
+  "nivel_ingreso",
+  "agregado"
+ ],
+ "registros": [
+  {
+   "pais": "ABW",
+   "nombre": "Aruba",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "AFE",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "AFG",
+   "nombre": "Afganistán",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "AFR",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "AFW",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "AGO",
+   "nombre": "Angola",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "ALB",
+   "nombre": "Albania",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "AND",
+   "nombre": "Andorra",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "ARB",
+   "nombre": "El mundo árabe",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "ARE",
+   "nombre": "Emiratos Árabes Unidos",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "ARG",
+   "nombre": "Argentina",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "ARM",
+   "nombre": "Armenia",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "ASM",
+   "nombre": "Samoa Americana",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "ATG",
+   "nombre": "Antigua y Barbuda",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "AUS",
+   "nombre": "Australia",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "AUT",
+   "nombre": "Austria",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "AZE",
+   "nombre": "Azerbaiyán",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "BDI",
+   "nombre": "Burundi",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "BEA",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "BEC",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "BEL",
+   "nombre": "Bélgica",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "BEN",
+   "nombre": "Benin",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "BFA",
+   "nombre": "Burkina Faso",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "BGD",
+   "nombre": "Bangladesh",
+   "region": "Asia meridional",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "BGR",
+   "nombre": "Bulgaria",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "BHI",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "BHR",
+   "nombre": "Bahrein",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "BHS",
+   "nombre": "Bahamas",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "BIH",
+   "nombre": "Bosnia y Herzegovina",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "BLA",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "BLR",
+   "nombre": "Belarús",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "BLZ",
+   "nombre": "Belice",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "BMN",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "BMU",
+   "nombre": "Bermudas",
+   "region": "América del Norte",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "BOL",
+   "nombre": "Bolivia",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "BRA",
+   "nombre": "Brasil",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "BRB",
+   "nombre": "Barbados",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "BRN",
+   "nombre": "Brunei Darussalam",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "BSS",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "BTN",
+   "nombre": "Bhután",
+   "region": "Asia meridional",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "BWA",
+   "nombre": "Botswana",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "CAA",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "CAF",
+   "nombre": "República Centroafricana",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "CAN",
+   "nombre": "Canadá",
+   "region": "América del Norte",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "CEA",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "CEB",
+   "nombre": "Europa Central y del Báltico",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "CEU",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "CHE",
+   "nombre": "Suiza",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "CHI",
+   "nombre": "Islas del Canal",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "CHL",
+   "nombre": "Chile",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "CHN",
+   "nombre": "China",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "CIV",
+   "nombre": "Côte d'Ivoire",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "CLA",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "CME",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "CMR",
+   "nombre": "Camerún",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "COD",
+   "nombre": "Congo, República Democrática del",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "COG",
+   "nombre": "Congo, República del",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "COL",
+   "nombre": "Colombia",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "COM",
+   "nombre": "Comoras",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "CPV",
+   "nombre": "Cabo Verde",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "CRI",
+   "nombre": "Costa Rica",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "CSA",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "CSS",
+   "nombre": "Estados pequeos del Caribe",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "CUB",
+   "nombre": "Cuba",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "CUW",
+   "nombre": "Curacao",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "CYM",
+   "nombre": "Islas Caimán",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "CYP",
+   "nombre": "Chipre",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "CZE",
+   "nombre": "República Checa",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "DEA",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "DEC",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "DEU",
+   "nombre": "Alemania",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "DJI",
+   "nombre": "Djibouti",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "DLA",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "DMA",
+   "nombre": "Dominica",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "DMN",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "DNK",
+   "nombre": "Dinamarca",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "DNS",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "DOM",
+   "nombre": "República Dominicana",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "DSA",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "DSF",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "DSS",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "DZA",
+   "nombre": "Argelia",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "EAP",
+   "nombre": "Asia oriental y el Pacífico (excluido altos ingresos)",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "EAR",
+   "nombre": "inicial del dividendo demográfico",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "EAS",
+   "nombre": "Asia oriental y el Pacífico",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "ECA",
+   "nombre": "Europa y Asia central (excluido altos ingresos)",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "ECS",
+   "nombre": "Europa y Asia central",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "ECU",
+   "nombre": "Ecuador",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "EGY",
+   "nombre": "Egipto, República Árabe de",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "EMU",
+   "nombre": "Zona del Euro",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "ERI",
+   "nombre": "Eritrea",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "ESP",
+   "nombre": "España",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "EST",
+   "nombre": "Estonia",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "ETH",
+   "nombre": "Etiopía",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "EUU",
+   "nombre": "Unión Europea",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "FCV",
+   "nombre": "Situaciones de fragilidad, conflicto y violencia (FCV)",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "FIN",
+   "nombre": "Finlandia",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "FJI",
+   "nombre": "Fiji",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "FRA",
+   "nombre": "Francia",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "FRO",
+   "nombre": "Islas Feroe",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "FSM",
+   "nombre": "Micronesia (Estados Federados de)",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "FXS",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "GAB",
+   "nombre": "Gabón",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "GBR",
+   "nombre": "Reino Unido",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "GEO",
+   "nombre": "Georgia",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "GHA",
+   "nombre": "Ghana",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "GIB",
+   "nombre": "Gibraltar",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "GIN",
+   "nombre": "Guinea",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "GMB",
+   "nombre": "Gambia",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "GNB",
+   "nombre": "Guinea-Bissau",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "GNQ",
+   "nombre": "Guinea Ecuatorial",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "GRC",
+   "nombre": "Grecia",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "GRD",
+   "nombre": "Granada",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "GRL",
+   "nombre": "Groenlandia",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "GTM",
+   "nombre": "Guatemala",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "GUM",
+   "nombre": "Guam",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "GUY",
+   "nombre": "Guyana",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "HIC",
+   "nombre": "Ingreso alto",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "HKG",
+   "nombre": "Hong Kong, Región Administrativa Especial",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "HND",
+   "nombre": "Honduras",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "HPC",
+   "nombre": "Países pobres muy endeudados (PPME)",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "HRV",
+   "nombre": "Croacia",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "HTI",
+   "nombre": "Haití",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "HUN",
+   "nombre": "Hungría",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "IBB",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "IBD",
+   "nombre": "Sólo BIRF",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "IBT",
+   "nombre": "BIRF y la AIF",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "IDA",
+   "nombre": "total de la AIF",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "IDB",
+   "nombre": "mezcla de la AIF",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "IDN",
+   "nombre": "Indonesia",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "IDX",
+   "nombre": "Sólo AIF",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "IMN",
+   "nombre": "Isla de Man",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "IND",
+   "nombre": "India",
+   "region": "Asia meridional",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "INX",
+   "nombre": "No clasificado",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "IRL",
+   "nombre": "Irlanda",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "IRN",
+   "nombre": "Irán, República Islámica del",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "IRQ",
+   "nombre": "Iraq",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "ISL",
+   "nombre": "Islandia",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "ISR",
+   "nombre": "Israel",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "ITA",
+   "nombre": "Italia",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "JAM",
+   "nombre": "Jamaica",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "JOR",
+   "nombre": "Jordania",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "JPN",
+   "nombre": "Japón",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "KAZ",
+   "nombre": "Kazajstán",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "KEN",
+   "nombre": "Kenya",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "KGZ",
+   "nombre": "Kirguistán",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "KHM",
+   "nombre": "Camboya",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "KIR",
+   "nombre": "Kiribati",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "KNA",
+   "nombre": "Saint Kitts y Nevis",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "KOR",
+   "nombre": "Corea, República de",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "KWT",
+   "nombre": "Kuwait",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "LAC",
+   "nombre": "América Latina y el Caribe (excluido altos ingresos)",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "LAO",
+   "nombre": "República Democrática Popular Lao",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "LBN",
+   "nombre": "Líbano",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "LBR",
+   "nombre": "Liberia",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "LBY",
+   "nombre": "Libia",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "LCA",
+   "nombre": "Santa Lucía",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "LCN",
+   "nombre": "América Latina y el Caribe",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "LDC",
+   "nombre": "Países menos desarrollados: clasificación de las Naciones Unidas",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "LIC",
+   "nombre": "Países de ingreso bajo",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "LIE",
+   "nombre": "Liechtenstein",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "LKA",
+   "nombre": "Sri Lanka",
+   "region": "Asia meridional",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "LMC",
+   "nombre": "Países de ingreso mediano bajo",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "LMY",
+   "nombre": "Ingreso mediano y bajo",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "LSO",
+   "nombre": "Lesotho",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "LTE",
+   "nombre": "avanzada del dividendo demográfico",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "LTU",
+   "nombre": "Lituania",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "LUX",
+   "nombre": "Luxemburgo",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "LVA",
+   "nombre": "Letonia",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "MAC",
+   "nombre": "Región Administrativa Especial de Macao, China",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "MAF",
+   "nombre": "Isla de San Martín (parte francesa)",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "MAR",
+   "nombre": "Marruecos",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "MCO",
+   "nombre": "Mónaco",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "MDA",
+   "nombre": "República de Moldova",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "MDE",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "MDG",
+   "nombre": "Madagascar",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "MDV",
+   "nombre": "Maldivas",
+   "region": "Asia meridional",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "MEA",
+   "nombre": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "MEX",
+   "nombre": "México",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "MHL",
+   "nombre": "Islas Marshall",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "MIC",
+   "nombre": "Ingreso mediano",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "MKD",
+   "nombre": "Macedonia del Norte",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "MLI",
+   "nombre": "Malí",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "MLT",
+   "nombre": "Malta",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "MMR",
+   "nombre": "Myanmar",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "MNA",
+   "nombre": "Oriente Medio y Norte de África (excluido altos ingresos)",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "MNE",
+   "nombre": "Montenegro",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "MNG",
+   "nombre": "Mongolia",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "MNP",
+   "nombre": "Mariana",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "MOZ",
+   "nombre": "Mozambique",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "MRT",
+   "nombre": "Mauritania",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "MUS",
+   "nombre": "Mauricio",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "MWI",
+   "nombre": "Malawi",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "MYS",
+   "nombre": "Malasia",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "NAC",
+   "nombre": "América del Norte",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "NAF",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "NAM",
+   "nombre": "Namibia",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "NCL",
+   "nombre": "Nueva Caledonia",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "NER",
+   "nombre": "Níger",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "NGA",
+   "nombre": "Nigeria",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "NIC",
+   "nombre": "Nicaragua",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "NLD",
+   "nombre": "Países Bajos",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "NOR",
+   "nombre": "Noruega",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "NPL",
+   "nombre": "Nepal",
+   "region": "Asia meridional",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "NRS",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "NRU",
+   "nombre": "Naoero",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "NXS",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "NZL",
+   "nombre": "Nueva Zelandia",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "OED",
+   "nombre": "Miembros OCDE",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "OMN",
+   "nombre": "Omán",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "OSS",
+   "nombre": "Otros Estados pequeos",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "PAK",
+   "nombre": "Pakistán",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "PAN",
+   "nombre": "Panamá",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "PER",
+   "nombre": "Perú",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "PHL",
+   "nombre": "Filipinas",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "PLW",
+   "nombre": "Palau",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "PNG",
+   "nombre": "Papua Nueva Guinea",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "POL",
+   "nombre": "Polonia",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "PRE",
+   "nombre": "previa al dividendo demográfico",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "PRI",
+   "nombre": "Puerto Rico (US)",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "PRK",
+   "nombre": "Corea, República Popular Democrática de",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "PRT",
+   "nombre": "Portugal",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "PRY",
+   "nombre": "Paraguay",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "PSE",
+   "nombre": "Ribera Occidental y Gaza",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "PSS",
+   "nombre": "Estados pequeos de las Islas del Pacfico",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "PST",
+   "nombre": "posterior al dividendo demográfico",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "PYF",
+   "nombre": "Polinesia Francesa",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "QAT",
+   "nombre": "Qatar",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "ROU",
+   "nombre": "Rumania",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "RRS",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "RUS",
+   "nombre": "Federación de Rusia",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "RWA",
+   "nombre": "Rwanda",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "SAS",
+   "nombre": "Asia meridional",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "SAU",
+   "nombre": "Arabia Saudita",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "SDN",
+   "nombre": "Sudán",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "SEN",
+   "nombre": "Senegal",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "SGP",
+   "nombre": "Singapur",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "SLB",
+   "nombre": "Islas Salomón",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "SLE",
+   "nombre": "Sierra Leona",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "SLV",
+   "nombre": "El Salvador",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "SMR",
+   "nombre": "San Marino",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "SOM",
+   "nombre": "República Federal de Somalia",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "SRB",
+   "nombre": "Serbia",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "SSA",
+   "nombre": "África al sur del Sahara (excluido altos ingresos)",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "SSD",
+   "nombre": "Sudán del Sur",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "SSF",
+   "nombre": "África al sur del Sahara",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "SST",
+   "nombre": "Pequeños Estados",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "STP",
+   "nombre": "Santo Tomé y Príncipe",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "SUR",
+   "nombre": "Suriname",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "SVK",
+   "nombre": "República Eslovaca",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "SVN",
+   "nombre": "Eslovenia",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "SWE",
+   "nombre": "Suecia",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "SWZ",
+   "nombre": "Eswatini",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "SXM",
+   "nombre": "Sint Maarten (Dutch part)",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "SXZ",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "SYC",
+   "nombre": "Seychelles",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "SYR",
+   "nombre": "República Árabe Siria",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "TCA",
+   "nombre": "Islas Turcas y Caicos",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "TCD",
+   "nombre": "Chad",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "TEA",
+   "nombre": "Asia oriental y el Pacífico (BIRF y la AIF)",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "TEC",
+   "nombre": "Europa y Asia central (BIRF y la AIF)",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "TGO",
+   "nombre": "Togo",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "THA",
+   "nombre": "Tailandia",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "TJK",
+   "nombre": "Tayikistán",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "TKM",
+   "nombre": "Turkmenistán",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "TLA",
+   "nombre": "América Latina y el Caribe (BIRF y la AIF)",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "TLS",
+   "nombre": "Timor-Leste",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "TMN",
+   "nombre": "Oriente Medio y Norte de África (BIRF y la AIF)",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "TON",
+   "nombre": "Tonga",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "TSA",
+   "nombre": "Asia meridional (BIRF y la AIF)",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "TSS",
+   "nombre": "África al sur del Sahara (BIRF y la AIF)",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "TTO",
+   "nombre": "Trinidad y Tobago",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "TUN",
+   "nombre": "Túnez",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "TUR",
+   "nombre": "Turquía",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "TUV",
+   "nombre": "Tuvalu",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "TZA",
+   "nombre": "Tanzanía",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "UGA",
+   "nombre": "Uganda",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "UKR",
+   "nombre": "Ucrania",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "UMC",
+   "nombre": "Ingreso mediano alto",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "URY",
+   "nombre": "Uruguay",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "USA",
+   "nombre": "Estados Unidos",
+   "region": "América del Norte",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "UZB",
+   "nombre": "Uzbekistán",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "VCT",
+   "nombre": "San Vicente y las Granadinas",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "VEN",
+   "nombre": "Venezuela",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "VGB",
+   "nombre": "Islas Vírgenes Británicas",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "VIR",
+   "nombre": "Islas Vírgenes (EE.UU.)",
+   "region": "América Latina y el Caribe",
+   "nivel_ingreso": "Ingreso alto",
+   "agregado": false
+  },
+  {
+   "pais": "VNM",
+   "nombre": "Viet Nam",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "VUT",
+   "nombre": "Vanuatu",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "WLD",
+   "nombre": "Mundo",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "WSM",
+   "nombre": "Samoa",
+   "region": "Asia oriental y el Pacífico",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "XKX",
+   "nombre": "Kosovo",
+   "region": "Europa y Asia central",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "XZN",
+   "nombre": "",
+   "region": null,
+   "nivel_ingreso": null,
+   "agregado": true
+  },
+  {
+   "pais": "YEM",
+   "nombre": "Yemen, Rep. del",
+   "region": "Oriente Medio, Norte de África, Afganistán y Pakistán",
+   "nivel_ingreso": "Países de ingreso bajo",
+   "agregado": false
+  },
+  {
+   "pais": "ZAF",
+   "nombre": "Sudáfrica",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Ingreso mediano alto",
+   "agregado": false
+  },
+  {
+   "pais": "ZMB",
+   "nombre": "Zambia",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  },
+  {
+   "pais": "ZWE",
+   "nombre": "Zimbabwe",
+   "region": "África al sur del Sahara",
+   "nivel_ingreso": "Países de ingreso mediano bajo",
+   "agregado": false
+  }
+ ]
+}

@@ -174,11 +174,12 @@
         gap: 0.3rem;
     }
 
+    /* Al menos 40 px para tocarlos con el dedo (issue #85) */
     .indicator-card-range,
     .indicator-card--featured .indicator-card-range {
-        min-width: 34px;
-        min-height: 30px;
-        padding: 0.3rem 0.55rem;
-        font-size: 0.72rem;
+        min-width: 40px;
+        min-height: 40px;
+        padding: 0.3rem 0.6rem;
+        font-size: 0.75rem;
     }
 }

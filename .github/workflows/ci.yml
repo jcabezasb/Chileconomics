@@ -51,6 +51,21 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
 
+      # La sincronización de datos solo instala requirements.txt: si un script usa algo que no está ahí, falla
+      # en producción aunque las pruebas pasen (corren con requirements-dev.txt). Se revisa antes de instalar
+      # el resto: gold se arma y se revisa con los datos del repositorio, y los importadores solo se cargan.
+      - name: Revisar los scripts de la sincronización solo con requirements.txt
+        run: |
+          pip install -r requirements.txt
+          python python/construir_gold.py
+          python python/calidad.py --solo-gold
+          python python/documentar_saltos.py
+          cd python
+          for script in $(grep -oE 'python/[a-z_]+\.py' ../.github/workflows/data-sync.yml | sort -u); do
+            python -c "import $(basename "$script" .py)"
+          done
+          git checkout -- "$GITHUB_WORKSPACE"
+
       - name: Instalar dependencias
         run: pip install -r requirements-dev.txt
 

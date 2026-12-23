@@ -152,6 +152,48 @@ def test_porcentaje_de():
     assert c.porcentaje_de(s(("2024-01-01", 60), ("2024-04-01", 1)), s(("2024-01-01", 200))) == s(("2024-01-01", 30.0))
 
 
+# --- Desigualdad (CASEN) ----------------------------------------------------------------------------
+
+def test_gini_is_zero_with_equal_incomes_and_grows_with_concentration():
+    assert c.gini_ponderado([100, 100, 100], [1, 1, 1]) == 0
+    # Dos hogares, uno con todo: con dos personas el máximo es 0,5.
+    assert c.gini_ponderado([1e-9, 100], [1, 1]) == 0.5
+
+
+def test_gini_uses_the_expansion_factor_and_skips_zero_incomes():
+    # Un hogar con factor 2 pesa lo mismo que dos hogares iguales con factor 1.
+    assert c.gini_ponderado([10, 30], [2, 1]) == c.gini_ponderado([10, 10, 30], [1, 1, 1])
+    # Los hogares sin ingreso (0, None o NaN) no entran, como en el cálculo del Ministerio.
+    assert c.gini_ponderado([0, None, float("nan"), 10, 30], [5, 1, 1, 2, 1]) == c.gini_ponderado([10, 30], [2, 1])
+    assert c.gini_ponderado([0, 0], [1, 1]) is None
+
+
+def test_decile_shares_and_ratios():
+    por_decil = {d: float(d) for d in range(1, 11)}  # el decil d recibe d (total 55)
+    r = c.indices_por_decil(por_decil)
+    assert round(r["participacion"][10], 4) == round(10 / 55 * 100, 4)
+    assert r["indice_10_10"] == 10
+    assert r["indice_20_20"] == round(19 / 3, 6)
+    assert r["indice_10_40"] == 1
+
+
+def test_ratio_without_income_in_the_bottom_decile_is_empty():
+    r = c.indices_por_decil({1: 0.0, 2: 1.0, 10: 5.0})
+    assert r["indice_10_10"] is None and r["indice_20_20"] == 5
+
+
+def test_gini_reduction_by_subsidies():
+    assert c.reduccion_por_subsidios(0.488, 0.464) == 0.024
+    assert c.reduccion_por_subsidios(None, 0.464) is None
+
+
+def test_ranking_position_from_highest_value():
+    valores = {"CHL": 30, "URY": 40, "PER": 20, "ARG": None, "BRA": 30}
+    assert c.posicion_en_ranking(valores, "CHL") == (2, 4)  # empata con Brasil: comparten el 2.º lugar
+    assert c.posicion_en_ranking(valores, "URY") == (1, 4)
+    assert c.posicion_en_ranking(valores, "ARG") is None  # sin dato ese año
+
+
 def test_suma_movil_solo_con_ventanas_completas_y_seguidas():
     meses = [f"2025-{m:02d}-01" for m in range(1, 13)] + ["2026-01-01", "2026-03-01"]
     serie = s(*[(fecha, 1.0) for fecha in meses])

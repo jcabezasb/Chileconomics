@@ -270,7 +270,7 @@
    "codigo_fuente": "F073.TCR.IND.199101.M",
    "archivo": "bcch/tcr.json",
    "desde": "1986-01-01",
-   "hasta": "2026-10-01"
+   "hasta": "2026-11-01"
   },
   {
    "clave": "tcr_5",
@@ -290,7 +290,7 @@
    "codigo_fuente": "F073.TR5.IND.198601.M",
    "archivo": "bcch/tcr_5.json",
    "desde": "1986-01-01",
-   "hasta": "2026-10-01"
+   "hasta": "2026-11-01"
   },
   {
    "clave": "tc_cny",
@@ -806,7 +806,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.Z.Z.Z.15.0.T",
    "archivo": "bcch/pib_reg_XV.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pob_reg_XV",
@@ -949,7 +949,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.PB.Z.Z.15.0.T",
    "archivo": "bcch/pib_reg_XV_bienes.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XV_mineria",
@@ -969,7 +969,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.03.Z.Z.15.0.T",
    "archivo": "bcch/pib_reg_XV_mineria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XV_industria",
@@ -989,7 +989,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.04.Z.Z.15.0.T",
    "archivo": "bcch/pib_reg_XV_industria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XV_resto",
@@ -1009,7 +1009,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.RB.Z.Z.15.0.T",
    "archivo": "bcch/pib_reg_XV_resto.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XV_comercio",
@@ -1029,7 +1029,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.COM.Z.Z.15.0.T",
    "archivo": "bcch/pib_reg_XV_comercio.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XV_servicios",
@@ -1049,7 +1049,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.SERV.Z.Z.15.0.T",
    "archivo": "bcch/pib_reg_XV_servicios.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_I",
@@ -1069,7 +1069,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.Z.Z.Z.01.0.T",
    "archivo": "bcch/pib_reg_I.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pob_reg_I",
@@ -1212,7 +1212,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.PB.21.Z.01.0.T",
    "archivo": "bcch/pib_reg_I_bienes.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_I_mineria",
@@ -1232,7 +1232,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.03.21.Z.01.0.T",
    "archivo": "bcch/pib_reg_I_mineria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_I_industria",
@@ -1252,7 +1252,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.04.21.Z.01.0.T",
    "archivo": "bcch/pib_reg_I_industria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_I_resto",
@@ -1272,7 +1272,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.RB.21.Z.01.0.T",
    "archivo": "bcch/pib_reg_I_resto.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_I_comercio",
@@ -1292,7 +1292,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.COM.21.Z.01.0.T",
    "archivo": "bcch/pib_reg_I_comercio.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_I_servicios",
@@ -1312,7 +1312,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.SERV.21.Z.01.0.T",
    "archivo": "bcch/pib_reg_I_servicios.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_II",
@@ -1332,7 +1332,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.Z.Z.Z.02.0.T",
    "archivo": "bcch/pib_reg_II.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pob_reg_II",
@@ -1475,7 +1475,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.PB.Z.Z.02.0.T",
    "archivo": "bcch/pib_reg_II_bienes.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_II_mineria",
@@ -1495,7 +1495,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.03.Z.Z.02.0.T",
    "archivo": "bcch/pib_reg_II_mineria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_II_industria",
@@ -1515,7 +1515,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.04.Z.Z.02.0.T",
    "archivo": "bcch/pib_reg_II_industria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_II_resto",
@@ -1535,7 +1535,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.RB.Z.Z.02.0.T",
    "archivo": "bcch/pib_reg_II_resto.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_II_comercio",
@@ -1555,7 +1555,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.COM.Z.Z.02.0.T",
    "archivo": "bcch/pib_reg_II_comercio.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_II_servicios",
@@ -1575,7 +1575,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.SERV.Z.Z.02.0.T",
    "archivo": "bcch/pib_reg_II_servicios.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_III",
@@ -1595,7 +1595,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.Z.Z.Z.03.0.T",
    "archivo": "bcch/pib_reg_III.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pob_reg_III",
@@ -1738,7 +1738,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.PB.Z.Z.03.0.T",
    "archivo": "bcch/pib_reg_III_bienes.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_III_mineria",
@@ -1758,7 +1758,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.03.Z.Z.03.0.T",
    "archivo": "bcch/pib_reg_III_mineria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_III_industria",
@@ -1778,7 +1778,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.04.Z.Z.03.0.T",
    "archivo": "bcch/pib_reg_III_industria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_III_resto",
@@ -1798,7 +1798,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.RB.Z.Z.03.0.T",
    "archivo": "bcch/pib_reg_III_resto.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_III_comercio",
@@ -1818,7 +1818,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.COM.Z.Z.03.0.T",
    "archivo": "bcch/pib_reg_III_comercio.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_III_servicios",
@@ -1838,7 +1838,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.SERV.Z.Z.03.0.T",
    "archivo": "bcch/pib_reg_III_servicios.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_IV",
@@ -1858,7 +1858,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.Z.Z.Z.04.0.T",
    "archivo": "bcch/pib_reg_IV.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pob_reg_IV",
@@ -2001,7 +2001,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.PB.Z.Z.04.0.T",
    "archivo": "bcch/pib_reg_IV_bienes.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_IV_mineria",
@@ -2021,7 +2021,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.03.Z.Z.04.0.T",
    "archivo": "bcch/pib_reg_IV_mineria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_IV_industria",
@@ -2041,7 +2041,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.04.Z.Z.04.0.T",
    "archivo": "bcch/pib_reg_IV_industria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_IV_resto",
@@ -2061,7 +2061,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.RB.Z.Z.04.0.T",
    "archivo": "bcch/pib_reg_IV_resto.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_IV_comercio",
@@ -2081,7 +2081,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.COM.Z.Z.04.0.T",
    "archivo": "bcch/pib_reg_IV_comercio.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_IV_servicios",
@@ -2101,7 +2101,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.SERV.Z.Z.04.0.T",
    "archivo": "bcch/pib_reg_IV_servicios.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_V",
@@ -2121,7 +2121,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.Z.Z.Z.05.0.T",
    "archivo": "bcch/pib_reg_V.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pob_reg_V",
@@ -2264,7 +2264,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.PB.Z.Z.05.0.T",
    "archivo": "bcch/pib_reg_V_bienes.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_V_mineria",
@@ -2284,7 +2284,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.03.Z.Z.05.0.T",
    "archivo": "bcch/pib_reg_V_mineria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_V_industria",
@@ -2304,7 +2304,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.04.Z.Z.05.0.T",
    "archivo": "bcch/pib_reg_V_industria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_V_resto",
@@ -2324,7 +2324,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.RB.Z.Z.05.0.T",
    "archivo": "bcch/pib_reg_V_resto.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_V_comercio",
@@ -2344,7 +2344,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.COM.Z.Z.05.0.T",
    "archivo": "bcch/pib_reg_V_comercio.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_V_servicios",
@@ -2364,7 +2364,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.SERV.Z.Z.05.0.T",
    "archivo": "bcch/pib_reg_V_servicios.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_RM",
@@ -2384,7 +2384,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.Z.Z.Z.13.0.T",
    "archivo": "bcch/pib_reg_RM.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pob_reg_RM",
@@ -2527,7 +2527,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.PB.Z.Z.13.0.T",
    "archivo": "bcch/pib_reg_RM_bienes.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_RM_mineria",
@@ -2547,7 +2547,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.03.Z.Z.13.0.T",
    "archivo": "bcch/pib_reg_RM_mineria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_RM_industria",
@@ -2567,7 +2567,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.04.Z.Z.13.0.T",
    "archivo": "bcch/pib_reg_RM_industria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_RM_resto",
@@ -2587,7 +2587,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.RB.Z.Z.13.0.T",
    "archivo": "bcch/pib_reg_RM_resto.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_RM_comercio",
@@ -2607,7 +2607,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.COM.Z.Z.13.0.T",
    "archivo": "bcch/pib_reg_RM_comercio.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_RM_servicios",
@@ -2627,7 +2627,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.SERV.Z.Z.13.0.T",
    "archivo": "bcch/pib_reg_RM_servicios.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_VI",
@@ -2647,7 +2647,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.Z.Z.Z.06.0.T",
    "archivo": "bcch/pib_reg_VI.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pob_reg_VI",
@@ -2790,7 +2790,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.PB.Z.Z.06.0.T",
    "archivo": "bcch/pib_reg_VI_bienes.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_VI_mineria",
@@ -2810,7 +2810,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.03.Z.Z.06.0.T",
    "archivo": "bcch/pib_reg_VI_mineria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_VI_industria",
@@ -2830,7 +2830,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.04.Z.Z.06.0.T",
    "archivo": "bcch/pib_reg_VI_industria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_VI_resto",
@@ -2850,7 +2850,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.RB.Z.Z.06.0.T",
    "archivo": "bcch/pib_reg_VI_resto.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_VI_comercio",
@@ -2870,7 +2870,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.COM.Z.Z.06.0.T",
    "archivo": "bcch/pib_reg_VI_comercio.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_VI_servicios",
@@ -2890,7 +2890,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.SERV.Z.Z.06.0.T",
    "archivo": "bcch/pib_reg_VI_servicios.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_VII",
@@ -2910,7 +2910,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.Z.Z.Z.07.0.T",
    "archivo": "bcch/pib_reg_VII.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pob_reg_VII",
@@ -3053,7 +3053,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.PB.Z.Z.07.0.T",
    "archivo": "bcch/pib_reg_VII_bienes.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_VII_mineria",
@@ -3093,7 +3093,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.04.Z.Z.07.0.T",
    "archivo": "bcch/pib_reg_VII_industria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_VII_resto",
@@ -3113,7 +3113,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.RB.Z.Z.07.0.T",
    "archivo": "bcch/pib_reg_VII_resto.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_VII_comercio",
@@ -3133,7 +3133,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.COM.Z.Z.07.0.T",
    "archivo": "bcch/pib_reg_VII_comercio.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_VII_servicios",
@@ -3153,7 +3153,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.SERV.Z.Z.07.0.T",
    "archivo": "bcch/pib_reg_VII_servicios.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XVI",
@@ -3173,7 +3173,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.Z.Z.Z.16.0.T",
    "archivo": "bcch/pib_reg_XVI.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pob_reg_XVI",
@@ -3316,7 +3316,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.PB.Z.Z.16.0.T",
    "archivo": "bcch/pib_reg_XVI_bienes.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XVI_mineria",
@@ -3356,7 +3356,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.04.Z.Z.16.0.T",
    "archivo": "bcch/pib_reg_XVI_industria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XVI_resto",
@@ -3376,7 +3376,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.RB.Z.Z.16.0.T",
    "archivo": "bcch/pib_reg_XVI_resto.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XVI_comercio",
@@ -3396,7 +3396,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.COM.Z.Z.16.0.T",
    "archivo": "bcch/pib_reg_XVI_comercio.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XVI_servicios",
@@ -3416,7 +3416,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.SERV.Z.Z.16.0.T",
    "archivo": "bcch/pib_reg_XVI_servicios.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_VIII",
@@ -3436,7 +3436,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.Z.Z.Z.08.0.T",
    "archivo": "bcch/pib_reg_VIII.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pob_reg_VIII",
@@ -3579,7 +3579,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.PB.Z.Z.08.0.T",
    "archivo": "bcch/pib_reg_VIII_bienes.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_VIII_mineria",
@@ -3619,7 +3619,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.04.Z.Z.08.0.T",
    "archivo": "bcch/pib_reg_VIII_industria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_VIII_resto",
@@ -3639,7 +3639,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.RB.Z.Z.08.0.T",
    "archivo": "bcch/pib_reg_VIII_resto.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_VIII_comercio",
@@ -3659,7 +3659,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.COM.Z.Z.08.0.T",
    "archivo": "bcch/pib_reg_VIII_comercio.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_VIII_servicios",
@@ -3679,7 +3679,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.SERV.Z.Z.08.0.T",
    "archivo": "bcch/pib_reg_VIII_servicios.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_IX",
@@ -3699,7 +3699,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.Z.Z.Z.09.0.T",
    "archivo": "bcch/pib_reg_IX.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pob_reg_IX",
@@ -3842,7 +3842,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.PB.Z.Z.09.0.T",
    "archivo": "bcch/pib_reg_IX_bienes.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_IX_mineria",
@@ -3882,7 +3882,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.04.Z.Z.09.0.T",
    "archivo": "bcch/pib_reg_IX_industria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_IX_resto",
@@ -3902,7 +3902,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.RB.Z.Z.09.0.T",
    "archivo": "bcch/pib_reg_IX_resto.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_IX_comercio",
@@ -3922,7 +3922,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.COM.Z.Z.09.0.T",
    "archivo": "bcch/pib_reg_IX_comercio.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_IX_servicios",
@@ -3942,7 +3942,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.SERV.Z.Z.09.0.T",
    "archivo": "bcch/pib_reg_IX_servicios.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XIV",
@@ -3962,7 +3962,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.Z.Z.Z.14.0.T",
    "archivo": "bcch/pib_reg_XIV.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pob_reg_XIV",
@@ -4105,7 +4105,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.PB.Z.Z.14.0.T",
    "archivo": "bcch/pib_reg_XIV_bienes.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XIV_mineria",
@@ -4145,7 +4145,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.04.Z.Z.14.0.T",
    "archivo": "bcch/pib_reg_XIV_industria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XIV_resto",
@@ -4165,7 +4165,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.RB.Z.Z.14.0.T",
    "archivo": "bcch/pib_reg_XIV_resto.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XIV_comercio",
@@ -4185,7 +4185,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.COM.Z.Z.14.0.T",
    "archivo": "bcch/pib_reg_XIV_comercio.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XIV_servicios",
@@ -4205,7 +4205,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.SERV.Z.Z.14.0.T",
    "archivo": "bcch/pib_reg_XIV_servicios.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_X",
@@ -4225,7 +4225,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.Z.Z.Z.10.0.T",
    "archivo": "bcch/pib_reg_X.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pob_reg_X",
@@ -4368,7 +4368,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.PB.Z.Z.10.0.T",
    "archivo": "bcch/pib_reg_X_bienes.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_X_mineria",
@@ -4408,7 +4408,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.04.Z.Z.10.0.T",
    "archivo": "bcch/pib_reg_X_industria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_X_resto",
@@ -4428,7 +4428,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.RB.Z.Z.10.0.T",
    "archivo": "bcch/pib_reg_X_resto.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_X_comercio",
@@ -4448,7 +4448,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.COM.Z.Z.10.0.T",
    "archivo": "bcch/pib_reg_X_comercio.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_X_servicios",
@@ -4468,7 +4468,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.SERV.Z.Z.10.0.T",
    "archivo": "bcch/pib_reg_X_servicios.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XI",
@@ -4488,7 +4488,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.Z.Z.Z.11.0.T",
    "archivo": "bcch/pib_reg_XI.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pob_reg_XI",
@@ -4631,7 +4631,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.PB.Z.Z.11.0.T",
    "archivo": "bcch/pib_reg_XI_bienes.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XI_mineria",
@@ -4651,7 +4651,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.03.Z.Z.11.0.T",
    "archivo": "bcch/pib_reg_XI_mineria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XI_industria",
@@ -4671,7 +4671,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.04.Z.Z.11.0.T",
    "archivo": "bcch/pib_reg_XI_industria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XI_resto",
@@ -4691,7 +4691,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.RB.Z.Z.11.0.T",
    "archivo": "bcch/pib_reg_XI_resto.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XI_comercio",
@@ -4711,7 +4711,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.COM.Z.Z.11.0.T",
    "archivo": "bcch/pib_reg_XI_comercio.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XI_servicios",
@@ -4731,7 +4731,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.SERV.Z.Z.11.0.T",
    "archivo": "bcch/pib_reg_XI_servicios.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XII",
@@ -4751,7 +4751,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.Z.Z.Z.12.0.T",
    "archivo": "bcch/pib_reg_XII.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pob_reg_XII",
@@ -4894,7 +4894,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.PB.Z.Z.12.0.T",
    "archivo": "bcch/pib_reg_XII_bienes.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XII_mineria",
@@ -4914,7 +4914,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.03.Z.Z.12.0.T",
    "archivo": "bcch/pib_reg_XII_mineria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XII_industria",
@@ -4934,7 +4934,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.04.Z.Z.12.0.T",
    "archivo": "bcch/pib_reg_XII_industria.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XII_resto",
@@ -4954,7 +4954,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.RB.Z.Z.12.0.T",
    "archivo": "bcch/pib_reg_XII_resto.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XII_comercio",
@@ -4974,7 +4974,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.COM.Z.Z.12.0.T",
    "archivo": "bcch/pib_reg_XII_comercio.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "pib_reg_XII_servicios",
@@ -4994,7 +4994,7 @@
    "codigo_fuente": "F035.PIB.FLU.R.CLP.2018.SERV.Z.Z.12.0.T",
    "archivo": "bcch/pib_reg_XII_servicios.json",
    "desde": "2013-01-01",
-   "hasta": "2026-04-01"
+   "hasta": "2026-07-01"
   },
   {
    "clave": "ied_total",
@@ -8479,7 +8479,7 @@
    "codigo_fuente": "F068.U1.FLU.H0.0.C.Z.Z.Z.Z.Z.6.0.M",
    "archivo": "bcch/expo_cuci_0.json",
    "desde": "2003-01-01",
-   "hasta": "2026-11-01"
+   "hasta": "2026-10-01"
   },
   {
    "clave": "expo_cuci_01",
@@ -8655,7 +8655,7 @@
    "codigo_fuente": "F068.U1.FLU.H1.0.C.Z.Z.Z.Z.Z.6.0.M",
    "archivo": "bcch/expo_cuci_1.json",
    "desde": "2003-01-01",
-   "hasta": "2026-11-01"
+   "hasta": "2026-10-01"
   },
   {
    "clave": "expo_cuci_11",
@@ -8721,7 +8721,7 @@
    "codigo_fuente": "F068.U1.FLU.H2.0.C.Z.Z.Z.Z.Z.6.0.M",
    "archivo": "bcch/expo_cuci_2.json",
    "desde": "2003-01-01",
-   "hasta": "2026-11-01"
+   "hasta": "2026-10-01"
   },
   {
    "clave": "expo_cuci_21",
@@ -8853,7 +8853,7 @@
    "codigo_fuente": "F068.U1.FLU.H3.0.C.Z.Z.Z.Z.Z.6.0.M",
    "archivo": "bcch/expo_cuci_3.json",
    "desde": "2003-01-01",
-   "hasta": "2026-11-01"
+   "hasta": "2026-10-01"
   },
   {
    "clave": "expo_cuci_31",
@@ -8941,7 +8941,7 @@
    "codigo_fuente": "F068.U1.FLU.H5.0.C.Z.Z.Z.Z.Z.6.0.M",
    "archivo": "bcch/expo_cuci_5.json",
    "desde": "2003-01-01",
-   "hasta": "2026-11-01"
+   "hasta": "2026-10-01"
   },
   {
    "clave": "expo_cuci_51",
@@ -9051,7 +9051,7 @@
    "codigo_fuente": "F068.U1.FLU.H6.0.C.Z.Z.Z.Z.Z.6.0.M",
    "archivo": "bcch/expo_cuci_6.json",
    "desde": "2003-01-01",
-   "hasta": "2026-11-01"
+   "hasta": "2026-10-01"
   },
   {
    "clave": "expo_cuci_61",
@@ -9205,7 +9205,7 @@
    "codigo_fuente": "F068.U1.FLU.H7.0.C.Z.Z.Z.Z.Z.6.0.M",
    "archivo": "bcch/expo_cuci_7.json",
    "desde": "2003-01-01",
-   "hasta": "2026-11-01"
+   "hasta": "2026-10-01"
   },
   {
    "clave": "expo_cuci_71",
@@ -9271,7 +9271,7 @@
    "codigo_fuente": "F068.U1.FLU.H8.0.C.Z.Z.Z.Z.Z.6.0.M",
    "archivo": "bcch/expo_cuci_8.json",
    "desde": "2003-01-01",
-   "hasta": "2026-11-01"
+   "hasta": "2026-10-01"
   },
   {
    "clave": "expo_cuci_81",
@@ -10512,6 +10512,32 @@
    "hasta": "2025-01-01"
   },
   {
+   "clave": "casen_desigualdad",
+   "fuente": "Encuesta CASEN (Ministerio de Desarrollo Social y Familia)",
+   "tipo": "tabla",
+   "nombre": "Desigualdad del ingreso de los hogares (CASEN)",
+   "descripcion": "Coeficiente de Gini, índices 10/10, 20/20 y 10/40 y participación de cada decil en el ingreso, por tipo de ingreso (del trabajo, autónomo y monetario; los subsidios, solo por decil), en cada edición de la encuesta. Calculados desde los microdatos con la metodología del Ministerio y validados contra sus cifras oficiales.",
+   "categoria": "desigualdad",
+   "unidad": "Gini de 0 a 1; índices en veces; participación en % del ingreso",
+   "frecuencia": "A",
+   "tipo_variacion": "diferencia",
+   "sinonimos": [
+    "desigualdad",
+    "gini",
+    "distribución del ingreso",
+    "deciles",
+    "casen",
+    "10/10",
+    "20/20",
+    "10/40"
+   ],
+   "region": null,
+   "codigo_fuente": "Microdatos CASEN (release casen-data)",
+   "archivo": "casen/desigualdad.json",
+   "desde": "2006-01-01",
+   "hasta": "2024-01-01"
+  },
+  {
    "clave": "proyecciones_ipom",
    "fuente": "Banco Central de Chile (Informe de Política Monetaria)",
    "tipo": "tabla",
@@ -10553,6 +10579,135 @@
    "archivo": "proyecciones/fmi.json",
    "desde": "2025-10-01",
    "hasta": "2026-10-01"
+  },
+  {
+   "clave": "mundo_poblacion",
+   "fuente": "Banco Mundial (World Development Indicators)",
+   "tipo": "tabla",
+   "nombre": "Población (todos los países)",
+   "descripcion": "Población total de cada país a mitad de año, según la División de Población de la ONU y las oficinas de estadística de cada país.",
+   "categoria": "mundo",
+   "unidad": "personas",
+   "frecuencia": "A",
+   "tipo_variacion": "porcentual",
+   "sinonimos": [
+    "población mundial",
+    "habitantes por país",
+    "población de otros países"
+   ],
+   "region": null,
+   "codigo_fuente": "SP.POP.TOTL",
+   "archivo": "banco_mundial/mundo_poblacion.json",
+   "desde": "1960-01-01",
+   "hasta": "2025-01-01"
+  },
+  {
+   "clave": "mundo_pib_per_capita_ppa",
+   "fuente": "Banco Mundial (World Development Indicators)",
+   "tipo": "tabla",
+   "nombre": "PIB per cápita en paridad de poder de compra (todos los países)",
+   "descripcion": "PIB por habitante en dólares internacionales a precios constantes, ajustado por paridad de poder de compra (PPA) para que se pueda comparar el nivel de vida entre países.",
+   "categoria": "mundo",
+   "unidad": "dólares internacionales constantes (PPA)",
+   "frecuencia": "A",
+   "tipo_variacion": "porcentual",
+   "sinonimos": [
+    "pib per cápita ppa",
+    "ingreso por habitante",
+    "nivel de vida",
+    "comparar países"
+   ],
+   "region": null,
+   "codigo_fuente": "NY.GDP.PCAP.PP.KD",
+   "archivo": "banco_mundial/mundo_pib_per_capita_ppa.json",
+   "desde": "1990-01-01",
+   "hasta": "2025-01-01"
+  },
+  {
+   "clave": "mundo_crecimiento_pib",
+   "fuente": "Banco Mundial (World Development Indicators)",
+   "tipo": "tabla",
+   "nombre": "Crecimiento del PIB (todos los países)",
+   "descripcion": "Variación anual del PIB real de cada país, a precios constantes.",
+   "categoria": "mundo",
+   "unidad": "% anual",
+   "frecuencia": "A",
+   "tipo_variacion": "diferencia",
+   "sinonimos": [
+    "crecimiento económico",
+    "crecimiento de otros países",
+    "pib real"
+   ],
+   "region": null,
+   "codigo_fuente": "NY.GDP.MKTP.KD.ZG",
+   "archivo": "banco_mundial/mundo_crecimiento_pib.json",
+   "desde": "1961-01-01",
+   "hasta": "2025-01-01"
+  },
+  {
+   "clave": "mundo_fbkf_pib",
+   "fuente": "Banco Mundial (World Development Indicators)",
+   "tipo": "tabla",
+   "nombre": "Inversión (formación bruta de capital fijo) como % del PIB (todos los países)",
+   "descripcion": "Gasto en maquinaria, equipos, construcción e infraestructura de cada país, como porcentaje de su PIB.",
+   "categoria": "mundo",
+   "unidad": "% del PIB",
+   "frecuencia": "A",
+   "tipo_variacion": "diferencia",
+   "sinonimos": [
+    "inversión",
+    "fbkf",
+    "tasa de inversión",
+    "inversión de otros países"
+   ],
+   "region": null,
+   "codigo_fuente": "NE.GDI.FTOT.ZS",
+   "archivo": "banco_mundial/mundo_fbkf_pib.json",
+   "desde": "1960-01-01",
+   "hasta": "2025-01-01"
+  },
+  {
+   "clave": "mundo_inflacion",
+   "fuente": "Banco Mundial (World Development Indicators)",
+   "tipo": "tabla",
+   "nombre": "Inflación (todos los países)",
+   "descripcion": "Variación anual del índice de precios al consumidor de cada país (promedio del año).",
+   "categoria": "mundo",
+   "unidad": "% anual",
+   "frecuencia": "A",
+   "tipo_variacion": "diferencia",
+   "sinonimos": [
+    "inflación mundial",
+    "ipc de otros países",
+    "precios"
+   ],
+   "region": null,
+   "codigo_fuente": "FP.CPI.TOTL.ZG",
+   "archivo": "banco_mundial/mundo_inflacion.json",
+   "desde": "1960-01-01",
+   "hasta": "2025-01-01"
+  },
+  {
+   "clave": "mundo_gini",
+   "fuente": "Banco Mundial (World Development Indicators)",
+   "tipo": "tabla",
+   "nombre": "Índice de Gini (todos los países)",
+   "descripcion": "Desigualdad del ingreso o del consumo de cada país, de 0 (todos iguales) a 100 (todo en una persona), según la Plataforma de Pobreza y Desigualdad del Banco Mundial. Se basa en las encuestas de hogares de cada país, así que no todos los años tienen dato y no es exactamente comparable con el Gini oficial de la CASEN.",
+   "categoria": "mundo",
+   "unidad": "índice de 0 a 100",
+   "frecuencia": "A",
+   "tipo_variacion": "diferencia",
+   "sinonimos": [
+    "gini",
+    "desigualdad",
+    "desigualdad mundial",
+    "comparar desigualdad"
+   ],
+   "region": null,
+   "codigo_fuente": "SI.POV.GINI",
+   "archivo": "banco_mundial/mundo_gini.json",
+   "desde": "1963-01-01",
+   "hasta": "2025-01-01"
   }
  ]
 }

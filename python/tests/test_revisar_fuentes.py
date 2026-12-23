@@ -11,6 +11,7 @@ def _sembrar(dipres="2026-12-06"):
     silver.guardar_estado("ied_paises", {"checked_at": "2026-12-05"})
     silver.guardar_estado("proyecciones", {"ipom": {"checked_at": "2026-12-06"}, "weo": {"checked_at": "2026-12-06"}})
     silver.guardar_estado("dipres", {"checked_at": dipres})
+    silver.guardar_estado("banco_mundial", {"checked_at": "2026-12-06"})
     silver.guardar_estado("mercados_eeuu", {"fuentes": {
         "treasury": {"checked_at": "2026-12-06"}, "nyfed": {"checked_at": "2026-12-06"}}})
 

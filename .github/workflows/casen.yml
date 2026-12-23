@@ -1,0 +1,84 @@
+# Indicadores de desigualdad de la CASEN (issue #79, etapa 3). La CASEN sale cada 2 o 3 años, así que no
+# corre en la sincronización diaria: baja los parquet recortados del release casen-data (los arma
+# python/casen/extraer.py en un PC) y calcula con python/casen/indicadores.py, que antes de escribir compara
+# cada cifra con las oficiales del Ministerio (config/casen.yaml) y termina en rojo si una no calza.
+#
+#   - En un pull request que toca el cálculo o su configuración: valida y revisa que el silver del PR
+#     (data/silver/casen/desigualdad.json) sea el que sale del cálculo. No publica nada.
+#   - A mano (workflow_dispatch) sobre main: valida, rehace silver y gold, y hace commit en main. Es lo que
+#     se corre cuando llega una edición nueva o cambia el release.
+name: CASEN
+
+on:
+  pull_request:
+    paths:
+      - 'python/casen/**'
+      - 'python/calculos.py'
+      - 'config/casen.yaml'
+      - 'data/silver/casen/**'
+      - 'requirements-casen.txt'
+      - '.github/workflows/casen.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: casen-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  indicadores:
+    name: Indicadores de la CASEN (contra las cifras oficiales)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write  # commit en main, solo al correrlo a mano
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-casen.txt
+
+      - name: Bajar los parquet del release casen-data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download casen-data --pattern 'casen_*.parquet' --dir data/casen
+
+      - name: Calcular y comparar con las cifras oficiales
+        run: python python/casen/indicadores.py
+
+      - name: Revisar que el silver del PR esté al día
+        if: github.event_name == 'pull_request'
+        run: |
+          if ! git diff --quiet -- data/silver/casen; then
+            echo "data/silver/casen no es lo que sale del cálculo: corre python python/casen/indicadores.py y súbelo."
+            git diff --stat -- data/silver/casen
+            exit 1
+          fi
+
+      - name: Gold y commit en main
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: |
+          python python/construir_gold.py
+          git config user.name "GitHub Action"
+          git config user.email "action@github.com"
+          git add data/silver/casen data/revisiones/casen data/silver/catalogo.json public/data/gold docs/catalogo.md
+          if git diff --staged --quiet; then
+            echo "Sin cambios."
+            exit 0
+          fi
+          git commit -m "casen: indicadores de desigualdad"
+          # Si la sincronización publica en main justo antes, se reintenta sobre el main nuevo.
+          for intento in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            echo "main cambió justo antes del push: se intenta de nuevo ($intento de 3)."
+            sleep $((intento * 5))
+          done
+          exit 1

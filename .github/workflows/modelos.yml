@@ -40,9 +40,18 @@ jobs:
   estimar:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # La evaluación fuera de muestra (python/modelos/evaluacion.py) repite la estimación en ~200 meses: la de la
+    # inflación tardó 2,3 minutos en un PC (con un hilo; ver abajo). El tope deja margen para más variables.
+    timeout-minutes: 45
     permissions:
       contents: write  # commit de los modelos en main
+    # Un solo hilo por cálculo: con modelos chicos como estos, repartir cada álgebra en varios hilos no acelera y
+    # los hilos se estorban. Medido en un PC: la evaluación de la inflación tarda 2,3 minutos con un hilo y 6,8
+    # con todos.
+    env:
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+      MKL_NUM_THREADS: 1
     steps:
       - uses: actions/checkout@v7
         with:

@@ -89,6 +89,16 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     cambian los datos o la configuración. Si una variable no se puede estimar, queda su archivo
     anterior.
 
+    Compiten también **referencias simples** (`python/modelos/referencias.py` y un ARIMA de orden fijo):
+    el paseo aleatorio (el próximo dato es el último), el promedio histórico y un AR(1). La **evaluación
+    fuera de muestra** (`python/modelos/evaluacion.py`, bloque `evaluacion` del archivo) repite el
+    pronóstico en cada mes desde 2010 con solo los datos hasta ese mes y lo compara con lo que pasó
+    después: RMSE, MAE y sesgo por modelo y horizonte, el RMSE relativo al paseo aleatorio y el ganador
+    de cada horizonte. La búsqueda de cada modelo se repite cada 12 meses de origen (en los demás solo
+    se reestiman sus coeficientes). Usa los datos de hoy cortados en cada mes: el lago guarda versiones
+    pasadas recién desde diciembre de 2026, así que la evaluación con los datos "como se conocían"
+    queda para cuando haya historia de versiones (para la inflación casi no cambia: el IPC no se revisa).
+
     **La estimación es un proceso aparte de la sincronización**: no la hace `construir_gold.py` sino
     `python/estimar_modelos.py` (`npm run modelos`), que lee los indicadores ya armados en gold. Corre en
     su propio flujo de GitHub (`.github/workflows/modelos.yml`), después de cada sincronización, así los
@@ -134,6 +144,12 @@ Piezas:
   tasa efectiva y rango meta de la Fed (NY Fed, desde marzo de 2016) y, vía FRED, el índice amplio del
   dólar y el VIX, desde 2015. Bronze guarda un archivo por año del Tesoro y la NY Fed; en cada sincronización se
   vuelven a bajar solo los dos últimos años.
+- **`python/import_banco_mundial.py`** (issue #55): indicadores del Banco Mundial (World Development
+  Indicators) para todos los países y agregados (regiones, niveles de ingreso, OCDE, mundo), todos los años,
+  desde la API pública. Qué indicadores: `config/series/banco_mundial.yaml`. Bronze guarda la respuesta de cada
+  indicador y la lista de países (en español); silver, una tabla larga por indicador (país, año, valor) y
+  `paises.json`; gold, `mundo/<clave>.json` con los valores por país y año y la posición de Chile en el
+  ranking de cada año (`calculos.posicion_en_ranking`, entre países, sin agregados).
 - **Fecha de revisión**: `checked_at` (día en que se consultó la fuente con éxito) va en
   `finanzas_publicas.json`, `ied_paises.json`, en `ipom` y `weo` de `proyecciones.json` y en `sources`
   de `mercados_eeuu.json`; en `bcch_series.json` es `last_update`. Si una fuente falla, queda la fecha
@@ -148,9 +164,11 @@ Piezas:
     trimestral o anual, con excepciones como la DIPRES), una serie que perdió hoy más datos de los
     permitidos (`recortes.maximo_eliminados`, 3; cuenta fechas borradas y valores que pasaron a vacío,
     desde el registro de revisiones) o una fuente que no se pudo consultar en días.
-  - *revisar*: la fuente cambió hoy gran parte de la historia de una serie, o el último dato saltó más de
-    lo razonable (en mensuales y trimestrales se compara la variación en 12 meses, para no confundir la
-    estacionalidad con un error).
+  - *revisar*: la fuente cambió hoy gran parte de la historia de una serie, o el último dato es muy
+    anormal comparado con la historia de esa misma serie (`python/saltos.py`): su cambio está a más de 5
+    desviaciones de lo habitual (6 en las diarias), descontando la estacionalidad cuando la hay. El método
+    de cada serie y los avisos que habría dado desde 2016 están en `docs/calidad-saltos.md`
+    (`npm run calidad:documento`, también lo regenera la sincronización).
 
   Los avisos quedan en `public/data/gold/calidad.json` (solo cambia cuando cambian los avisos; si hubo un
   *error* no se escribe, así que ahí sigue el informe anterior), en el resumen de la corrida de Actions
@@ -249,6 +267,13 @@ Datos y gráficos se cargan solo al entrar a /datos (`React.lazy`), y las librer
   Actions); la API solo trae unas pocas ediciones del WEO, así que el importador conserva las que ya
   tiene y el historial crece con cada edición nueva. El crecimiento efectivo se calcula con la suma
   de los cuatro trimestres del PIB real, solo para años completos.
+- **Desigualdad (CASEN)** (`python/casen/indicadores.py`, fórmulas `calculos.gini_ponderado` e
+  `indices_por_decil`): la metodología del Ministerio de Desarrollo Social. La unidad es el hogar (la fila
+  del jefe de hogar, `pco1 = 1`, con el factor `expr`), sin servicio doméstico puertas adentro
+  (`nucleo = 0`). Los deciles son siempre los de ingreso autónomo per cápita del hogar (`dau`), también al
+  medir el ingreso del trabajo o el monetario. El Gini se calcula entre los hogares con ingreso mayor que
+  cero. Así se reproducen las 468 cifras oficiales 2006-2024 (Gini, 10/10, 20/20, 10/40 y participación
+  por decil): el flujo `casen.yml` las compara antes de escribir y termina en rojo si una no calza.
 - **Correlación cobre–dólar** (`shared/utils/correlation.js`): Pearson sobre variaciones semanales.
   Semanales porque el dólar observado de cada día se calcula con transacciones del día anterior,
   lo que hace que la comparación diaria subestime la relación.

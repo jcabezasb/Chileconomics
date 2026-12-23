@@ -31,6 +31,7 @@ def fechas_revision():
         "proyecciones_ipom": proyecciones.get("ipom", {}).get("checked_at"),
         "proyecciones_fmi": proyecciones.get("weo", {}).get("checked_at"),
         "dipres": silver.estado("dipres").get("checked_at"),
+        "banco_mundial": silver.estado("banco_mundial").get("checked_at"),
     }
     for clave in ("treasury", "nyfed", "fred"):
         fechas[f"mercados_eeuu_{clave}"] = mercados.get(clave, {}).get("checked_at")

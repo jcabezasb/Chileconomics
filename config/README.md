@@ -9,11 +9,13 @@ Todo lo que se puede querer cambiar **sin tocar el código** vive en esta carpet
 | `fuentes.yaml` | Dirección de cada fuente, tiempo de espera, reintentos, tolerancias de las sumas, fechas de inicio y el aviso de fuentes atrasadas | Los importadores (`sync_bcch_data.py`, `import_*.py`) y `revisar_fuentes.py` |
 | `series/bcch.yaml` | Series del Banco Central: código, frecuencia y textos del catálogo (nacionales, regionales, IED por región y expectativas) | `bcch_shared.py` y `catalogo.py` |
 | `series/mercados_eeuu.yaml` | Textos del catálogo de las series de EE.UU. | `catalogo.py` |
+| `series/banco_mundial.yaml` | Indicadores del Banco Mundial que se bajan para todos los países (código y textos del catálogo) | `import_banco_mundial.py`, `catalogo.py`, `construir_gold.py` |
 | `series/tablas.yaml` | Textos del catálogo de las tablas (IED por país, proyecciones) | `catalogo.py` |
 | `dipres.yaml` | Partidas de finanzas públicas: de qué fila del Excel de la DIPRES sale cada una | `import_dipres.py` y `catalogo.py` |
 | `semaforo.yaml` | Criterios y umbrales del semáforo, y cuántos meses de historia guarda | `semaforo.py` |
 | `modelos.yaml` | Modelos de series de tiempo (ejercicio académico), por variable: indicador, muestra, horizontes, bandas y los modelos que compiten, con las reglas de su búsqueda automática (prueba de raíz unitaria, rezagos máximos, criterio) | `python/modelos/` |
-| `calidad.yaml` | Umbrales de los avisos de datos: días máximos sin dato nuevo por frecuencia, recortes, revisiones masivas y saltos | `calidad.py` |
+| `calidad.yaml` | Umbrales de los avisos de datos: días máximos sin dato nuevo por frecuencia, recortes, revisiones masivas y saltos (cuántas desviaciones de lo habitual en cada serie, y cómo se mide) | `calidad.py`, `saltos.py` |
+| `casen.yaml` | Microdatos de la CASEN 1990-2024: dirección de la base de cada edición (unificada desde 2006; complementaria de ingresos antes) y columnas que se guardan, con los nombres que tienen en cada año; metodología de los indicadores de desigualdad y cifras oficiales para validarlos | `python/casen/extraer.py` (se corre a mano, issue #79), `python/casen/indicadores.py` |
 
 ## Qué NO va aquí
 

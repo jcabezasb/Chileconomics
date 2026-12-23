@@ -126,16 +126,63 @@ def demasiadas_fallas(conservadas, previas):
     return bool(previas) and len(conservadas) / len(previas) > MAX_FAILURE_SHARE
 
 
+def _hijas(claves):
+    """{padre: [hijas]} de las series de comercio exterior incluidas en `claves`."""
+    hijas = {}
+    for clave in claves:
+        padre = COMERCIO_EXTERIOR.get(clave, {}).get("padre")
+        if padre:
+            hijas.setdefault(padre, []).append(clave)
+    return hijas
+
+
+def descartar_sumas_inconsistentes(series, hijas, cfg):
+    """Deja sin valor los datos de una serie que es la suma de sus partes cuando se alejan demasiado de esa suma.
+
+    `series`: {clave: [{"date", "value"}]} (se modifica). Una serie es "suma de sus partes" si en casi todos
+    los meses coincide con la suma de sus hijas (cfg: tolerancia, proporcion_minima, minimo_meses); entonces
+    un dato que se aleja más de cfg["maxima_diferencia"] es un error de la fuente, no un dato.
+    Devuelve [(clave, fecha, valor, suma de las partes)] de lo descartado."""
+    descartados = []
+    for padre, claves_hijas in hijas.items():
+        if padre not in series or not all(h in series for h in claves_hijas):
+            continue
+        partes = [{r["date"]: r["value"] for r in series[h] if r["value"] is not None} for h in claves_hijas]
+        comparables = []
+        for registro in series[padre]:
+            if registro["value"] is None or not all(registro["date"] in p for p in partes):
+                continue
+            suma = sum(p[registro["date"]] for p in partes)
+            if suma:
+                comparables.append((registro, suma, abs(registro["value"] - suma) / abs(suma)))
+        if len(comparables) < cfg["minimo_meses"]:
+            continue
+        dentro = sum(1 for _, _, diferencia in comparables if diferencia <= cfg["tolerancia"])
+        if dentro / len(comparables) < cfg["proporcion_minima"]:
+            continue  # no es la suma de sus partes (detalla solo algunos productos)
+        for registro, suma, diferencia in comparables:
+            if diferencia > cfg["maxima_diferencia"]:
+                descartados.append((padre, registro["date"], registro["value"], suma))
+                registro["value"] = None
+    return descartados
+
+
 def construir_silver(claves):
-    """Silver de cada serie desde su última versión en bronze. Sin bronze, queda el silver anterior."""
-    escritas = 0
+    """Silver de cada serie desde su última versión en bronze. Sin bronze, queda el silver anterior.
+    Antes de escribir se descartan los datos imposibles de las series que son suma de sus partes."""
+    series = {}
     for clave in claves:
         ruta = bronze.ultima_version(FUENTE, clave, "json", "git")
         if ruta is None:
             continue
         datos = leer_respuesta(ruta.read_bytes())
         if datos:
-            escritas += silver.escribir(FUENTE, f"{clave}.json", {"clave": clave, "datos": datos})
+            series[clave] = datos
+    for clave, fecha, valor, suma in descartar_sumas_inconsistentes(series, _hijas(series), _CONFIG["sumas"]):
+        print(f"Descartado {clave} {fecha}: la fuente entregó {valor}, pero sus partes suman {round(suma, 2)}")
+    escritas = 0
+    for clave, datos in series.items():
+        escritas += silver.escribir(FUENTE, f"{clave}.json", {"clave": clave, "datos": datos})
     return escritas
 
 

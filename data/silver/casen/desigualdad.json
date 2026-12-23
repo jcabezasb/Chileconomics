@@ -1,0 +1,3291 @@
+{
+ "clave": "casen_desigualdad",
+ "fuente": "Encuesta CASEN, Ministerio de Desarrollo Social y Familia (microdatos, release casen-data)",
+ "nota": "Hogares sin servicio doméstico puertas adentro, con factor expr. Deciles de ingreso autónomo per cápita del hogar (dau). Gini entre hogares con ingreso mayor que cero. Metodología y cifras oficiales de validación en config/casen.yaml.",
+ "unidad": "Gini (0 a 1); índices: veces; participación: % del ingreso total",
+ "columnas": [
+  "anio",
+  "ingreso",
+  "indicador",
+  "decil",
+  "valor"
+ ],
+ "registros": [
+  {
+   "anio": 2006,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 1.201017
+  },
+  {
+   "anio": 2006,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.040034
+  },
+  {
+   "anio": 2006,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.168199
+  },
+  {
+   "anio": 2006,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.157974
+  },
+  {
+   "anio": 2006,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 5.968312
+  },
+  {
+   "anio": 2006,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.467509
+  },
+  {
+   "anio": 2006,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.2706
+  },
+  {
+   "anio": 2006,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.31626
+  },
+  {
+   "anio": 2006,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 16.234899
+  },
+  {
+   "anio": 2006,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 36.175196
+  },
+  {
+   "anio": 2006,
+   "ingreso": "trabajo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.508904
+  },
+  {
+   "anio": 2006,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 30.120466
+  },
+  {
+   "anio": 2006,
+   "ingreso": "trabajo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 12.357809
+  },
+  {
+   "anio": 2006,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.666367
+  },
+  {
+   "anio": 2006,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 1.313286
+  },
+  {
+   "anio": 2006,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.176823
+  },
+  {
+   "anio": 2006,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.252877
+  },
+  {
+   "anio": 2006,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.241441
+  },
+  {
+   "anio": 2006,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.140818
+  },
+  {
+   "anio": 2006,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.620303
+  },
+  {
+   "anio": 2006,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.271927
+  },
+  {
+   "anio": 2006,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.383884
+  },
+  {
+   "anio": 2006,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 16.178
+  },
+  {
+   "anio": 2006,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 35.420639
+  },
+  {
+   "anio": 2006,
+   "ingreso": "autonomo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.504225
+  },
+  {
+   "anio": 2006,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 26.970998
+  },
+  {
+   "anio": 2006,
+   "ingreso": "autonomo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 11.491622
+  },
+  {
+   "anio": 2006,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.532863
+  },
+  {
+   "anio": 2006,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 1.743824
+  },
+  {
+   "anio": 2006,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.375509
+  },
+  {
+   "anio": 2006,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.393737
+  },
+  {
+   "anio": 2006,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.319725
+  },
+  {
+   "anio": 2006,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.170528
+  },
+  {
+   "anio": 2006,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.603484
+  },
+  {
+   "anio": 2006,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.208002
+  },
+  {
+   "anio": 2006,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.267629
+  },
+  {
+   "anio": 2006,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 15.980879
+  },
+  {
+   "anio": 2006,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 34.936683
+  },
+  {
+   "anio": 2006,
+   "ingreso": "monetario",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.498031
+  },
+  {
+   "anio": 2006,
+   "ingreso": "monetario",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 20.034519
+  },
+  {
+   "anio": 2006,
+   "ingreso": "monetario",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 9.946131
+  },
+  {
+   "anio": 2006,
+   "ingreso": "monetario",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.355367
+  },
+  {
+   "anio": 2006,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 32.286192
+  },
+  {
+   "anio": 2006,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 17.470282
+  },
+  {
+   "anio": 2006,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 14.386271
+  },
+  {
+   "anio": 2006,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 10.87318
+  },
+  {
+   "anio": 2006,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 8.278144
+  },
+  {
+   "anio": 2006,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 6.410352
+  },
+  {
+   "anio": 2006,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 4.673171
+  },
+  {
+   "anio": 2006,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 3.020506
+  },
+  {
+   "anio": 2006,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 1.997081
+  },
+  {
+   "anio": 2006,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 0.60482
+  },
+  {
+   "anio": 2009,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 0.939461
+  },
+  {
+   "anio": 2009,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 2.977072
+  },
+  {
+   "anio": 2009,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.02386
+  },
+  {
+   "anio": 2009,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.306298
+  },
+  {
+   "anio": 2009,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.185655
+  },
+  {
+   "anio": 2009,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.494095
+  },
+  {
+   "anio": 2009,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.199688
+  },
+  {
+   "anio": 2009,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.381174
+  },
+  {
+   "anio": 2009,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 15.590279
+  },
+  {
+   "anio": 2009,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 36.902418
+  },
+  {
+   "anio": 2009,
+   "ingreso": "trabajo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.505128
+  },
+  {
+   "anio": 2009,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 39.28042
+  },
+  {
+   "anio": 2009,
+   "ingreso": "trabajo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 13.402847
+  },
+  {
+   "anio": 2009,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.785784
+  },
+  {
+   "anio": 2009,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 1.050893
+  },
+  {
+   "anio": 2009,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.059191
+  },
+  {
+   "anio": 2009,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.133398
+  },
+  {
+   "anio": 2009,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.31739
+  },
+  {
+   "anio": 2009,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.315005
+  },
+  {
+   "anio": 2009,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.530777
+  },
+  {
+   "anio": 2009,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.188375
+  },
+  {
+   "anio": 2009,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.403273
+  },
+  {
+   "anio": 2009,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 15.784717
+  },
+  {
+   "anio": 2009,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 36.21698
+  },
+  {
+   "anio": 2009,
+   "ingreso": "autonomo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.506526
+  },
+  {
+   "anio": 2009,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 34.463049
+  },
+  {
+   "anio": 2009,
+   "ingreso": "autonomo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 12.652222
+  },
+  {
+   "anio": 2009,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.670697
+  },
+  {
+   "anio": 2009,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 1.812848
+  },
+  {
+   "anio": 2009,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.478136
+  },
+  {
+   "anio": 2009,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.432253
+  },
+  {
+   "anio": 2009,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.508965
+  },
+  {
+   "anio": 2009,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.407444
+  },
+  {
+   "anio": 2009,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.521948
+  },
+  {
+   "anio": 2009,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.071603
+  },
+  {
+   "anio": 2009,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.202035
+  },
+  {
+   "anio": 2009,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 15.387159
+  },
+  {
+   "anio": 2009,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 35.177609
+  },
+  {
+   "anio": 2009,
+   "ingreso": "monetario",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.495181
+  },
+  {
+   "anio": 2009,
+   "ingreso": "monetario",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 19.404605
+  },
+  {
+   "anio": 2009,
+   "ingreso": "monetario",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 9.556778
+  },
+  {
+   "anio": 2009,
+   "ingreso": "monetario",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.309424
+  },
+  {
+   "anio": 2009,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 27.096655
+  },
+  {
+   "anio": 2009,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 17.379901
+  },
+  {
+   "anio": 2009,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 14.349092
+  },
+  {
+   "anio": 2009,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 11.865952
+  },
+  {
+   "anio": 2009,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 9.474822
+  },
+  {
+   "anio": 2009,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.228965
+  },
+  {
+   "anio": 2009,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 5.196796
+  },
+  {
+   "anio": 2009,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 4.524379
+  },
+  {
+   "anio": 2009,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 2.195075
+  },
+  {
+   "anio": 2009,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 0.688364
+  },
+  {
+   "anio": 2011,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 1.215571
+  },
+  {
+   "anio": 2011,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.017242
+  },
+  {
+   "anio": 2011,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.330993
+  },
+  {
+   "anio": 2011,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.239204
+  },
+  {
+   "anio": 2011,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.633242
+  },
+  {
+   "anio": 2011,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.352994
+  },
+  {
+   "anio": 2011,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 8.944822
+  },
+  {
+   "anio": 2011,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.294695
+  },
+  {
+   "anio": 2011,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 16.02809
+  },
+  {
+   "anio": 2011,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 35.943148
+  },
+  {
+   "anio": 2011,
+   "ingreso": "trabajo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.505835
+  },
+  {
+   "anio": 2011,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 29.568946
+  },
+  {
+   "anio": 2011,
+   "ingreso": "trabajo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 12.278179
+  },
+  {
+   "anio": 2011,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.604008
+  },
+  {
+   "anio": 2011,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 1.360803
+  },
+  {
+   "anio": 2011,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.171797
+  },
+  {
+   "anio": 2011,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.433117
+  },
+  {
+   "anio": 2011,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.318744
+  },
+  {
+   "anio": 2011,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.772502
+  },
+  {
+   "anio": 2011,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.500369
+  },
+  {
+   "anio": 2011,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 8.972094
+  },
+  {
+   "anio": 2011,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.575807
+  },
+  {
+   "anio": 2011,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 16.055486
+  },
+  {
+   "anio": 2011,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 34.83928
+  },
+  {
+   "anio": 2011,
+   "ingreso": "autonomo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.499743
+  },
+  {
+   "anio": 2011,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 25.601996
+  },
+  {
+   "anio": 2011,
+   "ingreso": "autonomo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 11.228602
+  },
+  {
+   "anio": 2011,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.438963
+  },
+  {
+   "anio": 2011,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 2.048704
+  },
+  {
+   "anio": 2011,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.513692
+  },
+  {
+   "anio": 2011,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.67859
+  },
+  {
+   "anio": 2011,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.457544
+  },
+  {
+   "anio": 2011,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.812843
+  },
+  {
+   "anio": 2011,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.486447
+  },
+  {
+   "anio": 2011,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 8.879943
+  },
+  {
+   "anio": 2011,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.394948
+  },
+  {
+   "anio": 2011,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 15.711789
+  },
+  {
+   "anio": 2011,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 34.015499
+  },
+  {
+   "anio": 2011,
+   "ingreso": "monetario",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.488682
+  },
+  {
+   "anio": 2011,
+   "ingreso": "monetario",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 16.603421
+  },
+  {
+   "anio": 2011,
+   "ingreso": "monetario",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 8.939904
+  },
+  {
+   "anio": 2011,
+   "ingreso": "monetario",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.166795
+  },
+  {
+   "anio": 2011,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 29.35592
+  },
+  {
+   "anio": 2011,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 17.085699
+  },
+  {
+   "anio": 2011,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 14.42298
+  },
+  {
+   "anio": 2011,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 10.967405
+  },
+  {
+   "anio": 2011,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 8.414263
+  },
+  {
+   "anio": 2011,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 6.933812
+  },
+  {
+   "anio": 2011,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 5.221846
+  },
+  {
+   "anio": 2011,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 4.215505
+  },
+  {
+   "anio": 2011,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 2.068249
+  },
+  {
+   "anio": 2011,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 1.314319
+  },
+  {
+   "anio": 2013,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 1.099487
+  },
+  {
+   "anio": 2013,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.082931
+  },
+  {
+   "anio": 2013,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.142442
+  },
+  {
+   "anio": 2013,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.269591
+  },
+  {
+   "anio": 2013,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.240972
+  },
+  {
+   "anio": 2013,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.820797
+  },
+  {
+   "anio": 2013,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 8.713566
+  },
+  {
+   "anio": 2013,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.207323
+  },
+  {
+   "anio": 2013,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 16.275212
+  },
+  {
+   "anio": 2013,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 36.147678
+  },
+  {
+   "anio": 2013,
+   "ingreso": "trabajo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.504667
+  },
+  {
+   "anio": 2013,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 32.876851
+  },
+  {
+   "anio": 2013,
+   "ingreso": "trabajo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 12.534109
+  },
+  {
+   "anio": 2013,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.659002
+  },
+  {
+   "anio": 2013,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 1.332622
+  },
+  {
+   "anio": 2013,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.27681
+  },
+  {
+   "anio": 2013,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.361498
+  },
+  {
+   "anio": 2013,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.473473
+  },
+  {
+   "anio": 2013,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.458943
+  },
+  {
+   "anio": 2013,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.997707
+  },
+  {
+   "anio": 2013,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 8.726111
+  },
+  {
+   "anio": 2013,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.310593
+  },
+  {
+   "anio": 2013,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 16.179681
+  },
+  {
+   "anio": 2013,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 34.882561
+  },
+  {
+   "anio": 2013,
+   "ingreso": "autonomo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.501458
+  },
+  {
+   "anio": 2013,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 26.175885
+  },
+  {
+   "anio": 2013,
+   "ingreso": "autonomo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 11.077773
+  },
+  {
+   "anio": 2013,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.414953
+  },
+  {
+   "anio": 2013,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 2.044959
+  },
+  {
+   "anio": 2013,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.647673
+  },
+  {
+   "anio": 2013,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.608866
+  },
+  {
+   "anio": 2013,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.622596
+  },
+  {
+   "anio": 2013,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.518298
+  },
+  {
+   "anio": 2013,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.987594
+  },
+  {
+   "anio": 2013,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 8.614164
+  },
+  {
+   "anio": 2013,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.107989
+  },
+  {
+   "anio": 2013,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 15.824336
+  },
+  {
+   "anio": 2013,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 34.023524
+  },
+  {
+   "anio": 2013,
+   "ingreso": "monetario",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.489445
+  },
+  {
+   "anio": 2013,
+   "ingreso": "monetario",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 16.637753
+  },
+  {
+   "anio": 2013,
+   "ingreso": "monetario",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 8.756557
+  },
+  {
+   "anio": 2013,
+   "ingreso": "monetario",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.136607
+  },
+  {
+   "anio": 2013,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 29.156602
+  },
+  {
+   "anio": 2013,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 17.762777
+  },
+  {
+   "anio": 2013,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 14.023712
+  },
+  {
+   "anio": 2013,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 11.298224
+  },
+  {
+   "anio": 2013,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 8.777348
+  },
+  {
+   "anio": 2013,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.602679
+  },
+  {
+   "anio": 2013,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 4.353456
+  },
+  {
+   "anio": 2013,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 3.396873
+  },
+  {
+   "anio": 2013,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 2.299865
+  },
+  {
+   "anio": 2013,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 1.328464
+  },
+  {
+   "anio": 2015,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 1.166456
+  },
+  {
+   "anio": 2015,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.211346
+  },
+  {
+   "anio": 2015,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.405707
+  },
+  {
+   "anio": 2015,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.384479
+  },
+  {
+   "anio": 2015,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.685312
+  },
+  {
+   "anio": 2015,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 8.084769
+  },
+  {
+   "anio": 2015,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.121196
+  },
+  {
+   "anio": 2015,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.828205
+  },
+  {
+   "anio": 2015,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 15.843925
+  },
+  {
+   "anio": 2015,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 34.268606
+  },
+  {
+   "anio": 2015,
+   "ingreso": "trabajo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.489248
+  },
+  {
+   "anio": 2015,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 29.378403
+  },
+  {
+   "anio": 2015,
+   "ingreso": "trabajo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 11.446961
+  },
+  {
+   "anio": 2015,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.418735
+  },
+  {
+   "anio": 2015,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 1.374392
+  },
+  {
+   "anio": 2015,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.411292
+  },
+  {
+   "anio": 2015,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.530738
+  },
+  {
+   "anio": 2015,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.491974
+  },
+  {
+   "anio": 2015,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.74993
+  },
+  {
+   "anio": 2015,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 8.129486
+  },
+  {
+   "anio": 2015,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.117257
+  },
+  {
+   "anio": 2015,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.761429
+  },
+  {
+   "anio": 2015,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 15.794628
+  },
+  {
+   "anio": 2015,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 33.638874
+  },
+  {
+   "anio": 2015,
+   "ingreso": "autonomo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.491127
+  },
+  {
+   "anio": 2015,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 24.475459
+  },
+  {
+   "anio": 2015,
+   "ingreso": "autonomo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 10.329454
+  },
+  {
+   "anio": 2015,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.271608
+  },
+  {
+   "anio": 2015,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 2.092797
+  },
+  {
+   "anio": 2015,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.792286
+  },
+  {
+   "anio": 2015,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.784105
+  },
+  {
+   "anio": 2015,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.653824
+  },
+  {
+   "anio": 2015,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.807453
+  },
+  {
+   "anio": 2015,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 8.111625
+  },
+  {
+   "anio": 2015,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.016914
+  },
+  {
+   "anio": 2015,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.545959
+  },
+  {
+   "anio": 2015,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 15.430962
+  },
+  {
+   "anio": 2015,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 32.764075
+  },
+  {
+   "anio": 2015,
+   "ingreso": "monetario",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.479704
+  },
+  {
+   "anio": 2015,
+   "ingreso": "monetario",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 15.655639
+  },
+  {
+   "anio": 2015,
+   "ingreso": "monetario",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 8.189355
+  },
+  {
+   "anio": 2015,
+   "ingreso": "monetario",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.007232
+  },
+  {
+   "anio": 2015,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 27.945435
+  },
+  {
+   "anio": 2015,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 17.502794
+  },
+  {
+   "anio": 2015,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 13.901839
+  },
+  {
+   "anio": 2015,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 11.478178
+  },
+  {
+   "anio": 2015,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 8.877511
+  },
+  {
+   "anio": 2015,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.468872
+  },
+  {
+   "anio": 2015,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 5.405944
+  },
+  {
+   "anio": 2015,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 3.792021
+  },
+  {
+   "anio": 2015,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 2.344005
+  },
+  {
+   "anio": 2015,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 1.2834
+  },
+  {
+   "anio": 2017,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 1.105774
+  },
+  {
+   "anio": 2017,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.047357
+  },
+  {
+   "anio": 2017,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.399488
+  },
+  {
+   "anio": 2017,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.443533
+  },
+  {
+   "anio": 2017,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.310667
+  },
+  {
+   "anio": 2017,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 8.080782
+  },
+  {
+   "anio": 2017,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.389113
+  },
+  {
+   "anio": 2017,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.160527
+  },
+  {
+   "anio": 2017,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 16.085469
+  },
+  {
+   "anio": 2017,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 34.977289
+  },
+  {
+   "anio": 2017,
+   "ingreso": "trabajo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.495044
+  },
+  {
+   "anio": 2017,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 31.631497
+  },
+  {
+   "anio": 2017,
+   "ingreso": "trabajo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 12.295002
+  },
+  {
+   "anio": 2017,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.499065
+  },
+  {
+   "anio": 2017,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 1.340471
+  },
+  {
+   "anio": 2017,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.260362
+  },
+  {
+   "anio": 2017,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.600103
+  },
+  {
+   "anio": 2017,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.549279
+  },
+  {
+   "anio": 2017,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.487133
+  },
+  {
+   "anio": 2017,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 8.110798
+  },
+  {
+   "anio": 2017,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.361746
+  },
+  {
+   "anio": 2017,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.061699
+  },
+  {
+   "anio": 2017,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 15.994572
+  },
+  {
+   "anio": 2017,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 34.233839
+  },
+  {
+   "anio": 2017,
+   "ingreso": "autonomo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.4963
+  },
+  {
+   "anio": 2017,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 25.538672
+  },
+  {
+   "anio": 2017,
+   "ingreso": "autonomo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 10.917244
+  },
+  {
+   "anio": 2017,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.320904
+  },
+  {
+   "anio": 2017,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 2.084071
+  },
+  {
+   "anio": 2017,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.648988
+  },
+  {
+   "anio": 2017,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.869049
+  },
+  {
+   "anio": 2017,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.717631
+  },
+  {
+   "anio": 2017,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.550572
+  },
+  {
+   "anio": 2017,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 8.090232
+  },
+  {
+   "anio": 2017,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.251762
+  },
+  {
+   "anio": 2017,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 10.861798
+  },
+  {
+   "anio": 2017,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 15.615786
+  },
+  {
+   "anio": 2017,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 33.310111
+  },
+  {
+   "anio": 2017,
+   "ingreso": "monetario",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.484473
+  },
+  {
+   "anio": 2017,
+   "ingreso": "monetario",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 15.983192
+  },
+  {
+   "anio": 2017,
+   "ingreso": "monetario",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 8.533994
+  },
+  {
+   "anio": 2017,
+   "ingreso": "monetario",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.041093
+  },
+  {
+   "anio": 2017,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 27.643184
+  },
+  {
+   "anio": 2017,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 17.006893
+  },
+  {
+   "anio": 2017,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 14.113276
+  },
+  {
+   "anio": 2017,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 11.504236
+  },
+  {
+   "anio": 2017,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 8.731126
+  },
+  {
+   "anio": 2017,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.383341
+  },
+  {
+   "anio": 2017,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 5.471395
+  },
+  {
+   "anio": 2017,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 3.990768
+  },
+  {
+   "anio": 2017,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 2.596107
+  },
+  {
+   "anio": 2017,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 1.559674
+  },
+  {
+   "anio": 2020,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 0.125953
+  },
+  {
+   "anio": 2020,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 1.687772
+  },
+  {
+   "anio": 2020,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 3.510285
+  },
+  {
+   "anio": 2020,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 4.210834
+  },
+  {
+   "anio": 2020,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 5.693504
+  },
+  {
+   "anio": 2020,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.447564
+  },
+  {
+   "anio": 2020,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.042536
+  },
+  {
+   "anio": 2020,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 12.115836
+  },
+  {
+   "anio": 2020,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 18.163468
+  },
+  {
+   "anio": 2020,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 38.002247
+  },
+  {
+   "anio": 2020,
+   "ingreso": "trabajo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.522176
+  },
+  {
+   "anio": 2020,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 301.718
+  },
+  {
+   "anio": 2020,
+   "ingreso": "trabajo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 30.967051
+  },
+  {
+   "anio": 2020,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 3.985618
+  },
+  {
+   "anio": 2020,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 0.199678
+  },
+  {
+   "anio": 2020,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 2.258976
+  },
+  {
+   "anio": 2020,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 3.968166
+  },
+  {
+   "anio": 2020,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 4.615632
+  },
+  {
+   "anio": 2020,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.094056
+  },
+  {
+   "anio": 2020,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.693483
+  },
+  {
+   "anio": 2020,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.251065
+  },
+  {
+   "anio": 2020,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.959278
+  },
+  {
+   "anio": 2020,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 17.606668
+  },
+  {
+   "anio": 2020,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 36.352997
+  },
+  {
+   "anio": 2020,
+   "ingreso": "autonomo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.526991
+  },
+  {
+   "anio": 2020,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 182.058205
+  },
+  {
+   "anio": 2020,
+   "ingreso": "autonomo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 21.946837
+  },
+  {
+   "anio": 2020,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 3.292113
+  },
+  {
+   "anio": 2020,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 1.204574
+  },
+  {
+   "anio": 2020,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.182786
+  },
+  {
+   "anio": 2020,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.590585
+  },
+  {
+   "anio": 2020,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 4.952294
+  },
+  {
+   "anio": 2020,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.26658
+  },
+  {
+   "anio": 2020,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.682105
+  },
+  {
+   "anio": 2020,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.070273
+  },
+  {
+   "anio": 2020,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.572004
+  },
+  {
+   "anio": 2020,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 16.838743
+  },
+  {
+   "anio": 2020,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 34.640056
+  },
+  {
+   "anio": 2020,
+   "ingreso": "monetario",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.509373
+  },
+  {
+   "anio": 2020,
+   "ingreso": "monetario",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 28.757099
+  },
+  {
+   "anio": 2020,
+   "ingreso": "monetario",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 11.733434
+  },
+  {
+   "anio": 2020,
+   "ingreso": "monetario",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.486681
+  },
+  {
+   "anio": 2020,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 20.958623
+  },
+  {
+   "anio": 2020,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 21.342863
+  },
+  {
+   "anio": 2020,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 16.825975
+  },
+  {
+   "anio": 2020,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 11.570326
+  },
+  {
+   "anio": 2020,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 9.658015
+  },
+  {
+   "anio": 2020,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 7.458439
+  },
+  {
+   "anio": 2020,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 5.516304
+  },
+  {
+   "anio": 2020,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 3.959045
+  },
+  {
+   "anio": 2020,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 1.743015
+  },
+  {
+   "anio": 2020,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 0.967393
+  },
+  {
+   "anio": 2022,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 0.556694
+  },
+  {
+   "anio": 2022,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 2.716018
+  },
+  {
+   "anio": 2022,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.217099
+  },
+  {
+   "anio": 2022,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.21325
+  },
+  {
+   "anio": 2022,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.655504
+  },
+  {
+   "anio": 2022,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 8.258356
+  },
+  {
+   "anio": 2022,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 10.280159
+  },
+  {
+   "anio": 2022,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.404907
+  },
+  {
+   "anio": 2022,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 16.606742
+  },
+  {
+   "anio": 2022,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 34.091271
+  },
+  {
+   "anio": 2022,
+   "ingreso": "trabajo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.479665
+  },
+  {
+   "anio": 2022,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 61.238779
+  },
+  {
+   "anio": 2022,
+   "ingreso": "trabajo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 15.491132
+  },
+  {
+   "anio": 2022,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.683705
+  },
+  {
+   "anio": 2022,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 0.7864
+  },
+  {
+   "anio": 2022,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.059805
+  },
+  {
+   "anio": 2022,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.503311
+  },
+  {
+   "anio": 2022,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.462834
+  },
+  {
+   "anio": 2022,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.78012
+  },
+  {
+   "anio": 2022,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 8.305574
+  },
+  {
+   "anio": 2022,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 10.126022
+  },
+  {
+   "anio": 2022,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.191682
+  },
+  {
+   "anio": 2022,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 16.185716
+  },
+  {
+   "anio": 2022,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 33.598537
+  },
+  {
+   "anio": 2022,
+   "ingreso": "autonomo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.491103
+  },
+  {
+   "anio": 2022,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 42.724462
+  },
+  {
+   "anio": 2022,
+   "ingreso": "autonomo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 12.943732
+  },
+  {
+   "anio": 2022,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.4325
+  },
+  {
+   "anio": 2022,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 2.005357
+  },
+  {
+   "anio": 2022,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.751109
+  },
+  {
+   "anio": 2022,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.992905
+  },
+  {
+   "anio": 2022,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.814663
+  },
+  {
+   "anio": 2022,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 6.959393
+  },
+  {
+   "anio": 2022,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 8.316318
+  },
+  {
+   "anio": 2022,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.92975
+  },
+  {
+   "anio": 2022,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 10.83663
+  },
+  {
+   "anio": 2022,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 15.486941
+  },
+  {
+   "anio": 2022,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 31.906934
+  },
+  {
+   "anio": 2022,
+   "ingreso": "monetario",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.47021
+  },
+  {
+   "anio": 2022,
+   "ingreso": "monetario",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 15.910849
+  },
+  {
+   "anio": 2022,
+   "ingreso": "monetario",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 8.233155
+  },
+  {
+   "anio": 2022,
+   "ingreso": "monetario",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 1.926278
+  },
+  {
+   "anio": 2022,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 24.09426
+  },
+  {
+   "anio": 2022,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 16.278334
+  },
+  {
+   "anio": 2022,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 13.864918
+  },
+  {
+   "anio": 2022,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 12.190216
+  },
+  {
+   "anio": 2022,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 10.208039
+  },
+  {
+   "anio": 2022,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 8.511004
+  },
+  {
+   "anio": 2022,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 6.373084
+  },
+  {
+   "anio": 2022,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 4.402679
+  },
+  {
+   "anio": 2022,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 2.824343
+  },
+  {
+   "anio": 2022,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 1.253122
+  },
+  {
+   "anio": 2024,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 0.419136
+  },
+  {
+   "anio": 2024,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 2.604834
+  },
+  {
+   "anio": 2024,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.135174
+  },
+  {
+   "anio": 2024,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.684395
+  },
+  {
+   "anio": 2024,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 7.130005
+  },
+  {
+   "anio": 2024,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 8.545815
+  },
+  {
+   "anio": 2024,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.683995
+  },
+  {
+   "anio": 2024,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 12.096086
+  },
+  {
+   "anio": 2024,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 17.106233
+  },
+  {
+   "anio": 2024,
+   "ingreso": "trabajo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 32.594328
+  },
+  {
+   "anio": 2024,
+   "ingreso": "trabajo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.469797
+  },
+  {
+   "anio": 2024,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 77.765567
+  },
+  {
+   "anio": 2024,
+   "ingreso": "trabajo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 16.435533
+  },
+  {
+   "anio": 2024,
+   "ingreso": "trabajo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.5378
+  },
+  {
+   "anio": 2024,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 0.643591
+  },
+  {
+   "anio": 2024,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 2.973571
+  },
+  {
+   "anio": 2024,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.368704
+  },
+  {
+   "anio": 2024,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 5.743717
+  },
+  {
+   "anio": 2024,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 7.134901
+  },
+  {
+   "anio": 2024,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 8.591885
+  },
+  {
+   "anio": 2024,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.598793
+  },
+  {
+   "anio": 2024,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.852433
+  },
+  {
+   "anio": 2024,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 16.726798
+  },
+  {
+   "anio": 2024,
+   "ingreso": "autonomo",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 32.365607
+  },
+  {
+   "anio": 2024,
+   "ingreso": "autonomo",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.488319
+  },
+  {
+   "anio": 2024,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 50.289114
+  },
+  {
+   "anio": 2024,
+   "ingreso": "autonomo",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 13.57208
+  },
+  {
+   "anio": 2024,
+   "ingreso": "autonomo",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 2.357363
+  },
+  {
+   "anio": 2024,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 1.988958
+  },
+  {
+   "anio": 2024,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 3.751919
+  },
+  {
+   "anio": 2024,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 4.890773
+  },
+  {
+   "anio": 2024,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 6.075597
+  },
+  {
+   "anio": 2024,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 7.297929
+  },
+  {
+   "anio": 2024,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 8.575141
+  },
+  {
+   "anio": 2024,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 9.394181
+  },
+  {
+   "anio": 2024,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 11.435968
+  },
+  {
+   "anio": 2024,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 15.949051
+  },
+  {
+   "anio": 2024,
+   "ingreso": "monetario",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 30.640483
+  },
+  {
+   "anio": 2024,
+   "ingreso": "monetario",
+   "indicador": "gini",
+   "decil": null,
+   "valor": 0.464078
+  },
+  {
+   "anio": 2024,
+   "ingreso": "monetario",
+   "indicador": "indice_10_10",
+   "decil": null,
+   "valor": 15.405292
+  },
+  {
+   "anio": 2024,
+   "ingreso": "monetario",
+   "indicador": "indice_20_20",
+   "decil": null,
+   "valor": 8.115404
+  },
+  {
+   "anio": 2024,
+   "ingreso": "monetario",
+   "indicador": "indice_10_40",
+   "decil": null,
+   "valor": 1.833964
+  },
+  {
+   "anio": 2024,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 1,
+   "valor": 25.161799
+  },
+  {
+   "anio": 2024,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 2,
+   "valor": 17.158319
+  },
+  {
+   "anio": 2024,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 3,
+   "valor": 13.882976
+  },
+  {
+   "anio": 2024,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 4,
+   "valor": 11.791951
+  },
+  {
+   "anio": 2024,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 5,
+   "valor": 10.105962
+  },
+  {
+   "anio": 2024,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 6,
+   "valor": 8.286728
+  },
+  {
+   "anio": 2024,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 7,
+   "valor": 5.869894
+  },
+  {
+   "anio": 2024,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 8,
+   "valor": 4.26271
+  },
+  {
+   "anio": 2024,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 9,
+   "valor": 2.553018
+  },
+  {
+   "anio": 2024,
+   "ingreso": "subsidios",
+   "indicador": "participacion",
+   "decil": 10,
+   "valor": 0.926642
+  }
+ ]
+}
