@@ -15,7 +15,8 @@ describe('pibAxisWidth', () => {
         expect(pibAxisWidth([-40000, 0, 120000])).toBe(65);
     });
 
-    it('no baja de 40 px', () => {
+    it('no baja de 40 px, tampoco sin datos', () => {
+        expect(pibAxisWidth([])).toBe(40);
         expect(pibAxisWidth([0, 5])).toBe(40);
     });
 });
