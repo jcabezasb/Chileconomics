@@ -24,6 +24,7 @@ navegador (src/features/chat)  ->  POST /api/chat  ->  modelo de IA (OpenRouter)
 - `api/_lib/resumen.js`: el último dato de los indicadores principales, que va con cada pregunta.
 - `api/_lib/cupoDiario.js`: el tope de preguntas al día para todo el sitio (contado en Redis).
 - `api/_lib/limites.js`: el límite por persona (5 preguntas por hora).
+- `api/_lib/registro.js`: el registro de cada pregunta (30 días en Redis), para revisar qué falla.
 - `api/_lib/datos.js`: lee gold. Solo acepta claves que están en el catálogo.
 - `api/_lib/pasos.js`: el texto de cada paso que se muestra en vivo ("Revisando la historia: Inflación").
 - `api/_lib/graficos.js`: los gráficos de la respuesta. Por cada serie consultada, los puntos de gold en
@@ -134,8 +135,11 @@ una sola clave, entre ellos modelos **gratuitos** (los que terminan en `:free`).
    visitantes bajo el cuadro de texto.
 3. En Vercel: *Settings > Environment Variables*, agregar `OPENROUTER_API_KEY` con esa clave para
    *Production* (y *Preview* si se quiere probar en las vistas previas). **Nunca** en el repositorio.
-4. En Vercel: *Storage* > *Redis* > plan *Free* > conectarla al proyecto en todos los ambientes.
-   Vercel agrega solo `REDIS_URL`.
+4. En Vercel: *Storage* > *Redis* > plan *Free* > conectarla al proyecto solo en *Production*.
+   Vercel agrega solo `REDIS_URL`. Esa base guarda las preguntas de las personas (ver "Registro de
+   preguntas"): si también se conecta a *Preview*, cualquier vista previa puede leerlas. Para probar el chat
+   en las vistas previas conviene otra base, conectada solo a *Preview*; cada base cuenta su propio tope
+   diario, pero el cupo de OpenRouter es uno solo si comparten la clave.
 5. Volver a publicar (*Redeploy*). El botón "Pregúntale a los datos" aparece solo.
 
 Sin la clave, el sitio funciona igual y el botón no aparece.
@@ -165,6 +169,48 @@ cuidadosos que los pagados: pueden equivocarse al elegir herramienta o redactar 
 se puede pasar a un modelo pagado (por ejemplo `anthropic/claude-haiku-5.5`; ver nombres y
 precios en openrouter.ai/models). **Ojo:** si la lista mezcla un modelo `:free` con uno pagado y el
 gratuito falla, la pregunta se cobra al precio del pagado.
+
+## Registro de preguntas
+
+Para saber qué falla y arreglarlo, cada pregunta que pasa los filtros (formato y límite por persona)
+queda guardada en la misma base Redis del tope diario (`api/_lib/registro.js`):
+
+- **Qué se guarda:** fecha, ambiente (`production` o `preview`), la pregunta y la conversación previa
+  (las respuestas anteriores acortadas a 500 caracteres), la respuesta (hasta 4.000), cuánto tardó,
+  el modelo que respondió, las herramientas que pidió y, si falló, el tipo y el mensaje del error. No
+  se guarda la IP ni ningún otro dato de quien pregunta, pero el texto queda completo: si alguien escribe
+  datos personales en la pregunta, quedan guardados (por eso el aviso pide no hacerlo).
+- **Cómo terminó** (`resultado`): `respondio`, `sin_respuesta` (el modelo no armó texto), `no_puede`
+  (el proveedor filtró la pregunta), `detenida` (la persona la detuvo o cerró la página),
+  `tiempo_agotado`, `limite_modelos` (OpenRouter sin cupo o sin saldo), `error_modelo`, `error`,
+  `cupo_agotado` (ya se usó el tope del día) o `cupo_no_disponible` (Redis no respondió).
+- **Dónde:** una lista por día (UTC), `chat:registro:AAAA-MM-DD`, con un JSON por pregunta. Las que
+  rechazó el tope diario (`cupo_agotado`) o que no se pudieron contar (`cupo_no_disponible`) van aparte, en
+  `chat:registro:rechazadas:AAAA-MM-DD`. Las de las vistas previas tienen sus propias listas (`chat:registro:preview:...`).
+- **Cuánto tiempo:** cada lista se borra sola 30 días después del inicio de su día (el día en que llegó
+  la pregunta), así una entrada no dura más de 30 días. Si una conversación sigue otro día, la entrada
+  nueva copia los mensajes anteriores: esa copia dura hasta 30 días desde la última pregunta.
+- **Si falla el vencimiento:** se intenta borrar la entrada y queda en el log. Si tampoco se puede borrar,
+  puede quedar sin vencimiento: el log dice "revisar la lista..." y hay que borrarla a mano (la siguiente
+  pregunta de ese día también le vuelve a poner el vencimiento a la lista).
+- **Cuánto ocupa:** con unas 50 preguntas al día, unos pocos MB. Las preguntas que llegan con el tope
+  del día agotado o sin poder contarlo también se guardan, pero sin la conversación previa. Para que no
+  llenen la base, que es la misma que cuenta el tope, cada día se guardan como máximo 200 preguntas
+  (`MAX_ENTRADAS_DIA`) y 100 rechazadas (`MAX_RECHAZADAS_DIA`); cuando una copia de la
+  función detecta que una lista está llena, lo dice en el log y no vuelve a escribir en ella hasta el día
+  siguiente (UTC). Otra copia puede hacer una escritura más antes de notarlo, pero la lista no crece.
+- Si no hay Redis, no se guarda nada (lo dice el log). Si guardar falla o tarda más de 1,5 segundos,
+  el log dice que no se confirmó (si venció el plazo, pudo alcanzar a guardarse) y el chat responde
+  igual. En la respuesta en vivo, que es la que usa el sitio, el registro se guarda después de enviar la
+  respuesta y no la demora. Quien pide la respuesta en un solo JSON (sin NDJSON) sí espera el registro,
+  como máximo esos 1,5 segundos.
+- **Cifrado:** si `REDIS_URL` empieza con `rediss://` (con dos eses), las preguntas viajan cifradas entre
+  Vercel y la base; si empieza con `redis://`, no.
+- El aviso bajo el cuadro de texto dice que las preguntas se guardan hasta 30 días después de la última
+  de la conversación.
+
+Para leerlo a mano: en Vercel, *Storage* > la base Redis > abrir el explorador de datos y buscar
+`chat:registro:*`.
 
 ## Protecciones
 

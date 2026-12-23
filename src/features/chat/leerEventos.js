@@ -13,6 +13,8 @@ export const separarLineas = (pendiente, trozo) => {
     return { eventos, resto };
 };
 
+// Termina con el evento final ("fin" o "error"), sin esperar a que el servidor cierre la conexión: antes
+// de cerrarla, el servidor guarda el registro de la pregunta y eso puede tardar.
 export const leerEventos = async (respuesta, alEvento) => {
     const lector = respuesta.body.getReader();
     const decodificar = new TextDecoder();
@@ -22,6 +24,6 @@ export const leerEventos = async (respuesta, alEvento) => {
         const { eventos, resto } = separarLineas(pendiente, done ? '\n' : decodificar.decode(value, { stream: true }));
         pendiente = resto;
         eventos.forEach(alEvento);
-        if (done) return;
+        if (done || eventos.some((e) => e?.tipo === 'fin' || e?.tipo === 'error')) return;
     }
 };

@@ -256,6 +256,35 @@ describe('conversar', () => {
         expect(llamar).toHaveBeenCalledTimes(1);
     });
 
+    it('si el modelo falla después de una consulta, la consulta queda anotada para el registro', async () => {
+        const pedir = respuestaDe({ role: 'assistant', content: null, tool_calls: [pedirHerramienta('t', 'semaforo', '{}')] }, 'tool_calls');
+        const llamar = vi.fn().mockResolvedValueOnce(pedir).mockRejectedValueOnce(new ErrorDelModelo(502, 'caído'));
+        const consultas = [];
+        await expect(conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06', consultas })).rejects.toThrow();
+        expect(consultas.map((c) => c.herramienta)).toEqual(['semaforo']);
+    });
+
+    it('una herramienta pedida con una clave o un nombre que no son texto no corta la pregunta', async () => {
+        const sinTexto = { toString: null };
+        const pedir = respuestaDe({ role: 'assistant', content: null, tool_calls: [
+            pedirHerramienta('a', 'ultimo_dato', JSON.stringify({ clave: sinTexto })),
+            pedirHerramienta('b', sinTexto, '{}'),
+            pedirHerramienta('c', 'semaforo', '{}')
+        ] }, 'tool_calls');
+        const llamar = llamadaFalsa([pedir, respuestaDe({ role: 'assistant', content: 'Listo' })]);
+        const { respuesta, consultas } = await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06' });
+        expect(respuesta).toBe('Listo');
+        expect(consultas.map((c) => [c.herramienta, c.ok])).toEqual([['ultimo_dato', false], ['', false], ['semaforo', true]]);
+    });
+
+    it('una herramienta inventada con nombre de propiedad heredada (valueOf) no corta la pregunta', async () => {
+        const pedir = respuestaDe({ role: 'assistant', content: null, tool_calls: [pedirHerramienta('t', 'valueOf', '{}')] }, 'tool_calls');
+        const llamar = llamadaFalsa([pedir, respuestaDe({ role: 'assistant', content: 'Listo' })]);
+        const { respuesta, consultas } = await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06' });
+        expect(respuesta).toBe('Listo');
+        expect(consultas).toEqual([{ herramienta: 'valueOf', entrada: {}, ok: false }]);
+    });
+
     it('el plazo de una pregunta termina antes de que Vercel corte la función', () => {
         const vercel = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
         const maximoMs = vercel.functions['api/chat.js'].maxDuration * 1000;

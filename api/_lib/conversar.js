@@ -25,8 +25,8 @@ const RAZONAMIENTO = { effort: 'low', exclude: true };
 // error ordenado. Si se cambia uno, cambiar el otro (una prueba lo revisa).
 export const PLAZO_MS = 280000;
 
-const NO_PUEDO = 'No puedo responder esa pregunta. Prueba preguntando por algún dato de la economía chilena.';
-const SIN_RESPUESTA = 'No alcancé a armar una respuesta. Prueba con una pregunta más concreta.';
+export const NO_PUEDO = 'No puedo responder esa pregunta. Prueba preguntando por algún dato de la economía chilena.';
+export const SIN_RESPUESTA = 'No alcancé a armar una respuesta. Prueba con una pregunta más concreta.';
 
 // El menú de herramientas en el formato de chat completions.
 export const HERRAMIENTAS_CHAT = DEFINICIONES.map(({ name, description, input_schema: parametros }) => ({
@@ -47,7 +47,9 @@ const leerArgumentos = (texto) => {
 // Corre una herramienta pedida y arma el mensaje "tool" con su resultado (o el error, para que el
 // modelo lo lea y corrija la pregunta en vez de inventar).
 const resultadoHerramienta = (llamada, fuente) => {
-    const nombre = llamada.function?.name;
+    // El modelo puede mandar cualquier cosa como nombre: si no es texto, se trata como herramienta inexistente.
+    const pedido = llamada.function?.name;
+    const nombre = typeof pedido === 'string' ? pedido : '';
     const entrada = leerArgumentos(llamada.function?.arguments);
     const { ok, resultado, error } = entrada
         ? ejecutarHerramienta(nombre, entrada, fuente)
@@ -69,15 +71,16 @@ const resultadoHerramienta = (llamada, fuente) => {
  * @param {Function} [opciones.avisar]  recibe cada paso ({ tipo: 'paso', texto }) para mostrarlo en vivo
  * @param {number}   [opciones.plazoMs] tiempo máximo total
  * @param {AbortSignal} [opciones.cancelada] se activa si la persona se fue (detuvo o cerró la página)
+ * @param {Array}    [opciones.consultas] lista donde se anotan las herramientas pedidas; quien la entrega
+ *                                        puede leerla aunque la conversación termine en error
  * @returns {Promise<{respuesta: string, consultas: Array, graficos: Array, modelo?: string}>}
  */
-export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', avisar = () => {}, plazoMs = PLAZO_MS, cancelada }) => {
+export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', avisar = () => {}, plazoMs = PLAZO_MS, cancelada, consultas = [] }) => {
     const terminar = (respuesta, modelo) => ({ respuesta, consultas, graficos: armarGraficos(consultas, fuente), modelo });
     const historial = [
         { role: 'system', content: `${INSTRUCCIONES}${resumen ? `\n\n${resumen}` : ''}\n\nHoy es ${hoy}.` },
         ...mensajes
     ];
-    const consultas = [];
     const termina = Date.now() + plazoMs;
     const pedir = (eleccionHerramientas, restante) => llamar({
         messages: historial,
@@ -131,8 +134,8 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', a
         // Se devuelve el turno del modelo (texto y herramientas pedidas) y un mensaje por resultado.
         historial.push({ role: 'assistant', content: mensaje.content || null, tool_calls: pedidas });
         const resultados = pedidas.map((llamada) => resultadoHerramienta(llamada, fuente));
-        resultados.forEach(({ consulta }) => avisar({ tipo: 'paso', texto: textoDePaso(consulta.herramienta, consulta.entrada, fuente) }));
         consultas.push(...resultados.map((r) => r.consulta));
+        resultados.forEach(({ consulta }) => avisar({ tipo: 'paso', texto: textoDePaso(consulta.herramienta, consulta.entrada, fuente) }));
         historial.push(...resultados.map((r) => r.mensaje));
         avisar({ tipo: 'paso', texto: vuelta + 1 === MAX_VUELTAS ? 'Escribiendo la respuesta' : 'Analizando los datos' });
     }
