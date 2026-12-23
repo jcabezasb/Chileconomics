@@ -6,6 +6,9 @@ lugar). Este módulo lee ese archivo y arma:
   SERIES_CONFIG     {clave: {"id": código BDE, "name": nombre, "frequency": D|M|T|A}}: lo que se descarga
   SERIES_CATALOGO   {clave: metadatos del catálogo (nombre, descripción, unidad, ...)}
   REGIONS           regiones con sus códigos; REGION_IDS y REGION_NOMBRES para recorrerlas
+  COMERCIO_EXTERIOR {clave: {"grupo", "padre", "nombre"}} de las series de comercio exterior (padre: clave de
+                    la serie que la contiene, o None; nombre: el corto, "Cobre"); construir_gold.py las deja
+                    fuera de bcch_series.json y arma con ellas comercio_exterior.json
 
 Cada clave queda en el lago de datos (data/bronze/bcch/, data/silver/bcch/ y
 public/data/gold/bcch_series.json); el frontend las referencia por esa clave (src/data/bcch/seriesKeys.js).
@@ -87,6 +90,30 @@ def _series_ied():
         yield _entrada(f"ied_reg_{grupo}", entrada, grupo)
 
 
+def _nombre_min(nombre):
+    """'Cobre' -> 'cobre', sin tocar el resto (así 'Bienes (valor FOB)' conserva FOB)."""
+    return nombre[:1].lower() + nombre[1:]
+
+
+def _series_comercio_exterior():
+    """(clave, entrada, ubicación) de cada serie de comercio exterior; la ubicación dice su grupo, la clave de la
+    serie que la contiene y su nombre corto."""
+    for grupo, datos in _CONFIG["comercio_exterior"].items():
+        prefijo, series = datos["prefijo_clave"], datos["series"]
+        for clave, serie in series.items():
+            padre = serie["padre"]
+            if padre is not None and padre not in series:
+                raise ErrorDeConfiguracion(f"config/series/bcch.yaml: comercio_exterior.{grupo}.{clave} tiene un padre "
+                                           f"que no existe: {padre!r}")
+            dentro = f" Es parte de «{_nombre_min(series[padre]['nombre'])}»." if padre is not None else ""
+            valores = {"clave": clave, "nombre": serie["nombre"], "nombre_min": _nombre_min(serie["nombre"]),
+                       "dentro": dentro}
+            propios = {campo: valor for campo, valor in serie.items() if campo not in ("nombre", "padre")}
+            entrada = {**_rellenar(datos["plantilla"], valores), **propios}
+            yield (f"{prefijo}{clave}", entrada,
+                   {"grupo": grupo, "padre": None if padre is None else f"{prefijo}{padre}", "nombre": serie["nombre"]})
+
+
 def _series_expectativas():
     for anio in eee_pib_years():
         entrada = {**_rellenar(_EEE["plantilla"], {"anio": anio}), "codigo": eee_pib_code(anio)}
@@ -100,6 +127,7 @@ def build_series_config():
         entradas += _series_regionales(region)
     entradas += _series_ied()
     entradas += _series_expectativas()
+    entradas += [_entrada(clave, entrada) for clave, entrada, _ in _series_comercio_exterior()]
     series = dict(entradas)
     if len(series) != len(entradas):
         raise ErrorDeConfiguracion("config/series/bcch.yaml: hay claves de serie repetidas")
@@ -109,3 +137,4 @@ def build_series_config():
 _SERIES = build_series_config()
 SERIES_CONFIG = {clave: {campo: datos[campo] for campo in ("id", "name", "frequency")} for clave, datos in _SERIES.items()}
 SERIES_CATALOGO = {clave: datos["catalogo"] for clave, datos in _SERIES.items()}
+COMERCIO_EXTERIOR = {clave: ubicacion for clave, _, ubicacion in _series_comercio_exterior()}

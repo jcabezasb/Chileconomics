@@ -150,3 +150,12 @@ def test_gasto_de_gobierno_oficial_o_residuo():
 
 def test_porcentaje_de():
     assert c.porcentaje_de(s(("2024-01-01", 60), ("2024-04-01", 1)), s(("2024-01-01", 200))) == s(("2024-01-01", 30.0))
+
+
+def test_suma_movil_solo_con_ventanas_completas_y_seguidas():
+    meses = [f"2025-{m:02d}-01" for m in range(1, 13)] + ["2026-01-01", "2026-03-01"]
+    serie = s(*[(fecha, 1.0) for fecha in meses])
+    # Enero 2026 completa su ventana (feb 2025 a ene 2026); marzo 2026 no, porque falta febrero.
+    assert c.suma_movil(serie) == s(("2025-12-01", 12.0), ("2026-01-01", 12.0))
+    assert c.suma_movil(s(("2025-01-01", 2), ("2025-02-01", None), ("2025-03-01", 3)), meses=2) == []
+    assert c.suma_movil(s(("2025-01-01", 2), ("2025-02-01", 5)), meses=2) == s(("2025-02-01", 7.0))
