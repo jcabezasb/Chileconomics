@@ -18,7 +18,7 @@ export const DIAS_REGISTRO = 30;
 export const PREFIJO_REGISTRO = 'chat:registro:';
 export const PLAZO_REGISTRO_MS = 1500;
 // Topes de largo, para que 30 días de registro quepan holgados en un plan gratuito de Redis. La
-// pregunta va completa (el sitio ya la limita a 1000 caracteres); las respuestas anteriores del
+// pregunta no se acorta (el sitio ya la limita a 1000 caracteres); las respuestas anteriores del
 // historial se acortan porque cada una quedó completa en su propia entrada.
 export const MAX_RESPUESTA = 4000;
 export const MAX_HISTORIAL_ASISTENTE = 500;
@@ -61,6 +61,14 @@ export const resultadoDeError = (err) => {
     return 'error';
 };
 
+// Quita de lo que escribió la persona lo que parezca correo, RUT, teléfono u otro número largo. El chat no pide
+// datos personales, pero alguien podría escribirlos igual. Las fechas y los rangos de años (2010-2020) quedan.
+const FECHA_O_RANGO = /^(\d{4}\s*-\s*\d{4}|\d{4}-\d{1,2}-\d{1,2}|\d{1,2}-\d{1,2}-\d{4}|(19|20)\d{2}(\s+(19|20)\d{2})+)$/;
+export const quitarDatosPersonales = (texto) => typeof texto !== 'string' ? texto : texto
+    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[correo]')
+    .replace(/\b\d{1,2}\.?\d{3}\.?\d{3}-?[\dkK]\b/g, '[RUT]')
+    .replace(/\+?\d[\d\s().-]{6,}\d/g, (numero) => (FECHA_O_RANGO.test(numero) ? numero : '[número]'));
+
 // Con los puntos suspensivos incluidos, nunca pasa de max caracteres.
 const acortar = (texto, max) => (typeof texto === 'string' && texto.length > max ? `${texto.slice(0, max - 1)}…` : texto);
 
@@ -85,9 +93,9 @@ export const armarEntrada = ({ inicio, resultado, mensajes = [], respuesta = nul
         fecha: new Date(inicio).toISOString(),
         entorno,
         resultado,
-        pregunta: ultimo?.role === 'user' ? ultimo.content : null,
+        pregunta: ultimo?.role === 'user' ? quitarDatosPersonales(ultimo.content) : null,
         historial: mensajes.slice(0, -1).map(({ role, content }) => role === 'user'
-            ? { rol: 'usuario', texto: content }
+            ? { rol: 'usuario', texto: quitarDatosPersonales(content) }
             : { rol: 'asistente', texto: acortar(content, MAX_HISTORIAL_ASISTENTE) }),
         respuesta: acortar(respuesta, MAX_RESPUESTA),
         duracion_ms: Math.max(0, ahora - inicio),

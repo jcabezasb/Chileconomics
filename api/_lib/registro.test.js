@@ -78,6 +78,18 @@ const multiFalso = (exec) => () => {
 };
 const bien = async () => [1, 'OK', true];
 
+describe('registro de conversaciones: datos personales', () => {
+    it('borra correo, RUT y teléfono de lo que escribió la persona antes de guardar', () => {
+        const entrada = armarEntrada({ inicio: 0, ahora: 10, resultado: 'respondio', mensajes: [
+            { role: 'user', content: 'soy ana@correo.cl' },
+            { role: 'assistant', content: 'Hola' },
+            { role: 'user', content: 'RUT 12.345.678-9, fono +56 9 8765 4321: ¿el dólar de 2010-2020?' }
+        ] });
+        expect(entrada.pregunta).toBe('RUT [RUT], fono [número]: ¿el dólar de 2010-2020?');
+        expect(entrada.historial[0].texto).toBe('soy [correo]');
+    });
+});
+
 describe('registro de conversaciones: guardar', () => {
     const fecha = new Date('2026-12-21T15:00:00Z');
 

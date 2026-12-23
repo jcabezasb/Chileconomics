@@ -1,12 +1,13 @@
 // Revisión semanal del chat: con las entradas del registro (api/_lib/registro.js) de una semana arma
 // el título y el texto del issue. Solo funciones puras: leer Redis y crear el issue lo hace
 // scripts/revision-chat.js.
-import { PREFIJO_REGISTRO } from '../../api/_lib/registro.js';
+import { PREFIJO_REGISTRO, quitarDatosPersonales } from '../../api/_lib/registro.js';
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 export const DIAS_SEMANA = 7;
 export const EJEMPLOS_POR_CAUSA = 3;
 export const MAX_PREGUNTA = 200;
+export const MAX_DATOS = 10;
 
 // Cómo terminó cada pregunta, en palabras, y si cuenta como éxito, falla o ninguna de las dos (la
 // persona la detuvo, o el tope del día la rechazó a propósito).
@@ -46,16 +47,11 @@ export const rangoEnPalabras = (desde, hasta) => {
 };
 export const tituloDeLaSemana = (dias) => `Revisión del chat: semana del ${rangoEnPalabras(dias[0], dias[dias.length - 1])}`;
 
-// Quita de una pregunta lo que parezca dato personal (correo, RUT, teléfono u otro número largo) y la
-// acorta. El chat no pide datos personales, pero alguien podría escribirlos igual y el issue es público.
+// Acorta una pregunta y le quita lo que parezca dato personal. El registro ya la guarda limpia; se repite
+// porque el issue es público.
 export const limpiarPregunta = (texto) => {
     if (typeof texto !== 'string') return '';
-    const limpio = texto
-        .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[correo]')
-        .replace(/\b\d{1,2}\.?\d{3}\.?\d{3}-?[\dkK]\b/g, '[RUT]')
-        .replace(/\+?\d[\d\s().-]{6,}\d/g, '[número]')
-        .replace(/\s+/g, ' ')
-        .trim();
+    const limpio = quitarDatosPersonales(texto).replace(/\s+/g, ' ').trim();
     return limpio.length > MAX_PREGUNTA ? `${limpio.slice(0, MAX_PREGUNTA)}…` : limpio;
 };
 
@@ -72,6 +68,18 @@ const celda = (texto) => String(texto ?? '').replace(/\|/g, '\\|').replace(/\s+/
 // Texto de afuera (preguntas y errores) como código: así una mención (@alguien), un enlace o una imagen
 // escritos ahí no quedan activos en el issue, que es público.
 const codigo = (texto) => `\`${String(texto ?? '').replace(/`/g, "'").replace(/\s+/g, ' ').trim()}\``;
+
+// Qué datos se consultaron, de más a menos: la clave de la serie (o la herramienta, si no usa clave, como
+// finanzas_publicas) y en cuántas preguntas apareció. No cuentan las búsquedas ni lo que terminó en error.
+export const datosConsultados = (entradas) => {
+    const cuenta = new Map();
+    entradas.forEach((e) => {
+        const datos = (e.consultas || []).filter((c) => c.ok && c.herramienta !== 'buscar_datos')
+            .map((c) => (typeof c.entrada?.clave === 'string' ? c.entrada.clave : c.herramienta));
+        new Set(datos).forEach((dato) => cuenta.set(dato, (cuenta.get(dato) || 0) + 1));
+    });
+    return [...cuenta.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+};
 
 /**
  * Arma el issue de la semana.
@@ -119,6 +127,13 @@ export const armarRevision = ({ entradas, dias, conPreguntas = true, error = nul
     [...porResultado.entries()].sort((a, b) => b[1].length - a[1].length)
         .forEach(([resultado, lista]) => lineas.push(`| ${celda(textoDe(resultado))} (\`${celda(resultado)}\`) | ${lista.length} |`));
 
+    const datos = datosConsultados(produccion);
+    if (datos.length) {
+        lineas.push('', '## Qué datos se consultaron', '', '| Dato o herramienta | Preguntas |', '| --- | ---: |');
+        datos.slice(0, MAX_DATOS).forEach(([dato, n]) => lineas.push(`| ${codigo(celda(dato))} | ${n} |`));
+        if (datos.length > MAX_DATOS) lineas.push('', `Y ${datos.length - MAX_DATOS} más.`);
+    }
+
     const modelos = new Map();
     produccion.filter((e) => e.modelo).forEach((e) => {
         const actual = modelos.get(e.modelo) || { total: 0, tiempos: [] };
@@ -159,7 +174,7 @@ export const armarRevision = ({ entradas, dias, conPreguntas = true, error = nul
 
     if (conPreguntas && fallas.length) {
         if (lineas[lineas.length - 1] !== '') lineas.push('');
-        lineas.push('_Las preguntas van recortadas a 200 caracteres y sin lo que parezca correo, teléfono o RUT. Completas, siguen en el registro de Redis hasta 30 días._');
+        lineas.push('_Las preguntas van recortadas a 200 caracteres y sin lo que parezca correo, teléfono o RUT. Sin recortar, siguen en el registro de Redis hasta 30 días._');
     }
     return { titulo, cuerpo: `${lineas.join('\n').trimEnd()}\n` };
 };
