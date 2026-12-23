@@ -36,11 +36,11 @@ Cada dato desde 2016 medido con la historia que había hasta el dato anterior, c
 corrido ese día. Los avisos de una serie aparecen en su fila, con las desviaciones entre paréntesis (signo:
 subió o bajó).
 
-**Avisos por año:** 2016: 9, 2017: 5, 2018: 12, 2019: 30, 2020: 128, 2021: 36, 2022: 27, 2023: 17, 2024: 6, 2025: 6, 2026: 26.
+**Avisos por año:** 2016: 9, 2017: 5, 2018: 12, 2019: 30, 2020: 127, 2021: 36, 2022: 27, 2023: 17, 2024: 6, 2025: 6, 2026: 18.
 
-**Por frecuencia:** diaria 94, mensual 185, trimestral 23.
+**Por frecuencia:** diaria 94, mensual 176, trimestral 23.
 
-**Métodos:** % (log), estacional: 201; % (log): 129; diferencia: 41; % (log), con piso: 10; % (log), con piso, estacional: 9; diferencia, estacional: 7; escalonada (límite fijo): 7.
+**Métodos:** % (log), estacional: 207; % (log): 123; diferencia: 41; % (log), con piso: 10; % (log), con piso, estacional: 9; diferencia, estacional: 7; escalonada (límite fijo): 7.
 
 ## Actividad (8 series, 23 avisos)
 
@@ -55,34 +55,27 @@ subió o bajó).
 | `imacec_mineria` | IMACEC minería | mensual | % (log), estacional (69%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 69% de sus cambios) | 0 | — |
 | `imacec_resto_bienes` | IMACEC resto de bienes | mensual | % (log), estacional (88%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 88% de sus cambios) | 0 | — |
 
-## Comercio exterior (166 series, 71 avisos)
+## Comercio exterior (166 series, 62 avisos)
 
 | Clave | Serie | Frecuencia | Método | Por qué | Avisos | Cuándo |
 |---|---|---|---|---|---|---|
 | `expo_cereza` | Exportaciones de cereza | mensual | % (log), con piso, estacional (95%) | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero; estacional (el mes del año explica el 95% de sus cambios) | 10 | 2018-02 (+5,5), 2018-03 (-7,2), 2021-02 (+7,5), 2022-02 (+7,7), 2022-04 (-5,1), 2025-11 (+6,5), 2026-01 (-5,9), 2026-02 (-7,7) y 2 más |
 | `expo_uva` | Exportaciones de uva | mensual | % (log), con piso, estacional (94%) | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero; estacional (el mes del año explica el 94% de sus cambios) | 7 | 2016-06 (-5,5), 2018-12 (-7,8), 2019-12 (-9,7), 2020-01 (+6,0), 2020-12 (-7,0), 2021-02 (+5,8), 2022-12 (-5,0) |
-| `expo_cuci_7` | Exportaciones de maquinaria y equipo de transporte (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 4 | 2020-04 (+8,0), 2020-07 (-9,0), 2021-04 (+6,6), 2026-11 (-60,3) |
 | `impo_gas_natural_gaseoso` | Importaciones de gas natural gaseoso | mensual | % (log), con piso | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero | 4 | 2017-09 (+9,9), 2017-10 (+9,7), 2017-11 (-9,4), 2018-01 (+8,4) |
 | `impo_gasolinas` | Importaciones de gasolinas | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 4 | 2020-08 (-5,5), 2021-05 (-5,3), 2026-01 (-10,3), 2026-02 (+10,7) |
 | `expo_cuci_12` | Exportaciones de otras bebidas y tabaco (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 3 | 2024-09 (-5,4), 2024-10 (+6,8), 2025-09 (+5,1) |
+| `expo_cuci_7` | Exportaciones de maquinaria y equipo de transporte (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 3 | 2020-04 (+8,0), 2020-07 (-9,0), 2021-04 (+6,6) |
 | `expo_cuci_72` | Exportaciones de otra maquinaria y equipo de transporte (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 3 | 2020-04 (+7,8), 2020-07 (-7,8), 2021-04 (+5,8) |
 | `expo_material_transporte` | Exportaciones de material de transporte | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 3 | 2020-04 (+6,5), 2020-07 (-8,0), 2021-04 (+5,7) |
 | `expo_metalicos_maquinaria` | Exportaciones de productos metálicos, maquinaria y equipos | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 3 | 2020-04 (+6,6), 2020-07 (-7,5), 2021-04 (+5,3) |
 | `expo_plata` | Exportaciones de plata | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 3 | 2019-10 (+5,8), 2023-04 (-16,5), 2023-05 (+17,3) |
 | `expo_carne_ave` | Exportaciones de carne de ave | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 2 | 2023-04 (-19,5), 2023-05 (+13,4) |
-| `expo_cuci_8` | Exportaciones de artículos manufacturados diversos (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 2 | 2020-04 (-5,5), 2026-11 (-61,9) |
 | `expo_cuci_9` | Exportaciones de mercancías y operaciones no clasificadas (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 2 | 2023-04 (-5,6), 2023-05 (+7,9) |
 | `expo_neumaticos` | Exportaciones de neumáticos | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 2 | 2020-05 (-9,9), 2020-08 (+5,9) |
 | `expo_oro` | Exportaciones de oro | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 2 | 2023-04 (-6,3), 2023-05 (+8,3) |
 | `expo_alambre_cobre` | Exportaciones de alambre de cobre | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2026-02 (-5,5) |
 | `expo_cartulina` | Exportaciones de cartulina | mensual | % (log), estacional (30%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 30% de sus cambios) | 1 | 2017-11 (-7,3) |
 | `expo_ciruela` | Exportaciones de ciruela | mensual | % (log), con piso, estacional (92%) | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero; estacional (el mes del año explica el 92% de sus cambios) | 1 | 2026-02 (-5,1) |
-| `expo_cuci_0` | Exportaciones de productos alimenticios y animales vivos (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2026-11 (-86,0) |
-| `expo_cuci_1` | Exportaciones de bebidas y tabaco (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2026-11 (-47,2) |
-| `expo_cuci_2` | Exportaciones de materiales crudos no comestibles, excepto los combustibles (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2026-11 (-91,2) |
-| `expo_cuci_3` | Exportaciones de combustibles y lubricantes, minerales y productos conexos (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2026-11 (-27,7) |
-| `expo_cuci_5` | Exportaciones de productos químicos y productos conexos (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2026-11 (-47,5) |
-| `expo_cuci_6` | Exportaciones de artículos manufacturados, clasificados según el material (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2026-11 (-107,2) |
 | `expo_cuci_66` | Exportaciones de otros artículos manufacturados según el material (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2020-05 (-6,1) |
 | `expo_cuci_82` | Exportaciones de otros artículos manufacturados diversos (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2020-04 (-7,0) |
 | `expo_litio_sulfato` | Exportaciones de sulfato de litio | mensual | % (log), con piso | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero | 1 | 2022-02 (-5,1) |
@@ -108,6 +101,7 @@ subió o bajó).
 | `expo_cobre_catodos` | Exportaciones de cátodos de cobre | mensual | % (log), estacional (53%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 53% de sus cambios) | 0 | — |
 | `expo_cobre_concentrados` | Exportaciones de concentrados de cobre | mensual | % (log), estacional (38%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 38% de sus cambios) | 0 | — |
 | `expo_conservas_pescado` | Exportaciones de conservas de pescado | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
+| `expo_cuci_0` | Exportaciones de productos alimenticios y animales vivos (clasificación CUCI) | mensual | % (log), estacional (79%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 79% de sus cambios) | 0 | — |
 | `expo_cuci_01` | Exportaciones de pescado, crustáceos, moluscos e invertebrados acuáticos, y sus preparados (clasificación CUCI) | mensual | % (log), estacional (41%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 41% de sus cambios) | 0 | — |
 | `expo_cuci_02` | Exportaciones de legumbres y frutas (clasificación CUCI) | mensual | % (log), estacional (85%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 85% de sus cambios) | 0 | — |
 | `expo_cuci_03` | Exportaciones de forraje para animales (excepto cereales sin moler) (clasificación CUCI) | mensual | % (log), estacional (30%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 30% de sus cambios) | 0 | — |
@@ -115,25 +109,31 @@ subió o bajó).
 | `expo_cuci_05` | Exportaciones de productos y preparados comestibles diversos (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `expo_cuci_06` | Exportaciones de cereales y preparados de cereales (clasificación CUCI) | mensual | % (log), estacional (60%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 60% de sus cambios) | 0 | — |
 | `expo_cuci_07` | Exportaciones de otros productos alimenticios y animales vivos (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
+| `expo_cuci_1` | Exportaciones de bebidas y tabaco (clasificación CUCI) | mensual | % (log), estacional (53%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 53% de sus cambios) | 0 | — |
 | `expo_cuci_11` | Exportaciones de bebidas (clasificación CUCI) | mensual | % (log), estacional (52%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 52% de sus cambios) | 0 | — |
+| `expo_cuci_2` | Exportaciones de materiales crudos no comestibles, excepto los combustibles (clasificación CUCI) | mensual | % (log), estacional (37%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 37% de sus cambios) | 0 | — |
 | `expo_cuci_21` | Exportaciones de concentrados y desechos de metales (clasificación CUCI) | mensual | % (log), estacional (39%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 39% de sus cambios) | 0 | — |
 | `expo_cuci_22` | Exportaciones de pasta y desperdicio de papel (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `expo_cuci_23` | Exportaciones de corcho y madera (clasificación CUCI) | mensual | % (log), estacional (25%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 25% de sus cambios) | 0 | — |
 | `expo_cuci_24` | Exportaciones de productos animales y vegetales (clasificación CUCI) | mensual | % (log), estacional (46%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 46% de sus cambios) | 0 | — |
 | `expo_cuci_25` | Exportaciones de otros materiales crudos no comestibles (clasificación CUCI) | mensual | % (log), estacional (26%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 26% de sus cambios) | 0 | — |
+| `expo_cuci_3` | Exportaciones de combustibles y lubricantes, minerales y productos conexos (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `expo_cuci_31` | Exportaciones de petróleo, sus derivados y productos conexos (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `expo_cuci_32` | Exportaciones de otros combustibles y lubricantes (clasificación CUCI) | mensual | % (log), con piso | siempre positiva: se mide el cambio porcentual, con piso porque tiene períodos en cero o casi cero | 0 | — |
 | `expo_cuci_4` | Exportaciones de aceites, grasas y ceras de origen vegetal y animal (clasificación CUCI) | mensual | % (log), estacional (26%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 26% de sus cambios) | 0 | — |
+| `expo_cuci_5` | Exportaciones de productos químicos y productos conexos (clasificación CUCI) | mensual | % (log), estacional (31%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 31% de sus cambios) | 0 | — |
 | `expo_cuci_51` | Exportaciones de productos químicos orgánicos (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `expo_cuci_52` | Exportaciones de productos químicos inorgánicos (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `expo_cuci_53` | Exportaciones de abonos (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `expo_cuci_54` | Exportaciones de otros productos químicos y conexos (clasificación CUCI) | mensual | % (log), estacional (37%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 37% de sus cambios) | 0 | — |
+| `expo_cuci_6` | Exportaciones de artículos manufacturados, clasificados según el material (clasificación CUCI) | mensual | % (log), estacional (53%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 53% de sus cambios) | 0 | — |
 | `expo_cuci_61` | Exportaciones de metales no ferrosos (clasificación CUCI) | mensual | % (log), estacional (54%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 54% de sus cambios) | 0 | — |
 | `expo_cuci_62` | Exportaciones de manufacturas de corcho y de madera, excepto muebles (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `expo_cuci_63` | Exportaciones de papel, cartón y artículos de pasta de papel (clasificación CUCI) | mensual | % (log), estacional (35%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 35% de sus cambios) | 0 | — |
 | `expo_cuci_64` | Exportaciones de manufacturas de metales (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `expo_cuci_65` | Exportaciones de hilados, tejidos y artículos de fibras textiles (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `expo_cuci_71` | Exportaciones de vehículos de carretera (clasificación CUCI) | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
+| `expo_cuci_8` | Exportaciones de artículos manufacturados diversos (clasificación CUCI) | mensual | % (log), estacional (25%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 25% de sus cambios) | 0 | — |
 | `expo_cuci_81` | Exportaciones de artículos manufacturados (clasificación CUCI) | mensual | % (log), estacional (37%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 37% de sus cambios) | 0 | — |
 | `expo_ferromolibdeno` | Exportaciones de ferromolibdeno | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `expo_forestal` | Exportaciones de forestal y muebles de madera | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
@@ -392,49 +392,49 @@ subió o bajó).
 | `labor_ftr_reg_XI` | Fuerza de trabajo, Aysén | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `labor_ocu_reg_III` | Ocupados, Atacama | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `pib_reg_I` | PIB regional, Tarapacá | trimestral | % (log), estacional (50%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 50% de sus cambios) | 0 | — |
-| `pib_reg_II` | PIB regional, Antofagasta | trimestral | % (log), estacional (85%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 85% de sus cambios) | 0 | — |
-| `pib_reg_III` | PIB regional, Atacama | trimestral | % (log), estacional (59%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 59% de sus cambios) | 0 | — |
-| `pib_reg_III_bienes` | PIB de producción de bienes, Atacama | trimestral | % (log), estacional (53%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 53% de sus cambios) | 0 | — |
-| `pib_reg_III_comercio` | PIB de comercio, Atacama | trimestral | % (log), estacional (71%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 71% de sus cambios) | 0 | — |
+| `pib_reg_II` | PIB regional, Antofagasta | trimestral | % (log), estacional (84%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 84% de sus cambios) | 0 | — |
+| `pib_reg_III` | PIB regional, Atacama | trimestral | % (log), estacional (51%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 51% de sus cambios) | 0 | — |
+| `pib_reg_III_bienes` | PIB de producción de bienes, Atacama | trimestral | % (log), estacional (44%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 44% de sus cambios) | 0 | — |
+| `pib_reg_III_comercio` | PIB de comercio, Atacama | trimestral | % (log), estacional (72%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 72% de sus cambios) | 0 | — |
 | `pib_reg_III_industria` | PIB de industria manufacturera, Atacama | trimestral | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
-| `pib_reg_III_mineria` | PIB de minería, Atacama | trimestral | % (log), estacional (55%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 55% de sus cambios) | 0 | — |
+| `pib_reg_III_mineria` | PIB de minería, Atacama | trimestral | % (log), estacional (48%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 48% de sus cambios) | 0 | — |
 | `pib_reg_III_resto` | PIB de resto de bienes, Atacama | trimestral | % (log), estacional (92%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 92% de sus cambios) | 0 | — |
-| `pib_reg_III_servicios` | PIB de servicios, Atacama | trimestral | % (log), estacional (82%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 82% de sus cambios) | 0 | — |
-| `pib_reg_II_bienes` | PIB de producción de bienes, Antofagasta | trimestral | % (log), estacional (81%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 81% de sus cambios) | 0 | — |
-| `pib_reg_II_comercio` | PIB de comercio, Antofagasta | trimestral | % (log), estacional (73%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 73% de sus cambios) | 0 | — |
+| `pib_reg_III_servicios` | PIB de servicios, Atacama | trimestral | % (log), estacional (83%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 83% de sus cambios) | 0 | — |
+| `pib_reg_II_bienes` | PIB de producción de bienes, Antofagasta | trimestral | % (log), estacional (80%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 80% de sus cambios) | 0 | — |
+| `pib_reg_II_comercio` | PIB de comercio, Antofagasta | trimestral | % (log), estacional (74%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 74% de sus cambios) | 0 | — |
 | `pib_reg_II_industria` | PIB de industria manufacturera, Antofagasta | trimestral | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
-| `pib_reg_II_mineria` | PIB de minería, Antofagasta | trimestral | % (log), estacional (83%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 83% de sus cambios) | 0 | — |
-| `pib_reg_II_resto` | PIB de resto de bienes, Antofagasta | trimestral | % (log), estacional (45%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 45% de sus cambios) | 0 | — |
+| `pib_reg_II_mineria` | PIB de minería, Antofagasta | trimestral | % (log), estacional (82%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 82% de sus cambios) | 0 | — |
+| `pib_reg_II_resto` | PIB de resto de bienes, Antofagasta | trimestral | % (log), estacional (46%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 46% de sus cambios) | 0 | — |
 | `pib_reg_II_servicios` | PIB de servicios, Antofagasta | trimestral | % (log), estacional (77%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 77% de sus cambios) | 0 | — |
 | `pib_reg_IV` | PIB regional, Coquimbo | trimestral | % (log), estacional (56%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 56% de sus cambios) | 0 | — |
-| `pib_reg_IV_bienes` | PIB de producción de bienes, Coquimbo | trimestral | % (log), estacional (65%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 65% de sus cambios) | 0 | — |
+| `pib_reg_IV_bienes` | PIB de producción de bienes, Coquimbo | trimestral | % (log), estacional (64%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 64% de sus cambios) | 0 | — |
 | `pib_reg_IV_comercio` | PIB de comercio, Coquimbo | trimestral | % (log), estacional (70%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 70% de sus cambios) | 0 | — |
 | `pib_reg_IV_industria` | PIB de industria manufacturera, Coquimbo | trimestral | % (log), estacional (73%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 73% de sus cambios) | 0 | — |
-| `pib_reg_IV_mineria` | PIB de minería, Coquimbo | trimestral | % (log), estacional (51%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 51% de sus cambios) | 0 | — |
+| `pib_reg_IV_mineria` | PIB de minería, Coquimbo | trimestral | % (log), estacional (45%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 45% de sus cambios) | 0 | — |
 | `pib_reg_IV_resto` | PIB de resto de bienes, Coquimbo | trimestral | % (log), estacional (94%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 94% de sus cambios) | 0 | — |
 | `pib_reg_IV_servicios` | PIB de servicios, Coquimbo | trimestral | % (log), estacional (79%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 79% de sus cambios) | 0 | — |
 | `pib_reg_IX_bienes` | PIB de producción de bienes, La Araucanía | trimestral | % (log), estacional (97%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 97% de sus cambios) | 0 | — |
-| `pib_reg_IX_comercio` | PIB de comercio, La Araucanía | trimestral | % (log), estacional (57%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 57% de sus cambios) | 0 | — |
+| `pib_reg_IX_comercio` | PIB de comercio, La Araucanía | trimestral | % (log), estacional (58%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 58% de sus cambios) | 0 | — |
 | `pib_reg_IX_industria` | PIB de industria manufacturera, La Araucanía | trimestral | % (log), estacional (60%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 60% de sus cambios) | 0 | — |
 | `pib_reg_IX_resto` | PIB de resto de bienes, La Araucanía | trimestral | % (log), estacional (96%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 96% de sus cambios) | 0 | — |
 | `pib_reg_I_bienes` | PIB de producción de bienes, Tarapacá | trimestral | % (log), estacional (28%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 28% de sus cambios) | 0 | — |
 | `pib_reg_I_comercio` | PIB de comercio, Tarapacá | trimestral | % (log), estacional (41%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 41% de sus cambios) | 0 | — |
 | `pib_reg_I_industria` | PIB de industria manufacturera, Tarapacá | trimestral | % (log), estacional (29%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 29% de sus cambios) | 0 | — |
 | `pib_reg_I_mineria` | PIB de minería, Tarapacá | trimestral | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
-| `pib_reg_I_resto` | PIB de resto de bienes, Tarapacá | trimestral | % (log), estacional (31%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 31% de sus cambios) | 0 | — |
+| `pib_reg_I_resto` | PIB de resto de bienes, Tarapacá | trimestral | % (log), estacional (30%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 30% de sus cambios) | 0 | — |
 | `pib_reg_I_servicios` | PIB de servicios, Tarapacá | trimestral | % (log), estacional (70%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 70% de sus cambios) | 0 | — |
 | `pib_reg_RM_bienes` | PIB de producción de bienes, Metropolitana | trimestral | % (log), estacional (77%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 77% de sus cambios) | 0 | — |
 | `pib_reg_RM_industria` | PIB de industria manufacturera, Metropolitana | trimestral | % (log), estacional (64%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 64% de sus cambios) | 0 | — |
-| `pib_reg_RM_mineria` | PIB de minería, Metropolitana | trimestral | % (log), estacional (36%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 36% de sus cambios) | 0 | — |
+| `pib_reg_RM_mineria` | PIB de minería, Metropolitana | trimestral | % (log), estacional (37%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 37% de sus cambios) | 0 | — |
 | `pib_reg_RM_resto` | PIB de resto de bienes, Metropolitana | trimestral | % (log), estacional (79%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 79% de sus cambios) | 0 | — |
-| `pib_reg_V` | PIB regional, Valparaíso | trimestral | % (log), estacional (65%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 65% de sus cambios) | 0 | — |
+| `pib_reg_V` | PIB regional, Valparaíso | trimestral | % (log), estacional (64%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 64% de sus cambios) | 0 | — |
 | `pib_reg_VI` | PIB regional, O'Higgins | trimestral | % (log), estacional (87%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 87% de sus cambios) | 0 | — |
 | `pib_reg_VII` | PIB regional, Maule | trimestral | % (log), estacional (87%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 87% de sus cambios) | 0 | — |
-| `pib_reg_VIII` | PIB regional, Biobío | trimestral | % (log), estacional (71%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 71% de sus cambios) | 0 | — |
-| `pib_reg_VIII_bienes` | PIB de producción de bienes, Biobío | trimestral | % (log), estacional (67%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 67% de sus cambios) | 0 | — |
-| `pib_reg_VIII_comercio` | PIB de comercio, Biobío | trimestral | % (log), estacional (64%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 64% de sus cambios) | 0 | — |
-| `pib_reg_VIII_industria` | PIB de industria manufacturera, Biobío | trimestral | % (log), estacional (50%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 50% de sus cambios) | 0 | — |
-| `pib_reg_VIII_resto` | PIB de resto de bienes, Biobío | trimestral | % (log), estacional (68%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 68% de sus cambios) | 0 | — |
+| `pib_reg_VIII` | PIB regional, Biobío | trimestral | % (log), estacional (68%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 68% de sus cambios) | 0 | — |
+| `pib_reg_VIII_bienes` | PIB de producción de bienes, Biobío | trimestral | % (log), estacional (60%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 60% de sus cambios) | 0 | — |
+| `pib_reg_VIII_comercio` | PIB de comercio, Biobío | trimestral | % (log), estacional (65%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 65% de sus cambios) | 0 | — |
+| `pib_reg_VIII_industria` | PIB de industria manufacturera, Biobío | trimestral | % (log), estacional (47%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 47% de sus cambios) | 0 | — |
+| `pib_reg_VIII_resto` | PIB de resto de bienes, Biobío | trimestral | % (log), estacional (61%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 61% de sus cambios) | 0 | — |
 | `pib_reg_VIII_servicios` | PIB de servicios, Biobío | trimestral | % (log), estacional (90%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 90% de sus cambios) | 0 | — |
 | `pib_reg_VII_bienes` | PIB de producción de bienes, Maule | trimestral | % (log), estacional (88%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 88% de sus cambios) | 0 | — |
 | `pib_reg_VII_comercio` | PIB de comercio, Maule | trimestral | % (log), estacional (89%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 89% de sus cambios) | 0 | — |
@@ -442,26 +442,26 @@ subió o bajó).
 | `pib_reg_VII_resto` | PIB de resto de bienes, Maule | trimestral | % (log), estacional (90%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 90% de sus cambios) | 0 | — |
 | `pib_reg_VII_servicios` | PIB de servicios, Maule | trimestral | % (log), estacional (90%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 90% de sus cambios) | 0 | — |
 | `pib_reg_VI_bienes` | PIB de producción de bienes, O'Higgins | trimestral | % (log), estacional (89%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 89% de sus cambios) | 0 | — |
-| `pib_reg_VI_comercio` | PIB de comercio, O'Higgins | trimestral | % (log), estacional (81%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 81% de sus cambios) | 0 | — |
-| `pib_reg_VI_industria` | PIB de industria manufacturera, O'Higgins | trimestral | % (log), estacional (65%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 65% de sus cambios) | 0 | — |
-| `pib_reg_VI_mineria` | PIB de minería, O'Higgins | trimestral | % (log), estacional (56%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 56% de sus cambios) | 0 | — |
+| `pib_reg_VI_comercio` | PIB de comercio, O'Higgins | trimestral | % (log), estacional (80%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 80% de sus cambios) | 0 | — |
+| `pib_reg_VI_industria` | PIB de industria manufacturera, O'Higgins | trimestral | % (log), estacional (64%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 64% de sus cambios) | 0 | — |
+| `pib_reg_VI_mineria` | PIB de minería, O'Higgins | trimestral | % (log), estacional (54%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 54% de sus cambios) | 0 | — |
 | `pib_reg_VI_resto` | PIB de resto de bienes, O'Higgins | trimestral | % (log), estacional (94%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 94% de sus cambios) | 0 | — |
-| `pib_reg_V_bienes` | PIB de producción de bienes, Valparaíso | trimestral | % (log), estacional (73%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 73% de sus cambios) | 0 | — |
+| `pib_reg_V_bienes` | PIB de producción de bienes, Valparaíso | trimestral | % (log), estacional (71%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 71% de sus cambios) | 0 | — |
 | `pib_reg_V_comercio` | PIB de comercio, Valparaíso | trimestral | % (log), estacional (80%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 80% de sus cambios) | 0 | — |
 | `pib_reg_V_industria` | PIB de industria manufacturera, Valparaíso | trimestral | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `pib_reg_V_mineria` | PIB de minería, Valparaíso | trimestral | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
-| `pib_reg_V_resto` | PIB de resto de bienes, Valparaíso | trimestral | % (log), estacional (86%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 86% de sus cambios) | 0 | — |
+| `pib_reg_V_resto` | PIB de resto de bienes, Valparaíso | trimestral | % (log), estacional (85%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 85% de sus cambios) | 0 | — |
 | `pib_reg_V_servicios` | PIB de servicios, Valparaíso | trimestral | % (log), estacional (82%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 82% de sus cambios) | 0 | — |
 | `pib_reg_X` | PIB regional, Los Lagos | trimestral | % (log), estacional (77%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 77% de sus cambios) | 0 | — |
-| `pib_reg_XI` | PIB regional, Aysén | trimestral | % (log), estacional (55%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 55% de sus cambios) | 0 | — |
+| `pib_reg_XI` | PIB regional, Aysén | trimestral | % (log), estacional (56%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 56% de sus cambios) | 0 | — |
 | `pib_reg_XII` | PIB regional, Magallanes | trimestral | % (log), estacional (71%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 71% de sus cambios) | 0 | — |
-| `pib_reg_XII_bienes` | PIB de producción de bienes, Magallanes | trimestral | % (log), estacional (71%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 71% de sus cambios) | 0 | — |
+| `pib_reg_XII_bienes` | PIB de producción de bienes, Magallanes | trimestral | % (log), estacional (72%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 72% de sus cambios) | 0 | — |
 | `pib_reg_XII_comercio` | PIB de comercio, Magallanes | trimestral | % (log), estacional (65%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 65% de sus cambios) | 0 | — |
-| `pib_reg_XII_industria` | PIB de industria manufacturera, Magallanes | trimestral | % (log), estacional (64%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 64% de sus cambios) | 0 | — |
-| `pib_reg_XII_mineria` | PIB de minería, Magallanes | trimestral | % (log), estacional (45%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 45% de sus cambios) | 0 | — |
-| `pib_reg_XII_resto` | PIB de resto de bienes, Magallanes | trimestral | % (log), estacional (76%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 76% de sus cambios) | 0 | — |
+| `pib_reg_XII_industria` | PIB de industria manufacturera, Magallanes | trimestral | % (log), estacional (65%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 65% de sus cambios) | 0 | — |
+| `pib_reg_XII_mineria` | PIB de minería, Magallanes | trimestral | % (log), estacional (44%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 44% de sus cambios) | 0 | — |
+| `pib_reg_XII_resto` | PIB de resto de bienes, Magallanes | trimestral | % (log), estacional (75%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 75% de sus cambios) | 0 | — |
 | `pib_reg_XII_servicios` | PIB de servicios, Magallanes | trimestral | % (log), estacional (60%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 60% de sus cambios) | 0 | — |
-| `pib_reg_XIV` | PIB regional, Los Ríos | trimestral | % (log), estacional (79%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 79% de sus cambios) | 0 | — |
+| `pib_reg_XIV` | PIB regional, Los Ríos | trimestral | % (log), estacional (78%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 78% de sus cambios) | 0 | — |
 | `pib_reg_XIV_bienes` | PIB de producción de bienes, Los Ríos | trimestral | % (log), estacional (91%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 91% de sus cambios) | 0 | — |
 | `pib_reg_XIV_comercio` | PIB de comercio, Los Ríos | trimestral | % (log), estacional (66%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 66% de sus cambios) | 0 | — |
 | `pib_reg_XIV_industria` | PIB de industria manufacturera, Los Ríos | trimestral | % (log), estacional (80%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 80% de sus cambios) | 0 | — |
@@ -469,8 +469,8 @@ subió o bajó).
 | `pib_reg_XIV_servicios` | PIB de servicios, Los Ríos | trimestral | % (log), estacional (86%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 86% de sus cambios) | 0 | — |
 | `pib_reg_XI_bienes` | PIB de producción de bienes, Aysén | trimestral | % (log), estacional (53%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 53% de sus cambios) | 0 | — |
 | `pib_reg_XI_comercio` | PIB de comercio, Aysén | trimestral | % (log), estacional (56%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 56% de sus cambios) | 0 | — |
-| `pib_reg_XI_industria` | PIB de industria manufacturera, Aysén | trimestral | % (log), estacional (47%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 47% de sus cambios) | 0 | — |
-| `pib_reg_XI_resto` | PIB de resto de bienes, Aysén | trimestral | % (log), estacional (54%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 54% de sus cambios) | 0 | — |
+| `pib_reg_XI_industria` | PIB de industria manufacturera, Aysén | trimestral | % (log), estacional (46%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 46% de sus cambios) | 0 | — |
+| `pib_reg_XI_resto` | PIB de resto de bienes, Aysén | trimestral | % (log), estacional (56%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 56% de sus cambios) | 0 | — |
 | `pib_reg_XV` | PIB regional, Arica y Parinacota | trimestral | % (log), estacional (82%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 82% de sus cambios) | 0 | — |
 | `pib_reg_XVI` | PIB regional, Ñuble | trimestral | % (log), estacional (78%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 78% de sus cambios) | 0 | — |
 | `pib_reg_XVI_bienes` | PIB de producción de bienes, Ñuble | trimestral | % (log), estacional (91%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 91% de sus cambios) | 0 | — |
@@ -478,8 +478,8 @@ subió o bajó).
 | `pib_reg_XVI_industria` | PIB de industria manufacturera, Ñuble | trimestral | % (log), estacional (62%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 62% de sus cambios) | 0 | — |
 | `pib_reg_XVI_resto` | PIB de resto de bienes, Ñuble | trimestral | % (log), estacional (92%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 92% de sus cambios) | 0 | — |
 | `pib_reg_XVI_servicios` | PIB de servicios, Ñuble | trimestral | % (log), estacional (86%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 86% de sus cambios) | 0 | — |
-| `pib_reg_XV_bienes` | PIB de producción de bienes, Arica y Parinacota | trimestral | % (log), estacional (66%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 66% de sus cambios) | 0 | — |
-| `pib_reg_XV_comercio` | PIB de comercio, Arica y Parinacota | trimestral | % (log), estacional (47%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 47% de sus cambios) | 0 | — |
+| `pib_reg_XV_bienes` | PIB de producción de bienes, Arica y Parinacota | trimestral | % (log), estacional (67%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 67% de sus cambios) | 0 | — |
+| `pib_reg_XV_comercio` | PIB de comercio, Arica y Parinacota | trimestral | % (log), estacional (48%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 48% de sus cambios) | 0 | — |
 | `pib_reg_XV_industria` | PIB de industria manufacturera, Arica y Parinacota | trimestral | % (log), estacional (35%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 35% de sus cambios) | 0 | — |
 | `pib_reg_XV_mineria` | PIB de minería, Arica y Parinacota | trimestral | % (log), estacional (76%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 76% de sus cambios) | 0 | — |
 | `pib_reg_XV_resto` | PIB de resto de bienes, Arica y Parinacota | trimestral | % (log), estacional (73%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 73% de sus cambios) | 0 | — |
