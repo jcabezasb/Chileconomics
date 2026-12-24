@@ -249,7 +249,7 @@
    "codigo_fuente": "F073.TCO.PRE.Z.D",
    "archivo": "bcch/dolar.json",
    "desde": "1982-08-09",
-   "hasta": "2026-12-24"
+   "hasta": "2026-12-28"
   },
   {
    "clave": "tcr",
@@ -311,7 +311,7 @@
    "codigo_fuente": "F072.CLP.CNY.N.O.D",
    "archivo": "bcch/tc_cny.json",
    "desde": "1994-01-03",
-   "hasta": "2026-12-24"
+   "hasta": "2026-12-28"
   },
   {
    "clave": "tc_eur",
@@ -331,7 +331,7 @@
    "codigo_fuente": "F072.CLP.EUR.N.O.D",
    "archivo": "bcch/tc_eur.json",
    "desde": "1999-01-04",
-   "hasta": "2026-12-24"
+   "hasta": "2026-12-28"
   },
   {
    "clave": "tc_ars",
@@ -351,7 +351,7 @@
    "codigo_fuente": "F072.CLP.ARS.N.O.D",
    "archivo": "bcch/tc_ars.json",
    "desde": "1994-01-03",
-   "hasta": "2026-12-24"
+   "hasta": "2026-12-28"
   },
   {
    "clave": "tc_jpy",
@@ -371,7 +371,7 @@
    "codigo_fuente": "F072.CLP.JPY.N.O.D",
    "archivo": "bcch/tc_jpy.json",
    "desde": "1994-01-03",
-   "hasta": "2026-12-24"
+   "hasta": "2026-12-28"
   },
   {
    "clave": "cobre",
@@ -393,7 +393,7 @@
    "codigo_fuente": "F019.PPB.PRE.100.D",
    "archivo": "bcch/cobre.json",
    "desde": "2012-10-05",
-   "hasta": "2026-12-24"
+   "hasta": "2026-12-28"
   },
   {
    "clave": "petroleo_wti",
@@ -479,7 +479,7 @@
    "codigo_fuente": "F022.BCLP.TIS.AN05.NO.Z.D",
    "archivo": "bcch/bcp_5.json",
    "desde": "2002-09-12",
-   "hasta": "2026-12-22"
+   "hasta": "2026-12-23"
   },
   {
    "clave": "bcp_10",
@@ -500,7 +500,7 @@
    "codigo_fuente": "F022.BCLP.TIS.AN10.NO.Z.D",
    "archivo": "bcch/bcp_10.json",
    "desde": "2004-07-15",
-   "hasta": "2026-12-22"
+   "hasta": "2026-12-23"
   },
   {
    "clave": "bcu_5",
@@ -522,7 +522,7 @@
    "codigo_fuente": "F022.BUF.TIS.AN05.UF.Z.D",
    "archivo": "bcch/bcu_5.json",
    "desde": "2002-09-10",
-   "hasta": "2026-12-22"
+   "hasta": "2026-12-23"
   },
   {
    "clave": "bcu_10",
@@ -545,7 +545,7 @@
    "codigo_fuente": "F022.BUF.TIS.AN10.UF.Z.D",
    "archivo": "bcch/bcu_10.json",
    "desde": "2002-09-10",
-   "hasta": "2026-12-21"
+   "hasta": "2026-12-23"
   },
   {
    "clave": "desempleo",
@@ -5706,7 +5706,7 @@
    "codigo_fuente": "ust_1",
    "archivo": "mercados_eeuu/ust_1.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-23"
+   "hasta": "2026-12-24"
   },
   {
    "clave": "ust_2",
@@ -5726,7 +5726,7 @@
    "codigo_fuente": "ust_2",
    "archivo": "mercados_eeuu/ust_2.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-23"
+   "hasta": "2026-12-24"
   },
   {
    "clave": "ust_3",
@@ -5746,7 +5746,7 @@
    "codigo_fuente": "ust_3",
    "archivo": "mercados_eeuu/ust_3.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-23"
+   "hasta": "2026-12-24"
   },
   {
    "clave": "ust_5",
@@ -5766,7 +5766,7 @@
    "codigo_fuente": "ust_5",
    "archivo": "mercados_eeuu/ust_5.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-23"
+   "hasta": "2026-12-24"
   },
   {
    "clave": "ust_10",
@@ -5787,7 +5787,7 @@
    "codigo_fuente": "ust_10",
    "archivo": "mercados_eeuu/ust_10.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-23"
+   "hasta": "2026-12-24"
   },
   {
    "clave": "tips_5",
@@ -5807,7 +5807,7 @@
    "codigo_fuente": "tips_5",
    "archivo": "mercados_eeuu/tips_5.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-23"
+   "hasta": "2026-12-24"
   },
   {
    "clave": "tips_10",
@@ -5827,7 +5827,7 @@
    "codigo_fuente": "tips_10",
    "archivo": "mercados_eeuu/tips_10.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-23"
+   "hasta": "2026-12-24"
   },
   {
    "clave": "effr",
