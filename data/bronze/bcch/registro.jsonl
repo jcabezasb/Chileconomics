@@ -700,3 +700,4 @@
 {"fecha": "2026-12-24", "recurso": "bcp_10", "archivo": "bcch/bcp_10.json", "huella": "sha256:f4f31a7dd1847885a93d8d5e1e592fa94e6290b2c5068c2a0cf4d30f1c8e0f82", "bytes": 975259, "cambios": {"fechas_nuevas": ["2026-12-23"]}}
 {"fecha": "2026-12-24", "recurso": "bcu_5", "archivo": "bcch/bcu_5.json", "huella": "sha256:8c86f39fe2c6cfe97393db756211b106afda1b4ea9fa4832e1bda21346530ca4", "bytes": 1059024, "cambios": {"fechas_nuevas": ["2026-12-23"]}}
 {"fecha": "2026-12-24", "recurso": "bcu_10", "archivo": "bcch/bcu_10.json", "huella": "sha256:4b24a9087fc19cc752594ff13a1eb23552c9fdb6097b48f2d41cf33c003a21aa", "bytes": 1053192, "cambios": {"fechas_nuevas": ["2026-12-22", "2026-12-23"]}}
+{"fecha": "2026-12-25", "recurso": "tpm", "archivo": "bcch/tpm.json", "huella": "sha256:3d3ee940da6fb7f6566c2079f00a8c44690142466e23d0b6c1d15e9abf686508", "bytes": 1243558, "cambios": {"fechas_nuevas": ["2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28"]}}
