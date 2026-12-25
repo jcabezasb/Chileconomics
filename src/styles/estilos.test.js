@@ -5,17 +5,8 @@ import { describe, expect, it } from 'vitest';
 const leer = (ruta) => fs.readFileSync(new URL(ruta, import.meta.url), 'utf8');
 const variables = leer('./variables.css');
 
-// Archivos CSS ya migrados al rediseño; cada etapa amplía esta lista.
-const MIGRADOS = [
-    'base.css', 'controls.css', 'common.css', 'shell.css', 'shell-responsive.css',
-    // Etapa 3: secciones de Datos
-    'indicatorCard.css', 'overview.css', 'indicatorModal.css', 'regional.css', 'regional-extra.css',
-    'mercados.css', 'projections.css', 'ied.css', 'pibModal.css', 'fiscal.css', 'dataTable.css',
-    'seriesTable.css', 'sources.css',
-    // Etapa 4: portada, semáforo, blog, páginas informativas, chat y móvil
-    'semaforo.css', 'blog.css', 'chat.css', 'placeholder.css', 'development.css', 'responsive.css',
-    'motion.css', 'dataReveal.css',
-];
+// Todas las hojas menos la que define los colores: una hoja nueva queda revisada sin anotarla en ninguna lista.
+const HOJAS = fs.readdirSync(new URL('.', import.meta.url)).filter((nombre) => nombre.endsWith('.css') && nombre !== 'variables.css');
 
 // Texto entre la llave que sigue al selector y su llave de cierre. Ignora comentarios y exige
 // que el selector vaya seguido de `{` (así una mención en un comentario no cuenta).
@@ -128,9 +119,9 @@ describe('fuentes propias', () => {
     });
 });
 
-describe('archivos migrados', () => {
+describe('hojas de estilo', () => {
     it('sin colores fijos ni píldoras', () => {
-        MIGRADOS.forEach((archivo) => {
+        HOJAS.forEach((archivo) => {
             const lineas = leer(`./${archivo}`)
                 .replace(/\/\*[\s\S]*?\*\//g, '')
                 .split('\n')
@@ -146,13 +137,6 @@ describe('archivos migrados', () => {
     });
 });
 
-// Etapa 2: los colores de los gráficos salen de la paleta (--serie-*, --accent). Desde la etapa 3
-// estas hojas también están en MIGRADOS (sin píldoras); la lista queda como guarda de los gráficos.
-const SIN_COLORES_FIJOS = ['mercados.css', 'projections.css', 'ied.css', 'fiscal.css', 'pibModal.css', 'regional.css'];
-
-// Componentes con colores fijos que todavía faltan (desde la etapa 4, ninguno).
-const JS_PENDIENTES = [];
-
 const archivosJs = (carpeta) => fs.readdirSync(carpeta, { withFileTypes: true }).flatMap((entrada) => {
     const ruta = `${carpeta}/${entrada.name}`;
     if (entrada.isDirectory()) return archivosJs(ruta);
@@ -160,23 +144,11 @@ const archivosJs = (carpeta) => fs.readdirSync(carpeta, { withFileTypes: true })
 });
 
 describe('colores de los gráficos', () => {
-    it('las hojas de las secciones con gráficos no tienen colores fijos', () => {
-        SIN_COLORES_FIJOS.forEach((archivo) => {
-            leer(`./${archivo}`)
-                .replace(/\/\*[\s\S]*?\*\//g, '')
-                .split('\n')
-                .forEach((l) => {
-                    expect(l, `${archivo}: ${l}`).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
-                });
-        });
-    });
-
     it('los componentes usan variables de la paleta, no colores fijos', () => {
         // fileURLToPath (no .pathname) para que una ruta con espacios o tildes no quede con %20.
         const src = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
         const conColor = archivosJs(src)
             .map((ruta) => ruta.slice(src.length + 1))
-            .filter((ruta) => !JS_PENDIENTES.includes(ruta))
             .filter((ruta) => /['"`]#[0-9a-f]{3,8}['"`]/i.test(leer(`../${ruta}`)));
         expect(conColor).toEqual([]);
     });

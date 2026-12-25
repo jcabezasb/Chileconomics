@@ -5,6 +5,7 @@ import IndicatorModal from './IndicatorModal';
 import { buildCards, getCards } from './indicators';
 import useIndicadorEnUrl from './useIndicadorEnUrl';
 import useAsyncData from '../../shared/hooks/useAsyncData';
+import '../../styles/overview.css';
 
 const EMPTY_CARDS = buildCards({});
 

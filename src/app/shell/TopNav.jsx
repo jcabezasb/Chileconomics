@@ -16,11 +16,11 @@ const SECTIONS = [
 
 const SECONDARY = SECTIONS.filter((section) => section.secondary);
 
-// Mismo límite que la barra de celular en responsive.css.
+// Mismo límite que la barra de celular en shell.css.
 const MOBILE = '(max-width: 768px)';
 
 // Navegación del sitio. En escritorio: botones flotantes abajo y el interruptor de tema.
-// En celular (ver responsive.css): barra de pestañas fija abajo con Inicio, Datos, Blog, IA y "Más".
+// En celular (ver shell.css): barra de pestañas fija abajo con Inicio, Datos, Blog, IA y "Más".
 const TopNav = ({
     theme,
     onToggleTheme,

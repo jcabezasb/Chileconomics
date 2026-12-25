@@ -5,6 +5,7 @@ import { PIB_COMPONENT_COLORS } from './pibColors';
 import PibModal from './PibModal';
 import usePibComposition from './usePibComposition';
 import { buildSparklinePaths } from '../../shared/utils/sparkline';
+import '../../styles/pib.css';
 
 const sparklineTrend = (history) => {
     const valid = (history || []).filter((value) => Number.isFinite(value));

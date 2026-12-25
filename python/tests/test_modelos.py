@@ -162,7 +162,7 @@ def test_construir_sin_indicador_no_publica_nada():
 
 def test_configuracion_de_modelos_coherente():
     indicadores = {d[0] for d in gold._definiciones()}
-    assert modelos.NOTA and modelos.BANDAS == sorted(modelos.BANDAS)
+    assert modelos.NOTA and sorted(modelos.BANDAS) == modelos.BANDAS
     assert all(0 < b < 100 for b in modelos.BANDAS)
     ids = [v["id"] for v in modelos.VARIABLES]
     assert len(ids) == len(set(ids))
@@ -262,7 +262,7 @@ def test_huella_cambia_con_el_codigo(monkeypatch):
 
 
 def test_version_del_codigo_es_estable():
-    assert modelos.VERSION_CODIGO == modelos._version_codigo()
+    assert modelos._version_codigo() == modelos.VERSION_CODIGO
     assert len(modelos.VERSION_CODIGO) == 64
 
 

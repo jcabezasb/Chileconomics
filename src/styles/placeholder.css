@@ -105,3 +105,13 @@
     color: var(--text-secondary);
     font-weight: 500;
 }
+
+@media (max-width: 768px) {
+    .placeholder-section {
+        padding: 6rem 0 3rem;
+    }
+
+    .placeholder-title {
+        font-size: clamp(1.8rem, 6vw, 2.6rem);
+    }
+}

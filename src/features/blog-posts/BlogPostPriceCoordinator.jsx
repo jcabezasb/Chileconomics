@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 're
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { formatNumber } from '../../shared/utils/format';
+import '../../styles/blogPost.css';
 
 // Id único y estable de un elemento SVG o de una animación CSS. useId trae caracteres como ":" que
 // CSS no acepta en un nombre de animación, por eso se dejan solo letras, números, "_" y "-".

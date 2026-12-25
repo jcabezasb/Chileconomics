@@ -2,7 +2,7 @@
 // con su clave. Así las preguntas simples ("¿cómo está la inflación?") se responden en una sola
 // llamada al modelo, y en las de tendencia el modelo ya sabe la clave y puede pedir la serie directo,
 // sin buscarla antes. Solo copia datos de gold: no calcula nada.
-export const CLAVES_RESUMEN = [
+const CLAVES_RESUMEN = [
     'inflacion', 'inflacion_subyacente', 'tpm', 'desempleo', 'imacec_var12m', 'pib_crecimiento',
     'dolar', 'cobre', 'petroleo_wti', 'balance_fiscal_pib'
 ];

@@ -101,7 +101,7 @@ export const contadorDesdeEntorno = (env = process.env, crearRedis = null) => {
     return { contar: contadorEnMemoria(), compartido: false };
 };
 
-export const PLAZO_CONTADOR_MS = 5000;
+const PLAZO_CONTADOR_MS = 5000;
 
 // ¿Queda cupo hoy? Anota la pregunta y responde:
 //   'si'       la pregunta cabe en el tope del día

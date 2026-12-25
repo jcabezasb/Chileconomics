@@ -16,13 +16,13 @@ import { ErrorDelModelo } from './openrouter.js';
 
 export const DIAS_REGISTRO = 30;
 export const PREFIJO_REGISTRO = 'chat:registro:';
-export const PLAZO_REGISTRO_MS = 1500;
+const PLAZO_REGISTRO_MS = 1500;
 // Topes de largo, para que 30 días de registro quepan holgados en un plan gratuito de Redis. La
 // pregunta no se acorta (el sitio ya la limita a 1000 caracteres); las respuestas anteriores del
 // historial se acortan porque cada una quedó completa en su propia entrada.
 export const MAX_RESPUESTA = 4000;
 export const MAX_HISTORIAL_ASISTENTE = 500;
-export const MAX_ERROR = 300;
+const MAX_ERROR = 300;
 // Máximo de entradas por día. La base es la misma que cuenta el tope diario: sin un límite, muchas
 // preguntas rechazadas (que no gastan modelo, pero se anotan) podrían llenarla y apagar el chat. Las
 // rechazadas tienen su propia lista para que nunca le quiten espacio a las que sí llegaron al modelo.

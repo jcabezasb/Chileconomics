@@ -11,7 +11,7 @@ Ver config/README.md para saber qué hay en cada archivo.
 """
 
 import copy
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -28,7 +28,7 @@ class ErrorDeConfiguracion(ValueError):
     """Un archivo de config/ falta, no es YAML válido o le falta un campo."""
 
 
-@lru_cache(maxsize=None)
+@cache
 def _leer(nombre):
     ruta = CARPETA / f"{nombre}.yaml"
     try:

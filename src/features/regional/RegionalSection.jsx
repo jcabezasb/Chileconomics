@@ -14,6 +14,7 @@ import PopulationCards from './PopulationCards';
 import LaborCards from './LaborCards';
 import PibActivitiesModal from './PibActivitiesModal';
 import { laborTable, perCapitaRankingTable, pibTable, populationTable } from './regionalTables';
+import '../../styles/regional.css';
 
 // Análisis geográfico: mapa a la izquierda y fichas (PIB, per cápita, población, empleo) a la derecha.
 // Sin región elegida se muestran datos nacionales.

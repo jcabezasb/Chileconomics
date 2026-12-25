@@ -1,10 +1,10 @@
 // Valida la conversación que manda el sitio y la pasa al formato de la API.
 // Solo texto: el sitio no guarda los pasos intermedios (herramientas) de turnos anteriores.
-export const MAX_MENSAJES = 10;
-export const MAX_CARACTERES = 1000;
+const MAX_MENSAJES = 10;
+const MAX_CARACTERES = 1000;
 // Las respuestas del asistente que el sitio reenvía pueden ser más largas (hasta MAX_TOKENS), pero se
 // acotan igual para que nadie mande textos gigantes haciéndolos pasar por respuestas.
-export const MAX_CARACTERES_ASISTENTE = 8000;
+const MAX_CARACTERES_ASISTENTE = 8000;
 
 const ROLES = { usuario: 'user', asistente: 'assistant' };
 

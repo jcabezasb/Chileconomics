@@ -1,4 +1,4 @@
-/* Utilidades y controles compartidos (selects de período) */
+/* Contenedor de la página y piezas que comparten varias secciones */
 
 p {
     color: var(--text-secondary);
@@ -16,8 +16,6 @@ p {
     padding: 0;
     background: var(--bg-primary);
 }
-
-/* Utilities */
 
 .period-select {
     background: var(--bg-card);
@@ -37,4 +35,59 @@ p {
 .period-select option {
     background: var(--bg-card);
     color: var(--text-primary);
+}
+
+/* Tarjeta y encabezado de cada sección de Datos */
+
+.regional-card {
+    background: var(--bg-card);
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+}
+
+.regional-header {
+    margin-bottom: 2.5rem;
+    text-align: center;
+}
+
+.regional-title {
+    font-size: 1.6rem;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+.regional-subtitle {
+    color: var(--text-secondary);
+    max-width: 650px;
+    margin: 0 auto;
+    font-size: 1rem;
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 0 0.85rem;
+    }
+
+    /* Espacio para la barra de navegación, que en celular va fija abajo */
+    .container:not(.is-landing) {
+        padding-bottom: calc(64px + env(safe-area-inset-bottom));
+    }
+
+    .regional-card {
+        padding: 1rem 0.75rem 1.25rem;
+    }
+
+    .regional-header {
+        margin-bottom: 1.4rem;
+    }
+
+    .regional-title {
+        font-size: 1.2rem;
+    }
+
+    .regional-subtitle {
+        font-size: 0.85rem;
+    }
 }

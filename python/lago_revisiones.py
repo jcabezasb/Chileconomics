@@ -58,7 +58,8 @@ def main(argumentos):
     if not args.fuente:
         if args.al:
             parser.error("--al necesita fuente y archivo")
-        return resumen()
+        resumen()
+        return
     if not args.archivo:
         parser.error("falta el archivo (por ejemplo: bcch pib_total)")
 

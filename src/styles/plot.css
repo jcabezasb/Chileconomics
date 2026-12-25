@@ -147,3 +147,29 @@
 .plot-glow {
     filter: drop-shadow(0 0 2.5px color-mix(in srgb, currentColor 45%, transparent)) drop-shadow(0 0 5px color-mix(in srgb, currentColor 18%, transparent));
 }
+
+.trend-chart {
+    opacity: 0;
+    transform: translateY(6px);
+    animation: trendChartFade 220ms ease-out forwards;
+}
+
+@keyframes trendChartFade {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .trend-chart {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+}

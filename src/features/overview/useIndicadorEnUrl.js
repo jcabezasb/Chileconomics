@@ -5,7 +5,7 @@ export const FICHAS_INDICADORES = ['imacec', 'ipc', 'dolar', 'cobre', 'desempleo
 
 // '#ipc' -> 'ipc'. Lo usa "Ver en el sitio" del asistente para abrir directo la ficha de un indicador
 // (/datos#ipc). Si el texto no es una ficha, simplemente no se abre ninguna.
-export const indicadorDesdeHash = (hash) => decodeURIComponent(String(hash || '').replace(/^#/, '')).toLowerCase();
+const indicadorDesdeHash = (hash) => decodeURIComponent(String(hash || '').replace(/^#/, '')).toLowerCase();
 
 // Ficha pedida en la URL y una función para borrarla de la URL al cerrar la ficha.
 const useIndicadorEnUrl = () => {

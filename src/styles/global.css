@@ -1,4 +1,5 @@
-/* Hoja de estilos principal: solo importa las partes, en este orden (el orden importa). */
+/* Estilos de todas las páginas, en este orden (el orden importa). Cada sección de Datos y cada artículo del blog
+   importan los suyos en su componente, y se descargan recién al abrirlos. */
 @import '@fontsource-variable/geist/wght.css';
 @import '@fontsource-variable/geist-mono/wght.css';
 @import './variables.css';
@@ -7,12 +8,7 @@
 @import './placeholder.css';
 @import './blog.css';
 @import './development.css';
-@import './shell-responsive.css';
-@import './overview.css';
 @import './motion.css';
 @import './common.css';
-@import './regional.css';
-@import './responsive.css';
-@import './regional-extra.css';
 @import './chat.css';
 @import './semaforo.css';

@@ -294,12 +294,6 @@ def find_excels(html):
     return list(dict.fromkeys(urljoin(SOURCE_URL, link) for link in links))
 
 
-def find_latest_excel(html):
-    """El primero de la lista es el último trimestre publicado."""
-    links = find_excels(html)
-    return links[0] if links else None
-
-
 def resource_name(link_or_path):
     """articles-410030_doc_xls_informes.xlsx?ts=1 -> articles-410030_doc_xls_informes"""
     name = os.path.basename(urlparse(str(link_or_path)).path)

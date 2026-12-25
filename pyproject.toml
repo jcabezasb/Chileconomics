@@ -12,5 +12,10 @@ src = ["python"]
 
 [tool.ruff.lint]
 # E/W: estilo (pycodestyle), F: errores (pyflakes: imports sin usar, variables sin definir),
-# B: errores probables (flake8-bugbear: zip sin strict, variables de bucle mal usadas...).
-select = ["E", "F", "W", "B"]
+# B: errores probables (flake8-bugbear: zip sin strict, variables de bucle mal usadas...), C90 y PLR0915:
+# funciones demasiado enredadas o largas, PERF, RET, SIM y UP: formas más simples o modernas de escribir lo mismo.
+select = ["E", "F", "W", "B", "C90", "PERF", "PLR0915", "RET", "SIM", "UP"]
+ignore = ["PERF401"]  # pide list.extend aunque un for con append se lea mejor
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12

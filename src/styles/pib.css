@@ -1,0 +1,323 @@
+/* Composición del PIB */
+
+.overview-pib {
+    background: var(--bg-card);
+    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    grid-row: span 2;
+}
+
+.pib-composition-section {
+    padding: 4rem 0 5rem;
+}
+
+.overview-pib-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.overview-pib-info {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.overview-pib-detail {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 0.7rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.overview-pib-detail:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+}
+
+.overview-pib-tooltip {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.overview-pib-tooltip:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+}
+
+.overview-pib-info-box {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.6rem);
+    width: 280px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.7rem 0.8rem;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    box-shadow: var(--shadow-lg);
+    z-index: 5;
+}
+
+.overview-pib-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+/* Envoltorio del efecto de carga: ocupa el alto que le deja el encabezado, como el cuerpo. */
+.overview-pib-reveal {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.overview-pib-body {
+    display: flex;
+    gap: 1.5rem;
+    flex: 1;
+    min-height: 0;
+}
+
+.pib-empty {
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.overview-pib-chart {
+    flex: 0.95;
+    position: relative;
+}
+
+.overview-pib-table {
+    flex: 2.05;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: 100%;
+}
+
+.overview-pib-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+}
+
+.overview-pib-control {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.overview-pib-label {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.pib-table-header {
+    display: grid;
+    grid-template-columns: 1.9fr 1.15fr 0.9fr 1fr;
+    padding: 0 0.8rem 0.5rem 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.08em;
+}
+
+/* Los títulos de columna comparten clase con las celdas, pero no su tamaño ni color */
+.pib-table-header > span {
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
+}
+
+.pib-table-rows {
+    display: grid;
+    grid-auto-rows: 1fr;
+    gap: 0.35rem;
+    overflow-y: auto;
+    padding-right: 4px;
+    flex: 1;
+    height: 100%;
+}
+
+.pib-table-row {
+    display: grid;
+    grid-template-columns: 1.9fr 1.15fr 0.9fr 1fr;
+    padding: 0.6rem 0.8rem;
+    border-radius: var(--radius);
+    background: transparent;
+    border: 1px solid transparent;
+    border-bottom-color: var(--border);
+    align-items: center;
+    transition: background 0.2s ease;
+    height: 100%;
+}
+
+.pib-col-name {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+/* Punto con el color del componente en el gráfico */
+.pib-col-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 0.45rem;
+    border-radius: 1px;
+    vertical-align: 0.05em;
+}
+
+.pib-col-value,
+.pib-col-share,
+.pib-col-trend {
+    text-align: center;
+    border-left: 1px solid var(--border);
+    padding: 0 0.6rem;
+}
+
+.pib-col-value {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.pib-col-share {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--accent-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.pib-table-row .pib-col-trend {
+    display: flex;
+    justify-content: center;
+    opacity: 0.8;
+}
+
+.overview-pib-footnote {
+    margin: 1rem 0 0 0;
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+@media (max-width: 768px) {
+    .overview-pib {
+        padding: 1rem;
+        grid-row: auto;
+    }
+
+    /* El título ocupa lo que dejan los botones (y pasa a dos líneas si no cabe), sin quedar debajo de ellos */
+    .overview-pib-header {
+        gap: 0.75rem;
+        margin-bottom: 0.85rem;
+    }
+
+    .overview-pib-info {
+        flex: none;
+    }
+
+    /* Al menos 40 px para tocarlos con el dedo (issue #85) */
+    .overview-pib-detail {
+        min-height: 40px;
+        font-size: 0.75rem;
+    }
+
+    .overview-pib-tooltip {
+        width: 40px;
+        height: 40px;
+    }
+
+    .overview-pib-title {
+        font-size: 0.95rem;
+    }
+
+    .overview-pib-body {
+        flex-direction: column;
+        gap: 0.9rem;
+    }
+
+    /* El gráfico mide 100% del alto de su caja: en columna esa caja necesita un alto fijo */
+    .overview-pib-chart {
+        flex: none;
+        height: 340px;
+    }
+
+    .overview-pib-table {
+        overflow: visible;
+    }
+
+    .overview-pib-controls {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+
+    .pib-table-header {
+        grid-template-columns: 1.6fr 1fr 0.8fr;
+        padding: 0 0.6rem 0.4rem 0.6rem;
+        font-size: 0.6rem;
+    }
+
+    .pib-table-row {
+        grid-template-columns: 1.6fr 1fr 0.8fr;
+        padding: 0.5rem 0.6rem;
+    }
+
+    .pib-table-header .pib-col-trend,
+    .pib-table-row .pib-col-trend {
+        display: none;
+    }
+
+    .pib-col-value,
+    .pib-col-share {
+        border-left: none;
+        text-align: right;
+        padding: 0 0.2rem;
+    }
+
+    .pib-col-name {
+        font-size: 0.7rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .overview-pib-footnote {
+        margin-top: 0.6rem;
+    }
+}

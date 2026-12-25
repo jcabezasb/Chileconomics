@@ -30,7 +30,7 @@ export const NO_PUEDO = 'No puedo responder esa pregunta. Prueba preguntando por
 export const SIN_RESPUESTA = 'No alcancé a armar una respuesta. Prueba con una pregunta más concreta.';
 
 // El menú de herramientas en el formato de chat completions.
-export const HERRAMIENTAS_CHAT = DEFINICIONES.map(({ name, description, input_schema: parametros }) => ({
+const HERRAMIENTAS_CHAT = DEFINICIONES.map(({ name, description, input_schema: parametros }) => ({
     type: 'function',
     function: { name, description, parameters: parametros }
 }));

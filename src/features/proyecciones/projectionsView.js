@@ -9,7 +9,7 @@ export const axisPercent = (value) => `${formatNumber(value, Number.isInteger(va
 //   vintage: { date: 'YYYY-MM-DD', label, values: { [año]: { mid, low, high } } }
 // low/high distintos solo en el IPoM (rango); en el resto low = high = mid.
 
-export const PRODUCTS = [
+const PRODUCTS = [
     {
         id: 'eee',
         institution: 'bcch',

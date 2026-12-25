@@ -229,26 +229,10 @@ def construir_silver(claves):
     return escritas
 
 
-def sync_data():
-    load_dotenv()
-    usuario = os.getenv("BCCH_USER")
-    clave_api = os.getenv("BCCH_PASSWORD")
-    if not usuario or not clave_api:
-        print("Error: faltan BCCH_USER y BCCH_PASSWORD (archivo .env o secretos de GitHub).")
-        return 1
-    url_para_credenciales(API_URL)
-    if not 0 <= MAX_FAILURE_SHARE < 1:
-        raise ErrorDeConfiguracion("bcch.maximo_proporcion_fallidas debe estar entre 0 y 1 (sin llegar a 1)")
-
-    anterior = silver.estado(FUENTE)
-    hoy = datetime.now(ZoneInfo("America/Santiago")).date()  # el catálogo usa el día de Chile
-    bajadas = anterior.get("bajadas", {})
-    claves = por_bajar(SERIES_CONFIG, fechas_del_catalogo(usuario, clave_api), bajadas, hoy)
-    print(f"Series por bajar: {len(claves)} de {len(SERIES_CONFIG)}\n")
-
+def _bajar(claves, usuario, clave_api):
+    """Baja las series pedidas: ({clave: respuesta de la API}, [claves sin datos])."""
     sesion = requests.Session()
-    exitosas = {}
-    fallidas = []
+    exitosas, fallidas = {}, []
     for clave in claves:
         config = SERIES_CONFIG[clave]
         print(f"{clave}: {config['name']} ({config['id']})")
@@ -267,6 +251,27 @@ def sync_data():
         else:
             fallidas.append(clave)
             print("   sin datos: se conserva la versión anterior (si existe)")
+    return exitosas, fallidas
+
+
+def sync_data():
+    load_dotenv()
+    usuario = os.getenv("BCCH_USER")
+    clave_api = os.getenv("BCCH_PASSWORD")
+    if not usuario or not clave_api:
+        print("Error: faltan BCCH_USER y BCCH_PASSWORD (archivo .env o secretos de GitHub).")
+        return 1
+    url_para_credenciales(API_URL)
+    if not 0 <= MAX_FAILURE_SHARE < 1:
+        raise ErrorDeConfiguracion("bcch.maximo_proporcion_fallidas debe estar entre 0 y 1 (sin llegar a 1)")
+
+    anterior = silver.estado(FUENTE)
+    hoy = datetime.now(ZoneInfo("America/Santiago")).date()  # el catálogo usa el día de Chile
+    bajadas = anterior.get("bajadas", {})
+    claves = por_bajar(SERIES_CONFIG, fechas_del_catalogo(usuario, clave_api), bajadas, hoy)
+    print(f"Series por bajar: {len(claves)} de {len(SERIES_CONFIG)}\n")
+
+    exitosas, fallidas = _bajar(claves, usuario, clave_api)
 
     conservadas, _ = conservadas_y_previas(SERIES_CONFIG, fallidas)
     print(f"\nResumen: {len(exitosas)} descargadas, {len(conservadas)} conservadas, "
