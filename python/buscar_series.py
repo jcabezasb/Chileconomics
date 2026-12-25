@@ -4,7 +4,7 @@ Uso: python python/buscar_series.py inversion directa
      python python/buscar_series.py canada --frecuencia ANNUAL
      python python/buscar_series.py inversion extranjera directa por region --datos
 
-Muestra el código, la frecuencia, el período y el título de cada serie cuyo título (en español
+Muestra el código, la frecuencia, el período, cuándo la actualizó el Banco y el título de cada serie cuyo título (en español
 o en inglés) contiene todas las palabras buscadas, sin importar tildes ni mayúsculas.
 Con --datos muestra además los valores de cada serie encontrada.
 Requiere BCCH_USER y BCCH_PASSWORD en .env (o como variables de entorno).
@@ -75,7 +75,8 @@ def main():
         total += len(encontradas)
         for serie in encontradas:
             periodo = f"{serie.get('firstObservation', '?')} a {serie.get('lastObservation', '?')}"
-            print(f"{serie['seriesId']}\t{frecuencia}\t{periodo}\t{serie.get('spanishTitle', '')}")
+            print(f"{serie['seriesId']}\t{frecuencia}\t{periodo}\t"
+                  f"actualizada {serie.get('updatedAt', '?')}\t{serie.get('spanishTitle', '')}")
             if args.datos:
                 for fecha, valor in descargar_valores(usuario, clave, serie["seriesId"]):
                     print(f"  {fecha}\t{valor}")
