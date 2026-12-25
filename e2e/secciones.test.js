@@ -7,11 +7,13 @@ import { after, before, test } from 'node:test';
 import { setTimeout as esperar } from 'node:timers/promises';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
-import { SECTION_PATHS } from '../src/app/routes.js';
+import { BLOG_POST_PATHS, SECTION_PATHS } from '../src/app/routes.js';
 
 const PANTALLAS = { escritorio: { width: 1200, height: 900 }, telefono: { width: 390, height: 844 } };
 const SECCIONES = ['indicadores', 'mercados', 'proyecciones', 'regiones', 'ied', 'pib', 'fiscal', 'fuentes'];
-const RUTAS = [...Object.values(SECTION_PATHS), ...SECCIONES.map((seccion) => `/datos#${seccion}`)];
+const RUTAS = [
+    ...Object.values(SECTION_PATHS), ...Object.values(BLOG_POST_PATHS), ...SECCIONES.map((seccion) => `/datos#${seccion}`)
+];
 const SALTO_MAXIMO = 0.1; // límite de "bueno" de Google para el salto de diseño (CLS)
 const DEMORA_DATOS = 300; // ms: en local los datos llegan al instante y no se vería el estado de carga
 
