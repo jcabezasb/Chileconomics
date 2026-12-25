@@ -1,0 +1,43 @@
+# Paquetes de gold: las series que pide cada sección del sitio, juntas en un solo archivo
+# (public/data/gold/paquetes/<nombre>.json). Así una sección baja solo lo que muestra, en un pedido.
+#
+# Cada paquete es una lista de bloques:
+#   series         claves de series o ids de indicadores; con * entran todas las que calcen
+#   anios          solo los últimos años, contados desde el último dato (0: solo el último dato). Sin esto, todo.
+#   dias_completos en las series diarias, un dato por semana salvo en estos últimos días, que van completos (los
+#                  gráficos de esa sección son semanales).
+#
+# {region} se repite para cada región (config/series/bcch.yaml). Si el sitio usa una serie que no está en su
+# paquete, lo avisa la prueba src/data/bcch/dataContract.test.js. Las series completas están una por archivo en
+# gold/series/ (las usan el chat y los desgloses del detalle).
+
+indicadores:
+  - series: [imacec, imacec_var12m, inflacion, dolar, cobre, desempleo]
+
+mercados:
+  - series: [tpm, effr, "bcp_*", "bcu_*", "ust_*", "tips_*", "diferencial_tasas_*", "compensacion_inflacion_*",
+             dolar, dolar_global, cobre, petroleo_wti, vix]
+    anios: 10
+    dias_completos: 45
+  - series: [fed_low, fed_high, dolar_var12m, dolar_global_var12m, cobre_var12m, petroleo_wti_var12m, vix_var12m]
+    anios: 0
+
+proyecciones:
+  - series: [pib_real, "eee_pib_*"]
+
+regiones:
+  - series: [pib_real, pib_crecimiento, pib_per_capita, pob_total, pob_hombres, pob_mujeres,
+             fuerza_de_trabajo_regiones, ocupados_regiones, desempleo_regiones]
+
+# Una región elegida en el mapa, con su PIB por actividad.
+"region_{region}":
+  - series: ["pib_reg_{region}", "pib_reg_{region}_*", "pib_per_capita_{region}", "pob_reg_{region}",
+             "pob_reg_{region}_*", "labor_*_reg_{region}"]
+
+ied:
+  - series: [ied_total, "ied_reg_*"]
+
+pib:
+  - series: [pib_total, consumo_privado, exportaciones, importaciones, inversion_total, gasto_gobierno,
+             "peso_pib_*", pib_total_var12m, consumo_privado_var12m, inversion_total_var12m, gasto_gobierno_var12m,
+             exportaciones_var12m, importaciones_var12m]

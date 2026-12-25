@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import TrendChart from '../../../../shared/components/TrendChart';
-import { getIpcDetailSeries } from '../../../../data/bcch/indicators';
+import { getIpcDetailSeries } from '../../indicators';
+import useAsyncData from '../../../../shared/hooks/useAsyncData';
 import { mergeSeriesByDate } from '../../../../shared/utils/dates';
 import { downloadCsv } from '../../../../shared/utils/download';
 import { DetailPanel, Legend } from '../DetailParts';
 import { buildCsv, multiSeriesTable } from '../tables';
 import BreakdownSection from './BreakdownSection';
-import { legendItems, percentAxis, percentFormatter, useAsyncData } from './breakdownUtils';
+import { legendItems, percentAxis, percentFormatter } from './breakdownUtils';
 
 const IPC_SERIES = [
     { key: 'general', label: 'IPC general', color: 'var(--serie-1)', strokeWidth: 2.5 },

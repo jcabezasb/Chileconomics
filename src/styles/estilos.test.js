@@ -111,20 +111,20 @@ describe('variables.css', () => {
     });
 
     it('fuentes y radios', () => {
-        expect(valor(raiz, '--font-sans').startsWith("'Geist'")).toBe(true);
-        expect(valor(raiz, '--font-mono').startsWith("'Geist Mono'")).toBe(true);
+        expect(valor(raiz, '--font-sans').startsWith("'Geist Variable'")).toBe(true);
+        expect(valor(raiz, '--font-mono').startsWith("'Geist Mono Variable'")).toBe(true);
         expect(valor(raiz, '--radius-sm')).toBe('3px');
         expect(valor(raiz, '--radius')).toBe('4px');
         expect(valor(raiz, '--radius-lg')).toBe('6px');
     });
 });
 
-describe('index.html', () => {
-    it('carga Geist y Geist Mono y no Source Sans', () => {
-        const html = leer('../../index.html');
-        expect(html).toContain('family=Geist:');
-        expect(html).toContain('family=Geist+Mono:');
-        expect(html).not.toContain('Source+Sans');
+describe('fuentes propias', () => {
+    it('Geist y Geist Mono salen del sitio, sin pedir nada a Google', () => {
+        const global = leer('./global.css');
+        expect(global).toContain('@fontsource-variable/geist/wght.css');
+        expect(global).toContain('@fontsource-variable/geist-mono/wght.css');
+        expect(leer('../../index.html')).not.toContain('fonts.googleapis.com');
     });
 });
 

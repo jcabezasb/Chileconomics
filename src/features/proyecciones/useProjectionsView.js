@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { loadBcchData } from '../../data/bcch/client';
-import { loadGoldJson } from '../../data/gold/loadGold';
-import { SERIES } from '../../data/bcch/seriesKeys';
+import { useCallback, useMemo, useState } from 'react';
+import { loadGoldJson, loadPaquete } from '../../data/gold/loadGold';
+import { SERIES } from '../../data/seriesKeys';
+import useAsyncData from '../../shared/hooks/useAsyncData';
 import {
     SOURCES,
     annualGrowth,
@@ -13,29 +13,20 @@ import {
     yearRows
 } from './projectionsView';
 
+const cargar = async () => {
+    const [series, payload] = await Promise.all([loadPaquete('proyecciones'), loadGoldJson('proyecciones.json')]);
+    return { products: buildProducts({ series, payload }), actual: annualGrowth(series[SERIES.pibReal] || []) };
+};
+
 // Datos y estado de la sección de proyecciones: fuente (Banco Central, FMI o comparar), qué
 // productos se muestran, vista (por año o revisiones) y año elegido para las revisiones.
 const useProjectionsView = () => {
-    const [data, setData] = useState(null);
+    const data = useAsyncData(cargar);
     const [source, setSource] = useState('bcch');
     const [hidden, setHidden] = useState([]);
     const [view, setView] = useState('anual');
     const [target, setTarget] = useState(null);
     const [hoveredId, setHoveredId] = useState(null);
-
-    useEffect(() => {
-        let isActive = true;
-        Promise.all([loadBcchData(), loadGoldJson('proyecciones.json')]).then(([{ series }, payload]) => {
-            if (!isActive) return;
-            setData({
-                products: buildProducts({ series, payload }),
-                actual: annualGrowth(series[SERIES.pibReal] || [])
-            });
-        });
-        return () => {
-            isActive = false;
-        };
-    }, []);
 
     const sourceProducts = useMemo(() => {
         if (!data) return [];

@@ -6,6 +6,8 @@ import pytest
 
 import construir_gold as gold
 from lago import silver
+from lago.archivos import escribir_json
+from lago.gold import leer_serie
 
 # Serie mensual con un dato faltante y un cero, y los resultados que daba el sitio en JavaScript (yoyByLag,
 # antes de que el cálculo pasara a gold).
@@ -62,11 +64,11 @@ def test_site_files_keep_their_format(lago):
     silver.guardar_estado("proyecciones", {"nota": "nota", "weo": {"source": "W", "checked_at": "2026-12-06"}})
     assert gold.construir_gold() == 0
 
-    bcch = _leer(lago, "bcch_series.json")
-    assert bcch["last_update"] == "2026-12-06 00:10:00"
-    assert list(bcch["series"]) == ["ipc_general", "dolar"]  # orden del registro de series
-    assert bcch["series"]["dolar"] == {"data": [{"date": "2026-01-02", "value": 900.0}]}
-    assert _leer(lago, "mercados_eeuu.json")["series"] == {"vix": {"data": [{"date": "2026-01-02", "value": 15.0}]}}
+    assert _leer(lago, "series/dolar.json") == {"clave": "dolar", "desde": "2026-01-02", "paso": "1d", "valores": [900]}
+    assert leer_serie("ipc_general")["datos"] == [p for p in MENSUAL if p["value"] is not None]
+    assert not (lago / "gold/series/dipres_balance.json").exists()  # sin datos, sin archivo
+    assert list(_leer(lago, "paquetes/indicadores.json")) == ["dolar", "inflacion"]
+    assert _leer(lago, "paquetes/mercados.json")["vix"] == {"desde": "2026-01-02", "paso": "1d", "valores": [15]}
     assert _leer(lago, "finanzas_publicas.json") == {
         "checked_at": "2026-12-06", "source": "DIPRES", "source_url": gold.import_dipres.SOURCE_URL,
         "unit": "millones de pesos", "start": "2026-01", "last_period": "2026-03",
@@ -83,7 +85,7 @@ def test_site_files_keep_their_format(lago):
     assert _leer(lago, "proyecciones.json") == {"note": "nota", "weo": {
         "source": "W", "vintages": [{"date": "2026-10-01", "label": "WEO octubre 2026", "values": {"2026": 0.6}}],
         "checked_at": "2026-12-06"}}
-    inflacion = _leer(lago, "indicadores/inflacion.json")
+    inflacion = leer_serie("inflacion")
     assert inflacion["series_origen"] == ["ipc_general"]
     assert inflacion["datos"][0] == {"date": "2021-02-01", "value": 12.2}
     catalogo = _leer(lago, "catalogo.json")
@@ -92,16 +94,29 @@ def test_site_files_keep_their_format(lago):
     assert luces["inflacion"]["color"] == "rojo"  # la serie de prueba termina en 11,5%
     assert luces["desempleo"]["color"] == "sin_datos"
     assert any(s["clave"] == "dolar" for s in catalogo["series"])
+    ultimo_dato = _leer(lago, "fuentes.json")["ultimo_dato"]
+    assert ultimo_dato["dolar"] == "2026-01-02" and ultimo_dato["ied_paises"] == "2025-01-01"
+    assert "dipres_balance" not in ultimo_dato
     fuentes = {f["fuente"]: f["revisada"] for f in _leer(lago, "fuentes.json")["fuentes"]}
     assert fuentes["bcch"] == "2026-12-06" and fuentes["ied_paises"] == "2026-12-05"
     assert fuentes["mercados_eeuu_treasury"] is None
+
+
+def test_una_serie_retirada_se_borra_y_un_indicador_sin_silver_se_conserva(lago):
+    _sembrar_bcch({"dolar": [{"date": "2026-01-02", "value": 900.0}]})
+    vieja = {"desde": "2026-01-01", "paso": "1m", "valores": [1]}
+    escribir_json(lago / "gold/series/ya_no_existe.json", vieja)
+    escribir_json(lago / "gold/series/inflacion.json", {"id": "inflacion", **vieja})
+    gold.construir_gold()
+    assert not (lago / "gold/series/ya_no_existe.json").exists()
+    assert leer_serie("inflacion")["datos"] == [{"date": "2026-01-01", "value": 1}]
 
 
 def test_comercio_exterior_queda_en_silver_y_fuera_de_gold(lago):
     punto = [{"date": "2026-11-01", "value": 10007.0}]
     _sembrar_bcch({"dolar": [{"date": "2026-01-02", "value": 900.0}], "expo_total": punto, "impo_total": punto})
     assert gold.construir_gold() == 0
-    assert list(_leer(lago, "bcch_series.json")["series"]) == ["dolar"]
+    assert sorted(ruta.stem for ruta in (lago / "gold/series").glob("*.json") if not leer_serie(ruta.stem).get("formula")) == ["dolar"]
     claves_gold = {s["clave"] for s in _leer(lago, "catalogo.json")["series"]}
     assert "dolar" in claves_gold and not claves_gold & {"expo_total", "impo_total"}
     silver_catalogo = json.loads((lago / "silver" / "catalogo.json").read_text(encoding="utf-8"))["series"]
@@ -169,10 +184,10 @@ def test_balanza_comercial_indicadores(lago):
     metas = {meta["id"] for meta in gold.construir_indicadores()}
     assert {"balanza_comercial", "balanza_comercial_12m", "exportaciones_bienes_12m",
             "importaciones_bienes_var12m"} <= metas
-    assert _leer(lago, "indicadores/balanza_comercial.json")["datos"][-1] == {"date": "2025-01-01", "value": 10.0}
-    assert _leer(lago, "indicadores/balanza_comercial_12m.json")["datos"] == [
+    assert leer_serie("balanza_comercial")["datos"][-1] == {"date": "2025-01-01", "value": 10.0}
+    assert leer_serie("balanza_comercial_12m")["datos"] == [
         {"date": "2024-12-01", "value": 360.0}, {"date": "2025-01-01", "value": 340.0}]
-    assert _leer(lago, "indicadores/importaciones_bienes_var12m.json")["datos"] == [
+    assert leer_serie("importaciones_bienes_var12m")["datos"] == [
         {"date": "2025-01-01", "value": 28.571429}]
 
 
@@ -209,9 +224,9 @@ def test_composicion_del_pib_completa_el_gasto_de_gobierno(lago):
                "importaciones": 25, "gasto_gob_nominal": None}
     _sembrar_bcch({clave: [{"date": fecha, "value": v}] for clave, v in valores.items()})
     gold.construir_indicadores()
-    assert _leer(lago, "indicadores/inversion_total.json")["datos"] == [{"date": fecha, "value": 20.0}]
-    assert _leer(lago, "indicadores/gasto_gobierno.json")["datos"] == [{"date": fecha, "value": 15.0}]
-    assert _leer(lago, "indicadores/peso_pib_consumo_privado.json")["datos"] == [{"date": fecha, "value": 60.0}]
+    assert leer_serie("inversion_total")["datos"] == [{"date": fecha, "value": 20.0}]
+    assert leer_serie("gasto_gobierno")["datos"] == [{"date": fecha, "value": 15.0}]
+    assert leer_serie("peso_pib_consumo_privado")["datos"] == [{"date": fecha, "value": 60.0}]
 
 
 def test_series_faltantes_opcionales_y_obligatorias(lago):
@@ -225,13 +240,13 @@ def test_series_faltantes_opcionales_y_obligatorias(lago):
     _sembrar_bcch({"consumo_privado": [{"date": fecha, "value": 61}]})
     (lago / "silver" / "bcch" / "gasto_gob_nominal.json").unlink()
     metas = {meta["id"]: meta for meta in gold.construir_indicadores()}
-    assert _leer(lago, "indicadores/gasto_gobierno.json")["datos"] == [{"date": fecha, "value": 14.0}]
+    assert leer_serie("gasto_gobierno")["datos"] == [{"date": fecha, "value": 14.0}]
     assert "conservado" not in metas["gasto_gobierno"] and "peso_pib_consumo_privado" in metas
     # Si falta una serie obligatoria, se mantienen juntos el archivo anterior y su entrada en el catálogo.
-    anterior = _leer(lago, "indicadores/consumo_privado_var12m.json")
+    anterior = leer_serie("consumo_privado_var12m")
     (lago / "silver" / "bcch" / "consumo_privado.json").unlink()
     metas = {meta["id"]: meta for meta in gold.construir_indicadores()}
-    assert _leer(lago, "indicadores/consumo_privado_var12m.json") == anterior
+    assert leer_serie("consumo_privado_var12m") == anterior
     # El catálogo avisa que no se actualizó y por qué.
     assert metas["consumo_privado_var12m"]["conservado"] is True
     assert metas["consumo_privado_var12m"]["faltan"] == ["consumo_privado"]

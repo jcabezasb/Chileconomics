@@ -12,7 +12,7 @@ const sparklineTrend = (history) => {
     return valid[valid.length - 1] >= valid[0] ? 'up' : 'down';
 };
 
-const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePeriods }) => {
+const PibCompositionSection = ({ sectionRef }) => {
     const [showPibInfo, setShowPibInfo] = useState(false);
     const [showPibModal, setShowPibModal] = useState(false);
     const {
@@ -23,10 +23,11 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
         selectedQuarter,
         setSelectedQuarter,
         compositionData,
-        ready,
+        loading,
+        availablePeriods,
         tableRows,
         levels
-    } = usePibComposition(nominalSeries, availablePeriods);
+    } = usePibComposition();
 
     return (
         <section
@@ -67,7 +68,7 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
                     <div className="overview-pib-body">
                         <div className="overview-pib-chart">
                             {compositionData ? <PibComparisonChart data={compositionData} /> : null}
-                            {ready && !compositionData ? (
+                            {!loading && !compositionData ? (
                                 <p className="pib-empty">Faltan datos de este trimestre para armar la composición del PIB.</p>
                             ) : null}
                         </div>

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { loadBcchData } from '../../data/bcch/client';
-import { loadGoldJson } from '../../data/gold/loadGold';
-import { iedKey } from '../../data/bcch/seriesKeys';
+import { loadGoldJson, loadPaquete } from '../../data/gold/loadGold';
+import { iedKey } from '../../data/seriesKeys';
 import { IED_GROUPS, IED_ITEMS, IED_UNASSIGNED } from './iedGroups';
 import { buildCountryData, countrySnapshot, lineSeries, sectorSnapshot } from './iedCountryView';
 import { SECTOR_UNASSIGNED_ID } from './iedSectors';
@@ -90,7 +89,7 @@ const useIedView = () => {
 
     useEffect(() => {
         let isActive = true;
-        Promise.all([loadBcchData(), loadGoldJson('ied_paises.json')]).then(([{ series }, payload]) => {
+        Promise.all([loadPaquete('ied'), loadGoldJson('ied_paises.json')]).then(([series, payload]) => {
             if (!isActive) return;
             const byItem = Object.fromEntries(IED_ITEMS.map((item) => [item.id, series[iedKey.group(item.id)] || []]));
             setRegionalData(buildIedData({ total: series[iedKey.total] || [], ...byItem }));

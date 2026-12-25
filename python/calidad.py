@@ -40,9 +40,9 @@ from lago.archivos import escribir_json, leer_json
 NIVELES = ("error", "alerta", "revisar")
 FECHA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # Lo que construir_gold.py siempre debe dejar en gold.
-ARCHIVOS_GOLD = ("bcch_series.json", "mercados_eeuu.json", "finanzas_publicas.json", "ied_paises.json",
-                 "proyecciones.json", "pib_per_capita.json", "semaforo.json", "catalogo.json", "fuentes.json",
-                 "biblioteca.json")
+ARCHIVOS_GOLD = ("finanzas_publicas.json", "ied_paises.json", "proyecciones.json", "pib_per_capita.json",
+                 "semaforo.json", "catalogo.json", "fuentes.json", "biblioteca.json")
+PASO = re.compile(r"^(1d|\d+m)$")
 
 
 def _aviso(nivel, tipo, detalle, clave=None, nombre=None):
@@ -65,8 +65,26 @@ def leer_json_estricto(ruta):
         return json.load(archivo, parse_constant=_rechazar_nan)
 
 
-def problemas_de_serie(puntos, permitir_nulos=True):
-    """Texto con el primer problema de una serie [{date, value}], o None si está bien."""
+def _es_numero(valor):
+    return type(valor) in (int, float) and math.isfinite(valor)
+
+
+def problemas_de_compacta(serie):
+    """Texto con el primer problema de una serie en formato compacto (lago/gold.py), o None si está bien."""
+    serie = serie if isinstance(serie, dict) else {}
+    valores = serie.get("valores")
+    if not valores or not isinstance(valores, list):
+        return "sin datos"
+    if not FECHA.match(str(serie.get("desde"))) or not PASO.match(str(serie.get("paso"))):
+        return f"inicio o paso inválidos ({serie.get('desde')!r}, {serie.get('paso')!r})"
+    malo = next((valor for valor in valores if valor is not None and not _es_numero(valor)), None)
+    if malo is not None:
+        return f"valor no numérico: {malo!r}"
+    return "termina sin valor" if valores[-1] is None else None
+
+
+def problemas_de_serie(puntos):
+    """Texto con el primer problema de una serie [{date, value}] sin datos vacíos, o None si está bien."""
     if not isinstance(puntos, list):
         return "no es una lista de puntos"
     anterior = None
@@ -78,9 +96,8 @@ def problemas_de_serie(puntos, permitir_nulos=True):
             return f"fechas desordenadas o repetidas ({anterior} y luego {fecha})"
         valor = punto.get("value")
         if valor is None:
-            if not permitir_nulos:
-                return f"dato vacío en {fecha}"
-        elif isinstance(valor, bool) or not isinstance(valor, (int, float)) or not math.isfinite(valor):
+            return f"dato vacío en {fecha}"
+        if not _es_numero(valor):
             return f"valor no numérico en {fecha}: {valor!r}"
         anterior = fecha
     return None
@@ -113,16 +130,17 @@ def revisar_gold(carpeta=None):
         if nombre not in contenidos and not any(e["clave"] == nombre for e in errores):
             errores.append(_aviso("error", "gold_falta", f"falta {nombre}", nombre))
 
-    for archivo in ("bcch_series.json", "mercados_eeuu.json"):
-        for clave, serie in (contenidos.get(archivo) or {}).get("series", {}).items():
-            problema = problemas_de_serie((serie or {}).get("data"))
-            if problema:
-                errores.append(_aviso("error", "serie_invalida", f"{archivo}, serie {clave}: {problema}", clave))
     for nombre, contenido in contenidos.items():
-        if nombre.startswith("indicadores/"):
-            problema = problemas_de_serie((contenido or {}).get("datos"), permitir_nulos=False)
+        if nombre.startswith("series/"):
+            series = {nombre: contenido}
+        elif nombre.startswith("paquetes/"):
+            series = {f"{nombre}, serie {clave}": serie for clave, serie in contenido.items()} or {nombre: None}
+        else:
+            continue
+        for detalle, serie in series.items():
+            problema = problemas_de_compacta(serie)
             if problema:
-                errores.append(_aviso("error", "serie_invalida", f"{nombre}: {problema}", nombre))
+                errores.append(_aviso("error", "serie_invalida", f"{detalle}: {problema}", nombre))
     for indicador in (contenidos.get("catalogo.json") or {}).get("indicadores", []):
         if indicador.get("archivo") not in contenidos:
             errores.append(_aviso("error", "gold_falta", f"el catálogo menciona {indicador.get('archivo')}, que no "
@@ -143,7 +161,7 @@ def revisar_modelos(carpeta=None):
         largo = (max(horizontes) if isinstance(horizontes, list) and horizontes
                  and all(isinstance(h, int) and not isinstance(h, bool) for h in horizontes) else None)
         for detalle, puntos in series:
-            problema = problemas_de_serie(puntos, permitir_nulos=False)
+            problema = problemas_de_serie(puntos)
             # Un pronóstico vacío o más corto que el horizonte mayor también es un error: si no, un archivo que
             # quedó así (con la huella al día) pasaría en verde.
             if not problema and isinstance(puntos, list) and not puntos:

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import TrendChart from '../../shared/components/TrendChart';
-import { getSeriesMap } from '../../data/bcch/client';
-import { PIB_ACTIVITIES, regionalKey } from '../../data/bcch/seriesKeys';
+import { loadPaquete } from '../../data/gold/loadGold';
+import { PIB_ACTIVITIES, regionalKey } from '../../data/seriesKeys';
+import useAsyncData from '../../shared/hooks/useAsyncData';
 import { formatNumber } from '../../shared/utils/format';
 
 // Cada actividad va en su propio gráfico chico, así que todas usan el acento (una serie por gráfico).
@@ -17,18 +18,8 @@ const ACTIVITY_LABELS = {
 
 // PIB de una región por actividad económica (últimos 20 trimestres).
 const PibActivitiesModal = ({ regionId, regionName, theme, onClose }) => {
-    const [series, setSeries] = useState(null);
-
-    useEffect(() => {
-        let isActive = true;
-        getSeriesMap(Object.fromEntries(PIB_ACTIVITIES.map((activity) => [activity, regionalKey.pibActivity(regionId, activity)])))
-            .then((data) => {
-                if (isActive) setSeries(data);
-            });
-        return () => {
-            isActive = false;
-        };
-    }, [regionId]);
+    const series = useAsyncData(useCallback(() => loadPaquete(`region_${regionId}`), [regionId]));
+    const entriesOf = (activity) => series[regionalKey.pibActivity(regionId, activity)] || [];
 
     useEffect(() => {
         const handleKeyDown = (event) => {
@@ -38,7 +29,7 @@ const PibActivitiesModal = ({ regionId, regionName, theme, onClose }) => {
         return () => document.removeEventListener('keydown', handleKeyDown);
     }, [onClose]);
 
-    const hasData = series && Object.values(series).some((entries) => entries.length);
+    const hasData = series && PIB_ACTIVITIES.some((activity) => entriesOf(activity).length);
 
     return createPortal(
         <div className="indicator-modal-backdrop data-modal-backdrop" onClick={onClose}>
@@ -62,7 +53,7 @@ const PibActivitiesModal = ({ regionId, regionName, theme, onClose }) => {
                 ) : (
                     <div className="activity-modal-grid">
                         {PIB_ACTIVITIES.map((activity) => {
-                            const entries = series[activity];
+                            const entries = entriesOf(activity);
                             const latest = entries[entries.length - 1];
                             const label = ACTIVITY_LABELS[activity];
                             return (

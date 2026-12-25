@@ -5,8 +5,8 @@
 
 :root {
   /* Tipografía */
-  --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-sans: 'Geist Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
 
   /* Radios casi rectos (las píldoras solo van en el interruptor de tema) */
   --radius-sm: 3px;

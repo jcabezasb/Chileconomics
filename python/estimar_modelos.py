@@ -27,14 +27,11 @@ from pathlib import Path
 import modelos
 from lago import rutas
 from lago.archivos import escribir_json, leer_json
+from lago.gold import leer_serie
 
 
 def _gold(nombre):
     return Path(rutas.GOLD) / nombre
-
-
-def _leer_indicador(ident):
-    return leer_json(_gold(f"indicadores/{ident}.json"))
 
 
 def _leer_publicado(ident):
@@ -59,7 +56,7 @@ def main(argv=()):
                        help="solo listar las variables con datos nuevos y las retiradas, una por línea, sin estimar")
     args = parser.parse_args(argv)
 
-    pendientes = modelos.pendientes(_leer_indicador, _leer_publicado)
+    pendientes = modelos.pendientes(leer_serie, _leer_publicado)
     if args.pendientes:
         for ident in pendientes:
             print(ident)
@@ -73,7 +70,7 @@ def main(argv=()):
         if solo is not None and variable["id"] not in solo:
             print(f"{variable['id']}: sin datos nuevos, no se estima")
 
-    salidas = modelos.construir(_leer_indicador, solo)
+    salidas = modelos.construir(leer_serie, solo)
     for ident, salida in salidas.items():
         cambio = escribir_json(_gold(f"modelos/{ident}.json"), salida, compacto=False)
         elegidos = ", ".join(f"{m['id']} {m['especificacion']['modelo']}"

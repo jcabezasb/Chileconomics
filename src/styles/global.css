@@ -1,4 +1,6 @@
 /* Hoja de estilos principal: solo importa las partes, en este orden (el orden importa). */
+@import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
 @import './variables.css';
 @import './base.css';
 @import './shell.css';

@@ -17,8 +17,8 @@ import { laborTable, perCapitaRankingTable, pibTable, populationTable } from './
 
 // Análisis geográfico: mapa a la izquierda y fichas (PIB, per cápita, población, empleo) a la derecha.
 // Sin región elegida se muestran datos nacionales.
-const RegionalSection = ({ sectionRef, theme, loading, regionalData, realPibData, populationData }) => {
-    const view = useRegionalView({ regionalData, realPibData, populationData });
+const RegionalSection = ({ sectionRef, theme }) => {
+    const view = useRegionalView();
     const { selectedRegion, regionId } = view;
     const [table, setTable] = useState(null);
     const [showActivities, setShowActivities] = useState(false);
@@ -40,7 +40,7 @@ const RegionalSection = ({ sectionRef, theme, loading, regionalData, realPibData
                         </p>
                     </div>
 
-                    <DataReveal loading={loading} replayOn={[regionId]}>
+                    <DataReveal loading={view.loading} replayOn={[regionId]}>
                         <div className="regional-layout">
                             <RegionalMapPanel view={view} />
 

@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
 import TrendChart from '../../../../shared/components/TrendChart';
-import { getImacecDetailSeries, getImacecDetailVar12m } from '../../../../data/bcch/indicators';
+import { getImacecDetailSeries, getImacecDetailVar12m } from '../../indicators';
+import useAsyncData from '../../../../shared/hooks/useAsyncData';
 import { mergeSeriesByDate } from '../../../../shared/utils/dates';
 import { downloadCsv } from '../../../../shared/utils/download';
 import { latestValueOf, periodChangeOf } from '../../../../shared/utils/detailStats';
 import { DetailPanel, Legend } from '../DetailParts';
 import { buildCsv, multiSeriesTable, singleSeriesTable } from '../tables';
 import BreakdownSection from './BreakdownSection';
-import { indexOrPercent, legendItems, useAsyncData } from './breakdownUtils';
+import { indexOrPercent, legendItems } from './breakdownUtils';
 
 const GOODS = [
     { id: 'total', key: 'bienes', label: 'Total', seriesLabel: 'Producción de bienes', color: 'var(--serie-1)' },

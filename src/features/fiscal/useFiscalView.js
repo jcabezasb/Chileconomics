@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { loadFiscalData } from '../../data/dipres/client';
+import { loadGoldJson } from '../../data/gold/loadGold';
 import { buildHistory, buildTreeView, nodeStats, prepareFiscalData } from './fiscalView';
 
 // Datos de la sección de finanzas públicas: el JSON de gold trae los montos de la DIPRES y, ya
@@ -11,7 +11,7 @@ const useFiscalView = () => {
 
     useEffect(() => {
         let isActive = true;
-        loadFiscalData().then((payload) => {
+        loadGoldJson('finanzas_publicas.json').then((payload) => {
             if (!isActive) return;
             const data = prepareFiscalData(payload);
             setState(data?.periods.length ? { data, periods: data.periods } : { error: true });

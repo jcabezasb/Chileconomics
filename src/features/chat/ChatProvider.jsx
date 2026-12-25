@@ -1,12 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { ChatContext } from './asistenteContexto';
 import useChat from './useChat';
 
+// El panel se descarga la primera vez que se abre; después queda montado (conserva el borrador).
+const PanelAsistente = lazy(() => import('./PanelAsistente'));
+
 // El asistente se puede abrir desde varios lugares (la barra de la portada, el botón de la navegación,
 // "Explícame esto" en cada gráfico y el atajo Ctrl+K). Este contexto guarda un solo chat para todos.
-const ChatProvider = ({ children }) => {
+const ChatProvider = ({ theme, onVerEnSitio, children }) => {
     const chat = useChat();
     const [abierto, setAbierto] = useState(false);
+    const [usado, setUsado] = useState(false);
+    if (abierto && !usado) setUsado(true);
 
     // Abre el panel; si trae una pregunta, la envía de inmediato. Si el asistente todavía está
     // respondiendo otra, solo abre el panel y devuelve false (quien llamó conserva la pregunta).
@@ -37,7 +42,12 @@ const ChatProvider = ({ children }) => {
     }, [chat.activo]);
 
     const valor = useMemo(() => ({ ...chat, abierto, abrir, cerrar }), [chat, abierto, abrir, cerrar]);
-    return <ChatContext.Provider value={valor}>{children}</ChatContext.Provider>;
+    return (
+        <ChatContext.Provider value={valor}>
+            {children}
+            {usado ? <Suspense fallback={null}><PanelAsistente theme={theme} onVerEnSitio={onVerEnSitio} /></Suspense> : null}
+        </ChatContext.Provider>
+    );
 };
 
 export default ChatProvider;

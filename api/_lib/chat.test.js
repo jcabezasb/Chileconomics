@@ -13,11 +13,7 @@ import { textoDePaso } from './pasos';
 import { validarMensajes } from './mensajes';
 
 // Gold de ejemplo: lo mínimo para cada herramienta.
-const mensual = (desde, valores) => valores.map((value, i) => {
-    const total = Number(desde.slice(5, 7)) - 1 + i;
-    const anio = Number(desde.slice(0, 4)) + Math.floor(total / 12);
-    return { date: `${anio}-${String((total % 12) + 1).padStart(2, '0')}-01`, value };
-});
+const mensual = (desde, valores) => ({ desde, paso: '1m', valores });
 const GOLD = {
     'catalogo.json': {
         series: [
@@ -38,15 +34,13 @@ const GOLD = {
         indicadores: [{ id: 'inflacion', nombre: 'Inflación anual (IPC)', descripcion: 'Alza de precios en 12 meses.',
             formula: 'IPC / IPC de 12 meses atrás', unidad: '%', frecuencia: 'M', tipo_variacion: 'diferencia' }]
     },
-    'bcch_series.json': { series: {
-        // 300 días hábiles aproximados: obliga a agrupar.
-        dolar: { data: Array.from({ length: 300 }, (_, i) => ({
-            date: new Date(Date.UTC(2025, 0, 2 + i)).toISOString().slice(0, 10), value: 900 + i })) },
-        desempleo: { data: mensual('2025-01', [8, 8.5, null, 9]) },
-        labor_des_reg_V: { data: mensual('2025-01', [7, 7.5]) },
-        labor_des_reg_RM: { data: mensual('2025-01', [9, 9.1]) }
-    } },
-    'indicadores/inflacion.json': { datos: mensual('2025-01', [4, 3.5, 5]) },
+    // 300 días seguidos: obliga a agrupar.
+    'series/dolar.json': { desde: '2025-01-02', paso: '1d', valores: Array.from({ length: 300 }, (_, i) => 900 + i) },
+    'series/desempleo.json': mensual('2025-01-01', [8, 8.5, null, 9]),
+    'series/labor_des_reg_V.json': mensual('2025-01-01', [7, 7.5]),
+    'series/labor_des_reg_RM.json': mensual('2025-01-01', [9, 9.1]),
+    'series/inflacion.json': mensual('2025-01-01', [4, 3.5, 5]),
+    'series/dipres_balance.json': mensual('2025-11-01', [-5, 10, -20]),
     'finanzas_publicas.json': {
         start: '2025-11', unit: 'millones de pesos', series: { balance: [-5, 10, -20] },
         tree: [{ id: 'ingresos', label: 'Ingresos totales', children: [{ id: 'iva', label: 'Impuesto al valor agregado (IVA)' }] }],

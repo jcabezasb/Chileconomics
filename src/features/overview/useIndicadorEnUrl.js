@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-// Tarjetas de Indicadores cuya ficha se puede abrir desde la URL (/datos#ipc): las de getKeyIndicators.
+// Tarjetas de Indicadores cuya ficha se puede abrir desde la URL (/datos#ipc): las de CARDS en indicators.js.
 export const FICHAS_INDICADORES = ['imacec', 'ipc', 'dolar', 'cobre', 'desempleo'];
 
 // '#ipc' -> 'ipc'. Lo usa "Ver en el sitio" del asistente para abrir directo la ficha de un indicador

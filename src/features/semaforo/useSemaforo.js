@@ -1,22 +1,11 @@
-import { useEffect, useState } from 'react';
-import { goldLoader } from '../../data/gold/loadGold';
+import { loadGoldJson } from '../../data/gold/loadGold';
+import useAsyncData from '../../shared/hooks/useAsyncData';
 import { prepararSemaforo } from './semaforoView';
 
-const cargarSemaforo = goldLoader('semaforo.json', prepararSemaforo, null);
+// semaforo es null si el archivo no se pudo cargar o no sirve.
+const cargar = async () => ({ cargando: false, semaforo: await loadGoldJson('semaforo.json', prepararSemaforo) });
+const CARGANDO = { cargando: true, semaforo: null };
 
-// { cargando, semaforo }: semaforo es null si el archivo no se pudo cargar o no sirve.
-const useSemaforo = () => {
-    const [estado, setEstado] = useState({ cargando: true, semaforo: null });
-
-    useEffect(() => {
-        let vigente = true;
-        cargarSemaforo().then((semaforo) => {
-            if (vigente) setEstado({ cargando: false, semaforo });
-        });
-        return () => { vigente = false; };
-    }, []);
-
-    return estado;
-};
+const useSemaforo = () => useAsyncData(cargar) || CARGANDO;
 
 export default useSemaforo;

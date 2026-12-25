@@ -79,8 +79,8 @@ def test_eee_codes_follow_bde_patterns():
 
 
 def test_frontend_keys_exist_in_config():
-    """Las claves que usa src/data/bcch/seriesKeys.js deben estar en la configuración."""
-    keys_file = os.path.join(os.path.dirname(__file__), "..", "..", "src", "data", "bcch", "seriesKeys.js")
+    """Las claves que usa src/data/seriesKeys.js deben estar en la configuración."""
+    keys_file = os.path.join(os.path.dirname(__file__), "..", "..", "src", "data", "seriesKeys.js")
     with open(keys_file, encoding="utf-8") as file:
         source = file.read()
     national = [line.split("'")[1] for line in source.split("export const SERIES")[1].split("};")[0].splitlines() if "'" in line]

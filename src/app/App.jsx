@@ -13,12 +13,11 @@ import ContactSection from '../features/contact/ContactSection';
 import DevelopmentSection from '../features/development/DevelopmentSection';
 import BlogSection from '../features/blog/BlogSection';
 import ChatProvider from '../features/chat/ChatProvider';
-import PanelAsistente from '../features/chat/PanelAsistente';
+import DatosPage from '../features/datos/DatosPage';
 import BarraPregunta from '../features/chat/BarraPregunta';
 import SemaforoPortada from '../features/semaforo/SemaforoPortada';
 
-// Las vistas pesadas (gráficos, mapa, artículos) se descargan solo cuando se visitan.
-const DatosPage = lazy(() => import('../features/datos/DatosPage'));
+// Los artículos se descargan solo cuando se visitan (y cada sección de Datos, en features/datos/sections.js).
 const BlogPostPriceCoordinator = lazy(() => import('../features/blog-posts/BlogPostPriceCoordinator'));
 
 const VIDEO_ITEMS = [
@@ -92,7 +91,7 @@ function App() {
     };
 
     return (
-        <ChatProvider>
+        <ChatProvider theme={theme} onVerEnSitio={verEnSitio}>
         <div className={`container ${hasScrolled ? 'has-scrolled' : 'intro-only'} ${section === 'landing' ? 'is-landing' : ''}`}>
             <TopNav
                 theme={theme}
@@ -116,11 +115,7 @@ function App() {
                 </>
             ) : null}
 
-            {section === 'datos' ? (
-                <Suspense fallback={null}>
-                    <DatosPage theme={theme} />
-                </Suspense>
-            ) : null}
+            {section === 'datos' ? <DatosPage theme={theme} /> : null}
 
             {section === 'blog' ? <BlogSection /> : null}
 
@@ -136,7 +131,6 @@ function App() {
 
             {section === 'desarrollo' ? <DevelopmentSection items={DEVELOPMENT_ITEMS} /> : null}
 
-            <PanelAsistente theme={theme} onVerEnSitio={verEnSitio} />
             <Tracking />
         </div>
         </ChatProvider>

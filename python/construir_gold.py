@@ -1,11 +1,13 @@
 """Gold: arma desde silver todo lo que consumen el sitio, el semáforo y la IA, en public/data/gold/.
 
-  bcch_series.json, finanzas_publicas.json, ied_paises.json, proyecciones.json, mercados_eeuu.json
-      los datos de cada sección del sitio (mismo formato que antes del lago)
-  indicadores/<id>.json
-      indicadores calculados con los criterios del sitio (inflación, variaciones, per cápita, diferenciales
-      de tasas); las fórmulas están en calculos.py
-  finanzas_publicas.json trae además, por partida y período, el % del PIB y la variación real
+  series/<clave>.json
+      cada serie completa, en formato compacto (lago/gold.py): las de las fuentes y los indicadores
+      calculados con los criterios del sitio (inflación, variaciones, per cápita, diferenciales de tasas), que
+      además traen su nombre, fórmula y unidad; las fórmulas están en calculos.py
+  paquetes/<sección>.json
+      las series que muestra cada sección del sitio, juntas en un archivo (config/paquetes.yaml)
+  finanzas_publicas.json, ied_paises.json, proyecciones.json
+      lo que no es una serie. finanzas_publicas.json trae además, por partida y período, el % del PIB y la variación real
   pib_per_capita.json
       PIB per cápita del último año móvil (4 trimestres), nacional y por región, con su variación real,
       el ranking de regiones y el promedio regional
@@ -20,10 +22,10 @@
       balanza comercial, el árbol de cada grupo (de qué serie es parte cada una) y la participación de
       cada serie en la que la contiene
 
-Las series de comercio exterior (bcch_shared.COMERCIO_EXTERIOR) quedan fuera de bcch_series.json (que carga
-cada página) y del catálogo de gold: el sitio las lee de comercio_exterior.json.
+Las series de comercio exterior (bcch_shared.COMERCIO_EXTERIOR) quedan fuera de series/ y del catálogo de gold:
+el sitio las lee de comercio_exterior.json.
   fuentes.json
-      último día en que se revisó con éxito cada fuente (para saber si los datos están al día)
+      último día en que se revisó con éxito cada fuente y la fecha del último dato de cada serie
   desigualdad.json
       desigualdad del ingreso según la CASEN: Gini, índices 10/10, 20/20 y 10/40 y participación de cada
       decil por tipo de ingreso, y cuánto baja el Gini con los subsidios (silver de python/casen/indicadores.py)
@@ -40,6 +42,7 @@ Uso: npm run construir-gold
 """
 
 import sys
+from fnmatch import fnmatch
 from pathlib import Path
 
 import biblioteca
@@ -54,10 +57,11 @@ import import_ied_paises
 import import_proyecciones
 import revisar_fuentes
 import semaforo
-from bcch_shared import COMERCIO_EXTERIOR, REGION_IDS, REGION_NOMBRES, SERIES_CATALOGO, SERIES_CONFIG
+from bcch_shared import COMERCIO_EXTERIOR, REGION_IDS, REGION_NOMBRES, SERIES_CATALOGO
 from config import cargar
-from lago import rutas, silver
+from lago import gold, rutas, silver
 from lago.archivos import escribir_json, leer_json
+from lago.gold import CAMPOS, compactar, leer_serie, semanal, ultimos_anios
 
 
 CASEN = ("casen", "desigualdad.json")  # silver que escribe python/casen/indicadores.py
@@ -295,7 +299,7 @@ def _serie_silver(clave):
 
 
 def construir_indicadores():
-    """Escribe indicadores/<id>.json y devuelve los metadatos de los que se pudieron calcular."""
+    """Escribe series/<id>.json y devuelve los metadatos de los que se pudieron calcular."""
     metadatos = []
     for ident, nombre, descripcion, formula, unidad, frecuencia, origen, calculo in _definiciones():
         series = {clave: _serie_silver(clave) for clave in origen}
@@ -305,11 +309,11 @@ def construir_indicadores():
             faltan = ", ".join(k for k, v in series.items() if v is None)
             # Sin todas sus series no se recalcula. Si ya existía, se mantienen juntos el archivo anterior
             # y su entrada en el catálogo (el sitio y el chat siguen viendo lo mismo); si no, no se publica.
-            anterior = leer_json(_gold(f"indicadores/{ident}.json"))
+            anterior = leer_json(gold.ruta(ident))
             if anterior:
                 # "conservado" avisa en el catálogo que este indicador no se actualizó en esta corrida.
-                metadatos.append({k: v for k, v in anterior.items() if k != "datos"}
-                                 | {"archivo": f"indicadores/{ident}.json", "conservado": True,
+                metadatos.append({k: v for k, v in anterior.items() if k not in CAMPOS}
+                                 | {"archivo": f"series/{ident}.json", "conservado": True,
                                     "faltan": faltan.split(", ")})
                 print(f"   {ident}: falta silver de {faltan}; se mantiene la versión anterior")
             else:
@@ -318,38 +322,60 @@ def construir_indicadores():
         variacion = "diferencia" if unidad in ("%", "puntos porcentuales") else "porcentual"
         meta = {"id": ident, "nombre": nombre, "descripcion": descripcion, "formula": formula, "unidad": unidad,
                 "frecuencia": frecuencia, "tipo_variacion": variacion, "series_origen": origen,
-                "archivo": f"indicadores/{ident}.json"}
-        escribir_json(_gold(f"indicadores/{ident}.json"),
-                      {k: v for k, v in meta.items() if k != "archivo"} | {"datos": calculo(series)})
+                "archivo": f"series/{ident}.json"}
+        escribir_json(gold.ruta(ident),
+                      {k: v for k, v in meta.items() if k != "archivo"} | compactar(calculo(series)))
         metadatos.append(meta)
     return metadatos
 
 
+# --- Series y paquetes -----------------------------------------------------------------------------
+
+def escribir_series(catalogo_series):
+    """Escribe series/<clave>.json con cada serie del catálogo que tenga datos en silver."""
+    for entrada in catalogo_series:
+        contenido = silver.leer(*entrada["archivo"].split("/", 1)) if entrada["tipo"] == "serie" else None
+        if contenido and entrada["hasta"]:
+            escribir_json(gold.ruta(entrada["clave"]), {"clave": entrada["clave"], **compactar(contenido["datos"])})
+
+
+def definicion_paquetes():
+    """{nombre: bloques} de config/paquetes.yaml, con las plantillas {region} ya repetidas por región."""
+    paquetes = {}
+    for nombre, bloques in cargar("paquetes").items():
+        for region in REGION_IDS if "{region}" in nombre else [""]:
+            paquetes[nombre.replace("{region}", region)] = [
+                {**bloque, "series": [patron.replace("{region}", region) for patron in bloque["series"]]} for bloque in bloques]
+    return paquetes
+
+
+def escribir_paquetes():
+    """Escribe paquetes/<nombre>.json: {clave: serie compacta} con lo que muestra cada sección del sitio."""
+    claves = sorted(ruta.stem for ruta in _gold("series").glob("*.json"))
+    paquetes = definicion_paquetes()
+    for nombre, bloques in paquetes.items():
+        paquete = {}
+        for bloque in bloques:
+            for clave in (c for c in claves if any(fnmatch(c, patron) for patron in bloque["series"])):
+                datos = leer_serie(clave)["datos"]
+                if "anios" in bloque:
+                    datos = ultimos_anios(datos, bloque["anios"])
+                if "dias_completos" in bloque:
+                    datos = semanal(datos, bloque["dias_completos"])
+                paquete[clave] = compactar(datos)
+        escribir_json(_gold(f"paquetes/{nombre}.json"), paquete)
+    return len(paquetes)
+
+
+def borrar_retiradas(vigentes):
+    """Borra de series/ las que ya no están en la configuración (se renombraron o se sacaron)."""
+    for ruta in _gold("series").glob("*.json"):
+        if ruta.stem not in vigentes:
+            ruta.unlink()
+            print(f"series/{ruta.name}: borrada, ya no está en la configuración")
+
+
 # --- Datos de cada sección del sitio ---------------------------------------------------------------
-
-def gold_bcch():
-    series = {}
-    for clave in SERIES_CONFIG:
-        if clave in COMERCIO_EXTERIOR:  # van a su propio archivo de gold, no al que carga cada página
-            continue
-        datos = _serie_silver(clave)
-        if datos is not None:
-            series[clave] = {"data": datos}
-    if not series:
-        return None
-    return {"last_update": silver.estado("bcch").get("actualizado"), "series": series}
-
-
-def gold_mercados():
-    estado = silver.estado("mercados_eeuu").get("fuentes", {})
-    claves = sorted({clave for fuente in estado.values() for clave in fuente.get("series", [])})
-    series = {}
-    for clave in claves:
-        contenido = silver.leer("mercados_eeuu", f"{clave}.json")
-        if contenido:
-            series[clave] = {"data": contenido["datos"]}
-    return {"sources": estado, "series": series} if series else None
-
 
 def gold_dipres():
     """Finanzas públicas: montos mensuales y, por partida y período, monto, % del PIB y variación real."""
@@ -533,11 +559,12 @@ def gold_comercio_exterior():
     return payload
 
 
-def gold_fuentes():
+def gold_fuentes(catalogo_series):
     fechas = revisar_fuentes.fechas_revision()
     return {"maximo_dias_sin_revisar": revisar_fuentes.MAXIMO_DIAS,
             "fuentes": [{"fuente": fuente, "nombre": revisar_fuentes.NOMBRES[fuente], "revisada": fecha}
-                        for fuente, fecha in fechas.items()]}
+                        for fuente, fecha in fechas.items()],
+            "ultimo_dato": {entrada["clave"]: entrada["hasta"] for entrada in catalogo_series if entrada["hasta"]}}
 
 
 def gold_per_capita():
@@ -571,8 +598,6 @@ def gold_biblioteca():
 
 
 ARCHIVOS_SITIO = {
-    "bcch_series.json": (gold_bcch, True),
-    "mercados_eeuu.json": (gold_mercados, True),
     "finanzas_publicas.json": (gold_dipres, True),
     "ied_paises.json": (gold_ied, True),
     "proyecciones.json": (gold_proyecciones, False),
@@ -584,6 +609,8 @@ ARCHIVOS_SITIO = {
 
 
 def construir_gold():
+    series = [serie for serie in catalogo.escribir_catalogo() if serie["clave"] not in COMERCIO_EXTERIOR]
+    escribir_series(series)
     for nombre, (armar, compacto) in ARCHIVOS_SITIO.items():
         datos = armar()
         if datos is None:
@@ -597,13 +624,14 @@ def construir_gold():
     print(f"Mundo (Banco Mundial): {len(mundo)} archivos" if mundo else "Mundo: sin silver, se conserva lo anterior")
     indicadores = construir_indicadores()
     print(f"Indicadores: {len(indicadores)}")
-    luces = semaforo.construir(lambda ident: leer_json(_gold(f"indicadores/{ident}.json")))
+    borrar_retiradas({serie["clave"] for serie in series} | {definicion[0] for definicion in _definiciones()})
+    print(f"Paquetes: {escribir_paquetes()}")
+    luces = semaforo.construir(leer_serie)
     escribir_json(_gold("semaforo.json"), luces, compacto=False)
     print("Semáforo: " + ", ".join(f"{item['nombre']} {item['color']}" for item in luces["items"]))
-    series = [serie for serie in catalogo.escribir_catalogo() if serie["clave"] not in COMERCIO_EXTERIOR]
     escribir_json(_gold("catalogo.json"), {"series": series, "indicadores": indicadores}, compacto=False)
     print(f"Catálogo: {len(series)} series y {len(indicadores)} indicadores")
-    escribir_json(_gold("fuentes.json"), gold_fuentes(), compacto=False)
+    escribir_json(_gold("fuentes.json"), gold_fuentes(series), compacto=False)
     return 0
 
 
