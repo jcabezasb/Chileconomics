@@ -2,15 +2,10 @@
 
 ## Flujo de datos: el lago (bronze, silver y gold)
 
-```
-fuentes ──(python/, sincronización 4 veces al día)──────> data/bronze   copia exacta, con versiones
-                                                          data/silver   limpieza + catálogo
-                                 python/construir_gold.py ─> public/data/gold   lo que leen el sitio y la IA
-                                                                   │
-                     src/data/gold/loadGold.js (cada archivo se descarga una vez y queda en caché)
-```
+Los planos del sistema (qué corre dónde, qué pasa si algo falla, qué descarga cada sección) están en
+[diagramas.md](diagramas.md). Este documento explica cada pieza y las decisiones.
 
-Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
+Todas las fuentes pasan por las mismas tres capas. El diseño completo está en
 `docs/superpowers/specs/2026-12-06-lago-de-datos-design.md`.
 
 - **Bronze (`data/bronze/<fuente>/`)**: lo que entrega cada fuente, tal cual (Excel, CSV, JSON o XML).
@@ -305,7 +300,8 @@ código. Cómo activarlo, costos y protecciones en `docs/chatbot.md`.
 
 ## Estilos
 
-`src/styles/global.css` solo importa las partes en orden (el orden importa para la cascada).
+`src/styles/global.css` importa, en orden, lo que usan todas las páginas. Cada sección de Datos y cada artículo del
+blog tiene su propia hoja, con sus ajustes para celular al final, y la importa su componente: así se descarga recién
+al abrirla (`cargaPorSeccion.test.js` avisa si falta alguna).
 Los colores y sombras son variables de `variables.css` con versión clara y oscura
-(`[data-theme="light"]` / `[data-theme="dark"]` en `<html>`). Las ventanas y tablas tienen su
-propia hoja, importada por el componente que la usa.
+(`[data-theme="light"]` / `[data-theme="dark"]` en `<html>`).

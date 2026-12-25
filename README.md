@@ -59,16 +59,18 @@ src/
   data/         Claves de las series y carga de gold (lo único que lee el sitio)
   features/     Una carpeta por sección (overview, regional, pib, blog, ...)
   shared/       Gráficos, componentes y funciones reutilizables
-  styles/       CSS por sección (global.css los importa en orden)
+  styles/       CSS: global.css (todas las páginas) y una hoja por sección
 config/         Configuración en YAML: fuentes, series, partidas de la DIPRES y semáforo (ver config/README.md)
 python/         Sincronización e importadores de cada fuente, catálogo y construcción de gold
 data/           Lago de datos: bronze (copias exactas) y silver (limpieza y catálogo); no se publica
 public/data/gold/  Lo que lee el sitio, generado por python/construir_gold.py (no editar a mano)
-docs/           Arquitectura y flujo de trabajo
+e2e/            Prueba que abre cada página en un navegador
+docs/           Diagramas, arquitectura y flujo de trabajo
 ```
 
 ## Documentación
 
+- [docs/diagramas.md](docs/diagramas.md): los planos del sistema: qué corre dónde, qué pasa si algo falla y qué descarga cada sección.
 - [docs/arquitectura.md](docs/arquitectura.md): cómo está armado el código y por qué.
 - [docs/flujo-de-trabajo.md](docs/flujo-de-trabajo.md): ramas, CI/CD, vistas previas y cómo publicar.
 - [AGENTS.md](AGENTS.md): reglas y mapa del código para agentes de IA (Claude, Codex, Cursor, Copilot, Gemini).

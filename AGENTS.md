@@ -2,8 +2,8 @@
 
 Guía para cualquier agente de IA (Claude, Codex, Cursor, Copilot, Gemini u otro) que trabaje en este
 repositorio. Es el único archivo de instrucciones: `CLAUDE.md` y `GEMINI.md` solo apuntan aquí, así
-que los cambios se hacen en este archivo. Detalles en `docs/arquitectura.md` y
-`docs/flujo-de-trabajo.md`.
+que los cambios se hacen en este archivo. Planos del sistema en
+`docs/diagramas.md`; detalles en `docs/arquitectura.md` y `docs/flujo-de-trabajo.md`.
 
 ## Contexto
 
@@ -128,8 +128,10 @@ python -m pytest python/tests
 - `src/shared/components/DataReveal.jsx`: efecto de carga de todas las secciones de Datos (`ascii-reveal`,
   estilo dither, instalado desde GitHub fijado a un commit). Recibe `loading` y `replayOn` (lo que,
   al cambiar, vuelve a decodificar el contenido); `data-ascii="skip"` deja quietas las barras de botones.
+- `e2e/`: prueba de humo con Chrome sobre el build, en escritorio y teléfono (una página nueva entra sola desde `routes.js`).
 - `src/shared/utils/`: funciones puras con pruebas (`*.test.js`).
-- `src/styles/`: `global.css` importa las partes en orden; variables de tema en `variables.css`.
+- `src/styles/`: `global.css` importa lo que usan todas las páginas; cada sección y cada artículo del blog importa su hoja en
+  su componente, con sus ajustes para celular al final. Variables de tema en `variables.css`.
 - `python/lago/`: núcleo del lago (`bronze.py`: versiones y registro de cambios; `silver.py`; `revisiones.py`: registro de cada dato
   revisado en `data/revisiones/` y reconstrucción de versiones pasadas; rutas).
   `python/config.py` (lee `config/*.yaml`), `python/catalogo.py` (catálogo de series),
