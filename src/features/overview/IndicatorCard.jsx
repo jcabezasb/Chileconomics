@@ -23,6 +23,7 @@ const IndicatorCard = ({ indicator, theme, onOpen, featured = false }) => {
     const { displayData, timeRange, setTimeRange } = useIndicatorSeries(indicator.id);
     const edges = cardEdgeDates(displayData);
     const format = (value) => formatIndicatorValue(indicator.id, value);
+    const chartHeight = featured ? 260 : 110;
     const open = () => onOpen?.(indicator);
     const trendClass = indicator.trend === 'up' || indicator.trend === 'down' ? ` is-${indicator.trend}` : '';
 
@@ -75,11 +76,12 @@ const IndicatorCard = ({ indicator, theme, onOpen, featured = false }) => {
                 </div>
             </div>
 
-            <div className="indicator-card-chart">
+            {/* El alto se reserva desde el principio: si no, la página salta cuando llegan los datos. */}
+            <div className="indicator-card-chart" style={{ minHeight: `calc(${chartHeight}px + 1rem)` }}>
                 <TrendChart
                     data={displayData}
                     color="var(--accent)"
-                    height={featured ? 260 : 110}
+                    height={chartHeight}
                     averageFormatter={format}
                     valueFormatter={format}
                     theme={theme}
