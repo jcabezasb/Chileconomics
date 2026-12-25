@@ -236,6 +236,8 @@ def guardar_version(fuente, recurso, contenido: bytes, extension, modo, hoy=None
     fecha = (hoy or date.today()).isoformat()
     anterior_ruta = ultima_version(fuente, recurso, extension, modo)
     anterior = anterior_ruta.read_bytes() if anterior_ruta else None
+    if anterior == contenido:  # lo más común; abrir los dos Excel para comparar celdas toma varios segundos
+        return None
     nueva_huella = huella(contenido, extension)
     if anterior is not None and huella(anterior, extension) == nueva_huella:
         return None

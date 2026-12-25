@@ -3,6 +3,9 @@
   bronze: data/bronze/bcch/<clave>.json   respuesta exacta de la API (sin credenciales), solo si cambió
   silver: data/silver/bcch/<clave>.json   {"clave", "datos": [{"date": "YYYY-MM-DD", "value"}]}
 
+Primero pregunta en el catálogo de la API cuándo actualizó el Banco cada serie y baja solo las que cambiaron
+(`por_bajar`): son unas 15 consultas en vez de 444. Si el catálogo falla, las baja todas.
+
 El JSON que lee el sitio (public/data/gold/bcch_series.json) lo arma después construir_gold.py.
 
 Uso: npm run sync-data                    (requiere BCCH_USER y BCCH_PASSWORD en .env)
@@ -21,12 +24,14 @@ import math
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 import requests
 from dotenv import load_dotenv
 
 from bcch_shared import COMERCIO_EXTERIOR, SERIES_CONFIG
+from buscar_series import descargar_catalogos
 from config import ErrorDeConfiguracion, fuente, url_para_credenciales
 from lago import bronze, silver
 
@@ -39,6 +44,7 @@ MIN_HISTORY_SHARE = _CONFIG["minima_proporcion_historia"]  # bajo esto, la respu
 RETRIES = _CONFIG["reintentos"]
 DECIMALS = _CONFIG["decimales"]  # más que suficiente para cualquier serie; reduce el tamaño de los archivos
 TIMEOUT = _CONFIG["timeout_segundos"]
+MAX_DAYS_WITHOUT_DOWNLOAD = _CONFIG["maximo_dias_sin_bajar"]
 
 
 # Series que se cuentan aparte para el tope de fallas (ver el docstring del módulo).
@@ -47,6 +53,12 @@ GRUPO_APARTE = set(COMERCIO_EXTERIOR)
 
 class ErrorApi(Exception):
     """La API respondió, pero con un código de error (credenciales, serie inexistente, etc.)."""
+
+
+def _motivo(error):
+    """Texto de un error para el registro público de Actions. Los errores de red traen la dirección completa,
+    con el usuario y la clave: de ellos solo se muestra el tipo."""
+    return str(error) if isinstance(error, ErrorApi) else type(error).__name__
 
 
 def descargar_serie(sesion, usuario, clave, codigo):
@@ -68,6 +80,38 @@ def descargar_serie(sesion, usuario, clave, codigo):
     return respuesta.content
 
 
+def _fecha_iso(texto):
+    """'02-01-2020' (formato de la API) -> '2020-01-02', o None si no es una fecha. Recortar el texto tarda 8
+    veces menos que strptime, y son 200 mil fechas por corrida."""
+    try:
+        fecha = f"{texto[6:]}-{texto[3:5]}-{texto[:2]}"
+        date.fromisoformat(fecha)
+    except (TypeError, ValueError):
+        return None
+    return fecha
+
+
+def fechas_del_catalogo(usuario, clave):
+    """{código: día en que el Banco actualizó la serie}, o {} si el catálogo no responde."""
+    try:
+        return {serie["seriesId"]: _fecha_iso(serie.get("updatedAt"))
+                for _, series in descargar_catalogos(usuario, clave) for serie in series}
+    except Exception as error:
+        print(f"El catálogo no respondió ({_motivo(error)}): se bajan todas las series.")
+        return {}
+
+
+def por_bajar(series, actualizadas, bajadas, hoy):
+    """Claves que hay que bajar: las que el Banco actualizó desde nuestra última descarga (o ese mismo día: el
+    catálogo no trae la hora), las que no están en el catálogo o nunca se bajaron, y las que llevan demasiados
+    días sin bajarse."""
+    def cambio(clave, codigo):
+        bajada, actualizada = bajadas.get(clave), actualizadas.get(codigo)
+        return (not bajada or not actualizada or actualizada >= bajada
+                or (hoy - date.fromisoformat(bajada)).days > MAX_DAYS_WITHOUT_DOWNLOAD)
+    return [clave for clave, config in series.items() if cambio(clave, config["id"])]
+
+
 def _numero(texto):
     try:
         valor = float(str(texto).strip())
@@ -81,9 +125,8 @@ def leer_respuesta(contenido):
     observaciones = json.loads(bronze.decodificar(contenido)).get("Series", {}).get("Obs") or []
     registros = []
     for obs in observaciones:
-        try:
-            fecha = datetime.strptime(obs["indexDateString"], "%d-%m-%Y").strftime("%Y-%m-%d")
-        except (KeyError, TypeError, ValueError):
+        fecha = _fecha_iso(obs.get("indexDateString"))
+        if fecha is None:
             continue
         valor = _numero(obs.get("value"))
         registros.append({"date": fecha, "value": None if valor is None else round(valor, DECIMALS)})
@@ -111,7 +154,7 @@ def descargar_con_reintentos(sesion, usuario, clave, codigo):
         except Exception as error:
             if intento == RETRIES:
                 raise
-            print(f"   reintento {intento + 1} ({error})")
+            print(f"   reintento {intento + 1} ({_motivo(error)})")
             time.sleep(2 * (intento + 1))
     return b""
 
@@ -197,16 +240,23 @@ def sync_data():
     if not 0 <= MAX_FAILURE_SHARE < 1:
         raise ErrorDeConfiguracion("bcch.maximo_proporcion_fallidas debe estar entre 0 y 1 (sin llegar a 1)")
 
+    anterior = silver.estado(FUENTE)
+    hoy = datetime.now(ZoneInfo("America/Santiago")).date()  # el catálogo usa el día de Chile
+    bajadas = anterior.get("bajadas", {})
+    claves = por_bajar(SERIES_CONFIG, fechas_del_catalogo(usuario, clave_api), bajadas, hoy)
+    print(f"Series por bajar: {len(claves)} de {len(SERIES_CONFIG)}\n")
+
     sesion = requests.Session()
     exitosas = {}
     fallidas = []
-    for clave, config in SERIES_CONFIG.items():
+    for clave in claves:
+        config = SERIES_CONFIG[clave]
         print(f"{clave}: {config['name']} ({config['id']})")
         try:
             contenido = descargar_con_reintentos(sesion, usuario, clave_api, config["id"])
             registros = leer_respuesta(contenido)
         except Exception as error:
-            print(f"   ERROR: {error}")
+            print(f"   ERROR: {_motivo(error)}")
             registros = []
         if registros and historia_recortada(clave, registros):
             print(f"   ERROR: llegaron solo {len(registros)} datos, muchos menos que los que ya había")
@@ -227,12 +277,13 @@ def sync_data():
         return 1
     aparte = [clave for clave in SERIES_CONFIG if clave in GRUPO_APARTE]
     ahora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    if conservadas and not exitosas:  # nada de lo que cambió se pudo bajar: la fuente no quedó revisada
+        ahora = anterior.get("actualizado", ahora)
     fecha_aparte = ahora
     if demasiadas_fallas(*conservadas_y_previas(aparte, fallidas)):
         print("Demasiadas series de comercio exterior fallaron: se conservan todas en su versión anterior.")
         exitosas = {clave: contenido for clave, contenido in exitosas.items() if clave not in GRUPO_APARTE}
         # Si no se actualizan, tampoco avanza su fecha (antes de tener fecha propia, era la general).
-        anterior = silver.estado(FUENTE)
         fecha_aparte = anterior.get("comercio_exterior_actualizado", anterior.get("actualizado"))
 
     nuevas = [clave for clave, contenido in exitosas.items()
@@ -243,6 +294,7 @@ def sync_data():
         "actualizado": ahora,
         "comercio_exterior_actualizado": fecha_aparte,
         "fuente": _CONFIG["descripcion"],
+        "bajadas": {**bajadas, **dict.fromkeys(exitosas, hoy.isoformat())},
     })
     print("Silver actualizado en data/silver/bcch/")
     return 0

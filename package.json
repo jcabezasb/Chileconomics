@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "sync-data": "python python/sync_bcch_data.py",
+    "sync-data": "python python/descargar_fuentes.py",
     "import-dipres": "python python/import_dipres.py",
     "import-ied-paises": "python python/import_ied_paises.py",
     "import-proyecciones": "python python/import_proyecciones.py",

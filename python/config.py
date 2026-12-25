@@ -19,6 +19,8 @@ import yaml
 from urllib3.exceptions import LocationParseError
 from urllib3.util import parse_url
 
+LECTOR = getattr(yaml, "CSafeLoader", yaml.SafeLoader)  # el mismo lector seguro, pero en C: 10 veces más rápido
+
 CARPETA = Path(__file__).resolve().parents[1] / "config"
 
 
@@ -31,7 +33,7 @@ def _leer(nombre):
     ruta = CARPETA / f"{nombre}.yaml"
     try:
         with open(ruta, encoding="utf-8") as archivo:
-            contenido = yaml.safe_load(archivo)
+            contenido = yaml.load(archivo, Loader=LECTOR)
     except FileNotFoundError as error:
         raise ErrorDeConfiguracion(f"No existe config/{nombre}.yaml") from error
     except yaml.YAMLError as error:

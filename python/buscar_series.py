@@ -4,9 +4,9 @@ Uso: python python/buscar_series.py inversion directa
      python python/buscar_series.py canada --frecuencia ANNUAL
      python python/buscar_series.py inversion extranjera directa por region --datos
 
-Muestra el código, la frecuencia, el período, cuándo la actualizó el Banco y el título de cada serie cuyo título (en español
-o en inglés) contiene todas las palabras buscadas, sin importar tildes ni mayúsculas.
-Con --datos muestra además los valores de cada serie encontrada.
+Muestra el código, la frecuencia, el período, cuándo la actualizó el Banco y el título de cada serie
+cuyo título (en español o en inglés) contiene todas las palabras buscadas, sin importar tildes ni
+mayúsculas. Con --datos muestra además los valores de cada serie encontrada.
 Requiere BCCH_USER y BCCH_PASSWORD en .env (o como variables de entorno).
 """
 
@@ -14,6 +14,7 @@ import argparse
 import os
 import sys
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 
 import requests
 from dotenv import load_dotenv
@@ -47,6 +48,13 @@ def descargar_catalogo(usuario, clave, frecuencia):
     return datos.get("SeriesInfos") or []
 
 
+def descargar_catalogos(usuario, clave, frecuencias=FRECUENCIAS):
+    """[(frecuencia, series)] de cada catálogo. Se piden a la vez porque el Banco tarda unos 20 s en armar cada
+    uno; son 4 consultas y la API permite 5 por segundo."""
+    with ThreadPoolExecutor(len(frecuencias)) as grupo:
+        return list(zip(frecuencias, grupo.map(lambda f: descargar_catalogo(usuario, clave, f), frecuencias), strict=True))
+
+
 def descargar_valores(usuario, clave, serie_id):
     """Observaciones de una serie como [(fecha, valor)], con la fecha tal como la entrega la API."""
     params = {"user": usuario, "pass": clave, "timeseries": serie_id, "function": "GetSeries"}
@@ -70,8 +78,8 @@ def main():
     url_para_credenciales(API_URL)
 
     total = 0
-    for frecuencia in [args.frecuencia] if args.frecuencia else FRECUENCIAS:
-        encontradas = [s for s in descargar_catalogo(usuario, clave, frecuencia) if coincide(s, args.palabras)]
+    for frecuencia, series in descargar_catalogos(usuario, clave, [args.frecuencia] if args.frecuencia else FRECUENCIAS):
+        encontradas = [s for s in series if coincide(s, args.palabras)]
         total += len(encontradas)
         for serie in encontradas:
             periodo = f"{serie.get('firstObservation', '?')} a {serie.get('lastObservation', '?')}"

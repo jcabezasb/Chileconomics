@@ -63,7 +63,7 @@ npm run dev          # http://localhost:5173
 npm run lint         # ESLint (.js y .jsx, sin avisos permitidos)
 npm test             # Vitest
 npm run build
-npm run sync-data    # requiere .env con BCCH_USER/BCCH_PASSWORD y el venv de Python activo
+npm run sync-data    # todas las fuentes a la vez; requiere .env con BCCH_USER/BCCH_PASSWORD y el venv de Python activo
 npm run import-dipres                   # finanzas públicas (también corre solo en la sincronización)
 npm run import-ied-paises               # IED por país (también corre solo en la sincronización)
 npm run import-proyecciones             # IPoM y FMI (también corre solo en la sincronización)
@@ -141,7 +141,8 @@ python -m pytest python/tests
   `python/saltos.py` (dato anormal: cada serie contra su propia historia; método por serie en
   `docs/calidad-saltos.md`, que escribe `python/documentar_saltos.py`), `python/documentar_catalogo.py`,
   `python/lago_cambios.py`, `python/lago_revisiones.py`.
-- `python/`: `bcch_shared.py` (registro de series, desde `config/series/bcch.yaml`), `sync_bcch_data.py`, `import_dipres.py`,
+- `python/`: `descargar_fuentes.py` (corre a la vez todos los importadores), `bcch_shared.py` (registro de series, desde
+  `config/series/bcch.yaml`), `sync_bcch_data.py` (baja solo las series que el catálogo de la API marca como cambiadas), `import_dipres.py`,
   `import_ied_paises.py` (Excel de IED por país y sector), `import_proyecciones.py` (IPoM y FMI), `import_mercados_eeuu.py` (Tesoro, NY Fed y FRED), `import_banco_mundial.py` (indicadores de todos los países; cuáles, en `config/series/banco_mundial.yaml`; gold `mundo/`), `buscar_series.py` (busca códigos en el catálogo
   de la API), pruebas en `python/tests/`.
 - `biblioteca/`: fichas de documentos (IPoM, DIPRES, CFA, INE): enlace y resumen por tema, con la página de cada idea; nunca el PDF.

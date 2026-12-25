@@ -31,6 +31,10 @@ bcch:
   api_url: https://si3.bcentral.cl/SieteRestWS/SieteRestWS.ashx
   descripcion: "Banco Central de Chile, Base de Datos Estadísticos (API SieteRestWS)"
   reintentos: 2
+  # Antes de bajar se pregunta en el catálogo de la API cuándo actualizó el Banco cada serie, y se bajan solo las
+  # que cambiaron. De todos modos, cada serie se vuelve a bajar si pasaron más de estos días, por si alguna vez el
+  # catálogo no avisa un cambio.
+  maximo_dias_sin_bajar: 7
   # Si falla más de esta proporción de las series que ya existían, no se escribe nada (así el sitio
   # nunca publica datos a medias).
   maximo_proporcion_fallidas: 0.2

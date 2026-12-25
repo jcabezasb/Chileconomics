@@ -133,8 +133,14 @@ Piezas:
 - **`python/bcch_shared.py`** arma el registro de series desde `config/series/bcch.yaml`: cada clave
   (`dolar`, `pib_reg_RM`, ...) apunta a un código del Banco Central. Las series regionales salen de
   plantillas que se repiten para cada región de la lista `regiones`.
-- **`python/sync_bcch_data.py`** pide cada serie directo a la API REST del Banco Central (mismos
-  parámetros que `bcchapi`) para guardar la respuesta exacta. Si una serie falla conserva la versión
+- **`python/descargar_fuentes.py`** corre todos los importadores a la vez (cada uno es un sitio distinto y escribe
+  en su carpeta). Solo si falla el Banco Central se detiene la sincronización.
+- **`python/sync_bcch_data.py`** pregunta primero en el catálogo de la API (`SearchSeries`, 4 consultas) cuándo
+  actualizó el Banco cada serie y baja solo las que cambiaron desde la última descarga (`bajadas`, en
+  `data/silver/bcch/_estado.json`): en un día normal, unas 12 de 444. Como resguardo, cada serie se vuelve a bajar
+  al menos una vez por semana (`maximo_dias_sin_bajar`) y, si el catálogo no responde, se bajan todas. La API
+  permite 5 consultas por segundo por cuenta: por eso las series no se piden en paralelo. Cada serie se pide
+  con los mismos parámetros que `bcchapi` para guardar la respuesta exacta. Si una serie falla conserva la versión
   anterior; si fallan más del 20% no escribe nada y termina con error (así el sitio nunca publica datos
   incompletos).
 - **`src/data/bcch/seriesKeys.js`** lista las mismas claves del lado del frontend. Una prueba
