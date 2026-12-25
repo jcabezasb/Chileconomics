@@ -106,7 +106,6 @@
 }
 
 .proj-key i,
-.proj-tooltip i,
 .proj-summary i {
     display: inline-block;
     flex: none;
@@ -115,8 +114,7 @@
     border-radius: 1px;
 }
 
-.proj-key i.is-actual,
-.proj-tooltip i.is-actual {
+.proj-key i.is-actual {
     background: var(--proj-actual);
 }
 
@@ -136,31 +134,6 @@
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-}
-
-.proj-tooltip {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.55rem 0.7rem;
-    font-size: 0.8rem;
-    color: var(--text-primary);
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-lg);
-}
-
-.proj-tooltip span {
-    display: grid;
-    grid-template-columns: 10px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.45rem;
-}
-
-.proj-tooltip b {
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
 }
 
 /* Panel lateral */

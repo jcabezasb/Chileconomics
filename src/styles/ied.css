@@ -391,8 +391,7 @@
     cursor: pointer;
 }
 
-.ied-lines-key i,
-.ied-lines-tooltip i {
+.ied-lines-key i {
     display: inline-block;
     width: 12px;
     height: 3px;
@@ -416,31 +415,6 @@
 .ied-lines-plot {
     flex: 1;
     min-height: 0;
-}
-
-.ied-lines-tooltip {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.55rem 0.7rem;
-    font-size: 0.8rem;
-    color: var(--text-primary);
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-lg);
-}
-
-.ied-lines-tooltip span {
-    display: grid;
-    grid-template-columns: 12px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.45rem;
-}
-
-.ied-lines-tooltip b {
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
 }
 
 /* Panel lateral */

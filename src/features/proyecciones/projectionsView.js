@@ -1,6 +1,9 @@
 import { formatNumber } from '../../shared/utils/format';
 import { MONTHS_LONG } from '../../shared/utils/dates';
 
+// Texto del eje Y de los gráficos: '3%' o '2,5%'.
+export const axisPercent = (value) => `${formatNumber(value, Number.isInteger(value) ? 0 : 1)}%`;
+
 // Proyecciones de crecimiento del PIB de Chile. Cada "producto" es una serie de ediciones
 // (vintages): en una fecha, una institución proyecta el crecimiento de uno o más años.
 //   vintage: { date: 'YYYY-MM-DD', label, values: { [año]: { mid, low, high } } }

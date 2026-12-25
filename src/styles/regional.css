@@ -307,14 +307,6 @@
     gap: 0.45rem;
 }
 
-.regional-labor-card .trend-chart {
-    margin-top: 0.4rem !important;
-}
-
-.regional-labor-card .trend-chart>div:last-child {
-    width: 36px !important;
-}
-
 .regional-labor-unit {
     font-size: 0.7rem;
     color: var(--text-secondary);
@@ -339,7 +331,6 @@
 .regional-labor-card .trend-chart {
     margin-top: 0.4rem !important;
     flex: 1;
-    align-items: stretch;
 }
 
 .regional-pop-card-label {

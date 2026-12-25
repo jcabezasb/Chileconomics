@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import PibComparisonChart from './PibComparisonChart';
 import { downloadCsv } from '../../shared/utils/download';
 import { formatNumber, formatQuarterLabel } from '../../shared/utils/format';
+import '../../styles/indicatorModal.css';
 import '../../styles/pibModal.css';
 
 const buildCsv = (rows) => {

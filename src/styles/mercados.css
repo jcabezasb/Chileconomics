@@ -122,8 +122,7 @@
 }
 
 .mk-tile i,
-.mk-legend i,
-.mk-tooltip i {
+.mk-legend i {
     display: inline-block;
     width: 9px;
     height: 9px;
@@ -196,39 +195,6 @@
     font-size: 0.75rem;
     line-height: 1.45;
     color: var(--text-secondary);
-}
-
-.mk-tooltip {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    padding: 0.4rem 0.6rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--bg-card);
-    color: var(--text-primary);
-    font-size: 0.78rem;
-    font-variant-numeric: tabular-nums;
-    box-shadow: var(--shadow-lg);
-}
-
-.mk-tooltip strong {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-}
-
-.mk-tooltip span {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-}
-
-.mk-tooltip b {
-    font-weight: 600;
-    margin-left: auto;
-    padding-left: 0.75rem;
 }
 
 @media (max-width: 760px) {

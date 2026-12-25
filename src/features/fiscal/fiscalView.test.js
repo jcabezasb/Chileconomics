@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildHistory, buildTreeView, monthlyRows, nodeStats, prepareFiscalData, treeCsv } from './fiscalView';
 import { formatNumber } from '../../shared/utils/format';
-import { formatPct, formatPesos, niceTicks } from './fiscalFormat';
+import { formatPct, formatPesos } from './fiscalFormat';
 
 // Dos años: 2025 completo y 2026 hasta junio. Cada mes: ingresos 10, gastos 12 (tributarios 8 + otros 2).
 // Los totales por período, el % del PIB y la variación real vienen de gold (python/calculos.py).
@@ -73,11 +73,5 @@ describe('fiscalView', () => {
         expect(formatPesos(null)).toBe('--');
         expect(formatPct(-1.43)).toBe('−1,4%');
         expect(formatPct(-0.01)).toBe('0,0%');
-    });
-
-    it('elige marcas redondas para el eje, incluyendo el cero', () => {
-        expect(niceTicks([31.7, -7.7, 20])).toEqual([-10, 0, 10, 20, 30, 40]);
-        expect(niceTicks([2.1, 3.4])).toEqual([0, 1, 2, 3, 4]);
-        expect(niceTicks([null])).toBeUndefined();
     });
 });

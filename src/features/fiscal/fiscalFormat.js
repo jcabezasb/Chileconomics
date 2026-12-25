@@ -33,7 +33,6 @@ export const formatSignedPct = (value) => {
 export const pctAxis = (value) => `${value < 0 ? '−' : ''}${formatNumber(Math.abs(value), 0)}%`;
 
 // Marcas del eje Y (incluyen el cero): vive en shared/utils para usarla también en proyecciones.
-export { niceTicks } from '../../shared/utils/ticks';
 
 // Ingresos contra gastos: el acento contra el gris de la paleta; el balance, en la serie neutra fuerte.
 export const FISCAL_COLORS = {
