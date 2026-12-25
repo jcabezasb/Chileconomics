@@ -101,35 +101,37 @@ function App() {
                 isVisible={section !== 'landing'}
             />
 
-            {section === 'landing' ? (
-                <>
-                    <HeroHeader>
-                        <BarraPregunta />
-                    </HeroHeader>
-                    <LandingRibbons
-                        activeSection={section}
-                        onSelectSection={navigate}
-                        sectionRef={registerLandingReveal(0)}
+            <main>
+                {section === 'landing' ? (
+                    <>
+                        <HeroHeader>
+                            <BarraPregunta />
+                        </HeroHeader>
+                        <LandingRibbons
+                            activeSection={section}
+                            onSelectSection={navigate}
+                            sectionRef={registerLandingReveal(0)}
+                        />
+                        <SemaforoPortada sectionRef={registerLandingReveal(1)} onIrADatos={irADatos} />
+                    </>
+                ) : null}
+
+                {section === 'datos' ? <DatosPage theme={theme} /> : null}
+
+                {section === 'blog' ? <BlogSection /> : null}
+
+                {section === 'videos' ? (
+                    <PlaceholderSection
+                        title="Videos"
+                        subtitle="Contenido audiovisual para explicar los datos con claridad y contexto."
+                        items={VIDEO_ITEMS}
                     />
-                    <SemaforoPortada sectionRef={registerLandingReveal(1)} onIrADatos={irADatos} />
-                </>
-            ) : null}
+                ) : null}
 
-            {section === 'datos' ? <DatosPage theme={theme} /> : null}
+                {section === 'contacto' ? <ContactSection /> : null}
 
-            {section === 'blog' ? <BlogSection /> : null}
-
-            {section === 'videos' ? (
-                <PlaceholderSection
-                    title="Videos"
-                    subtitle="Contenido audiovisual para explicar los datos con claridad y contexto."
-                    items={VIDEO_ITEMS}
-                />
-            ) : null}
-
-            {section === 'contacto' ? <ContactSection /> : null}
-
-            {section === 'desarrollo' ? <DevelopmentSection items={DEVELOPMENT_ITEMS} /> : null}
+                {section === 'desarrollo' ? <DevelopmentSection items={DEVELOPMENT_ITEMS} /> : null}
+            </main>
 
             <Tracking />
         </div>

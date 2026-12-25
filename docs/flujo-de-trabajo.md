@@ -16,22 +16,21 @@ git switch -c mejora-algo             # 2. rama nueva para el cambio
 npm run dev                           # 3. trabajar y probar en http://localhost:5173
 npm run lint && npm test              # 4. revisar antes de subir (y si tocaste Python:
                                       #    ruff check python && python -m pytest)
+                                      #    si se ve en el sitio: npm run build && npm run test:navegador
 git add -A && git commit -m "..."     # 5. guardar el cambio
 git push -u origin mejora-algo        # 6. subir la rama
 ```
 
-Al subir la rama pasan dos cosas automáticamente:
-
-1. **CI (GitHub Actions, `.github/workflows/ci.yml`)**: revisa el código con lint (ESLint en el
-   frontend, `ruff` en Python), corre las pruebas de frontend y de Python, y compila el sitio. El
-   resultado aparece como ✓ o ✗ junto al commit en GitHub (pestaña *Actions*).
-2. **Vista previa (Vercel)**: publica esa rama en una URL propia, distinta de chileconomics.cl.
-   Solo la puede ver quien tenga sesión en la cuenta de Vercel. La URL aparece en GitHub junto al
-   commit (el check "Vercel") y en el panel de Vercel.
+Al subir la rama, **Vercel** publica una vista previa en una URL propia, distinta de chileconomics.cl.
+Solo la puede ver quien tenga sesión en la cuenta de Vercel. La URL aparece en GitHub junto al
+commit (el check "Vercel") y en el panel de Vercel.
 
 Después:
 
-7. **Abrir un *Pull Request*** de la rama hacia `main` en GitHub. En una sola página muestra el CI,
+7. **Abrir un *Pull Request*** de la rama hacia `main` en GitHub. Desde ahí, cada push a la rama corre el
+   **CI** (`.github/workflows/ci.yml`): lint (ESLint en el frontend, `ruff` en Python), pruebas de
+   frontend y de Python, compilación y una prueba que abre cada página en un navegador. Antes del Pull
+   Request se puede correr a mano: *Actions → CI → Run workflow*. En una sola página muestra el CI,
    la vista previa y la revisión automática de **CodeRabbit** (`.coderabbit.yaml`), que comenta
    posibles problemas: se corrige lo que sea real en la misma rama y se explica lo que no.
 8. **Merge**, cuando el CI y CodeRabbit están en verde y la vista previa se ve bien. Lo aprueba el
@@ -40,7 +39,7 @@ Después:
 
 ## Qué es CI/CD
 
-- **CI, integración continua**: cada cambio se revisa automáticamente apenas se sube. Si algo se rompe,
+- **CI, integración continua**: cada cambio se revisa automáticamente antes de llegar a `main`. Si algo se rompe,
   se nota en minutos y en la rama, no en producción.
 - **CD, despliegue continuo**: publicar no requiere pasos manuales. `main` siempre se publica en
   producción y cada rama tiene su vista previa.
@@ -49,15 +48,15 @@ En este proyecto:
 
 | Qué | Dónde | Cuándo |
 |---|---|---|
-| Lint, pruebas y build | GitHub Actions (`ci.yml`) | Cada push a cualquier rama y cada Pull Request |
+| Lint, pruebas, build y prueba en el navegador | GitHub Actions (`ci.yml`) | Cada push a un Pull Request o a `main`, y a mano |
 | Actualizaciones de dependencias | Dependabot (`.github/dependabot.yml`) | Un Pull Request agrupado por semana (npm y pip) y por mes (Actions) |
 | Vista previa | Vercel | Cada push a una rama que no sea `main` |
 | Producción | Vercel | Cada push a `main` |
 | Datos (Banco Central, DIPRES, FMI, EE.UU.) | GitHub Actions (`data-sync.yml`) | Cuatro veces al día (ver los horarios en el archivo), al hacer merge a `main` y a mano (*Actions → Data Sync → Run workflow*) |
 | Modelos de series de tiempo (#56) | GitHub Actions (`modelos.yml`) | Después de cada sincronización (pero solo estima si una de sus variables tiene datos nuevos), al cambiar en `main` su configuración o su código, y a mano (*Actions → Modelos → Run workflow*) |
 
-La sincronización de datos hace commit en `main` solo si los datos cambiaron, y ese commit dispara
-la publicación. Las credenciales del Banco Central están como *secrets* del repositorio
+La sincronización de datos hace commit en `main` solo si algo cambió (un dato, o el día en que se revisó
+cada fuente), y ese commit dispara la publicación. Las credenciales del Banco Central están como *secrets* del repositorio
 (`BCCH_USER`, `BCCH_PASSWORD`).
 
 Los modelos de series de tiempo son un proceso aparte: la sincronización publica los datos sin esperarlos
@@ -107,7 +106,7 @@ corregir años anteriores).
 ## Si algo sale mal
 
 - **CI en rojo**: abrir el run en *Actions* y ver qué paso falló; correr el mismo comando en local
-  (`npm run lint`, `npm test`, `npm run build`).
+  (`npm run lint`, `npm test`, `npm run build`, `npm run test:navegador`).
 - **Producción rota después de un merge**: en Vercel, *Deployments*, elegir la publicación anterior
   y usar *Promote to Production* (vuelve atrás en segundos). Después corregir con calma en una rama.
 - **Issue "Avisos de datos" abierto**: lo abre la sincronización cuando una serie está atrasada, perdió

@@ -35,6 +35,8 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      TZ: America/Santiago  # la corrida de la noche ya es el día siguiente en UTC, y "revisado" es el día en Chile
     permissions:
       contents: write  # commit de los datos en main
     outputs:

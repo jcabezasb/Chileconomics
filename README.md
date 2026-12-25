@@ -37,6 +37,7 @@ cp .env.example .env   # y completar BCCH_USER / BCCH_PASSWORD (el resto es opci
 | `npm run preview` | Sirve el build de producción localmente |
 | `npm run lint` | Revisa el código (estilo y errores comunes) |
 | `npm test` | Pruebas del frontend (Vitest) |
+| `npm run test:navegador` | Abre cada página del build en Chrome y revisa que se vea bien (requiere `npm run build` y Chrome instalado) |
 | `npm run sync-data` | Descarga todas las fuentes a la vez (requiere `.env` y el entorno de Python activo) |
 | `npm run import-dipres` | Descarga e importa el informe más reciente de la DIPRES (también corre solo en cada sincronización) |
 | `npm run import-ied-paises` | Importa la IED por país y sector (Excel del Banco Central) |

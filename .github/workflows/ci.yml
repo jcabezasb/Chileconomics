@@ -1,11 +1,12 @@
-# Integración continua: revisa cada push y cada pull request.
+# Integración continua: revisa cada pull request y lo que llega a main. Una rama sin pull request se revisa a mano
+# (Actions > CI > Run workflow): con push en todas las ramas, cada commit de un PR se revisaba dos veces.
 # Si algo falla, GitHub marca el commit en rojo (y Vercel igual genera la vista previa,
 # pero no conviene llevar a main un commit en rojo).
 name: CI
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -38,6 +39,10 @@ jobs:
       - name: Build de producción
         run: npm run build
 
+      # Abre cada página en el Chrome que ya trae el equipo de GitHub, en escritorio y en teléfono.
+      - name: Prueba en el navegador
+        run: npm run test:navegador
+
   python:
     name: Datos (lint y pruebas de Python)
     runs-on: ubuntu-latest
@@ -48,15 +53,17 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version-file: .python-version
-          cache: pip
-          cache-dependency-path: requirements*.txt
+
+      # uv instala lo mismo que pip en un quinto del tiempo.
+      - name: Instalar uv
+        run: pip install uv
 
       # La sincronización de datos solo instala requirements.txt: si un script usa algo que no está ahí, falla
       # en producción aunque las pruebas pasen (corren con requirements-dev.txt). Se revisa antes de instalar
       # el resto: gold se arma y se revisa con los datos del repositorio, y los importadores solo se cargan.
       - name: Revisar los scripts de la sincronización solo con requirements.txt
         run: |
-          pip install -r requirements.txt
+          uv pip install --system -r requirements.txt
           python python/construir_gold.py
           python python/calidad.py --solo-gold
           python python/documentar_saltos.py
@@ -67,7 +74,7 @@ jobs:
           git checkout -- "$GITHUB_WORKSPACE"
 
       - name: Instalar dependencias
-        run: pip install -r requirements-dev.txt
+        run: uv pip install --system -r requirements-dev.txt
 
       - name: Lint (ruff)
         run: ruff check python

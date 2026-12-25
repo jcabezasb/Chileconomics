@@ -170,6 +170,16 @@ def test_unchanged_response_does_not_create_a_new_version(run_sync):
     assert len(bronze.leer_registro("bcch")) == 2
 
 
+def test_revisar_otra_vez_el_mismo_dia_no_cambia_nada(run_sync, lago):
+    # Con la hora en el estado, cada corrida hacía commit y publicaba el sitio aunque no hubiera datos nuevos.
+    respuestas = {"ID.A": respuesta([("01-01-2024", "1")]), "ID.B": respuesta([("01-01-2024", "2")])}
+    run_sync(respuestas)
+    assert date.fromisoformat(silver.estado("bcch")["actualizado"])
+    antes = {ruta: ruta.read_bytes() for ruta in lago.rglob("*") if ruta.is_file()}
+    run_sync(respuestas)
+    assert {ruta: ruta.read_bytes() for ruta in lago.rglob("*") if ruta.is_file()} == antes
+
+
 def test_failed_series_above_threshold_writes_nothing(run_sync, lago):
     previous = {"a": [{"date": "2023-01-01", "value": 1}], "b": [{"date": "2023-01-01", "value": 2}]}
     # 1 de 2 falla = 50% > umbral: no se escribe

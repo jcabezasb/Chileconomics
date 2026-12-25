@@ -276,10 +276,10 @@ def sync_data():
         print("Demasiadas series fallaron: no se escribe nada para no publicar datos incompletos.")
         return 1
     aparte = [clave for clave in SERIES_CONFIG if clave in GRUPO_APARTE]
-    ahora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    revisada = hoy.isoformat()  # el día, sin la hora: revisar dos veces el mismo día no cuenta como un cambio
     if conservadas and not exitosas:  # nada de lo que cambió se pudo bajar: la fuente no quedó revisada
-        ahora = anterior.get("actualizado", ahora)
-    fecha_aparte = ahora
+        revisada = anterior.get("actualizado", revisada)
+    fecha_aparte = revisada
     if demasiadas_fallas(*conservadas_y_previas(aparte, fallidas)):
         print("Demasiadas series de comercio exterior fallaron: se conservan todas en su versión anterior.")
         exitosas = {clave: contenido for clave, contenido in exitosas.items() if clave not in GRUPO_APARTE}
@@ -291,7 +291,7 @@ def sync_data():
     print(f"Bronze: {len(nuevas)} series con versión nueva" + (f" ({', '.join(nuevas[:15])}...)" if nuevas else ""))
     construir_silver(SERIES_CONFIG)
     silver.guardar_estado(FUENTE, {
-        "actualizado": ahora,
+        "actualizado": revisada,
         "comercio_exterior_actualizado": fecha_aparte,
         "fuente": _CONFIG["descripcion"],
         "bajadas": {**bajadas, **dict.fromkeys(exitosas, hoy.isoformat())},

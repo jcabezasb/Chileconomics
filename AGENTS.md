@@ -53,7 +53,7 @@ español, y preferir soluciones simples y legibles.
   `config/series/bcch.yaml` y `src/data/seriesKeys.js`. Nunca por el código del Banco Central
   dentro del frontend.
 - Nada de datos inventados o de relleno en la interfaz: si falta un dato, mostrar estado vacío.
-- Antes de terminar: `npm run lint`, `npm test`, `npm run build` y, si se tocó Python,
+- Antes de terminar: `npm run lint`, `npm test`, `npm run build`, `npm run test:navegador` y, si se tocó Python,
   `ruff check python` y `python -m pytest python/tests`.
 
 ## Comandos
@@ -62,6 +62,7 @@ español, y preferir soluciones simples y legibles.
 npm run dev          # http://localhost:5173
 npm run lint         # ESLint (.js y .jsx, sin avisos permitidos)
 npm test             # Vitest
+npm run test:navegador  # abre cada página del build en Chrome (e2e/): errores, gráficos en blanco, desbordes, saltos
 npm run build
 npm run sync-data    # todas las fuentes a la vez; requiere .env con BCCH_USER/BCCH_PASSWORD y el venv de Python activo
 npm run import-dipres                   # finanzas públicas (también corre solo en la sincronización)
