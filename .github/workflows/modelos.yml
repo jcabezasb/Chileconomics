@@ -139,7 +139,7 @@ jobs:
                 echo "Cambió la versión de Python mientras se estimaba: no se publican los modelos."
                 exit 1
               fi
-              if ! git diff --quiet "$estimado_sobre" HEAD -- public/data/gold/indicadores python/modelos \
+              if ! git diff --quiet "$estimado_sobre" HEAD -- public/data/gold/series python/modelos \
                   python/estimar_modelos.py config/modelos.yaml requirements.txt requirements-modelos.txt; then
                 echo "Entraron a main datos, código o configuración de los modelos mientras se estimaba: se estima de nuevo."
                 git restore --source=FETCH_HEAD --staged --worktree -- public/data/gold/modelos

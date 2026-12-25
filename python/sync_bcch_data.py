@@ -6,7 +6,7 @@
 Primero pregunta en el catálogo de la API cuándo actualizó el Banco cada serie y baja solo las que cambiaron
 (`por_bajar`): son unas 15 consultas en vez de 444. Si el catálogo falla, las baja todas.
 
-El JSON que lee el sitio (public/data/gold/bcch_series.json) lo arma después construir_gold.py.
+Lo que lee el sitio (public/data/gold/series y paquetes) lo arma después construir_gold.py.
 
 Uso: npm run sync-data                    (requiere BCCH_USER y BCCH_PASSWORD en .env)
      Qué series se bajan: config/series/bcch.yaml. Dirección y reintentos: config/fuentes.yaml.

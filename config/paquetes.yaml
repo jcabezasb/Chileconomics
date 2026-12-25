@@ -8,7 +8,7 @@
 #                  gráficos de esa sección son semanales).
 #
 # {region} se repite para cada región (config/series/bcch.yaml). Si el sitio usa una serie que no está en su
-# paquete, lo avisa la prueba src/data/bcch/dataContract.test.js. Las series completas están una por archivo en
+# paquete, lo avisa la prueba src/data/dataContract.test.js. Las series completas están una por archivo en
 # gold/series/ (las usan el chat y los desgloses del detalle).
 
 indicadores:

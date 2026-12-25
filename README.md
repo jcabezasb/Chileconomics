@@ -55,11 +55,9 @@ cp .env.example .env   # y completar BCCH_USER / BCCH_PASSWORD (el resto es opci
 ```
 src/
   app/          Shell del sitio: rutas, tema, navegación
-  data/bcch/    Carga de las series y armado de indicadores
-  data/gold/    Indicadores ya calculados en gold
-  data/dipres/  Carga de los datos de finanzas públicas
+  data/         Claves de las series y carga de gold (lo único que lee el sitio)
   features/     Una carpeta por sección (overview, regional, pib, blog, ...)
-  shared/       Componentes y funciones reutilizables
+  shared/       Gráficos, componentes y funciones reutilizables
   styles/       CSS por sección (global.css los importa en orden)
 config/         Configuración en YAML: fuentes, series, partidas de la DIPRES y semáforo (ver config/README.md)
 python/         Sincronización e importadores de cada fuente, catálogo y construcción de gold

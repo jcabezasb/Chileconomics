@@ -8,10 +8,10 @@ lugar). Este módulo lee ese archivo y arma:
   REGIONS           regiones con sus códigos; REGION_IDS y REGION_NOMBRES para recorrerlas
   COMERCIO_EXTERIOR {clave: {"grupo", "padre", "nombre"}} de las series de comercio exterior (padre: clave de
                     la serie que la contiene, o None; nombre: el corto, "Cobre"); construir_gold.py las deja
-                    fuera de bcch_series.json y arma con ellas comercio_exterior.json
+                    fuera de gold/series y arma con ellas comercio_exterior.json
 
 Cada clave queda en el lago de datos (data/bronze/bcch/, data/silver/bcch/ y
-public/data/gold/bcch_series.json); el frontend las referencia por esa clave (src/data/bcch/seriesKeys.js).
+public/data/gold/series/); el frontend las referencia por esa clave (src/data/seriesKeys.js).
 Para agregar una serie, ver las instrucciones al comienzo de config/series/bcch.yaml.
 """
 

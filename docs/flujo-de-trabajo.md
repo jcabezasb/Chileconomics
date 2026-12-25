@@ -77,7 +77,7 @@ cada uno reintenta el push hasta 3 veces si el otro publicó justo antes.
 2. `npm run catalogo:documento` regenera `docs/catalogo.md` con la serie nueva; después
    `python -m pytest python/tests` revisa que la entrada esté completa (`test_config.py`) y que el
    documento esté al día.
-3. Agregar su clave en `src/data/bcch/seriesKeys.js` y usarla desde el componente.
+3. Agregar su clave en `src/data/seriesKeys.js` y usarla desde el componente.
 4. Bajar los datos: `npm run sync-data`, `npm run construir-gold` y otra vez `npm run catalogo:documento`
    en local (con el entorno de Python activo; el mismo orden que la sincronización automática), o hacer
    merge y esperar la sincronización automática.

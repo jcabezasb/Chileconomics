@@ -6,7 +6,7 @@
 #
 #   id          identificador del criterio
 #   nombre      cómo se muestra
-#   indicador   id del indicador de gold que se evalúa (public/data/gold/indicadores/<id>.json)
+#   indicador   id del indicador de gold que se evalúa (public/data/gold/series/<id>.json)
 #   resumen     "ultimo" (último dato) o "promedio_3" (promedio de los últimos 3 datos, para no reaccionar
 #               a un solo mes ruidoso)
 #   verde       [mínimo, máximo]: rango en que el indicador está bien

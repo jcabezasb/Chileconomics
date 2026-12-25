@@ -12,7 +12,7 @@
 #   variables   lista de variables. Cada una:
 #     id                    nombre del archivo en gold (modelos/<id>.json)
 #     nombre                cómo se muestra
-#     indicador             id del indicador de gold que se pronostica (public/data/gold/indicadores/<id>.json)
+#     indicador             id del indicador de gold que se pronostica (public/data/gold/series/<id>.json)
 #     desde                 primer dato de la muestra (YYYY-MM-DD)
 #     minimo_observaciones  con menos datos no se estima (y queda el archivo anterior)
 #     horizontes            a cuántos períodos se mira el pronóstico; se pronostica hasta el mayor

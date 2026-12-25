@@ -59,10 +59,13 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
   calza con los datos. `docs/catalogo.md` lo muestra en tablas para revisarlo (`npm run catalogo:documento`).
 - **Gold (`public/data/gold/`)**: lo único que se publica. Todas las fórmulas están en
   `python/calculos.py` (funciones puras con pruebas); el sitio ya no calcula, solo filtra y dibuja.
-  - Los JSON de cada sección del sitio (`bcch_series.json`, `finanzas_publicas.json`, `ied_paises.json`,
-    `proyecciones.json`, `mercados_eeuu.json`), armados desde silver. `finanzas_publicas.json` trae
-    además, por partida y período, el monto, el % del PIB y la variación real.
-  - `indicadores/<id>.json`: inflación (anual y mensual), crecimiento del PIB, variaciones en 12 meses
+  - `series/<clave>.json`: cada serie completa, una por archivo, en formato compacto (ver "Formato de las
+    series"). Las usan el chat, los modelos y los desgloses del detalle.
+  - `paquetes/<sección>.json`: las series que muestra una sección, juntas, para que el sitio haga un solo
+    pedido. Qué lleva cada uno está en `config/paquetes.yaml`.
+  - Tablas de una sección: `finanzas_publicas.json` (por partida y período, el monto, el % del PIB y la
+    variación real), `ied_paises.json` y `proyecciones.json`.
+  - Los indicadores calculados también están en `series/<id>.json`, con su nombre, fórmula y unidad: inflación (anual y mensual), crecimiento del PIB, variaciones en 12 meses
     (IMACEC, dólar, cobre, monedas, TCR, petróleo, dólar global, VIX), cambio del desempleo en 12
     meses, PIB per cápita nacional y regional, crecimiento del PIB de cada región, composición del PIB
     (inversión total, gasto de gobierno, peso de cada componente y su variación), empleo del país como
@@ -143,7 +146,7 @@ Piezas:
   con los mismos parámetros que `bcchapi` para guardar la respuesta exacta. Si una serie falla conserva la versión
   anterior; si fallan más del 20% no escribe nada y termina con error (así el sitio nunca publica datos
   incompletos).
-- **`src/data/bcch/seriesKeys.js`** lista las mismas claves del lado del frontend. Una prueba
+- **`src/data/seriesKeys.js`** lista las mismas claves del lado del frontend. Una prueba
   (`dataContract.test.js`) verifica que todas existan en gold.
 - **`python/import_dipres.py`** lee los Excel anuales de la DIPRES (hojas `Total` e `IngTrib`): el árbol
   de partidas (`tree`) y una serie mensual por partida, en millones de pesos. En cada sincronización descarga el más
@@ -159,9 +162,8 @@ Piezas:
   `paises.json`; gold, `mundo/<clave>.json` con los valores por país y año y la posición de Chile en el
   ranking de cada año (`calculos.posicion_en_ranking`, entre países, sin agregados).
 - **Fecha de revisión**: `checked_at` (día en que se consultó la fuente con éxito) va en
-  `finanzas_publicas.json`, `ied_paises.json`, en `ipom` y `weo` de `proyecciones.json` y en `sources`
-  de `mercados_eeuu.json`; en `bcch_series.json` es `last_update`. Si una fuente falla, queda la fecha
-  anterior. La sección Fuentes muestra esa fecha junto al último dato de cada fuente y la marca como
+  gold `fuentes.json`, junto con el último dato de cada serie (`ultimo_dato`). Si una fuente falla, queda la fecha
+  anterior. La sección Fuentes lee solo ese archivo, muestra las dos fechas y marca la fuente como
   **atrasada** si lleva más de `maximo_dias_sin_revisar` días sin revisarse (3; lo lee de gold
   `fuentes.json`, que sale de `config/fuentes.yaml`).
 - **Calidad de los datos** (`python/calidad.py`, umbrales en `config/calidad.yaml`): corre en cada
@@ -187,18 +189,16 @@ Piezas:
   falla si una fuente lleva más de 3 días sin revisarse con éxito. La corrida queda en rojo y
   GitHub manda un correo. Va después del commit, así lo que sí se actualizó se publica igual.
 
-Formato del JSON:
+### Formato de las series
 
 ```json
-{
-  "last_update": "2026-10-09 00:03:11",
-  "series": {
-    "dolar": { "data": [{ "date": "2026-10-08", "value": 977.25 }] }
-  }
-}
+{ "desde": "2026-10-05", "paso": "1d", "valores": [975.1, 976.4, null, 977.25] }
 ```
 
-Las fechas son texto `YYYY-MM-DD`. Las series mensuales y trimestrales vienen con día `01`.
+Las fechas son regulares, así que basta la primera y el paso (`1d`, `1m`, `3m` o `12m`); un día sin dato es
+`null`. Lo escribe `python/lago/gold.py` (`compactar`) y lo abre `src/data/gold/compacto.js` (`expandir`), que
+devuelve `[{ date, value }]` sin los vacíos. Las fechas son texto `YYYY-MM-DD`; las series mensuales y
+trimestrales van con día `01`.
 
 ## Frontend
 
@@ -206,24 +206,25 @@ Las fechas son texto `YYYY-MM-DD`. Las series mensuales y trimestrales vienen co
 |---|---|
 | `app/` | `App.jsx` (elige la vista según la URL), `routes.js`, `pageMeta.js` (título, descripción y canónica de cada página, para buscadores; `public/robots.txt` y `public/sitemap.xml` van a la par), hooks `useRoute`, `useTheme`, `useRevealOnScroll`, `useDocumentMeta` y la navegación (`shell/`) |
 | `features/datos/` | `DatosPage`: arma la página /datos. Un menú fijo arriba (`datosSections.js`) elige qué sección se muestra; la elegida queda en la URL (`/datos#proyecciones`, ver `useDatosSection`) y solo esa se monta |
-| `features/mercados/` | Tasas y mercados: Chile vs. EE.UU. en los mismos plazos. Pestañas Tasas (curvas del día, tasas de política, diferencial a 2, 5 o 10 años), Tasas reales e inflación (bonos en UF vs. TIPS, compensación inflacionaria) y Monedas y materias primas. Diferenciales, compensación inflacionaria y variaciones en 12 meses vienen de gold; `mercadosView.js` (funciones puras) arma las curvas del día y pasa las series a semanal; estado en `useMercadosView`. Los datos de EE.UU. vienen de `data/mercados/client.js`. |
+| `features/mercados/` | Tasas y mercados: Chile vs. EE.UU. en los mismos plazos. Pestañas Tasas (curvas del día, tasas de política, diferencial a 2, 5 o 10 años), Tasas reales e inflación (bonos en UF vs. TIPS, compensación inflacionaria) y Monedas y materias primas. Diferenciales, compensación inflacionaria y variaciones en 12 meses vienen de gold; `mercadosView.js` (funciones puras) arma las curvas del día y pasa las series a semanal; estado en `useMercadosView`. |
 | `features/proyecciones/` | Proyecciones de crecimiento del PIB: Banco Central (EEE e IPoM) y FMI (WEO). `projectionsView.js` (funciones puras) arma las ediciones de cada fuente, el crecimiento efectivo y las dos vistas: `ProjectionsYearChart` (por año) y `ProjectionsRevisionChart` (cómo cambió lo proyectado para un año). Estado en `useProjectionsView` |
 | `features/overview/` | Tarjetas de indicadores (`IndicatorCard`) y vista de detalle (`detail/`): gráfico principal, selector de fechas y un desglose por indicador (`detail/breakdowns/`) |
 | `features/regional/` | Mapa y fichas regionales. `useRegionalView` concentra los cálculos; los componentes solo dibujan |
 | `features/ied/` | Inversión extranjera directa. `IedFlowChart` dibuja globo, barra y mapa de Chile o lista de sectores (hacia Chile) o sectores, barra y globo (desde Chile); el globo va en un canvas (`GlobeCanvas`, más fluido que SVG al girar) y se gira con `useGlobeRotation`. `IedLinesChart` es la vista alternativa de líneas. `useIedView` carga las series por región y `ied_paises.json`, y maneja sentido, año y destacado. Geometría pura en `iedLayout.js`; países y su ubicación en `iedCountries.js` |
 | `features/pib/` | Composición del PIB por el lado del gasto (`usePibComposition`) |
 | `features/fiscal/` | Finanzas públicas: `useFiscalView` carga `finanzas_publicas.json` de gold, que ya trae el monto, el % del PIB y la variación real de cada partida por período; `fiscalView.js` arma el árbol, la historia y los textos; `FiscalTree` es la tabla desplegable |
-| `features/fuentes/` | Fuentes: un botón por institución y una tabla con cada dato, la sección donde se usa, su frecuencia, el último dato y la fecha de revisión. `sourcesCatalog.js` es la lista fija; `sourcesView.js` (funciones puras) lee las fechas de los cuatro JSON |
+| `features/fuentes/` | Fuentes: un botón por institución y una tabla con cada dato, la sección donde se usa, su frecuencia, el último dato y la fecha de revisión. `sourcesCatalog.js` es la lista fija; `sourcesView.js` (funciones puras) lee las fechas de `fuentes.json` |
+| `shared/charts/` | Base propia de los gráficos, en SVG: `Plot` (tamaño, ejes, cursor, tooltip y teclado), `marks` (líneas, barras, rangos) y `scales` (marcas de los ejes) |
 | `features/blog*`, `contact/`, `development/` | Secciones de contenido |
-| `shared/components/` | `TrendChart` (todos los gráficos de línea), `SeriesTable` (tablas de series de tiempo: agrupar por período, variaciones, ordenar, copiar), `DataTable` (tablas simples), `DataTableModal`, `controls`, `DataReveal` (efecto de carga `ascii-reveal`, estilo dither, de todas las secciones de Datos: decodifica el contenido al llegar los datos y al cambiar de pestaña, período o región) |
+| `shared/components/` | `TrendChart` (gráfico de líneas en el tiempo), `SeriesTable` (tablas de series de tiempo: agrupar por período, variaciones, ordenar, copiar), `DataTable` (tablas simples), `DataTableModal`, `controls`, `DataReveal` (efecto de carga `ascii-reveal`, estilo dither, de todas las secciones de Datos: decodifica el contenido al llegar los datos y al cambiar de pestaña, período o región) |
 | `shared/utils/` | Funciones puras con pruebas: fechas, formato, estadísticas, correlación, reducción de puntos |
 
-Datos y gráficos se cargan solo al entrar a /datos (`React.lazy`), y las librerías grandes
-(React, Recharts, el mapa) van en archivos separados para que el navegador las guarde en caché.
+El código y los datos de cada sección se descargan recién al abrirla (`features/datos/sections.js`), y React va en
+un archivo propio para que el navegador lo guarde en caché. Las fuentes tipográficas salen del mismo sitio.
 
 ## Decisiones de cálculo
 
-- **Variación en 12 meses** (gold `indicadores/<clave>_var12m.json`, `calculos.var_12_meses`): se
+- **Variación en 12 meses** (gold `series/<clave>_var12m.json`, `calculos.var_12_meses`): se
   compara por fecha, no por posición. En series diarias, si el mismo día del año anterior no tuvo dato
   (fin de semana o feriado), se usa el último dato de hasta 7 días antes. El selector "Var. 12 meses"
   del detalle carga estos archivos.
@@ -243,7 +244,7 @@ Datos y gráficos se cargan solo al entrar a /datos (`React.lazy`), y las librer
   queda marcada con `"conservado": true` y `"faltan": [...]`. Así quien lo lea (el sitio o el chat)
   sabe que ese indicador puede estar atrasado respecto de los demás. Si nunca existió, no se publica.
   `gasto_gob_nominal` es opcional: sin ella, el gasto de gobierno se calcula como residuo.
-- **PIB per cápita regional**: la serie anual (gold `indicadores/pib_per_capita*.json`,
+- **PIB per cápita regional**: la serie anual (gold `series/pib_per_capita*.json`,
   `calculos.per_capita_anual`) suma los 4 trimestres de cada año; la ficha de Regiones usa el año
   móvil (gold `pib_per_capita.json`, `calculos.per_capita_movil`): los últimos 4 trimestres
   consecutivos de PIB regional (miles de millones, encadenado 2018) divididos por la población

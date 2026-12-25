@@ -56,7 +56,7 @@ reviews:
     - path: "src/**/*.{js,jsx}"
       instructions: |
         - Las series del Banco Central se referencian por clave (por ejemplo `dolar`, `pib_reg_RM`),
-          definidas en src/data/bcch/seriesKeys.js. Marca cualquier código de serie del Banco Central
+          definidas en src/data/seriesKeys.js. Marca cualquier código de serie del Banco Central
           escrito directamente en el frontend.
         - Nada de datos inventados o de relleno en la interfaz: si falta un dato se muestra un estado vacío.
         - Componentes funcionales con hooks; la lógica de datos va en hooks o funciones puras, no en el JSX.
@@ -80,7 +80,7 @@ reviews:
           muestra el sitio van en gold: fórmulas en python/calculos.py, con pruebas.
         - Silver tiene solo dos formas (python/lago/silver.py): serie o tabla larga.
         - Los umbrales del semáforo (config/semaforo.yaml) son decisiones del dueño: no cambiarlos sin pedirlo.
-        - El registro de series está en config/series/bcch.yaml y debe coincidir con src/data/bcch/seriesKeys.js.
+        - El registro de series está en config/series/bcch.yaml y debe coincidir con src/data/seriesKeys.js.
         - Nunca escribir credenciales en el código: se leen de variables de entorno (BCCH_USER, BCCH_PASSWORD).
         - Si cambia el formato de un JSON, revisar que el frontend que lo lee se actualice en el mismo PR.
 
