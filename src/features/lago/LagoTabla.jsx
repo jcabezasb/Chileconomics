@@ -4,7 +4,7 @@ import { Segmented } from '../../shared/components/controls';
 import { downloadCsv, downloadFile } from '../../shared/utils/download';
 import { formatNumber } from '../../shared/utils/format';
 import LagoFilas from './LagoFilas';
-import { CAPAS, FRECUENCIAS, fechaLarga, formatoDe, nombreDescarga, relaciones, tamano, versionesDe } from './lagoView';
+import { CAPAS, FRECUENCIAS, fechaLarga, formatoDe, nombreDescarga, relaciones, tamano, urlVigente, versionesDe } from './lagoView';
 import { aCsv, compararTablas, decodificar, tablaDeCambios, tablaDesdeTexto } from './tablas';
 import { useArchivos } from './useLago';
 
@@ -142,19 +142,25 @@ const LagoTabla = ({ tabla, fecha, lago, versiones, onIr }) => {
 
     // Una fecha sin versión propia muestra la que estaba vigente ese día.
     const posicion = fecha ? suyas.findIndex((version) => version.fecha <= fecha) : 0;
-    const version = suyas[posicion];
+    const guardada = suyas[posicion];
+    // Sin fecha en la URL se muestra lo que hay hoy; con fecha, siempre el archivo de ese día.
+    const version = guardada && !fecha
+        ? { ...guardada, ref: repositorio.rama, url: urlVigente(guardada.archivo, repositorio) }
+        : guardada;
     const anterior = version && suyas[posicion + 1];
     const esVigente = posicion === 0;
     const nombre = nombreDescarga(tabla, version?.fecha);
+    const archivo = version?.archivo || tabla.archivo;
 
     const ficha = [
         ['Unidad', tabla.unidad],
         ['Frecuencia', FRECUENCIAS[tabla.frecuencia]],
-        ['Período', tabla.desde && `${fechaLarga(tabla.desde)} a ${fechaLarga(tabla.hasta)}`],
-        ['Filas', tabla.filas && formatNumber(tabla.filas, 0)],
+        // Período, filas y tamaño son los del archivo vigente: no valen para una versión pasada.
+        ['Período', esVigente && tabla.desde && `${fechaLarga(tabla.desde)} a ${fechaLarga(tabla.hasta)}`],
+        ['Filas', esVigente && tabla.filas && formatNumber(tabla.filas, 0)],
         ['Código en la fuente', tabla.codigo],
         ['Cálculo', tabla.formula],
-        ['Tamaño', tamano(tabla.bytes)]
+        ['Tamaño', esVigente && tamano(tabla.bytes)]
     ].filter(([, valor]) => valor);
 
     return (
@@ -193,8 +199,8 @@ const LagoTabla = ({ tabla, fecha, lago, versiones, onIr }) => {
                 <div className="is-ancho">
                     <dt>Archivo</dt>
                     <dd>
-                        <a className="sources-link lago-ruta" href={`${repositorio.web}/blob/${repositorio.rama}/${tabla.archivo}`} target="_blank" rel="noreferrer">
-                            {tabla.archivo}
+                        <a className="sources-link lago-ruta" href={`${repositorio.web}/blob/${version?.ref || repositorio.rama}/${archivo}`} target="_blank" rel="noreferrer">
+                            {archivo}
                             <ExternalLink size={12} strokeWidth={2} aria-hidden="true" />
                         </a>
                     </dd>
@@ -239,7 +245,7 @@ const LagoTabla = ({ tabla, fecha, lago, versiones, onIr }) => {
                 </Aviso>
             ) : null}
             {version && vista === 'datos' ? <VistaDatos version={version} nombre={nombre} /> : null}
-            {version && vista === 'cambios' && anterior ? <VistaCambios version={version} anterior={anterior} nombre={nombre} /> : null}
+            {version && vista === 'cambios' && anterior ? <VistaCambios version={guardada} anterior={anterior} nombre={nombre} /> : null}
             {version && vista === 'cambios' && !anterior ? (
                 <Aviso>
                     {suyas.length > 1 ? 'Es la primera versión guardada: no hay una anterior con la cual compararla.'

@@ -170,8 +170,8 @@
 }
 
 .lago-boton.is-principal {
-    border-color: var(--accent);
-    background: var(--accent);
+    border-color: var(--accent-text);
+    background: var(--accent-text);
     color: var(--text-on-accent);
 }
 

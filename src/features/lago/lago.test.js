@@ -90,6 +90,22 @@ describe('aCsv', () => {
     it('usa ; y coma decimal, y protege los textos', () => {
         expect(aCsv({ columnas: ['a', 'b'], filas: [[1.5, 'x;"y"'], [null, 'ñ']] })).toBe('\uFEFFa;b\r\n1,5;"x;""y"""\r\n;ñ\r\n');
     });
+
+    const filasCsv = (tabla) => aCsv(tabla).slice(1).replace(/\r\n$/, '').split('\r\n').slice(1);
+
+    it('usa coma decimal también si el archivo trae los números como texto, sin tocar códigos ni claves', () => {
+        expect(filasCsv(tablaDesdeCsv('Date,1 Yr,cod\n12/30/2016,0.85,08\n12/29/2016,,10\n12/28/2016,-1,11')))
+            .toEqual(['12/30/2016;0,85;08', '12/29/2016;;10', '12/28/2016;-1;11']);
+        expect(filasCsv({ columnas: ['v'], filas: [['1.5'], ['NaN']], claves: [] })).toEqual(['1,5', 'NaN']);
+        expect(filasCsv({ columnas: ['id', 'nota'], filas: [['1.10', '2.5'], ['1.20', 'cap. 3']], claves: ['id'] }))
+            .toEqual(['1.10;2.5', '1.20;cap. 3']);
+        expect(filasCsv({ columnas: ['A'], filas: [['1.10']], planilla: true })).toEqual(['1.10']);
+    });
+
+    it('un texto que Excel leería como fórmula queda como texto', () => {
+        expect(filasCsv({ columnas: ['a'], filas: [['=1+1'], ['@x'], ['+a'], ['-a'], ['\t=1'], ['-'], ['-3'], [-3]] }))
+            .toEqual(["'=1+1", "'@x", "'+a", "'-a", "'\t=1", '-', '-3', '-3']);
+    });
 });
 
 describe('Excel', () => {
@@ -135,7 +151,7 @@ describe('versiones', () => {
     const repositorio = { archivos: 'https://raw', rama: 'main' };
     const indice = { dias: [['2026-12-01', 'c1'], ['2026-12-02', 'c2'], ['2026-12-05', null]], cambios: { 'data/silver/x.json': [0, 1, 2] } };
 
-    it('la más nueva es la vigente y las pasadas salen de su commit', () => {
+    it('la del día en curso sale de main y las pasadas, de su commit', () => {
         const tabla = { archivo: 'data/silver/x.json' };
         expect(versionesDe(tabla, indice, repositorio).map(({ fecha, url }) => [fecha, url])).toEqual([
             ['2026-12-05', 'https://raw/main/data/silver/x.json'],
@@ -143,6 +159,12 @@ describe('versiones', () => {
             ['2026-12-01', 'https://raw/c1/data/silver/x.json']
         ]);
         expect(versionesDe({ archivo: 'otro' }, indice, repositorio)).toEqual([]);
+    });
+
+    it('una versión con commit conserva su dirección fija aunque sea la más nueva', () => {
+        const cerrado = { dias: indice.dias, cambios: { 'data/silver/x.json': [0, 1] } };
+        expect(versionesDe({ archivo: 'data/silver/x.json' }, cerrado, repositorio)[0])
+            .toEqual({ fecha: '2026-12-02', archivo: 'data/silver/x.json', ref: 'c2', url: 'https://raw/c2/data/silver/x.json' });
     });
 
     it('los Excel tienen un archivo por versión; de un mismo día queda el último', () => {

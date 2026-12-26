@@ -68,19 +68,23 @@ export const urlVigente = (archivo, repositorio) => (
         : `${repositorio.archivos}/${repositorio.rama}/${archivo}`
 );
 
-// Versiones de una tabla, de la más nueva a la más antigua: [{ fecha, url, archivo }]. Hay una por cada día
-// en que cambió, tal como estaba al terminar ese día. La primera es siempre la vigente.
+// Versiones de una tabla, de la más nueva a la más antigua: [{ fecha, archivo, ref, url }]. Hay una por cada
+// día en que cambió, tal como estaba al terminar ese día. `ref` es el commit de ese día, así la dirección
+// siempre entrega los mismos datos; solo el día en curso (aún sin commit en el índice) se lee de la rama.
 export const versionesDe = (tabla, versiones, repositorio) => {
     if (tabla.copias) { // los Excel de bronze: un archivo por versión (el último, si hubo dos en un día)
         const porDia = new Map(tabla.copias);
-        return [...porDia].reverse().map(([fecha, archivo]) => ({ fecha, archivo, url: urlVigente(archivo, repositorio) }));
+        return [...porDia].reverse().map(([fecha, archivo]) => ({
+            fecha, archivo, ref: repositorio.rama, url: urlVigente(archivo, repositorio)
+        }));
     }
     const { archivo } = tabla;
     const dias = (versiones?.cambios?.[archivo] || []).map((indice) => versiones.dias[indice]);
-    return dias.reverse().map(([fecha, commit], posicion) => ({
+    return dias.reverse().map(([fecha, commit]) => ({
         fecha,
         archivo,
-        url: posicion === 0 || !commit ? urlVigente(archivo, repositorio) : `${repositorio.archivos}/${commit}/${archivo}`
+        ref: commit || repositorio.rama,
+        url: commit ? `${repositorio.archivos}/${commit}/${archivo}` : urlVigente(archivo, repositorio)
     }));
 };
 

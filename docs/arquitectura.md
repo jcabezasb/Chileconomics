@@ -133,10 +133,12 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     bronze tienen un archivo por versión, así que se listan directamente. Así el índice pesa poco y sirve
     igual para bronze, silver y gold.
 
-    El índice se rehace dentro del paso del commit de la sincronización y solo si hubo datos nuevos: como nombra
-    commits, cambiaría en cada corrida y habría una publicación aunque no haya datos. Necesita el historial, por
-    eso el checkout de `data-sync.yml` lo baja completo pero sin el contenido de los archivos (`blob:none`). Si
-    falla, queda el índice anterior y los datos se publican igual.
+    El índice se rehace dentro del paso del commit de la sincronización, y solo si hubo datos nuevos o si quedó
+    pendiente: como nombra commits, cambiaría en cada corrida y habría una publicación aunque no haya datos. Está
+    pendiente cuando después de su último commit entraron otros datos a `main` (los publicó el flujo de los
+    modelos o el de la CASEN, o el índice falló en la corrida anterior). Necesita el historial, por eso el
+    checkout de `data-sync.yml` lo baja completo pero sin el contenido de los archivos (`blob:none`). Si falla,
+    quedan los dos archivos anteriores, los datos se publican igual y la corrida siguiente lo intenta de nuevo.
   - `catalogo.json` (series e indicadores) y `fuentes.json` (último día en que se revisó cada fuente).
 
 Piezas:
