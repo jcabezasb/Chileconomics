@@ -1,0 +1,183 @@
+# Sección "Lago de datos" del sitio (/datos#lago): qué se cuenta de cada fuente y de cada tabla.
+#
+# Lo lee python/publicar_lago.py, que recorre data/bronze, data/silver y public/data/gold y escribe
+# public/data/gold/lago.json (el catálogo de tablas) y lago_versiones.json (qué días cambió cada una).
+# Los nombres y descripciones de las series salen de config/series/; aquí va solo lo que no está allá.
+#
+# Los patrones usan * como comodín y se comparan con "<capa>/<carpeta>/<archivo sin extensión>".
+
+# De dónde baja el sitio las tablas bronze y silver y las versiones pasadas (el repositorio es público).
+# Si se cambia `archivos`, hay que permitir la dirección nueva en vercel.json (connect-src).
+repositorio:
+  web: https://github.com/jcabezasb/Chileconomics
+  archivos: https://raw.githubusercontent.com/jcabezasb/Chileconomics
+  rama: main
+
+# Archivos que no son tablas de datos: anotan cuándo se revisó cada fuente, o son este mismo índice.
+excluir:
+  - silver/*/_estado
+  - silver/catalogo
+  - gold/lago
+  - gold/lago_versiones
+
+# Cada fuente original: a qué tablas corresponde y dónde verla. `revision` es su clave en
+# config/fuentes.yaml (revision.nombres), para mostrar cuándo se consultó por última vez.
+fuentes:
+  bcch:
+    nombre: Banco Central de Chile
+    detalle: Base de Datos Estadísticos (API)
+    enlace: https://si3.bcentral.cl/siete
+    revision: bcch
+    tablas: ["*/bcch/*"]
+  ied_paises:
+    nombre: "Banco Central: IED por país"
+    detalle: Excel «IED por país, sector y región»
+    enlace: https://si3.bcentral.cl/estadisticas/Principal1/excel/SE/BDP/Excel/Anual/IED_pais_sector_region.xlsx
+    revision: ied_paises
+    tablas: ["*/ied_paises/*"]
+  ipom:
+    nombre: "Banco Central: IPoM"
+    detalle: Excel «Proyecciones IPoM»
+    enlace: https://www.bcentral.cl/web/banco-central/areas/politica-monetaria/informe-de-politica-monetaria
+    revision: proyecciones_ipom
+    tablas: ["*/proyecciones/ipom"]
+  dipres:
+    nombre: DIPRES
+    detalle: Informes de ejecución presupuestaria (Excel)
+    enlace: https://www.dipres.gob.cl/598/w3-propertyvalue-15492.html
+    revision: dipres
+    tablas: ["*/dipres/*"]
+  casen:
+    nombre: Encuesta CASEN
+    detalle: Ministerio de Desarrollo Social y Familia (microdatos)
+    enlace: https://observatorio.ministeriodesarrollosocial.gob.cl/encuesta-casen
+    revision: null
+    tablas: ["*/casen/*"]
+  tesoro:
+    nombre: Tesoro de EE.UU.
+    detalle: Tasas de los bonos nominales e indexados
+    enlace: https://home.treasury.gov/resource-center/data-chart-center/interest-rates
+    revision: mercados_eeuu_treasury
+    tablas: ["bronze/mercados_eeuu/tesoro_*", "silver/mercados_eeuu/ust_*", "silver/mercados_eeuu/tips_*"]
+  nyfed:
+    nombre: Fed de Nueva York
+    detalle: Tasa de fondos federales
+    enlace: https://www.newyorkfed.org/markets/reference-rates/effr
+    revision: mercados_eeuu_nyfed
+    tablas: ["bronze/mercados_eeuu/nyfed_*", "silver/mercados_eeuu/effr", "silver/mercados_eeuu/fed_*"]
+  fred:
+    nombre: FRED
+    detalle: Fed de St. Louis
+    enlace: https://fred.stlouisfed.org
+    revision: mercados_eeuu_fred
+    tablas: ["bronze/mercados_eeuu/fred_*", "silver/mercados_eeuu/dolar_global", "silver/mercados_eeuu/vix"]
+  fmi:
+    nombre: FMI
+    detalle: World Economic Outlook (API)
+    enlace: https://www.imf.org/en/Publications/WEO
+    revision: proyecciones_fmi
+    tablas: ["bronze/proyecciones/fmi_*", "silver/proyecciones/fmi"]
+  banco_mundial:
+    nombre: Banco Mundial
+    detalle: World Development Indicators (API)
+    enlace: https://data.worldbank.org
+    revision: banco_mundial
+    tablas: ["*/banco_mundial/*"]
+
+# De qué archivos de bronze sale cada tabla de silver, cuando no se llaman igual.
+origen_silver:
+  "silver/dipres/*": ["bronze/dipres/*"]
+  "silver/ied_paises/ied": ["bronze/ied_paises/ied_pais_sector_region"]
+  "silver/casen/desigualdad": ["bronze/casen/manifiesto"]
+  "silver/proyecciones/ipom": ["bronze/proyecciones/ipom"]
+  "silver/proyecciones/fmi": ["bronze/proyecciones/fmi_*"]
+  "silver/mercados_eeuu/ust_*": ["bronze/mercados_eeuu/tesoro_nominal_*"]
+  "silver/mercados_eeuu/tips_*": ["bronze/mercados_eeuu/tesoro_real_*"]
+  "silver/mercados_eeuu/effr": ["bronze/mercados_eeuu/nyfed_effr_*"]
+  "silver/mercados_eeuu/fed_*": ["bronze/mercados_eeuu/nyfed_effr_*"]
+  "silver/mercados_eeuu/dolar_global": ["bronze/mercados_eeuu/fred_DTWEXBGS"]
+  "silver/mercados_eeuu/vix": ["bronze/mercados_eeuu/fred_VIXCLS"]
+
+# Nombre y descripción de las tablas que no están en el catálogo de series, y de qué tablas se arma cada una de
+# gold (un patrón que empieza con ! se descuenta de los anteriores).
+tablas:
+  bronze/ied_paises/ied_pais_sector_region:
+    nombre: IED por país, sector y región (Excel)
+    descripcion: Excel completo que publica el Banco Central con la inversión extranjera directa.
+  bronze/proyecciones/ipom:
+    nombre: Proyecciones del IPoM (Excel)
+    descripcion: Excel que publica el Banco Central con cada Informe de Política Monetaria.
+  bronze/casen/manifiesto:
+    nombre: "CASEN: manifiesto de los microdatos"
+    descripcion: De dónde se bajó cada edición de la encuesta, con su huella y las columnas usadas. Los microdatos pesan
+      hasta 1,6 GB y no van en el repositorio.
+  silver/dipres/partidas:
+    nombre: Partidas de finanzas públicas
+    descripcion: Listado de las partidas de ingreso y gasto, con su nombre y la partida que las contiene.
+  silver/banco_mundial/paises:
+    nombre: Países y agregados del Banco Mundial
+    descripcion: Código, nombre en español, región y nivel de ingreso de cada país.
+
+  gold/bcch_series:
+    nombre: Series del Banco Central
+    descripcion: Las series del Banco Central que usan los gráficos del sitio, en un solo archivo (las de comercio
+      exterior van aparte).
+    origen: ["silver/bcch/*", "!silver/bcch/expo_*", "!silver/bcch/impo_*"]
+  gold/mercados_eeuu:
+    nombre: Tasas y mercados de EE.UU.
+    descripcion: Bonos del Tesoro, tasa de la Fed, dólar global y VIX.
+    origen: ["silver/mercados_eeuu/*"]
+  gold/finanzas_publicas:
+    nombre: Finanzas públicas
+    descripcion: Monto mensual de cada partida y, por período, su % del PIB y su variación real.
+    origen: ["silver/dipres/*", silver/bcch/ipc_general, silver/bcch/pib_total]
+  gold/ied_paises:
+    nombre: Inversión extranjera por país y sector
+    descripcion: Flujos y stock hacia Chile y desde Chile, por continente, país y sector.
+    origen: [silver/ied_paises/ied]
+  gold/proyecciones:
+    nombre: Proyecciones de crecimiento (IPoM y FMI)
+    descripcion: Cada edición de las proyecciones de crecimiento de Chile del Banco Central y del FMI.
+    origen: [silver/proyecciones/ipom, silver/proyecciones/fmi]
+  gold/pib_per_capita:
+    nombre: PIB per cápita y ranking de regiones
+    descripcion: PIB per cápita del último año móvil, nacional y por región.
+    origen: [silver/bcch/pib_real, silver/bcch/pob_total, "silver/bcch/pib_reg_*", "silver/bcch/pob_reg_*"]
+  gold/desigualdad:
+    nombre: Desigualdad del ingreso (CASEN)
+    descripcion: Gini, índices 10/10, 20/20 y 10/40, participación de cada decil y efecto de los subsidios.
+    origen: [silver/casen/desigualdad]
+  gold/comercio_exterior:
+    nombre: Comercio exterior de bienes
+    descripcion: Exportaciones e importaciones por producto, su suma de 12 meses, variaciones y participación.
+    origen: ["silver/bcch/expo_*", "silver/bcch/impo_*"]
+  gold/biblioteca:
+    nombre: Biblioteca de documentos
+    descripcion: Resumen por tema, con sus páginas, de los informes que explican los datos (IPoM, DIPRES, CFA e INE).
+    origen: []
+  gold/semaforo:
+    nombre: Semáforo de la economía
+    descripcion: Color, valor y regla de inflación, actividad, desempleo, dólar y balance fiscal, con su historia.
+    origen: [gold/indicadores/inflacion, gold/indicadores/inflacion_subyacente, gold/indicadores/imacec_var12m,
+             gold/indicadores/desempleo_dif12m, gold/indicadores/dolar_var12m, gold/indicadores/balance_fiscal_pib]
+  gold/catalogo:
+    nombre: Catálogo de series e indicadores
+    descripcion: Qué es cada serie e indicador, con su unidad, frecuencia, fuente y fórmula. Lo usa el asistente.
+    origen: ["silver/*"]
+  gold/fuentes:
+    nombre: Fecha de revisión de cada fuente
+    descripcion: Último día en que el sitio consultó cada fuente con éxito.
+    origen: []
+  gold/calidad:
+    nombre: Avisos de calidad
+    descripcion: Series atrasadas, recortes y saltos que encontró la última revisión automática.
+    origen: ["silver/*"]
+  gold/mundo/paises:
+    nombre: Países del mundo
+    descripcion: Código, nombre, región y nivel de ingreso de cada país.
+    origen: [silver/banco_mundial/paises]
+  gold/modelos/inflacion:
+    nombre: Modelos de la inflación
+    descripcion: Pronósticos y evaluación de cada modelo de series de tiempo. Es un ejercicio académico, no un
+      pronóstico oficial.
+    origen: [gold/indicadores/inflacion]

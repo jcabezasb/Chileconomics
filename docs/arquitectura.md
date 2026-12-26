@@ -122,6 +122,21 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     se sacó de `config/modelos.yaml` (por ejemplo, porque se renombró) se borra en la corrida siguiente.
   - `biblioteca.json`: documentos que explican el porqué de los datos (IPoM, Informe de Finanzas Públicas, informes del Consejo Fiscal Autónomo y boletines del INE), desde las fichas de
     `biblioteca/`: enlace y resumen por tema, con la página de cada idea. Lo usa el chat.
+  - `lago.json` y `lago_versiones.json` (`python/publicar_lago.py`): el índice de la sección Lago de datos. El
+    primero describe cada tabla de las tres capas (nombre, fuente, archivo, período, de qué tablas sale; lo que no
+    está en el catálogo de series va en `config/lago.yaml`). El segundo dice qué días cambió cada archivo.
+
+    **Las versiones pasadas no se copian**: ya están en el historial de git. Para cada día se anota el último
+    commit de `main` que tocó los datos, y el navegador pide a GitHub (`raw.githubusercontent.com`, el repositorio
+    es público) el archivo de ese commit. Es una versión por día, como quedó al terminarlo (UTC); si un archivo
+    cambió varias veces en un día queda la última. El día en curso no lleva commit: se lee `main`. Los Excel de
+    bronze tienen un archivo por versión, así que se listan directamente. Así el índice pesa poco y sirve
+    igual para bronze, silver y gold.
+
+    El índice se rehace dentro del paso del commit de la sincronización y solo si hubo datos nuevos: como nombra
+    commits, cambiaría en cada corrida y habría una publicación aunque no haya datos. Necesita el historial, por
+    eso el checkout de `data-sync.yml` lo baja completo pero sin el contenido de los archivos (`blob:none`). Si
+    falla, queda el índice anterior y los datos se publican igual.
   - `catalogo.json` (series e indicadores) y `fuentes.json` (último día en que se revisó cada fuente).
 
 Piezas:
@@ -208,6 +223,7 @@ Las fechas son texto `YYYY-MM-DD`. Las series mensuales y trimestrales vienen co
 | `features/pib/` | Composición del PIB por el lado del gasto (`usePibComposition`) |
 | `features/fiscal/` | Finanzas públicas: `useFiscalView` carga `finanzas_publicas.json` de gold, que ya trae el monto, el % del PIB y la variación real de cada partida por período; `fiscalView.js` arma el árbol, la historia y los textos; `FiscalTree` es la tabla desplegable |
 | `features/fuentes/` | Fuentes: un botón por institución y una tabla con cada dato, la sección donde se usa, su frecuencia, el último dato y la fecha de revisión. `sourcesCatalog.js` es la lista fija; `sourcesView.js` (funciones puras) lee las fechas de los cuatro JSON |
+| `features/lago/` | Lago de datos: catálogo de las tablas de las tres capas y ficha de cada una (fuente, de qué tablas sale y en cuáles se usa, filas, descarga del original y en CSV, versión de cada día y "Revisar cambios"). La tabla y la versión van en la URL (`useDestino`). `tablas.js` convierte JSON, CSV y XML en `{ columnas, filas, claves }` y compara dos versiones por sus claves; `excel.js` lee los `.xlsx` con `fflate` y se descarga solo al abrir uno. Los datos se muestran como están en el archivo: aquí no se calcula nada |
 | `features/blog*`, `contact/`, `development/` | Secciones de contenido |
 | `shared/components/` | `TrendChart` (todos los gráficos de línea), `SeriesTable` (tablas de series de tiempo: agrupar por período, variaciones, ordenar, copiar), `DataTable` (tablas simples), `DataTableModal`, `controls`, `DataReveal` (efecto de carga `ascii-reveal`, estilo dither, de todas las secciones de Datos: decodifica el contenido al llegar los datos y al cambiar de pestaña, período o región) |
 | `shared/utils/` | Funciones puras con pruebas: fechas, formato, estadísticas, correlación, reducción de puntos |

@@ -90,7 +90,10 @@ const SourcesSection = ({ sectionRef, onSelectSection }) => {
                                 {' '}Si una fuente lleva más de {maxDays} días sin poder revisarse, se marca como{' '}
                                 <b>atrasada</b>.
                             </>
-                        ) : null}
+                        ) : null}{' '}
+                        <button type="button" className="sources-section-link" onClick={() => onSelectSection('lago')}>
+                            Ver y descargar las tablas en el lago de datos
+                        </button>
                     </p>
                 </DataReveal>
             </div>

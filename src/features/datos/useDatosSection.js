@@ -20,6 +20,8 @@ const useDatosSection = () => {
         const hash = id === DEFAULT_SECTION ? '' : `#${id}`;
         if (window.location.hash !== hash) {
             window.history.pushState({}, '', `${window.location.pathname}${hash}`);
+            // pushState no avisa el cambio: las secciones que leen la URL (el lago de datos) lo necesitan.
+            window.dispatchEvent(new HashChangeEvent('hashchange'));
         }
         setSection(id);
     }, []);

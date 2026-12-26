@@ -74,6 +74,7 @@ npm run calidad                         # avisos de calidad: series atrasadas, r
 npm run calidad:documento               # regenera docs/calidad-saltos.md: método de cada serie y avisos desde 2016 (también corre solo)
 npm run modelos                         # estima los modelos con datos nuevos desde gold (--todas: todos; corre solo, en su propio flujo)
 npm run catalogo:documento              # regenera docs/catalogo.md (también corre solo)
+npm run lago:publicar                   # índice de la sección Lago de datos (también corre solo; necesita el historial de git)
 npm run lago:cambios -- dipres          # qué cambió en cada versión guardada de una fuente
 npm run lago:revisiones -- bcch pib_total # cada dato revisado; con --al YYYY-MM-DD, la serie como estaba ese día
 ruff check python                       # lint de Python (configurado en pyproject.toml)
@@ -111,6 +112,12 @@ python -m pytest python/tests
 - `src/features/fuentes/`: sección Fuentes. Qué es cada fuente en `sourcesCatalog.js`; las fechas
   (último dato y `checked_at`, día en que se revisó la fuente) se leen de los JSON en `sourcesView.js`,
   que marca como atrasada una fuente con más de `maximo_dias_sin_revisar` días sin revisarse (de gold `fuentes.json`).
+- `src/features/lago/`: sección Lago de datos (`/datos#lago`): catálogo de las tablas bronze, silver y gold, con su
+  fuente, descarga, versión de cada día y comparación entre versiones. Cada tabla y versión tiene su enlace
+  (`#lago/silver/bcch/dolar@2026-12-15`). Lee `lago.json` y `lago_versiones.json` de gold (`python/publicar_lago.py`,
+  textos en `config/lago.yaml`); los archivos de bronze y silver y las versiones pasadas se piden a GitHub.
+  `tablas.js` convierte cada formato en tabla y compara; `excel.js` lee los Excel; `lagoView.js`, catálogo y enlaces.
+  Una tabla nueva necesita fuente, nombre y descripción (`test_publicar_lago.py` lo exige).
 - `src/features/semaforo/`: bloque "¿Cómo está la economía?" de la portada. Lee `semaforo.json` de gold
   (color, valor, regla, fundamento, plazo de atraso e historia) y le da formato en `semaforoView.js`;
   la franja de colores de la historia en `HistoriaFranja.jsx`.
@@ -140,7 +147,7 @@ python -m pytest python/tests
   formado, series atrasadas, recortes y saltos; issue "Avisos de datos"; umbrales en `config/calidad.yaml`),
   `python/saltos.py` (dato anormal: cada serie contra su propia historia; método por serie en
   `docs/calidad-saltos.md`, que escribe `python/documentar_saltos.py`), `python/documentar_catalogo.py`,
-  `python/lago_cambios.py`, `python/lago_revisiones.py`.
+  `python/lago_cambios.py`, `python/lago_revisiones.py`, `python/publicar_lago.py` (índice de la sección Lago de datos).
 - `python/`: `bcch_shared.py` (registro de series, desde `config/series/bcch.yaml`), `sync_bcch_data.py`, `import_dipres.py`,
   `import_ied_paises.py` (Excel de IED por país y sector), `import_proyecciones.py` (IPoM y FMI), `import_mercados_eeuu.py` (Tesoro, NY Fed y FRED), `import_banco_mundial.py` (indicadores de todos los países; cuáles, en `config/series/banco_mundial.yaml`; gold `mundo/`), `buscar_series.py` (busca códigos en el catálogo
   de la API), pruebas en `python/tests/`.

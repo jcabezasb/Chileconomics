@@ -1,0 +1,468 @@
+/* Lago de datos (features/lago): catálogo de tablas por capa y la vista de cada tabla con sus versiones.
+   La lista del catálogo usa los estilos de sources.css (en celular, cada fila es una ficha). */
+
+.lago-card {
+    scroll-margin-top: 4rem; /* el menú de Datos queda fijo arriba */
+}
+
+/* --- Las tres capas --- */
+.lago-capas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.75rem;
+    margin-bottom: 1rem;
+}
+
+.lago-capa-paso {
+    position: relative;
+    display: flex;
+}
+
+.lago-capa-flecha {
+    position: absolute;
+    top: 50%;
+    left: -1.375rem;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+}
+
+.lago-capa {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: transparent;
+    font: inherit;
+    font-size: 0.9rem;
+    text-align: left;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.lago-capa:hover {
+    border-color: var(--border-strong);
+}
+
+.lago-capa.is-active {
+    border-color: var(--accent-text);
+    background: var(--bg-chip);
+}
+
+.lago-capa b {
+    font-weight: 500;
+}
+
+.lago-capa-nombre,
+.lago-capa-cuenta {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+}
+
+.lago-capa.is-active .lago-capa-nombre {
+    color: var(--accent-text);
+}
+
+.lago-capa-texto {
+    flex: 1;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--text-secondary);
+}
+
+.lago-capa-cuenta {
+    margin-top: 0.3rem;
+}
+
+/* --- Controles --- */
+.lago-filtros,
+.lago-filas-barra,
+.lago-acciones,
+.lago-barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.lago-filtros {
+    margin-bottom: 0.6rem;
+}
+
+.lago-buscar {
+    display: flex;
+    flex: 0 1 260px;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+}
+
+.lago-buscar:focus-within {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 1px;
+}
+
+.lago-buscar input {
+    width: 100%;
+    min-width: 0;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+}
+
+.lago-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.lago-select select {
+    max-width: 230px;
+    height: 34px;
+    padding: 0 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+}
+
+.lago-cuenta {
+    margin-left: auto;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+}
+
+.lago-boton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 34px;
+    padding: 0 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    font: inherit;
+    font-size: 0.82rem;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.lago-boton:hover {
+    border-color: var(--border-strong);
+}
+
+.lago-boton.is-principal {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--text-on-accent);
+}
+
+.lago-mas {
+    display: flex;
+    margin: 1rem auto 0;
+}
+
+.lago-capa:focus-visible,
+.lago-boton:focus-visible,
+.lago-abrir:focus-visible,
+.lago-volver:focus-visible,
+.lago-relacion button:focus-visible,
+.lago-select select:focus-visible,
+.lago-filas-marco:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+}
+
+/* --- Lista de tablas --- */
+.lago-abrir {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.lago-abrir:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+}
+
+.lago-lista code,
+.lago-ruta {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    overflow-wrap: anywhere;
+}
+
+.lago-lista td.lago-fuente {
+    max-width: 210px;
+    white-space: normal;
+}
+
+.sources-table .is-num {
+    text-align: right;
+}
+
+.lago-vacio {
+    margin: 0;
+    padding: 2.5rem 1rem;
+    font-size: 0.9rem;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+/* --- Una tabla --- */
+.lago-volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.9rem;
+    padding: 0.2rem 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.lago-volver:hover {
+    color: var(--text-primary);
+}
+
+.lago-tabla .regional-title {
+    margin: 0.2rem 0 0.35rem;
+}
+
+.lago-descripcion {
+    max-width: 75ch;
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.lago-ficha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 2rem;
+    margin: 1.1rem 0 0.9rem;
+    padding: 0.9rem 0;
+    border-block: 1px solid var(--border);
+    font-size: 0.86rem;
+}
+
+.lago-ficha .is-ancho {
+    flex-basis: 100%;
+}
+
+.lago-ficha dt {
+    margin-bottom: 0.15rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.lago-ficha dd {
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.lago-fuente-enlace {
+    display: block;
+}
+
+.lago-fuente-enlace small {
+    margin-left: 0.5rem;
+    color: var(--text-secondary);
+}
+
+.lago-relacion {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 0.45rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.lago-relacion > span {
+    flex: 0 0 4.2rem;
+    padding-top: 0.2rem;
+}
+
+.lago-relacion ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    max-height: 9rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.lago-relacion button {
+    padding: 0.2rem 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+    text-align: left;
+    cursor: pointer;
+}
+
+.lago-relacion button:hover {
+    border-color: var(--border-strong);
+}
+
+.lago-relacion button.is-mas {
+    border-color: transparent;
+    color: var(--accent-text);
+}
+
+.lago-barra {
+    justify-content: space-between;
+    margin: 1.2rem 0 0.8rem;
+}
+
+.lago-pasada {
+    margin: 0 0 0.8rem;
+    padding: 0.55rem 0.8rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-chip);
+    font-size: 0.85rem;
+    color: var(--text-primary);
+}
+
+.lago-acciones {
+    margin-bottom: 0.7rem;
+}
+
+.lago-comparacion {
+    margin: 0 auto 0 0;
+    font-size: 0.88rem;
+    color: var(--text-primary);
+}
+
+.lago-comparacion b {
+    font-weight: 500;
+}
+
+/* --- Filas --- */
+.lago-filas-barra {
+    margin-bottom: 0.5rem;
+}
+
+.lago-filas-marco {
+    max-height: 560px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.lago-filas table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.lago-filas th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.5rem 0.75rem;
+    background: var(--bg-chip);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--text-secondary);
+}
+
+.lago-filas td {
+    max-width: 420px;
+    padding: 0.38rem 0.75rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-primary);
+}
+
+.lago-filas .is-num {
+    font-family: var(--font-mono);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.lago-filas tbody tr:hover {
+    background: var(--bg-hover);
+}
+
+@media (max-width: 768px) {
+    .lago-capas {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+
+    .lago-capa-flecha {
+        display: none;
+    }
+
+    .lago-buscar {
+        flex: 1 1 100%;
+    }
+
+    /* 16 px: con menos, iPhone acerca la página al tocar el campo */
+    .lago-buscar input,
+    .lago-select select {
+        height: 40px;
+        font-size: 1rem;
+    }
+
+    .lago-boton,
+    .lago-abrir,
+    .lago-volver,
+    .lago-relacion button {
+        min-height: 40px;
+    }
+
+    .lago-lista td.lago-fuente {
+        max-width: none;
+        text-align: right;
+    }
+
+    .lago-relacion {
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .lago-relacion > span {
+        flex: none;
+    }
+
+    .lago-filas-marco {
+        max-height: 70vh;
+    }
+}

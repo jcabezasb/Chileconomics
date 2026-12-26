@@ -14,7 +14,7 @@ const MIGRADOS = [
     'seriesTable.css', 'sources.css',
     // Etapa 4: portada, semáforo, blog, páginas informativas, chat y móvil
     'semaforo.css', 'blog.css', 'chat.css', 'placeholder.css', 'development.css', 'responsive.css',
-    'motion.css', 'dataReveal.css',
+    'motion.css', 'dataReveal.css', 'lago.css',
 ];
 
 // Texto entre la llave que sigue al selector y su llave de cierre. Ignora comentarios y exige
