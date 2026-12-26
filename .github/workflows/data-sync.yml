@@ -2,7 +2,8 @@
 # proyecciones del IPoM y del FMI, mercados de EE.UU. e informe de la DIPRES) y las pasa por el lago:
 #   bronze (data/bronze): copia exacta de cada fuente, una versión nueva solo si cambió algo;
 #   silver (data/silver): datos limpios y catálogo;
-#   gold (public/data/gold): lo que lee el sitio, armado al final por construir_gold.py (y docs/catalogo.md).
+#   gold (public/data/gold): lo que lee el sitio, armado al final por construir_gold.py (y docs/catalogo.md);
+#   lago.json y lago_versiones.json: el índice de las tres capas que muestra la sección "Lago de datos".
 # Si algo cambió, hace commit en main, lo que dispara la publicación en Vercel (producción).
 # Corre cuatro veces al día, al hacer merge a main y a mano desde la pestaña Actions.
 name: Data Sync
@@ -45,6 +46,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
+          # Historial completo para saber qué día cambió cada tabla (python/publicar_lago.py). Con blob:none se
+          # baja solo la lista de commits y carpetas, no el contenido de cada versión pasada.
+          fetch-depth: 0
+          filter: blob:none
 
       - uses: actions/setup-python@v7
         with:
@@ -118,14 +123,35 @@ jobs:
           git config user.name "GitHub Action"
           git config user.email "action@github.com"
           git add data public/data/gold docs/catalogo.md docs/calidad-saltos.md
-          if git diff --staged --quiet; then
+          # Índice de la sección "Lago de datos" (catálogo de tablas y días en que cambió cada una). Está
+          # pendiente si después de su último commit entraron otros datos a main: los publicó otro flujo
+          # (modelos, CASEN) o el índice falló en la corrida anterior.
+          indice="public/data/gold/lago.json public/data/gold/lago_versiones.json"
+          ultimo=$(git log -1 --format=%H -- $indice)
+          pendiente=$(git log -1 --format=%H "$ultimo..HEAD" -- data public/data/gold \
+            ':!public/data/gold/lago.json' ':!public/data/gold/lago_versiones.json')
+          if git diff --staged --quiet && [ -z "$pendiente" ]; then
             echo "Sin cambios en los datos."
           else
-            git commit -m "data: actualización automática"
+            # --allow-empty: si solo falta el índice, el commit se completa más abajo.
+            git commit --allow-empty -m "data: actualización automática"
             # Hasta 3 intentos: si otro flujo (por ejemplo, el de los modelos) publica en main justo entre el
             # rebase y el push, el push se rechaza y se vuelve a intentar sobre el main nuevo.
             for intento in 1 2 3; do
               git pull --rebase origin main
+              # El índice va después del rebase, para que incluya lo que haya publicado otro flujo, y se agrega
+              # al mismo commit. Si falla, quedan los dos archivos anteriores, los datos se publican igual y la
+              # próxima corrida lo intenta de nuevo.
+              if ! python python/publicar_lago.py; then
+                echo "::warning::No se pudo actualizar el índice del lago"
+                git restore --source=origin/main --staged --worktree -- $indice
+              fi
+              git add $indice
+              git commit --amend --allow-empty --no-edit
+              if git diff --quiet origin/main HEAD; then
+                echo "Sin cambios en los datos ni en el índice."
+                exit 0
+              fi
               # Si entró otro commit con el rebase, se vuelve a revisar que gold esté bien formado.
               python python/calidad.py --solo-gold
               if git push; then

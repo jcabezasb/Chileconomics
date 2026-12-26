@@ -44,6 +44,7 @@ cp .env.example .env   # y completar BCCH_USER / BCCH_PASSWORD (el resto es opci
 | `npm run import-mercados-eeuu` | Importa tasas y mercados de EE.UU. (Tesoro, NY Fed y FRED) |
 | `npm run construir-gold` | Arma `public/data/gold/` (lo que lee el sitio) desde silver |
 | `npm run calidad` | Avisos de calidad: series atrasadas, datos perdidos, saltos raros y gold mal formado |
+| `npm run lago:publicar` | Rehace el índice de la sección *Lago de datos*: catálogo de tablas y días en que cambió cada una |
 | `npm run lago:cambios -- dipres` | Muestra qué cambió en cada versión guardada de una fuente (bronze) |
 | `npm run lago:revisiones -- bcch pib_total` | Cada dato revisado de una serie; con `--al YYYY-MM-DD`, la serie como estaba ese día |
 | `npm run catalogo:documento` | Regenera `docs/catalogo.md` (el catálogo en tablas, para revisarlo) |

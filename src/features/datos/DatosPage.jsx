@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef } from 'react';
 import useBcchData from '../../data/bcch/useBcchData';
 import OverviewSection from '../overview/OverviewSection';
 import RegionalSection from '../regional/RegionalSection';
@@ -11,6 +11,9 @@ import SourcesSection from '../fuentes/SourcesSection';
 import { DATOS_SECTIONS } from './datosSections';
 import useDatosSection from './useDatosSection';
 import useMenuScroll from './useMenuScroll';
+
+// El lago de datos se descarga solo al abrirlo.
+const LagoSection = lazy(() => import('../lago/LagoSection'));
 
 const CHART_ORDER = ['ipc', 'dolar', 'desempleo', 'cobre'];
 
@@ -31,7 +34,7 @@ const showSection = (element) => {
 };
 
 // Página /datos: un menú con las secciones (indicadores, tasas y mercados, proyecciones, regiones, inversión extranjera,
-// PIB, finanzas públicas y fuentes) y debajo solo la sección elegida, para no tener que recorrer la página.
+// PIB, finanzas públicas, fuentes y lago de datos) y debajo solo la sección elegida, para no tener que recorrer la página.
 const DatosPage = ({ theme }) => {
     const { loading, indicators, regionalData, realPibData, populationData, nominalSeries, availablePeriods } = useBcchData();
     const { section, chooseSection } = useDatosSection();
@@ -123,6 +126,11 @@ const DatosPage = ({ theme }) => {
                 ) : null}
                 {section === 'fiscal' ? <FiscalSection sectionRef={showSection} /> : null}
                 {section === 'fuentes' ? <SourcesSection sectionRef={showSection} onSelectSection={select} /> : null}
+                {section === 'lago' ? (
+                    <Suspense fallback={null}>
+                        <LagoSection sectionRef={showSection} />
+                    </Suspense>
+                ) : null}
             </div>
         </>
     );
