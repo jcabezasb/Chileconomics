@@ -1,23 +1,9 @@
-/* Utilidades y controles compartidos (selects de período) */
+/* Piezas que comparten varias secciones */
 
 p {
     color: var(--text-secondary);
     line-height: 1.6;
 }
-
-.container {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 0 var(--spacing-md);
-}
-
-.container.is-landing {
-    max-width: none;
-    padding: 0;
-    background: var(--bg-primary);
-}
-
-/* Utilities */
 
 .period-select {
     background: var(--bg-card);
@@ -37,4 +23,19 @@ p {
 .period-select option {
     background: var(--bg-card);
     color: var(--text-primary);
+}
+
+/* Texto que abre cada sección de Datos (el título está en la curva de arriba) */
+
+.regional-subtitle {
+    max-width: 64ch;
+    margin-bottom: 1.8rem;
+    font-size: 1.02rem;
+}
+
+@media (max-width: 768px) {
+    .regional-subtitle {
+        margin-bottom: 1.2rem;
+        font-size: 0.92rem;
+    }
 }

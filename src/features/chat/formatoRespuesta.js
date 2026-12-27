@@ -2,7 +2,7 @@
 // **negritas**. Así no se usa dangerouslySetInnerHTML con texto que viene de un modelo.
 
 // '**4,5%** anual' -> [{ texto: '4,5%', negrita: true }, { texto: ' anual', negrita: false }]
-export const partesConNegrita = (linea) => linea
+const partesConNegrita = (linea) => linea
     .split(/(\*\*[^*]+\*\*)/)
     .filter(Boolean)
     .map((parte) => (parte.startsWith('**') && parte.endsWith('**') && parte.length > 4

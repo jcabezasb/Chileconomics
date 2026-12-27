@@ -538,7 +538,7 @@ const buscarContexto = {
     }
 };
 
-export const HERRAMIENTAS = [
+const HERRAMIENTAS = [
     buscarDatos, ultimoDato, serie, variacion, estadisticas, semaforo, compararRegiones, finanzasPublicas,
     proyeccionesCrecimiento, buscarContexto
 ];

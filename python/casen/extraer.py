@@ -27,7 +27,7 @@ import hashlib
 import json
 import sys
 import zipfile
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 
 import pyreadstat
@@ -119,7 +119,7 @@ def extraer(anio, relativa, cfg, originales, salida):
     return {
         "edicion": anio,
         "origen": url,
-        "descargado": datetime.fromtimestamp(original.stat().st_mtime, timezone.utc).isoformat(timespec="seconds"),
+        "descargado": datetime.fromtimestamp(original.stat().st_mtime, UTC).isoformat(timespec="seconds"),
         "sha256": sha256(original),
         "bytes_original": original.stat().st_size,
         "parquet": parquet.name,

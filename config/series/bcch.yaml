@@ -7,7 +7,7 @@
 # Para agregar una serie nacional:
 #   1. Agregar una entrada en `nacionales` (buscar el código con `python python/buscar_series.py palabras`).
 #   2. `npm run sync-data` y `npm run construir-gold` (o esperar la sincronización automática).
-#   3. Si el sitio la muestra, agregar la clave en src/data/bcch/seriesKeys.js.
+#   3. Si el sitio la muestra, agregar la clave en src/data/seriesKeys.js.
 # Las pruebas (python/tests/test_config.py) revisan que no falte ningún campo.
 #
 # Campos:

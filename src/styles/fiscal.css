@@ -1,13 +1,5 @@
 /* Sección de finanzas públicas (src/features/fiscal). */
 
-.fiscal-section {
-    padding: 4rem 0;
-}
-
-.fiscal-header {
-    margin-bottom: 1.75rem;
-}
-
 .fiscal-toolbar {
     display: flex;
     justify-content: flex-end;
@@ -32,32 +24,32 @@
 .fiscal-kpis {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 1rem 2.6rem;
 }
 
 .fiscal-kpi {
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
-    padding: 1rem 1.15rem;
+    padding: 1rem 0;
     text-align: left;
     font: inherit;
     color: var(--text-primary);
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--border-strong);
     cursor: pointer;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .fiscal-kpi:hover {
-    border-color: var(--border-strong);
+    border-color: var(--accent);
 }
 
-/* Activa: como las pestañas, una línea de 2 px del acento abajo */
+/* Activa: la línea de arriba en el acento y más gruesa, como la página actual en el recorrido */
 .fiscal-kpi.is-active {
-    border-color: var(--border-strong);
-    box-shadow: inset 0 -2px 0 var(--accent);
+    border-color: var(--accent);
+    box-shadow: inset 0 3px 0 var(--accent);
 }
 
 .fiscal-kpi:focus-visible {
@@ -87,9 +79,9 @@
 }
 
 .fiscal-kpi-value {
-    font-size: 1.85rem;
+    font-size: clamp(2.4rem, 4vw, 4rem);
     font-weight: 300;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.05em;
     font-variant-numeric: tabular-nums;
     line-height: 1.15;
 }
@@ -117,15 +109,13 @@
 .fiscal-trees {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
+    gap: 1.25rem 2.6rem;
     margin-top: 1.5rem;
     align-items: start;
 }
 
 .fiscal-tree {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
+    border-top: 1px solid var(--border-strong);
 }
 
 .fiscal-row {
@@ -149,7 +139,6 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-secondary);
-    background: color-mix(in srgb, var(--bg-primary) 55%, var(--bg-card));
 }
 
 .fiscal-row.is-root {
@@ -273,9 +262,8 @@
 .fiscal-detail {
     margin-top: 1.5rem;
     scroll-margin-top: 5rem;
-    padding: 1.1rem 1.2rem 0.9rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--border-strong);
 }
 
 .fiscal-detail-header {
@@ -338,36 +326,6 @@
     border-radius: 1px;
 }
 
-.fiscal-tooltip {
-    min-width: 170px;
-    padding: 0.6rem 0.75rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-lg);
-    font-size: 0.78rem;
-}
-
-.fiscal-tooltip-title {
-    margin: 0 0 0.35rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 500;
-    color: var(--text-primary);
-}
-
-.fiscal-tooltip-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    font-variant-numeric: tabular-nums;
-}
-
-.fiscal-tooltip-row strong {
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
 .fiscal-footnote {
     margin: 1rem 0 0;
     font-size: 0.74rem;
@@ -392,10 +350,6 @@
 }
 
 @media (max-width: 640px) {
-    .fiscal-section {
-        padding: 2.5rem 0;
-    }
-
     .fiscal-kpis {
         grid-template-columns: minmax(0, 1fr);
         gap: 0.6rem;
@@ -410,7 +364,7 @@
             "meta value";
         align-items: center;
         column-gap: 0.75rem;
-        padding: 0.65rem 0.9rem;
+        padding: 0.65rem 0;
     }
 
     .fiscal-kpi-label {
@@ -419,7 +373,7 @@
 
     .fiscal-kpi-value {
         grid-area: value;
-        font-size: 1.2rem;
+        font-size: 1.8rem;
         text-align: right;
     }
 

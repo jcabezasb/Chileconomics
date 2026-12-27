@@ -1,17 +1,10 @@
 import { REGION_IDS } from '../../shared/constants/regions';
-import { PIB_ACTIVITIES, SERIES, iedKey, regionalKey } from '../../data/bcch/seriesKeys';
-import { US_SERIES } from '../../data/mercados/client';
+import { PIB_ACTIVITIES, SERIES, US_SERIES, iedKey, regionalKey } from '../../data/seriesKeys';
 
 // De dónde sale cada dato del sitio, agrupado por institución (un botón por institución).
-// Lo que se escribe aquí es fijo (qué es, dónde se usa, cada cuánto se publica, enlace); las fechas
-// de último dato y de revisión se leen de los JSON en sourcesView.js.
-//
-// Cada fila dice de qué archivo sale (`dataset`) y cómo se lee su último dato:
-//   bcch       -> `keys(año actual)`: claves de bcch_series.json; `period`: D, M, T o A.
-//   dipres     -> finanzas_publicas.json (last_period).
-//   iedPaises  -> ied_paises.json (último año).
-//   ipom, weo  -> proyecciones.json (última edición).
-//   us         -> mercados_eeuu.json: `keys()` y `source` (treasury, nyfed o fred), para la revisión.
+// Lo que se escribe aquí es fijo (qué es, dónde se usa, cada cuánto se publica, enlace). Las fechas salen de
+// gold/fuentes.json: la de revisión, de la fuente `source` (config/fuentes.yaml), y la del último dato, de la más
+// reciente entre las claves `keys(año actual)`, escrita según `period` (D, M, T o A).
 // `projection: true` marca series que traen proyecciones a futuro (población del INE).
 
 const BDE_URL = 'https://si3.bcentral.cl/siete';
@@ -31,7 +24,7 @@ export const SOURCE_GROUPS = [
                 section: 'indicadores',
                 frequency: 'Mensual',
                 url: BDE_URL,
-                dataset: 'bcch',
+                source: 'bcch',
                 period: 'M',
                 keys: () => [SERIES.imacec, SERIES.imacecNoMinero]
             },
@@ -42,7 +35,7 @@ export const SOURCE_GROUPS = [
                 section: 'indicadores',
                 frequency: 'Mensual',
                 url: BDE_URL,
-                dataset: 'bcch',
+                source: 'bcch',
                 period: 'M',
                 keys: () => [SERIES.ipcGeneral]
             },
@@ -52,7 +45,7 @@ export const SOURCE_GROUPS = [
                 section: 'indicadores',
                 frequency: 'Diaria',
                 url: BDE_URL,
-                dataset: 'bcch',
+                source: 'bcch',
                 period: 'D',
                 keys: () => [SERIES.dolar]
             },
@@ -62,7 +55,7 @@ export const SOURCE_GROUPS = [
                 section: 'indicadores',
                 frequency: 'Mensual',
                 url: BDE_URL,
-                dataset: 'bcch',
+                source: 'bcch',
                 period: 'M',
                 keys: () => [SERIES.tcr]
             },
@@ -72,7 +65,7 @@ export const SOURCE_GROUPS = [
                 section: 'indicadores',
                 frequency: 'Diaria',
                 url: BDE_URL,
-                dataset: 'bcch',
+                source: 'bcch',
                 period: 'D',
                 keys: () => [SERIES.cobre]
             },
@@ -83,7 +76,7 @@ export const SOURCE_GROUPS = [
                 section: 'indicadores',
                 frequency: 'Mensual',
                 url: BDE_URL,
-                dataset: 'bcch',
+                source: 'bcch',
                 period: 'M',
                 keys: () => [SERIES.desempleo]
             },
@@ -93,7 +86,7 @@ export const SOURCE_GROUPS = [
                 section: 'mercados',
                 frequency: 'Diaria',
                 url: BDE_URL,
-                dataset: 'bcch',
+                source: 'bcch',
                 period: 'D',
                 keys: () => [SERIES.tpm]
             },
@@ -104,7 +97,7 @@ export const SOURCE_GROUPS = [
                 section: 'mercados',
                 frequency: 'Diaria',
                 url: BDE_URL,
-                dataset: 'bcch',
+                source: 'bcch',
                 period: 'D',
                 keys: () => [SERIES.bcp2, SERIES.bcp5, SERIES.bcp10, SERIES.bcu5, SERIES.bcu10]
             },
@@ -114,7 +107,7 @@ export const SOURCE_GROUPS = [
                 section: 'mercados',
                 frequency: 'Diaria',
                 url: BDE_URL,
-                dataset: 'bcch',
+                source: 'bcch',
                 period: 'D',
                 keys: () => [SERIES.wti]
             },
@@ -124,7 +117,7 @@ export const SOURCE_GROUPS = [
                 section: 'pib',
                 frequency: 'Trimestral',
                 url: BDE_URL,
-                dataset: 'bcch',
+                source: 'bcch',
                 period: 'T',
                 keys: () => [SERIES.pibNominal, SERIES.pibReal]
             },
@@ -134,7 +127,7 @@ export const SOURCE_GROUPS = [
                 section: 'regiones',
                 frequency: 'Trimestral',
                 url: BDE_URL,
-                dataset: 'bcch',
+                source: 'bcch',
                 period: 'T',
                 keys: () => [
                     ...regional(regionalKey.pib),
@@ -148,7 +141,7 @@ export const SOURCE_GROUPS = [
                 section: 'regiones',
                 frequency: 'Mensual',
                 url: BDE_URL,
-                dataset: 'bcch',
+                source: 'bcch',
                 period: 'M',
                 keys: () => [
                     ...regional(regionalKey.laborForce),
@@ -163,7 +156,7 @@ export const SOURCE_GROUPS = [
                 section: 'regiones',
                 frequency: 'Anual',
                 url: BDE_URL,
-                dataset: 'bcch',
+                source: 'bcch',
                 period: 'A',
                 projection: true,
                 keys: () => [SERIES.pobTotal, ...regional(regionalKey.population)]
@@ -174,7 +167,7 @@ export const SOURCE_GROUPS = [
                 section: 'ied',
                 frequency: 'Anual',
                 url: BDE_URL,
-                dataset: 'bcch',
+                source: 'bcch',
                 period: 'A',
                 keys: () => [iedKey.total]
             },
@@ -184,7 +177,7 @@ export const SOURCE_GROUPS = [
                 section: 'proyecciones',
                 frequency: 'Mensual',
                 url: BDE_URL,
-                dataset: 'bcch',
+                source: 'bcch',
                 period: 'M',
                 // Una serie por año proyectado: la encuesta más reciente pregunta por este año y el siguiente.
                 keys: (year) => [`eee_pib_${year}`, `eee_pib_${year + 1}`]
@@ -196,7 +189,9 @@ export const SOURCE_GROUPS = [
                 section: 'ied',
                 frequency: 'Anual',
                 url: 'https://si3.bcentral.cl/estadisticas/Principal1/excel/SE/BDP/Excel/Anual/IED_pais_sector_region.xlsx',
-                dataset: 'iedPaises'
+                source: 'ied_paises',
+                period: 'A',
+                keys: () => ['ied_paises']
             },
             {
                 id: 'ipom',
@@ -205,7 +200,9 @@ export const SOURCE_GROUPS = [
                 section: 'proyecciones',
                 frequency: 'Cuatro informes al año',
                 url: 'https://www.bcentral.cl/web/banco-central/areas/politica-monetaria/informe-de-politica-monetaria',
-                dataset: 'ipom'
+                source: 'proyecciones_ipom',
+                period: 'M',
+                keys: () => ['proyecciones_ipom']
             }
         ]
     },
@@ -222,7 +219,9 @@ export const SOURCE_GROUPS = [
                 section: 'fiscal',
                 frequency: 'Trimestral',
                 url: 'https://www.dipres.gob.cl/598/w3-propertyvalue-15492.html',
-                dataset: 'dipres'
+                source: 'dipres',
+                period: 'M',
+                keys: () => ['dipres_balance']
             }
         ]
     },
@@ -239,8 +238,8 @@ export const SOURCE_GROUPS = [
                 section: 'mercados',
                 frequency: 'Diaria',
                 url: 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates',
-                dataset: 'us',
-                source: 'treasury',
+                source: 'mercados_eeuu_treasury',
+                period: 'D',
                 keys: () => [...['1', '2', '3', '5', '10'].map(US_SERIES.treasury), ...['5', '10'].map(US_SERIES.tips)]
             },
             {
@@ -250,8 +249,8 @@ export const SOURCE_GROUPS = [
                 section: 'mercados',
                 frequency: 'Diaria',
                 url: 'https://www.newyorkfed.org/markets/reference-rates/effr',
-                dataset: 'us',
-                source: 'nyfed',
+                source: 'mercados_eeuu_nyfed',
+                period: 'D',
                 keys: () => [US_SERIES.effr]
             },
             {
@@ -261,8 +260,8 @@ export const SOURCE_GROUPS = [
                 section: 'mercados',
                 frequency: 'Diaria',
                 url: 'https://fred.stlouisfed.org',
-                dataset: 'us',
-                source: 'fred',
+                source: 'mercados_eeuu_fred',
+                period: 'D',
                 keys: () => [US_SERIES.dollarIndex, US_SERIES.vix]
             }
         ]
@@ -279,7 +278,9 @@ export const SOURCE_GROUPS = [
                 section: 'proyecciones',
                 frequency: 'Abril y octubre',
                 url: 'https://www.imf.org/en/Publications/WEO',
-                dataset: 'weo'
+                source: 'proyecciones_fmi',
+                period: 'M',
+                keys: () => ['proyecciones_fmi']
             }
         ]
     }

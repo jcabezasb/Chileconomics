@@ -1,12 +1,8 @@
 
 
-const PlaceholderSection = ({ title, subtitle, items }) => (
+const PlaceholderSection = ({ subtitle, items }) => (
     <section className="placeholder-section">
-        <div className="placeholder-hero">
-            <div className="placeholder-kicker">CHILECONOMICS</div>
-            <h1 className="placeholder-title">{title}</h1>
-            <p className="placeholder-subtitle">{subtitle}</p>
-        </div>
+        <p className="placeholder-subtitle">{subtitle}</p>
         <div className="placeholder-grid">
             {items.map((item) => (
                 <article key={item.title} className="placeholder-card">

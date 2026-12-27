@@ -7070,7 +7070,7 @@
    "series_origen": [
     "ipc_general"
    ],
-   "archivo": "indicadores/inflacion.json"
+   "archivo": "series/inflacion.json"
   },
   {
    "id": "inflacion_subyacente",
@@ -7083,7 +7083,7 @@
    "series_origen": [
     "ipc_core"
    ],
-   "archivo": "indicadores/inflacion_subyacente.json"
+   "archivo": "series/inflacion_subyacente.json"
   },
   {
    "id": "inflacion_volatil",
@@ -7096,7 +7096,7 @@
    "series_origen": [
     "ipc_volatile"
    ],
-   "archivo": "indicadores/inflacion_volatil.json"
+   "archivo": "series/inflacion_volatil.json"
   },
   {
    "id": "inflacion_mensual",
@@ -7109,7 +7109,7 @@
    "series_origen": [
     "ipc_general"
    ],
-   "archivo": "indicadores/inflacion_mensual.json"
+   "archivo": "series/inflacion_mensual.json"
   },
   {
    "id": "desempleo_dif12m",
@@ -7122,7 +7122,7 @@
    "series_origen": [
     "desempleo"
    ],
-   "archivo": "indicadores/desempleo_dif12m.json"
+   "archivo": "series/desempleo_dif12m.json"
   },
   {
    "id": "pib_crecimiento",
@@ -7135,7 +7135,7 @@
    "series_origen": [
     "pib_real"
    ],
-   "archivo": "indicadores/pib_crecimiento.json"
+   "archivo": "series/pib_crecimiento.json"
   },
   {
    "id": "pib_per_capita",
@@ -7149,7 +7149,7 @@
     "pib_real",
     "pob_total"
    ],
-   "archivo": "indicadores/pib_per_capita.json"
+   "archivo": "series/pib_per_capita.json"
   },
   {
    "id": "imacec_var12m",
@@ -7162,7 +7162,7 @@
    "series_origen": [
     "imacec"
    ],
-   "archivo": "indicadores/imacec_var12m.json"
+   "archivo": "series/imacec_var12m.json"
   },
   {
    "id": "imacec_bienes_var12m",
@@ -7175,7 +7175,7 @@
    "series_origen": [
     "imacec_bienes"
    ],
-   "archivo": "indicadores/imacec_bienes_var12m.json"
+   "archivo": "series/imacec_bienes_var12m.json"
   },
   {
    "id": "imacec_mineria_var12m",
@@ -7188,7 +7188,7 @@
    "series_origen": [
     "imacec_mineria"
    ],
-   "archivo": "indicadores/imacec_mineria_var12m.json"
+   "archivo": "series/imacec_mineria_var12m.json"
   },
   {
    "id": "imacec_industria_var12m",
@@ -7201,7 +7201,7 @@
    "series_origen": [
     "imacec_industria"
    ],
-   "archivo": "indicadores/imacec_industria_var12m.json"
+   "archivo": "series/imacec_industria_var12m.json"
   },
   {
    "id": "imacec_resto_bienes_var12m",
@@ -7214,7 +7214,7 @@
    "series_origen": [
     "imacec_resto_bienes"
    ],
-   "archivo": "indicadores/imacec_resto_bienes_var12m.json"
+   "archivo": "series/imacec_resto_bienes_var12m.json"
   },
   {
    "id": "imacec_comercio_var12m",
@@ -7227,7 +7227,7 @@
    "series_origen": [
     "imacec_comercio"
    ],
-   "archivo": "indicadores/imacec_comercio_var12m.json"
+   "archivo": "series/imacec_comercio_var12m.json"
   },
   {
    "id": "imacec_servicios_var12m",
@@ -7240,7 +7240,7 @@
    "series_origen": [
     "imacec_servicios"
    ],
-   "archivo": "indicadores/imacec_servicios_var12m.json"
+   "archivo": "series/imacec_servicios_var12m.json"
   },
   {
    "id": "imacec_no_minero_var12m",
@@ -7253,7 +7253,7 @@
    "series_origen": [
     "imacec_no_minero"
    ],
-   "archivo": "indicadores/imacec_no_minero_var12m.json"
+   "archivo": "series/imacec_no_minero_var12m.json"
   },
   {
    "id": "dolar_var12m",
@@ -7266,7 +7266,7 @@
    "series_origen": [
     "dolar"
    ],
-   "archivo": "indicadores/dolar_var12m.json"
+   "archivo": "series/dolar_var12m.json"
   },
   {
    "id": "cobre_var12m",
@@ -7279,7 +7279,7 @@
    "series_origen": [
     "cobre"
    ],
-   "archivo": "indicadores/cobre_var12m.json"
+   "archivo": "series/cobre_var12m.json"
   },
   {
    "id": "petroleo_wti_var12m",
@@ -7292,7 +7292,7 @@
    "series_origen": [
     "petroleo_wti"
    ],
-   "archivo": "indicadores/petroleo_wti_var12m.json"
+   "archivo": "series/petroleo_wti_var12m.json"
   },
   {
    "id": "tc_cny_var12m",
@@ -7305,7 +7305,7 @@
    "series_origen": [
     "tc_cny"
    ],
-   "archivo": "indicadores/tc_cny_var12m.json"
+   "archivo": "series/tc_cny_var12m.json"
   },
   {
    "id": "tc_eur_var12m",
@@ -7318,7 +7318,7 @@
    "series_origen": [
     "tc_eur"
    ],
-   "archivo": "indicadores/tc_eur_var12m.json"
+   "archivo": "series/tc_eur_var12m.json"
   },
   {
    "id": "tc_ars_var12m",
@@ -7331,7 +7331,7 @@
    "series_origen": [
     "tc_ars"
    ],
-   "archivo": "indicadores/tc_ars_var12m.json"
+   "archivo": "series/tc_ars_var12m.json"
   },
   {
    "id": "tc_jpy_var12m",
@@ -7344,7 +7344,7 @@
    "series_origen": [
     "tc_jpy"
    ],
-   "archivo": "indicadores/tc_jpy_var12m.json"
+   "archivo": "series/tc_jpy_var12m.json"
   },
   {
    "id": "tcr_var12m",
@@ -7357,7 +7357,7 @@
    "series_origen": [
     "tcr"
    ],
-   "archivo": "indicadores/tcr_var12m.json"
+   "archivo": "series/tcr_var12m.json"
   },
   {
    "id": "tcr_5_var12m",
@@ -7370,7 +7370,7 @@
    "series_origen": [
     "tcr_5"
    ],
-   "archivo": "indicadores/tcr_5_var12m.json"
+   "archivo": "series/tcr_5_var12m.json"
   },
   {
    "id": "dolar_global_var12m",
@@ -7383,7 +7383,7 @@
    "series_origen": [
     "dolar_global"
    ],
-   "archivo": "indicadores/dolar_global_var12m.json"
+   "archivo": "series/dolar_global_var12m.json"
   },
   {
    "id": "vix_var12m",
@@ -7396,7 +7396,7 @@
    "series_origen": [
     "vix"
    ],
-   "archivo": "indicadores/vix_var12m.json"
+   "archivo": "series/vix_var12m.json"
   },
   {
    "id": "balance_fiscal_pib",
@@ -7410,7 +7410,7 @@
     "dipres_balance",
     "pib_total"
    ],
-   "archivo": "indicadores/balance_fiscal_pib.json"
+   "archivo": "series/balance_fiscal_pib.json"
   },
   {
    "id": "ingresos_fiscales_pib",
@@ -7424,7 +7424,7 @@
     "dipres_ingresos",
     "pib_total"
    ],
-   "archivo": "indicadores/ingresos_fiscales_pib.json"
+   "archivo": "series/ingresos_fiscales_pib.json"
   },
   {
    "id": "gasto_fiscal_pib",
@@ -7438,7 +7438,7 @@
     "dipres_gastos",
     "pib_total"
    ],
-   "archivo": "indicadores/gasto_fiscal_pib.json"
+   "archivo": "series/gasto_fiscal_pib.json"
   },
   {
    "id": "diferencial_tasas_2",
@@ -7452,7 +7452,7 @@
     "bcp_2",
     "ust_2"
    ],
-   "archivo": "indicadores/diferencial_tasas_2.json"
+   "archivo": "series/diferencial_tasas_2.json"
   },
   {
    "id": "diferencial_tasas_5",
@@ -7466,7 +7466,7 @@
     "bcp_5",
     "ust_5"
    ],
-   "archivo": "indicadores/diferencial_tasas_5.json"
+   "archivo": "series/diferencial_tasas_5.json"
   },
   {
    "id": "diferencial_tasas_10",
@@ -7480,7 +7480,7 @@
     "bcp_10",
     "ust_10"
    ],
-   "archivo": "indicadores/diferencial_tasas_10.json"
+   "archivo": "series/diferencial_tasas_10.json"
   },
   {
    "id": "compensacion_inflacion_chile_5",
@@ -7494,7 +7494,7 @@
     "bcp_5",
     "bcu_5"
    ],
-   "archivo": "indicadores/compensacion_inflacion_chile_5.json"
+   "archivo": "series/compensacion_inflacion_chile_5.json"
   },
   {
    "id": "compensacion_inflacion_eeuu_5",
@@ -7508,7 +7508,7 @@
     "ust_5",
     "tips_5"
    ],
-   "archivo": "indicadores/compensacion_inflacion_eeuu_5.json"
+   "archivo": "series/compensacion_inflacion_eeuu_5.json"
   },
   {
    "id": "compensacion_inflacion_chile_10",
@@ -7522,7 +7522,7 @@
     "bcp_10",
     "bcu_10"
    ],
-   "archivo": "indicadores/compensacion_inflacion_chile_10.json"
+   "archivo": "series/compensacion_inflacion_chile_10.json"
   },
   {
    "id": "compensacion_inflacion_eeuu_10",
@@ -7536,7 +7536,7 @@
     "ust_10",
     "tips_10"
    ],
-   "archivo": "indicadores/compensacion_inflacion_eeuu_10.json"
+   "archivo": "series/compensacion_inflacion_eeuu_10.json"
   },
   {
    "id": "exportaciones_bienes_12m",
@@ -7549,7 +7549,7 @@
    "series_origen": [
     "expo_total"
    ],
-   "archivo": "indicadores/exportaciones_bienes_12m.json"
+   "archivo": "series/exportaciones_bienes_12m.json"
   },
   {
    "id": "exportaciones_bienes_var12m",
@@ -7562,7 +7562,7 @@
    "series_origen": [
     "expo_total"
    ],
-   "archivo": "indicadores/exportaciones_bienes_var12m.json"
+   "archivo": "series/exportaciones_bienes_var12m.json"
   },
   {
    "id": "importaciones_bienes_12m",
@@ -7575,7 +7575,7 @@
    "series_origen": [
     "impo_total_fob"
    ],
-   "archivo": "indicadores/importaciones_bienes_12m.json"
+   "archivo": "series/importaciones_bienes_12m.json"
   },
   {
    "id": "importaciones_bienes_var12m",
@@ -7588,7 +7588,7 @@
    "series_origen": [
     "impo_total_fob"
    ],
-   "archivo": "indicadores/importaciones_bienes_var12m.json"
+   "archivo": "series/importaciones_bienes_var12m.json"
   },
   {
    "id": "balanza_comercial",
@@ -7602,7 +7602,7 @@
     "expo_total",
     "impo_total_fob"
    ],
-   "archivo": "indicadores/balanza_comercial.json"
+   "archivo": "series/balanza_comercial.json"
   },
   {
    "id": "balanza_comercial_12m",
@@ -7616,7 +7616,7 @@
     "expo_total",
     "impo_total_fob"
    ],
-   "archivo": "indicadores/balanza_comercial_12m.json"
+   "archivo": "series/balanza_comercial_12m.json"
   },
   {
    "id": "inversion_total",
@@ -7630,7 +7630,7 @@
     "inversion",
     "existencias"
    ],
-   "archivo": "indicadores/inversion_total.json"
+   "archivo": "series/inversion_total.json"
   },
   {
    "id": "gasto_gobierno",
@@ -7649,7 +7649,7 @@
     "exportaciones",
     "importaciones"
    ],
-   "archivo": "indicadores/gasto_gobierno.json"
+   "archivo": "series/gasto_gobierno.json"
   },
   {
    "id": "pib_total_var12m",
@@ -7662,7 +7662,7 @@
    "series_origen": [
     "pib_total"
    ],
-   "archivo": "indicadores/pib_total_var12m.json"
+   "archivo": "series/pib_total_var12m.json"
   },
   {
    "id": "consumo_privado_var12m",
@@ -7675,7 +7675,7 @@
    "series_origen": [
     "consumo_privado"
    ],
-   "archivo": "indicadores/consumo_privado_var12m.json"
+   "archivo": "series/consumo_privado_var12m.json"
   },
   {
    "id": "peso_pib_consumo_privado",
@@ -7689,7 +7689,7 @@
     "pib_total",
     "consumo_privado"
    ],
-   "archivo": "indicadores/peso_pib_consumo_privado.json"
+   "archivo": "series/peso_pib_consumo_privado.json"
   },
   {
    "id": "inversion_total_var12m",
@@ -7703,7 +7703,7 @@
     "inversion",
     "existencias"
    ],
-   "archivo": "indicadores/inversion_total_var12m.json"
+   "archivo": "series/inversion_total_var12m.json"
   },
   {
    "id": "peso_pib_inversion_total",
@@ -7718,7 +7718,7 @@
     "inversion",
     "existencias"
    ],
-   "archivo": "indicadores/peso_pib_inversion_total.json"
+   "archivo": "series/peso_pib_inversion_total.json"
   },
   {
    "id": "gasto_gobierno_var12m",
@@ -7737,7 +7737,7 @@
     "exportaciones",
     "importaciones"
    ],
-   "archivo": "indicadores/gasto_gobierno_var12m.json"
+   "archivo": "series/gasto_gobierno_var12m.json"
   },
   {
    "id": "peso_pib_gasto_gobierno",
@@ -7756,7 +7756,7 @@
     "exportaciones",
     "importaciones"
    ],
-   "archivo": "indicadores/peso_pib_gasto_gobierno.json"
+   "archivo": "series/peso_pib_gasto_gobierno.json"
   },
   {
    "id": "exportaciones_var12m",
@@ -7769,7 +7769,7 @@
    "series_origen": [
     "exportaciones"
    ],
-   "archivo": "indicadores/exportaciones_var12m.json"
+   "archivo": "series/exportaciones_var12m.json"
   },
   {
    "id": "peso_pib_exportaciones",
@@ -7783,7 +7783,7 @@
     "pib_total",
     "exportaciones"
    ],
-   "archivo": "indicadores/peso_pib_exportaciones.json"
+   "archivo": "series/peso_pib_exportaciones.json"
   },
   {
    "id": "importaciones_var12m",
@@ -7796,7 +7796,7 @@
    "series_origen": [
     "importaciones"
    ],
-   "archivo": "indicadores/importaciones_var12m.json"
+   "archivo": "series/importaciones_var12m.json"
   },
   {
    "id": "peso_pib_importaciones",
@@ -7810,7 +7810,7 @@
     "pib_total",
     "importaciones"
    ],
-   "archivo": "indicadores/peso_pib_importaciones.json"
+   "archivo": "series/peso_pib_importaciones.json"
   },
   {
    "id": "fuerza_de_trabajo_regiones",
@@ -7838,7 +7838,7 @@
     "labor_ftr_reg_XI",
     "labor_ftr_reg_XII"
    ],
-   "archivo": "indicadores/fuerza_de_trabajo_regiones.json"
+   "archivo": "series/fuerza_de_trabajo_regiones.json"
   },
   {
    "id": "ocupados_regiones",
@@ -7866,7 +7866,7 @@
     "labor_ocu_reg_XI",
     "labor_ocu_reg_XII"
    ],
-   "archivo": "indicadores/ocupados_regiones.json"
+   "archivo": "series/ocupados_regiones.json"
   },
   {
    "id": "desempleo_regiones",
@@ -7910,7 +7910,7 @@
     "labor_ocu_reg_XI",
     "labor_ocu_reg_XII"
    ],
-   "archivo": "indicadores/desempleo_regiones.json"
+   "archivo": "series/desempleo_regiones.json"
   },
   {
    "id": "pib_reg_XV_var12m",
@@ -7923,7 +7923,7 @@
    "series_origen": [
     "pib_reg_XV"
    ],
-   "archivo": "indicadores/pib_reg_XV_var12m.json"
+   "archivo": "series/pib_reg_XV_var12m.json"
   },
   {
    "id": "pib_per_capita_XV",
@@ -7937,7 +7937,7 @@
     "pib_reg_XV",
     "pob_reg_XV"
    ],
-   "archivo": "indicadores/pib_per_capita_XV.json"
+   "archivo": "series/pib_per_capita_XV.json"
   },
   {
    "id": "pib_reg_I_var12m",
@@ -7950,7 +7950,7 @@
    "series_origen": [
     "pib_reg_I"
    ],
-   "archivo": "indicadores/pib_reg_I_var12m.json"
+   "archivo": "series/pib_reg_I_var12m.json"
   },
   {
    "id": "pib_per_capita_I",
@@ -7964,7 +7964,7 @@
     "pib_reg_I",
     "pob_reg_I"
    ],
-   "archivo": "indicadores/pib_per_capita_I.json"
+   "archivo": "series/pib_per_capita_I.json"
   },
   {
    "id": "pib_reg_II_var12m",
@@ -7977,7 +7977,7 @@
    "series_origen": [
     "pib_reg_II"
    ],
-   "archivo": "indicadores/pib_reg_II_var12m.json"
+   "archivo": "series/pib_reg_II_var12m.json"
   },
   {
    "id": "pib_per_capita_II",
@@ -7991,7 +7991,7 @@
     "pib_reg_II",
     "pob_reg_II"
    ],
-   "archivo": "indicadores/pib_per_capita_II.json"
+   "archivo": "series/pib_per_capita_II.json"
   },
   {
    "id": "pib_reg_III_var12m",
@@ -8004,7 +8004,7 @@
    "series_origen": [
     "pib_reg_III"
    ],
-   "archivo": "indicadores/pib_reg_III_var12m.json"
+   "archivo": "series/pib_reg_III_var12m.json"
   },
   {
    "id": "pib_per_capita_III",
@@ -8018,7 +8018,7 @@
     "pib_reg_III",
     "pob_reg_III"
    ],
-   "archivo": "indicadores/pib_per_capita_III.json"
+   "archivo": "series/pib_per_capita_III.json"
   },
   {
    "id": "pib_reg_IV_var12m",
@@ -8031,7 +8031,7 @@
    "series_origen": [
     "pib_reg_IV"
    ],
-   "archivo": "indicadores/pib_reg_IV_var12m.json"
+   "archivo": "series/pib_reg_IV_var12m.json"
   },
   {
    "id": "pib_per_capita_IV",
@@ -8045,7 +8045,7 @@
     "pib_reg_IV",
     "pob_reg_IV"
    ],
-   "archivo": "indicadores/pib_per_capita_IV.json"
+   "archivo": "series/pib_per_capita_IV.json"
   },
   {
    "id": "pib_reg_V_var12m",
@@ -8058,7 +8058,7 @@
    "series_origen": [
     "pib_reg_V"
    ],
-   "archivo": "indicadores/pib_reg_V_var12m.json"
+   "archivo": "series/pib_reg_V_var12m.json"
   },
   {
    "id": "pib_per_capita_V",
@@ -8072,7 +8072,7 @@
     "pib_reg_V",
     "pob_reg_V"
    ],
-   "archivo": "indicadores/pib_per_capita_V.json"
+   "archivo": "series/pib_per_capita_V.json"
   },
   {
    "id": "pib_reg_RM_var12m",
@@ -8085,7 +8085,7 @@
    "series_origen": [
     "pib_reg_RM"
    ],
-   "archivo": "indicadores/pib_reg_RM_var12m.json"
+   "archivo": "series/pib_reg_RM_var12m.json"
   },
   {
    "id": "pib_per_capita_RM",
@@ -8099,7 +8099,7 @@
     "pib_reg_RM",
     "pob_reg_RM"
    ],
-   "archivo": "indicadores/pib_per_capita_RM.json"
+   "archivo": "series/pib_per_capita_RM.json"
   },
   {
    "id": "pib_reg_VI_var12m",
@@ -8112,7 +8112,7 @@
    "series_origen": [
     "pib_reg_VI"
    ],
-   "archivo": "indicadores/pib_reg_VI_var12m.json"
+   "archivo": "series/pib_reg_VI_var12m.json"
   },
   {
    "id": "pib_per_capita_VI",
@@ -8126,7 +8126,7 @@
     "pib_reg_VI",
     "pob_reg_VI"
    ],
-   "archivo": "indicadores/pib_per_capita_VI.json"
+   "archivo": "series/pib_per_capita_VI.json"
   },
   {
    "id": "pib_reg_VII_var12m",
@@ -8139,7 +8139,7 @@
    "series_origen": [
     "pib_reg_VII"
    ],
-   "archivo": "indicadores/pib_reg_VII_var12m.json"
+   "archivo": "series/pib_reg_VII_var12m.json"
   },
   {
    "id": "pib_per_capita_VII",
@@ -8153,7 +8153,7 @@
     "pib_reg_VII",
     "pob_reg_VII"
    ],
-   "archivo": "indicadores/pib_per_capita_VII.json"
+   "archivo": "series/pib_per_capita_VII.json"
   },
   {
    "id": "pib_reg_XVI_var12m",
@@ -8166,7 +8166,7 @@
    "series_origen": [
     "pib_reg_XVI"
    ],
-   "archivo": "indicadores/pib_reg_XVI_var12m.json"
+   "archivo": "series/pib_reg_XVI_var12m.json"
   },
   {
    "id": "pib_per_capita_XVI",
@@ -8180,7 +8180,7 @@
     "pib_reg_XVI",
     "pob_reg_XVI"
    ],
-   "archivo": "indicadores/pib_per_capita_XVI.json"
+   "archivo": "series/pib_per_capita_XVI.json"
   },
   {
    "id": "pib_reg_VIII_var12m",
@@ -8193,7 +8193,7 @@
    "series_origen": [
     "pib_reg_VIII"
    ],
-   "archivo": "indicadores/pib_reg_VIII_var12m.json"
+   "archivo": "series/pib_reg_VIII_var12m.json"
   },
   {
    "id": "pib_per_capita_VIII",
@@ -8207,7 +8207,7 @@
     "pib_reg_VIII",
     "pob_reg_VIII"
    ],
-   "archivo": "indicadores/pib_per_capita_VIII.json"
+   "archivo": "series/pib_per_capita_VIII.json"
   },
   {
    "id": "pib_reg_IX_var12m",
@@ -8220,7 +8220,7 @@
    "series_origen": [
     "pib_reg_IX"
    ],
-   "archivo": "indicadores/pib_reg_IX_var12m.json"
+   "archivo": "series/pib_reg_IX_var12m.json"
   },
   {
    "id": "pib_per_capita_IX",
@@ -8234,7 +8234,7 @@
     "pib_reg_IX",
     "pob_reg_IX"
    ],
-   "archivo": "indicadores/pib_per_capita_IX.json"
+   "archivo": "series/pib_per_capita_IX.json"
   },
   {
    "id": "pib_reg_XIV_var12m",
@@ -8247,7 +8247,7 @@
    "series_origen": [
     "pib_reg_XIV"
    ],
-   "archivo": "indicadores/pib_reg_XIV_var12m.json"
+   "archivo": "series/pib_reg_XIV_var12m.json"
   },
   {
    "id": "pib_per_capita_XIV",
@@ -8261,7 +8261,7 @@
     "pib_reg_XIV",
     "pob_reg_XIV"
    ],
-   "archivo": "indicadores/pib_per_capita_XIV.json"
+   "archivo": "series/pib_per_capita_XIV.json"
   },
   {
    "id": "pib_reg_X_var12m",
@@ -8274,7 +8274,7 @@
    "series_origen": [
     "pib_reg_X"
    ],
-   "archivo": "indicadores/pib_reg_X_var12m.json"
+   "archivo": "series/pib_reg_X_var12m.json"
   },
   {
    "id": "pib_per_capita_X",
@@ -8288,7 +8288,7 @@
     "pib_reg_X",
     "pob_reg_X"
    ],
-   "archivo": "indicadores/pib_per_capita_X.json"
+   "archivo": "series/pib_per_capita_X.json"
   },
   {
    "id": "pib_reg_XI_var12m",
@@ -8301,7 +8301,7 @@
    "series_origen": [
     "pib_reg_XI"
    ],
-   "archivo": "indicadores/pib_reg_XI_var12m.json"
+   "archivo": "series/pib_reg_XI_var12m.json"
   },
   {
    "id": "pib_per_capita_XI",
@@ -8315,7 +8315,7 @@
     "pib_reg_XI",
     "pob_reg_XI"
    ],
-   "archivo": "indicadores/pib_per_capita_XI.json"
+   "archivo": "series/pib_per_capita_XI.json"
   },
   {
    "id": "pib_reg_XII_var12m",
@@ -8328,7 +8328,7 @@
    "series_origen": [
     "pib_reg_XII"
    ],
-   "archivo": "indicadores/pib_reg_XII_var12m.json"
+   "archivo": "series/pib_reg_XII_var12m.json"
   },
   {
    "id": "pib_per_capita_XII",
@@ -8342,7 +8342,7 @@
     "pib_reg_XII",
     "pob_reg_XII"
    ],
-   "archivo": "indicadores/pib_per_capita_XII.json"
+   "archivo": "series/pib_per_capita_XII.json"
   }
  ]
 }

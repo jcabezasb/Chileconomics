@@ -4,14 +4,14 @@
 import { PREFIJO_REGISTRO, quitarDatosPersonales } from '../../api/_lib/registro.js';
 
 const DIA_MS = 24 * 60 * 60 * 1000;
-export const DIAS_SEMANA = 7;
-export const EJEMPLOS_POR_CAUSA = 3;
-export const MAX_PREGUNTA = 200;
-export const MAX_DATOS = 10;
+const DIAS_SEMANA = 7;
+const EJEMPLOS_POR_CAUSA = 3;
+const MAX_PREGUNTA = 200;
+const MAX_DATOS = 10;
 
 // Cómo terminó cada pregunta, en palabras, y si cuenta como éxito, falla o ninguna de las dos (la
 // persona la detuvo, o el tope del día la rechazó a propósito).
-export const RESULTADOS = {
+const RESULTADOS = {
     respondio: { texto: 'Respondió', tipo: 'exito' },
     sin_respuesta: { texto: 'El modelo no armó una respuesta', tipo: 'falla' },
     no_puede: { texto: 'El proveedor filtró la pregunta', tipo: 'falla' },

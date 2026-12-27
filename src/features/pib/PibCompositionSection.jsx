@@ -5,6 +5,7 @@ import { PIB_COMPONENT_COLORS } from './pibColors';
 import PibModal from './PibModal';
 import usePibComposition from './usePibComposition';
 import { buildSparklinePaths } from '../../shared/utils/sparkline';
+import '../../styles/pib.css';
 
 const sparklineTrend = (history) => {
     const valid = (history || []).filter((value) => Number.isFinite(value));
@@ -12,7 +13,7 @@ const sparklineTrend = (history) => {
     return valid[valid.length - 1] >= valid[0] ? 'up' : 'down';
 };
 
-const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePeriods }) => {
+const PibCompositionSection = () => {
     const [showPibInfo, setShowPibInfo] = useState(false);
     const [showPibModal, setShowPibModal] = useState(false);
     const {
@@ -23,19 +24,17 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
         selectedQuarter,
         setSelectedQuarter,
         compositionData,
-        ready,
+        loading,
+        availablePeriods,
         tableRows,
         levels
-    } = usePibComposition(nominalSeries, availablePeriods);
+    } = usePibComposition();
 
     return (
-        <section
-            className="pib-composition-section reveal reveal-delay-3"
-            ref={sectionRef}
-        >
+        <section className="pib-composition-section">
             <div className="overview-pib">
                 <div className="overview-pib-header">
-                    <h3 className="overview-pib-title">Composición del PIB corriente</h3>
+                    <h2 className="overview-pib-title">Composición del PIB corriente</h2>
                     <div className="overview-pib-info">
                         <button
                             type="button"
@@ -67,7 +66,7 @@ const PibCompositionSection = ({ sectionRef, loading, nominalSeries, availablePe
                     <div className="overview-pib-body">
                         <div className="overview-pib-chart">
                             {compositionData ? <PibComparisonChart data={compositionData} /> : null}
-                            {ready && !compositionData ? (
+                            {!loading && !compositionData ? (
                                 <p className="pib-empty">Faltan datos de este trimestre para armar la composición del PIB.</p>
                             ) : null}
                         </div>

@@ -136,17 +136,18 @@ def test_silver_has_a_table_of_partidas_and_one_series_each(lago, tmp_path):
     assert len(sitio["series"]["ingresos"]) == 3
 
 
-def test_find_latest_excel_takes_the_first_report():
+def test_find_excels_goes_from_newest_to_oldest():
     html = """
         <a href="articles-410030_doc_pdf_Indice.pdf?ts=1">Indice</a>
         <a href="articles-410030_doc_xls_informes.xlsx?ts=1785510639">Informes de Ejecución Presupuestaria</a>
         <a href="articles-369688_doc_xls_informes.xlsx?ts=1769806589">Informes de Ejecución Presupuestaria</a>
         <a href="articles-99111_doc_xls_iniciativas_inversion_region.xls?ts=1">Iniciativas de inversión</a>
     """
-    assert import_dipres.find_latest_excel(html) == (
-        "https://www.dipres.gob.cl/598/articles-410030_doc_xls_informes.xlsx?ts=1785510639"
-    )
-    assert import_dipres.find_latest_excel('<a href="otro.pdf">x</a>') is None
+    assert import_dipres.find_excels(html) == [
+        "https://www.dipres.gob.cl/598/articles-410030_doc_xls_informes.xlsx?ts=1785510639",
+        "https://www.dipres.gob.cl/598/articles-369688_doc_xls_informes.xlsx?ts=1769806589",
+    ]
+    assert import_dipres.find_excels('<a href="otro.pdf">x</a>') == []
 
 
 def test_main_saves_bronze_silver_and_check_date(lago, tmp_path):

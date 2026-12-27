@@ -3,6 +3,8 @@
 import json
 from datetime import date
 
+import pytest
+
 import calidad
 from config import cargar
 from lago import revisiones, rutas, silver
@@ -136,12 +138,15 @@ def test_values_that_become_null_count_as_lost(lago):
 
 # --- Forma de gold ---------------------------------------------------------------------------------
 
+SERIE = {"desde": "2026-01-01", "paso": "1m", "valores": [1.5, None, 2]}
+
+
 def _gold_minimo():
     for nombre in calidad.ARCHIVOS_GOLD:
         escribir_json(rutas.GOLD / nombre, {})
-    escribir_json(rutas.GOLD / "bcch_series.json", {"series": {"dolar": {"data": [{"date": "2026-01-01", "value": 900}]}}})
-    escribir_json(rutas.GOLD / "catalogo.json", {"series": [], "indicadores": [{"id": "x", "archivo": "indicadores/x.json"}]})
-    escribir_json(rutas.GOLD / "indicadores/x.json", {"datos": [{"date": "2026-01-01", "value": 1.5}]})
+    escribir_json(rutas.GOLD / "catalogo.json", {"series": [], "indicadores": [{"id": "x", "archivo": "series/x.json"}]})
+    escribir_json(rutas.GOLD / "series/x.json", SERIE)
+    escribir_json(rutas.GOLD / "paquetes/p.json", {"x": SERIE})
 
 
 def test_valid_gold_has_no_errors(lago):
@@ -149,15 +154,21 @@ def test_valid_gold_has_no_errors(lago):
     assert calidad.revisar_gold() == []
 
 
-def test_unsorted_dates_nan_and_missing_files_are_errors(lago):
+def test_bad_series_nan_and_missing_files_are_errors(lago):
     _gold_minimo()
-    escribir_json(rutas.GOLD / "bcch_series.json", {"series": {"dolar": {"data": [
-        {"date": "2026-01-02", "value": 900}, {"date": "2026-01-01", "value": 901}]}}})
-    (rutas.GOLD / "indicadores/x.json").write_text('{"datos": [{"date": "2026-01-01", "value": NaN}]}', encoding="utf-8")
+    escribir_json(rutas.GOLD / "paquetes/p.json", {"x": {**SERIE, "paso": "1x"}})
+    (rutas.GOLD / "series/x.json").write_text('{"desde": "2026-01-01", "paso": "1m", "valores": [NaN]}', encoding="utf-8")
     (rutas.GOLD / "semaforo.json").unlink()
     errores = calidad.revisar_gold()
     assert {e["tipo"] for e in errores} == {"serie_invalida", "gold_invalido", "gold_falta"}
     assert all(e["nivel"] == "error" for e in errores)
+
+
+@pytest.mark.parametrize("cambio", [{"valores": []}, {"valores": [1, None]}, {"valores": [1, "2"]}, {"valores": [True]},
+                                    {"desde": None}, {"desde": "2026-1-1"}, {"paso": "m"}])
+def test_serie_compacta_mal_formada(cambio):
+    assert calidad.problemas_de_compacta(SERIE) is None
+    assert calidad.problemas_de_compacta({**SERIE, **cambio})
 
 
 def test_pronostico_de_un_modelo_mal_formado_es_error_solo_para_los_modelos(lago):

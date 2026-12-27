@@ -1,20 +1,19 @@
-import { Activity, BookOpen, ChartPie, Globe, Landmark, LayoutDashboard, Map as MapIcon, TrendingUp } from 'lucide-react';
-
-// Secciones de la página Datos, en el orden del menú. El id va en la URL (/datos#proyecciones).
+// Secciones de la página Datos, en el orden del recorrido. El id va en la URL (/datos#proyecciones); `corto` es el
+// nombre en la barra de navegación.
 export const DATOS_SECTIONS = [
-    { id: 'indicadores', label: 'Indicadores', icon: LayoutDashboard },
-    { id: 'mercados', label: 'Tasas y mercados', icon: Activity },
-    { id: 'proyecciones', label: 'Proyecciones', icon: TrendingUp },
-    { id: 'regiones', label: 'Regiones', icon: MapIcon },
-    { id: 'ied', label: 'Inversión extranjera', icon: Globe },
-    { id: 'pib', label: 'PIB', icon: ChartPie },
-    { id: 'fiscal', label: 'Finanzas públicas', icon: Landmark },
-    { id: 'fuentes', label: 'Fuentes', icon: BookOpen }
+    { id: 'indicadores', label: 'Indicadores', corto: 'Indicadores' },
+    { id: 'mercados', label: 'Tasas y mercados', corto: 'Mercados' },
+    { id: 'proyecciones', label: 'Proyecciones', corto: 'Proyecciones' },
+    { id: 'regiones', label: 'Regiones', corto: 'Regiones' },
+    { id: 'ied', label: 'Inversión extranjera', corto: 'Inversión' },
+    { id: 'pib', label: 'PIB', corto: 'PIB' },
+    { id: 'fiscal', label: 'Finanzas públicas', corto: 'Fiscal' },
+    { id: 'fuentes', label: 'Fuentes', corto: 'Fuentes' }
 ];
 
 export const DEFAULT_SECTION = DATOS_SECTIONS[0].id;
 
-// '#proyecciones' -> 'proyecciones'; vacío o desconocido -> la primera sección.
+// '#proyecciones' -> 'proyecciones'; vacío o desconocido (por ejemplo la ficha '#ipc') -> la primera sección.
 export const sectionFromHash = (hash) => {
     const id = decodeURIComponent(String(hash || '').replace(/^#/, '')).toLowerCase();
     return DATOS_SECTIONS.some((section) => section.id === id) ? id : DEFAULT_SECTION;

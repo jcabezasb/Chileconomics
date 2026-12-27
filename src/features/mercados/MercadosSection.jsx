@@ -158,32 +158,27 @@ const MarketsView = ({ view }) => (
 
 // Mercados: tasas de Chile y EE.UU. comparadas en los mismos plazos, tasas reales e inflación, y los
 // precios de mercado que más mueven a la economía chilena.
-const MercadosSection = ({ sectionRef }) => {
+const MercadosSection = () => {
     const view = useMercadosView();
     const { loading, rates, view: active, setView, range, setRange, spreadTenor, realTenor } = view;
 
     return (
-        <section className="mk-section reveal reveal-delay-1" ref={sectionRef}>
-            <div className="regional-card mk-card">
-                <div className="mk-header">
-                    <h2 className="regional-title">Tasas y mercados</h2>
-                    <p className="regional-subtitle">
-                        Tasas de interés de Chile y EE.UU. comparadas en los mismos plazos, y los precios de mercado que más mueven a la
-                        economía chilena.
-                    </p>
+        <section className="mk-section">
+            <p className="regional-subtitle">
+                Tasas de interés de Chile y EE.UU. comparadas en los mismos plazos, y los precios de mercado que más mueven a la
+                economía chilena.
+            </p>
+            <DataReveal loading={loading} replayOn={[active, range, spreadTenor, realTenor]}>
+                <div className="mk-toolbar" data-ascii="skip">
+                    <Segmented ariaLabel="Vista" options={VIEWS} value={active} onChange={setView} />
+                    {active !== 'mercados' ? <Segmented ariaLabel="Rango" options={RANGES} value={range} onChange={setRange} /> : null}
                 </div>
-                <DataReveal loading={loading} replayOn={[active, range, spreadTenor, realTenor]}>
-                    <div className="mk-toolbar" data-ascii="skip">
-                        <Segmented ariaLabel="Vista" options={VIEWS} value={active} onChange={setView} />
-                        {active !== 'mercados' ? <Segmented ariaLabel="Rango" options={RANGES} value={range} onChange={setRange} /> : null}
-                    </div>
-                    {loading ? <div className="data-loading" role="status" aria-label="Cargando datos" /> : null}
-                    {!loading && !rates ? <p className="mk-empty">Los datos de mercado aún no están disponibles.</p> : null}
-                    {!loading && rates && active === 'tasas' ? <RatesView view={view} /> : null}
-                    {!loading && rates && active === 'reales' ? <RealView view={view} /> : null}
-                    {!loading && rates && active === 'mercados' ? <MarketsView view={view} /> : null}
-                </DataReveal>
-            </div>
+                {loading ? <div className="data-loading" role="status" aria-label="Cargando datos" /> : null}
+                {!loading && !rates ? <p className="mk-empty">Los datos de mercado aún no están disponibles.</p> : null}
+                {!loading && rates && active === 'tasas' ? <RatesView view={view} /> : null}
+                {!loading && rates && active === 'reales' ? <RealView view={view} /> : null}
+                {!loading && rates && active === 'mercados' ? <MarketsView view={view} /> : null}
+            </DataReveal>
         </section>
     );
 };

@@ -105,7 +105,7 @@ const FocusList = ({ view }) => {
 // Inversión extranjera directa: el globo con los países, la barra del stock total y el mapa de Chile
 // por región (o, con el botón "Líneas", la evolución de los principales). "Desde Chile" invierte el
 // sentido: dónde invierte Chile en el exterior. Toda la sección cabe en una pantalla.
-const IedSection = ({ sectionRef }) => {
+const IedSection = () => {
     const view = useIedView();
     // En celular el mapa es solo el globo (IedGlobeMobile); el diagrama completo queda muy chico.
     const narrow = useMediaQuery('(max-width: 640px)');
@@ -119,126 +119,121 @@ const IedSection = ({ sectionRef }) => {
     const inward = direction === 'inward';
 
     return (
-        <section className="ied-section reveal reveal-delay-2" ref={sectionRef}>
-            <div className="regional-card ied-card">
-                <div className="ied-header">
-                    <h2 className="regional-title">Inversión Extranjera Directa</h2>
-                    <p className="regional-subtitle">
-                        {inward
-                            ? `De qué países viene la inversión extranjera en Chile y en qué ${breakdown === 'sectores' ? 'sectores' : 'regiones'} está.`
-                            : hasSectors
-                                ? 'En qué países y en qué sectores invierten las empresas chilenas.'
-                                : 'En qué países invierten las empresas chilenas.'}
-                    </p>
-                </div>
+        <section className="ied-section">
+            <p className="regional-subtitle">
+                {inward
+                    ? `De qué países viene la inversión extranjera en Chile y en qué ${breakdown === 'sectores' ? 'sectores' : 'regiones'} está.`
+                    : hasSectors
+                        ? 'En qué países y en qué sectores invierten las empresas chilenas.'
+                        : 'En qué países invierten las empresas chilenas.'}
+            </p>
 
-                <DataReveal loading={loading} replayOn={[direction, chartView, breakdown, lineBreakdown]}>
-                    {loading ? <div className="data-loading" role="status" aria-label="Cargando datos" /> : null}
-                    {!loading && !regional ? (
-                        <p className="ied-empty">Los datos de inversión extranjera aún no están disponibles.</p>
-                    ) : null}
+            <DataReveal loading={loading} replayOn={[direction, chartView, breakdown, lineBreakdown]}>
+                {loading ? <div className="data-loading" role="status" aria-label="Cargando datos" /> : null}
+                {!loading && !regional ? (
+                    <p className="ied-empty">Los datos de inversión extranjera aún no están disponibles.</p>
+                ) : null}
 
-                    {regional && animatedValues ? (
-                        <>
-                            <div className="ied-toolbar" data-ascii="skip">
-                                <div className="ied-toolbar-group">
-                                    {hasCountries ? (
-                                        <Segmented ariaLabel="Sentido de la inversión" options={DIRECTIONS} value={direction} onChange={chooseDirection} />
-                                    ) : null}
-                                    <Segmented ariaLabel="Tipo de gráfico" options={VIEWS} value={chartView} onChange={setChartView} />
-                                    {chartView === 'mapa' && inward && hasSectors ? (
-                                        <Segmented ariaLabel="Chile por" options={MAP_BREAKDOWNS} value={breakdown} onChange={setMapBreakdown} />
-                                    ) : null}
-                                    {chartView === 'lineas' && (inward || hasSectors) ? (
-                                        <Segmented
-                                            ariaLabel="Líneas por"
-                                            options={lineBreakdowns(inward, hasSectors)}
-                                            value={lines?.breakdown || lineBreakdown}
-                                            onChange={setLineBreakdown}
-                                        />
-                                    ) : null}
-                                </div>
-                                <div className="ied-years">
+                {regional && animatedValues ? (
+                    <>
+                        <div className="ied-toolbar" data-ascii="skip">
+                            <div className="ied-toolbar-group">
+                                {hasCountries ? (
+                                    <Segmented ariaLabel="Sentido de la inversión" options={DIRECTIONS} value={direction} onChange={chooseDirection} />
+                                ) : null}
+                                <Segmented ariaLabel="Tipo de gráfico" options={VIEWS} value={chartView} onChange={setChartView} />
+                                {chartView === 'mapa' && inward && hasSectors ? (
+                                    <Segmented ariaLabel="Chile por" options={MAP_BREAKDOWNS} value={breakdown} onChange={setMapBreakdown} />
+                                ) : null}
+                                {chartView === 'lineas' && (inward || hasSectors) ? (
+                                    <Segmented
+                                        ariaLabel="Líneas por"
+                                        options={lineBreakdowns(inward, hasSectors)}
+                                        value={lines?.breakdown || lineBreakdown}
+                                        onChange={setLineBreakdown}
+                                    />
+                                ) : null}
+                            </div>
+                            <div className="ied-years">
+                                <IconButton
+                                    icon={playing ? Pause : Play}
+                                    label={playing ? 'Pausar' : 'Recorrer los años'}
+                                    onClick={togglePlay}
+                                    active={playing}
+                                />
+                                <input
+                                    type="range"
+                                    className="ied-year-range"
+                                    min={years[0]}
+                                    max={years[years.length - 1]}
+                                    step={1}
+                                    value={year}
+                                    onChange={(event) => chooseYear(Number(event.target.value))}
+                                    aria-label="Año"
+                                />
+                                <span className="ied-year-value">{year}</span>
+                            </div>
+                        </div>
+
+                        <div className="ied-body">
+                            <div className={`ied-stage is-${chartView}`}>
+                                {chartView === 'mapa' && narrow ? (
+                                    <IedGlobeMobile
+                                        direction={direction}
+                                        countryItems={countries?.items || []}
+                                        countryValues={animatedValues}
+                                        year={year}
+                                        activeId={activeId}
+                                        onSelect={view.toggleSelected}
+                                    />
+                                ) : chartView === 'mapa' ? (
+                                    <IedFlowChart
+                                        direction={direction}
+                                        breakdown={breakdown}
+                                        sectorItems={sectors?.items || []}
+                                        regionValues={animatedValues}
+                                        countryItems={countries?.items || []}
+                                        countryValues={animatedValues}
+                                        year={year}
+                                        activeId={activeId}
+                                        onHover={view.setHoveredId}
+                                        onSelect={view.toggleSelected}
+                                        onReset={view.clearSelected}
+                                    />
+                                ) : lines ? (
+                                    <IedLinesChart
+                                        series={lines.series}
+                                        rows={lines.rows}
+                                        year={year}
+                                        activeId={activeId}
+                                        onHover={view.setHoveredId}
+                                        onSelect={view.toggleSelected}
+                                        onChooseYear={chooseYear}
+                                    />
+                                ) : null}
+                            </div>
+
+                            <aside className="ied-side">
+                                <FocusCard view={view} />
+                                <FocusList view={view} />
+                                <div className="ied-notes">
+                                    <p className="ied-footnote">
+                                        Stock a fin de año, millones de US$. País del inversionista inmediato (puede
+                                        diferir del dueño final).{hasSectors ? ' El Banco Central publica por separado el desglose por país y por sector: no se sabe qué sector va a qué país.' : ''}{' '}
+                                        Fuente: Banco Central de Chile.
+                                    </p>
                                     <IconButton
-                                        icon={playing ? Pause : Play}
-                                        label={playing ? 'Pausar' : 'Recorrer los años'}
-                                        onClick={togglePlay}
-                                        active={playing}
+                                        icon={Table2}
+                                        label="Ver tabla"
+                                        showLabel
+                                        onClick={() => setTable(iedTable({ ...view, year }))}
                                     />
-                                    <input
-                                        type="range"
-                                        className="ied-year-range"
-                                        min={years[0]}
-                                        max={years[years.length - 1]}
-                                        step={1}
-                                        value={year}
-                                        onChange={(event) => chooseYear(Number(event.target.value))}
-                                        aria-label="Año"
-                                    />
-                                    <span className="ied-year-value">{year}</span>
                                 </div>
-                            </div>
-
-                            <div className="ied-body">
-                                <div className={`ied-stage is-${chartView}`}>
-                                    {chartView === 'mapa' && narrow ? (
-                                        <IedGlobeMobile
-                                            direction={direction}
-                                            countryItems={countries?.items || []}
-                                            countryValues={animatedValues}
-                                            year={year}
-                                            activeId={activeId}
-                                            onSelect={view.toggleSelected}
-                                        />
-                                    ) : chartView === 'mapa' ? (
-                                        <IedFlowChart
-                                            direction={direction}
-                                            breakdown={breakdown}
-                                            sectorItems={sectors?.items || []}
-                                            regionValues={animatedValues}
-                                            countryItems={countries?.items || []}
-                                            countryValues={animatedValues}
-                                            year={year}
-                                            activeId={activeId}
-                                            onHover={view.setHoveredId}
-                                            onSelect={view.toggleSelected}
-                                            onReset={view.clearSelected}
-                                        />
-                                    ) : lines ? (
-                                        <IedLinesChart
-                                            series={lines.series}
-                                            rows={lines.rows}
-                                            year={year}
-                                            activeId={activeId}
-                                            onHover={view.setHoveredId}
-                                            onSelect={view.toggleSelected}
-                                            onChooseYear={chooseYear}
-                                        />
-                                    ) : null}
-                                </div>
-
-                                <aside className="ied-side">
-                                    <FocusCard view={view} />
-                                    <FocusList view={view} />
-                                    <div className="ied-notes">
-                                        <p className="ied-footnote">
-                                            Stock a fin de año, millones de US$. País del inversionista inmediato (puede
-                                            diferir del dueño final).{hasSectors ? ' El Banco Central publica por separado el desglose por país y por sector: no se sabe qué sector va a qué país.' : ''}{' '}
-                                            Fuente: Banco Central de Chile.
-                                        </p>
-                                        <IconButton
-                                            icon={Table2}
-                                            label="Ver tabla"
-                                            showLabel
-                                            onClick={() => setTable(iedTable({ ...view, year }))}
-                                        />
-                                    </div>
-                                </aside>
-                            </div>
-                        </>
-                    ) : null}
-                </DataReveal>
-            </div>
+                            </aside>
+                        </div>
+                    </>
+                ) : null}
+            </DataReveal>
 
             {table ? (
                 <DataTableModal

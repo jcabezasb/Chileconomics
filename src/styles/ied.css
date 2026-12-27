@@ -4,20 +4,6 @@
 
 .ied-section {
     --ied-stage-h: clamp(320px, calc(100vh - 290px), 620px);
-    padding: 2rem 0;
-}
-
-.regional-card.ied-card {
-    padding: 1.25rem 1.5rem 1.5rem;
-}
-
-.ied-header {
-    margin-bottom: 0.9rem;
-    text-align: center;
-}
-
-.ied-header .regional-subtitle {
-    margin: 0.25rem auto 0;
 }
 
 .ied-empty {
@@ -76,7 +62,7 @@
 .ied-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 290px;
-    gap: 1.25rem;
+    gap: 1.25rem 2.6rem;
     align-items: start;
 }
 
@@ -391,8 +377,7 @@
     cursor: pointer;
 }
 
-.ied-lines-key i,
-.ied-lines-tooltip i {
+.ied-lines-key i {
     display: inline-block;
     width: 12px;
     height: 3px;
@@ -416,31 +401,6 @@
 .ied-lines-plot {
     flex: 1;
     min-height: 0;
-}
-
-.ied-lines-tooltip {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.55rem 0.7rem;
-    font-size: 0.8rem;
-    color: var(--text-primary);
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-lg);
-}
-
-.ied-lines-tooltip span {
-    display: grid;
-    grid-template-columns: 12px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.45rem;
-}
-
-.ied-lines-tooltip b {
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
 }
 
 /* Panel lateral */
@@ -485,11 +445,8 @@
     display: flex;
     flex-direction: column;
     gap: 0.15rem;
-    padding: 0.75rem 0.9rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-left: 2px solid var(--accent);
-    border-radius: var(--radius-lg);
+    padding: 0.75rem 0;
+    border-top: 2px solid var(--accent);
 }
 
 .ied-focus-label {
@@ -502,9 +459,10 @@
 }
 
 .ied-focus-value {
-    font-size: 1.7rem;
+    font-size: 2.6rem;
     font-weight: 300;
-    letter-spacing: -0.02em;
+    line-height: 1.1;
+    letter-spacing: -0.045em;
     color: var(--text-primary);
     font-variant-numeric: tabular-nums;
 }
@@ -668,10 +626,6 @@
 
     .ied-section {
         --ied-stage-h: 320px;
-    }
-
-    .regional-card.ied-card {
-        padding: 1rem 0.9rem 1.1rem;
     }
 
     /* El gráfico se achica tanto que estos textos quedan ilegibles: los datos están en la ficha y la lista */

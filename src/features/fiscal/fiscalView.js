@@ -33,7 +33,7 @@ export const prepareFiscalData = (payload) => {
 };
 
 // Períodos de gold (el año en curso acumulado y los años cerrados) con sus textos.
-export const buildPeriods = (periods) => periods.map((period) => (
+const buildPeriods = (periods) => periods.map((period) => (
     period.partial
         ? {
             ...period,

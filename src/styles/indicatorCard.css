@@ -7,29 +7,20 @@
     justify-content: space-between;
     height: 100%;
     box-sizing: border-box;
-    padding: 0.85rem 0.85rem 1.7rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    padding: 0.85rem 0 1.7rem;
+    border-top: 1px solid var(--border-strong);
     cursor: pointer;
-    outline: 1px solid transparent;
-    outline-offset: -1px;
-    transition: border-color 0.2s, outline-color 0.2s;
+    transition: border-color 0.2s;
 }
 
 .indicator-card--featured {
     justify-content: flex-start;
     gap: 0.85rem;
-    padding: 1.25rem 1.25rem 2rem;
+    padding: 1.1rem 0 2rem;
 }
 
 .indicator-card:hover {
-    border-color: var(--border-strong);
-}
-
-.indicator-card:focus-visible {
     border-color: var(--accent);
-    outline-color: var(--accent);
 }
 
 .indicator-card-header {
@@ -41,9 +32,8 @@
 }
 
 .indicator-card-title {
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--text-secondary);
+    font-size: 1rem;
+    font-weight: 500;
 }
 
 .indicator-card-subtitle {
@@ -53,7 +43,7 @@
 }
 
 .indicator-card--featured .indicator-card-title {
-    font-size: 1.05rem;
+    font-size: 1.2rem;
 }
 
 .indicator-card--featured .indicator-card-subtitle {
@@ -106,16 +96,18 @@
 }
 
 .indicator-card-value {
-    font-size: 1.85rem;
+    font-size: clamp(2.4rem, 3.4vw, 3.5rem);
     font-weight: 300;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
+    letter-spacing: -0.05em;
+    line-height: 1;
     color: var(--text-primary);
     font-variant-numeric: tabular-nums;
 }
 
 .indicator-card--featured .indicator-card-value {
-    font-size: 2.4rem;
+    font-size: clamp(4rem, 7.5vw, 7.4rem);
+    letter-spacing: -0.06em;
+    line-height: 0.9;
 }
 
 .indicator-card-variation {
@@ -152,7 +144,6 @@
 .indicator-card-edge {
     position: absolute;
     bottom: 0.35rem;
-    padding: 0 0.2rem;
     font-family: var(--font-mono);
     font-size: 0.6rem;
     color: var(--text-secondary);
@@ -162,11 +153,11 @@
 }
 
 .indicator-card-edge.is-start {
-    left: 0.85rem;
+    left: 0;
 }
 
 .indicator-card-edge.is-end {
-    right: 0.85rem;
+    right: 0;
 }
 
 @media (max-width: 768px) {

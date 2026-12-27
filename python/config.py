@@ -11,13 +11,15 @@ Ver config/README.md para saber qué hay en cada archivo.
 """
 
 import copy
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from urllib.parse import urlsplit
 
 import yaml
 from urllib3.exceptions import LocationParseError
 from urllib3.util import parse_url
+
+LECTOR = getattr(yaml, "CSafeLoader", yaml.SafeLoader)  # el mismo lector seguro, pero en C: 10 veces más rápido
 
 CARPETA = Path(__file__).resolve().parents[1] / "config"
 
@@ -26,12 +28,12 @@ class ErrorDeConfiguracion(ValueError):
     """Un archivo de config/ falta, no es YAML válido o le falta un campo."""
 
 
-@lru_cache(maxsize=None)
+@cache
 def _leer(nombre):
     ruta = CARPETA / f"{nombre}.yaml"
     try:
         with open(ruta, encoding="utf-8") as archivo:
-            contenido = yaml.safe_load(archivo)
+            contenido = yaml.load(archivo, Loader=LECTOR)
     except FileNotFoundError as error:
         raise ErrorDeConfiguracion(f"No existe config/{nombre}.yaml") from error
     except yaml.YAMLError as error:

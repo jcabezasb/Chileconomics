@@ -1,144 +1,127 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
-import HeroHeader from './shell/HeroHeader';
-import LandingRibbons from './shell/LandingRibbons';
-import TopNav from './shell/TopNav';
+import BlogSection from '../features/blog/BlogSection';
+import { BLOG_POSTS } from '../features/blog/posts';
+import ChatProvider from '../features/chat/ChatProvider';
+import ContactSection from '../features/contact/ContactSection';
+import { SECTION_COMPONENTS } from '../features/datos/sections';
+import DevelopmentSection from '../features/development/DevelopmentSection';
+import PlaceholderSection from '../shared/components/PlaceholderSection';
+import useAsyncData from '../shared/hooks/useAsyncData';
 import useDocumentMeta from './hooks/useDocumentMeta';
 import useRoute from './hooks/useRoute';
 import useTheme from './hooks/useTheme';
-import useRevealOnScroll from './hooks/useRevealOnScroll';
-import PlaceholderSection from '../shared/components/PlaceholderSection';
-import ContactSection from '../features/contact/ContactSection';
-import DevelopmentSection from '../features/development/DevelopmentSection';
-import BlogSection from '../features/blog/BlogSection';
-import ChatProvider from '../features/chat/ChatProvider';
-import PanelAsistente from '../features/chat/PanelAsistente';
-import BarraPregunta from '../features/chat/BarraPregunta';
-import SemaforoPortada from '../features/semaforo/SemaforoPortada';
+import Portada from './Portada';
+import Cielo from './linea/Cielo';
+import Enlace from './linea/Enlace';
+import Recorrido from './linea/Recorrido';
+import { formatearCifra } from './linea/lineaView';
+import { INDICADORES_PORTADA, SERIE_DE_PAGINA, cargarSeries, conPuntos } from './linea/series';
+import { PARADAS, paradaDe } from './routes';
 
-// Las vistas pesadas (gráficos, mapa, artículos) se descargan solo cuando se visitan.
-const DatosPage = lazy(() => import('../features/datos/DatosPage'));
+// Los artículos se descargan solo cuando se visitan (y cada sección de Datos, en features/datos/sections.js).
 const BlogPostPriceCoordinator = lazy(() => import('../features/blog-posts/BlogPostPriceCoordinator'));
 
 const VIDEO_ITEMS = [
     {
         title: 'Videos explicativos',
-        badge: 'PRÓXIMAMENTE',
+        badge: 'Próximamente',
         description: 'Series cortas y entrevistas para explicar datos con claridad.'
     }
 ];
 
-// Secciones que se agregarán al sitio (página En desarrollo). done: true las marca como listas.
+// Secciones que se agregarán al sitio (página En desarrollo).
 const DEVELOPMENT_ITEMS = [
-    { id: 'macro-financiero', label: 'Panorama macro-financiero', done: false },
-    { id: 'bolsa', label: 'Bolsa de EE.UU. y Chile', done: false },
-    { id: 'mercado-laboral', label: 'Mercado laboral: dinámicas y proyecciones', done: false },
-    { id: 'desigualdad', label: 'Desigualdad y pobreza', done: false },
-    { id: 'mineria', label: 'Industria minera', done: false },
-    { id: 'industrias', label: 'Panorama de otras industrias', done: false }
+    'Panorama macro-financiero',
+    'Bolsa de EE.UU. y Chile',
+    'Mercado laboral: dinámicas y proyecciones',
+    'Desigualdad y pobreza',
+    'Industria minera',
+    'Panorama de otras industrias'
 ];
 
-const useHasScrolled = () => {
-    const [hasScrolled, setHasScrolled] = useState(false);
-    useEffect(() => {
-        const handleScroll = () => setHasScrolled(window.scrollY > 20);
-        handleScroll();
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-    return hasScrolled;
+const PAGINAS = {
+    blog: (ir) => <BlogSection ir={ir} />,
+    blogPost: (ir) => <BlogPostPriceCoordinator ir={ir} />,
+    videos: () => <PlaceholderSection subtitle="Contenido audiovisual para explicar los datos con claridad y contexto." items={VIDEO_ITEMS} />,
+    contacto: () => <ContactSection />,
+    desarrollo: () => <DevelopmentSection items={DEVELOPMENT_ITEMS} />
 };
 
-const Tracking = () => (
-    <>
-        <Analytics />
-        <SpeedInsights />
-    </>
-);
-
 function App() {
-    const { route, navigate } = useRoute();
+    const { route, ir } = useRoute();
     useDocumentMeta(route);
     const { theme, toggleTheme } = useTheme();
-    const hasScrolled = useHasScrolled();
-    const section = route.section;
-    const registerLandingReveal = useRevealOnScroll(0.2, section === 'landing');
+    const datos = useAsyncData(cargarSeries);
+    const [indicador, setIndicador] = useState(INDICADORES_PORTADA[0]);
 
-    // Los artículos tienen diseño propio, sin la navegación del sitio.
-    if (section === 'blogPost') {
-        return (
-            <>
-                <Suspense fallback={null}>
-                    <BlogPostPriceCoordinator />
-                </Suspense>
-                <Tracking />
-            </>
-        );
-    }
-
-    // Abre Datos en una ficha (/datos#ipc) o una sección (/datos#mercados) sin recargar la página.
-    const irADatos = (enlace = '/datos') => {
-        window.history.pushState({}, '', enlace);
-        navigate('datos');
-        window.dispatchEvent(new HashChangeEvent('hashchange'));
-    };
+    const { section, parada } = route;
+    const portada = section === 'landing';
+    const posicion = PARADAS.findIndex(({ id }) => id === parada);
+    const siguiente = PARADAS[(posicion + 1) % PARADAS.length];
+    const Seccion = SECTION_COMPONENTS[parada];
+    const articulo = BLOG_POSTS.find(({ slug }) => slug === route.slug);
+    const titulo = portada ? indicador.nombre : articulo?.title || PARADAS[posicion].nombre;
+    const pagina = section === 'blogPost' ? route.slug : parada;
 
     // "Ver en el sitio" del asistente: abre la ficha del indicador (/datos#ipc) o, si la serie no tiene
     // ficha, la sección de Datos donde está (/datos#mercados).
-    const verEnSitio = ({ seccion, indicador } = {}) => {
-        const destino = indicador || (seccion && seccion !== 'indicadores' ? seccion : '');
-        irADatos(destino ? `/datos#${destino}` : '/datos');
+    const verEnSitio = ({ seccion, indicador: ficha } = {}) => {
+        ir(ficha ? `/datos#${ficha}` : paradaDe(seccion)?.href || '/datos');
     };
 
     return (
-        <ChatProvider>
-        <div className={`container ${hasScrolled ? 'has-scrolled' : 'intro-only'} ${section === 'landing' ? 'is-landing' : ''}`}>
-            <TopNav
-                theme={theme}
-                onToggleTheme={toggleTheme}
-                activeSection={section}
-                onSelectSection={navigate}
-                isVisible={section !== 'landing'}
-            />
+        <ChatProvider theme={theme} onVerEnSitio={verEnSitio}>
+            <header className="barra">
+                {portada ? null : <Enlace href="/" ir={ir} className="marca">Chileconomics</Enlace>}
+                <span className="barra-lema">Economía. Datos.</span>
+                <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}>
+                    {theme === 'dark' ? 'Claro' : 'Oscuro'}
+                </button>
+            </header>
 
-            {section === 'landing' ? (
-                <>
-                    <HeroHeader>
-                        <BarraPregunta />
-                    </HeroHeader>
-                    <LandingRibbons
-                        activeSection={section}
-                        onSelectSection={navigate}
-                        sectionRef={registerLandingReveal(0)}
-                    />
-                    <SemaforoPortada sectionRef={registerLandingReveal(1)} onIrADatos={irADatos} />
-                </>
-            ) : null}
+            <main>
+                <Cielo
+                    titulo={titulo}
+                    serie={conPuntos(portada ? indicador : SERIE_DE_PAGINA[parada], datos)}
+                    portada={portada}
+                    theme={theme}
+                >
+                    {portada ? (
+                        <ul className="cielo-indicadores" aria-label="Elegir indicador">
+                            {INDICADORES_PORTADA.map((opcion) => {
+                                const ultimo = conPuntos(opcion, datos).puntos.at(-1);
+                                return (
+                                    <li key={opcion.id}>
+                                        <button type="button" aria-pressed={opcion === indicador} onClick={() => setIndicador(opcion)}>
+                                            <span>{opcion.nombre}</span>
+                                            <span>{ultimo ? formatearCifra(opcion, ultimo.value) : '—'}</span>
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    ) : null}
+                </Cielo>
+                <div className="pagina" key={pagina}>
+                    <Suspense fallback={null}>
+                        {portada ? <Portada datos={datos} ir={ir} /> : null}
+                        {section === 'datos' ? <Seccion theme={theme} ir={ir} /> : null}
+                        {PAGINAS[section]?.(ir)}
+                    </Suspense>
+                </div>
+            </main>
 
-            {section === 'datos' ? (
-                <Suspense fallback={null}>
-                    <DatosPage theme={theme} />
-                </Suspense>
-            ) : null}
-
-            {section === 'blog' ? <BlogSection /> : null}
-
-            {section === 'videos' ? (
-                <PlaceholderSection
-                    title="Videos"
-                    subtitle="Contenido audiovisual para explicar los datos con claridad y contexto."
-                    items={VIDEO_ITEMS}
-                />
-            ) : null}
-
-            {section === 'contacto' ? <ContactSection /> : null}
-
-            {section === 'desarrollo' ? <DevelopmentSection items={DEVELOPMENT_ITEMS} /> : null}
-
-            <PanelAsistente theme={theme} onVerEnSitio={verEnSitio} />
-            <Tracking />
-        </div>
+            {portada ? null : (
+                <Enlace href={siguiente.href} ir={ir} className="sigue">
+                    <span>Sigue la línea</span>
+                    <b>{siguiente.nombre}</b>
+                </Enlace>
+            )}
+            <Recorrido parada={parada} ir={ir} />
+            <Analytics />
+            <SpeedInsights />
         </ChatProvider>
     );
 }

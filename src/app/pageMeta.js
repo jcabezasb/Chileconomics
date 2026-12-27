@@ -2,7 +2,7 @@
 // index.html trae el título y la descripción de la portada (y nada propio de una página: se entrega en
 // todas las rutas); useDocumentMeta pone los de cada página, con su canónica, al cargar y al navegar.
 // Las páginas de SITEMAP_PATHS deben estar también en public/sitemap.xml (lo revisa la prueba).
-import { BLOG_POST_PATHS, SECTION_PATHS, normalizePath } from './routes';
+import { BLOG_POST_PATHS, SECTION_PATHS, normalizePath, paradaDe, resolveRoute } from './routes';
 
 export const SITE_URL = 'https://chileconomics.cl';
 const SITE_NAME = 'Chileconomics';
@@ -48,14 +48,17 @@ export const SITEMAP_PATHS = [
 
 // { title, description, url, indexable } de una dirección. Una dirección que no existe muestra la
 // portada, pero se marca como no indexable para que no aparezca en los buscadores como copia de ella.
-export const pageMeta = (pathname) => {
+// Las secciones de Datos (/datos#pib) comparten dirección canónica y descripción, pero cada una lleva su nombre.
+export const pageMeta = (pathname, hash = '') => {
     const path = normalizePath(pathname);
     const post = Object.entries(BLOG_POST_PATHS).find(([, postPath]) => postPath === path);
     const section = Object.entries(SECTION_PATHS).find(([, sectionPath]) => sectionPath === path);
     const meta = (post && POST_META[post[0]]) || (section && SECTION_META[section[0]]) || SECTION_META.landing;
+    const { section: vista, parada } = resolveRoute(pathname, hash);
+    const seccionDeDatos = vista === 'datos' && hash === `#${parada}` ? `${paradaDe(parada).nombre} | ${SITE_NAME}` : null;
     const known = Boolean(post || section);
     return {
-        title: meta.title,
+        title: seccionDeDatos || meta.title,
         description: meta.description,
         url: `${SITE_URL}${known ? path : '/'}`,
         indexable: known,

@@ -37,7 +37,8 @@ cp .env.example .env   # y completar BCCH_USER / BCCH_PASSWORD (el resto es opci
 | `npm run preview` | Sirve el build de producción localmente |
 | `npm run lint` | Revisa el código (estilo y errores comunes) |
 | `npm test` | Pruebas del frontend (Vitest) |
-| `npm run sync-data` | Descarga las series del Banco Central (requiere `.env` y el entorno de Python activo) |
+| `npm run test:navegador` | Abre cada página del build en Chrome y revisa que se vea bien (requiere `npm run build` y Chrome instalado) |
+| `npm run sync-data` | Descarga todas las fuentes a la vez (requiere `.env` y el entorno de Python activo) |
 | `npm run import-dipres` | Descarga e importa el informe más reciente de la DIPRES (también corre solo en cada sincronización) |
 | `npm run import-ied-paises` | Importa la IED por país y sector (Excel del Banco Central) |
 | `npm run import-proyecciones` | Importa las proyecciones del IPoM y del FMI |
@@ -55,21 +56,21 @@ cp .env.example .env   # y completar BCCH_USER / BCCH_PASSWORD (el resto es opci
 ```
 src/
   app/          Shell del sitio: rutas, tema, navegación
-  data/bcch/    Carga de las series y armado de indicadores
-  data/gold/    Indicadores ya calculados en gold
-  data/dipres/  Carga de los datos de finanzas públicas
+  data/         Claves de las series y carga de gold (lo único que lee el sitio)
   features/     Una carpeta por sección (overview, regional, pib, blog, ...)
-  shared/       Componentes y funciones reutilizables
-  styles/       CSS por sección (global.css los importa en orden)
+  shared/       Gráficos, componentes y funciones reutilizables
+  styles/       CSS: global.css (todas las páginas) y una hoja por sección
 config/         Configuración en YAML: fuentes, series, partidas de la DIPRES y semáforo (ver config/README.md)
 python/         Sincronización e importadores de cada fuente, catálogo y construcción de gold
 data/           Lago de datos: bronze (copias exactas) y silver (limpieza y catálogo); no se publica
 public/data/gold/  Lo que lee el sitio, generado por python/construir_gold.py (no editar a mano)
-docs/           Arquitectura y flujo de trabajo
+e2e/            Prueba que abre cada página en un navegador
+docs/           Diagramas, arquitectura y flujo de trabajo
 ```
 
 ## Documentación
 
+- [docs/diagramas.md](docs/diagramas.md): los planos del sistema: qué corre dónde, qué pasa si algo falla y qué descarga cada sección.
 - [docs/arquitectura.md](docs/arquitectura.md): cómo está armado el código y por qué.
 - [docs/flujo-de-trabajo.md](docs/flujo-de-trabajo.md): ramas, CI/CD, vistas previas y cómo publicar.
 - [AGENTS.md](AGENTS.md): reglas y mapa del código para agentes de IA (Claude, Codex, Cursor, Copilot, Gemini).
