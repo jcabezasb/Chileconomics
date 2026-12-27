@@ -1,6 +1,6 @@
 # La línea: nueva navegación y estilo del sitio
 
-El dueño vio tres direcciones con el sitio completo (prototipos en `docs/superpowers/prototipos/`) y eligió la A,
+El dueño vio tres direcciones con el sitio completo (los prototipos quedaron en el historial de git) y eligió la A,
 "La línea", para todo el sitio.
 
 ## Qué resuelve
