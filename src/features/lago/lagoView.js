@@ -112,6 +112,7 @@ export const textoDe = (valor, esClave) => {
 };
 
 // Filas que contienen el texto buscado, como se ve en la tabla (3,4) o como está en el archivo (3.4).
+// true y false, solo completos: si no, buscar 's' traería las filas que muestran 'no' (false).
 export const filtrarFilas = ({ columnas, filas, claves }, filtro) => {
     const buscado = filtro.trim().toLowerCase();
     if (!buscado) return filas;
@@ -119,6 +120,7 @@ export const filtrarFilas = ({ columnas, filas, claves }, filtro) => {
     return filas.filter((fila) => fila.some((valor, i) => (
         textoDe(valor, esClave[i]).toLowerCase().includes(buscado)
         || (typeof valor === 'number' && String(valor).includes(buscado))
+        || (typeof valor === 'boolean' && String(valor) === buscado)
     )));
 };
 

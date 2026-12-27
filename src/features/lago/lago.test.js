@@ -224,6 +224,9 @@ describe('filtrarFilas', () => {
         expect(fechas('no')).toEqual(['02']);
         expect(fechas('dólar')).toEqual(['03']);
         expect(fechas('s')).toEqual(['01']);
+        expect(fechas('true')).toEqual(['01']);
+        expect(fechas('false')).toEqual(['02']);
+        expect(fechas('null')).toEqual([]);
         expect(fechas('.')).toEqual(['01', '02', '04']);
         expect(fechas('1.000')).toEqual(['04']);
         expect(fechas('2027')).toEqual(['04']);
