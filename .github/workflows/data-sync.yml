@@ -125,11 +125,16 @@ jobs:
           git add data public/data/gold docs/catalogo.md docs/calidad-saltos.md
           # Índice de la sección "Lago de datos" (catálogo de tablas y días en que cambió cada una). Está
           # pendiente si después de su último commit entraron otros datos a main: los publicó otro flujo
-          # (modelos, CASEN) o el índice falló en la corrida anterior.
+          # (modelos, CASEN) o el índice falló en la corrida anterior. También si quedó abierto un día que ya
+          # terminó: hay que anotarle su commit para que sus enlaces no sigan leyendo main.
           indice="public/data/gold/lago.json public/data/gold/lago_versiones.json"
           ultimo=$(git log -1 --format=%H -- $indice)
           pendiente=$(git log -1 --format=%H "$ultimo..HEAD" -- data public/data/gold \
             ':!public/data/gold/lago.json' ':!public/data/gold/lago_versiones.json')
+          abierto=$(jq -r '.dias[-1] | select(.[1] == null) | .[0]' public/data/gold/lago_versiones.json)
+          if [ -n "$abierto" ] && [ "$abierto" != "$(date -u +%F)" ]; then
+            pendiente="$pendiente $abierto"
+          fi
           if git diff --staged --quiet && [ -z "$pendiente" ]; then
             echo "Sin cambios en los datos."
           else
