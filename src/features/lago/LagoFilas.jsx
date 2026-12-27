@@ -2,19 +2,10 @@ import { useMemo, useState } from 'react';
 import { ArrowDownUp, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { IconButton } from '../../shared/components/controls';
 import { formatNumber } from '../../shared/utils/format';
-import { filtrarFilas } from './lagoView';
+import { filtrarFilas, textoDe } from './lagoView';
 
 const POR_PAGINA = 100;
 const FECHA = /^\d{4}-\d{2}-\d{2}/;
-
-// Los números de las columnas de valores se escriben con coma y puntos de miles; los de las columnas que
-// identifican la fila (un año, un decil) van tal cual: 2026, no 2.026.
-const textoDe = (valor, esClave, vacio) => {
-    if (valor === null || valor === undefined || valor === '') return vacio;
-    if (typeof valor === 'boolean') return valor ? 'sí' : 'no';
-    if (typeof valor === 'number' && !esClave) return formatNumber(valor, { minimumFractionDigits: 0, maximumFractionDigits: 10 });
-    return String(valor);
-};
 
 // Una tabla del lago por páginas (algunas tienen más de cien mil filas), con filtro por texto y orden inverso.
 // recientesPrimero: si la tabla va por fecha, empieza por la última.
@@ -27,9 +18,9 @@ const LagoFilas = ({ tabla, recientesPrimero = false }) => {
     const [pagina, setPagina] = useState(0);
 
     const visibles = useMemo(() => {
-        const pasan = filtrarFilas(filas, filtro);
+        const pasan = filtrarFilas(tabla, filtro);
         return invertida ? [...pasan].reverse() : pasan;
-    }, [filas, filtro, invertida]);
+    }, [tabla, filtro, invertida]);
 
     const paginas = Math.max(1, Math.ceil(visibles.length / POR_PAGINA));
     const inicio = pagina * POR_PAGINA;
@@ -77,7 +68,7 @@ const LagoFilas = ({ tabla, recientesPrimero = false }) => {
                             <tr key={inicio + indice}>
                                 {fila.map((valor, i) => (
                                     <td key={columnas[i]} className={numerica[i] ? 'is-num' : undefined}>
-                                        {textoDe(valor, claves.includes(columnas[i]), tabla.planilla ? '' : '—')}
+                                        {textoDe(valor, claves.includes(columnas[i])) || (tabla.planilla ? '' : '—')}
                                     </td>
                                 ))}
                             </tr>

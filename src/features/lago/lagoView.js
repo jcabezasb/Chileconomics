@@ -102,17 +102,24 @@ export const posicionEn = (suyas, fecha) => {
     return suyas[posicion]?.retirada <= fecha ? -1 : posicion;
 };
 
-// Filas que contienen el texto buscado, escrito como está en el archivo (3.4) o como se ve en la tabla (3,4).
-export const filtrarFilas = (filas, filtro) => {
+// Texto de una celda. Los números de las columnas de valores se escriben con coma y puntos de miles; los de las
+// columnas que identifican la fila (un año, un decil) van tal cual: 2026, no 2.026.
+export const textoDe = (valor, esClave) => {
+    if (valor === null || valor === undefined) return '';
+    if (typeof valor === 'boolean') return valor ? 'sí' : 'no';
+    if (typeof valor === 'number' && !esClave) return formatNumber(valor, { minimumFractionDigits: 0, maximumFractionDigits: 10 });
+    return String(valor);
+};
+
+// Filas que contienen el texto buscado, como se ve en la tabla (3,4) o como está en el archivo (3.4).
+export const filtrarFilas = ({ columnas, filas, claves }, filtro) => {
     const buscado = filtro.trim().toLowerCase();
     if (!buscado) return filas;
-    const numero = buscado.replace(/\./g, '').replace(',', '.'); // '1.015,18' -> '1015.18'
-    const contiene = (valor) => {
-        if (typeof valor === 'boolean' && (valor ? 'sí' : 'no') === buscado) return true;
-        const texto = String(valor ?? '').toLowerCase();
-        return texto.includes(buscado) || (typeof valor === 'number' && numero !== '' && texto.includes(numero));
-    };
-    return filas.filter((fila) => fila.some(contiene));
+    const esClave = columnas.map((columna) => claves.includes(columna));
+    return filas.filter((fila) => fila.some((valor, i) => (
+        textoDe(valor, esClave[i]).toLowerCase().includes(buscado)
+        || (typeof valor === 'number' && String(valor).includes(buscado))
+    )));
 };
 
 // '#lago/silver/bcch/dolar@2026-12-15' -> { id: 'silver/bcch/dolar', fecha: '2026-12-15' }. Así cada tabla,

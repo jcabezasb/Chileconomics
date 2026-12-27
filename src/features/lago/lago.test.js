@@ -211,16 +211,24 @@ describe('versiones', () => {
 
 describe('filtrarFilas', () => {
     it('encuentra lo que se ve en la tabla y lo que está en el archivo', () => {
-        const filas = [['2026-01-01', 1015.18, true], ['2026-02-01', 3.4, false], ['2026-03-01', null, 'Dólar']];
-        const fechas = (filtro) => filtrarFilas(filas, filtro).map(([fecha]) => fecha.slice(5, 7));
+        const tabla = {
+            columnas: ['fecha', 'anio', 'valor', 'nota'],
+            filas: [['2026-01-01', 2026, 1015.18, true], ['2026-02-01', 2026, 3.4, false], ['2026-03-01', 2026, null, 'Dólar'], ['2026-04-01', 2027, 1000, null]],
+            claves: ['fecha', 'anio']
+        };
+        const fechas = (filtro) => filtrarFilas(tabla, filtro).map(([fecha]) => fecha.slice(5, 7));
         expect(fechas('1.015,18')).toEqual(['01']);
         expect(fechas('1015.18')).toEqual(['01']);
         expect(fechas('3,4')).toEqual(['02']);
         expect(fechas('sí')).toEqual(['01']);
         expect(fechas('no')).toEqual(['02']);
         expect(fechas('dólar')).toEqual(['03']);
-        expect(fechas('.')).toEqual(['01', '02']);
-        expect(fechas(' ')).toEqual(['01', '02', '03']);
+        expect(fechas('s')).toEqual(['01']);
+        expect(fechas('.')).toEqual(['01', '02', '04']);
+        expect(fechas('1.000')).toEqual(['04']);
+        expect(fechas('2027')).toEqual(['04']);
+        expect(fechas('2.027')).toEqual([]);
+        expect(fechas(' ')).toEqual(['01', '02', '03', '04']);
     });
 });
 
