@@ -38,7 +38,7 @@ const Relacionadas = ({ titulo, tablas, onIr }) => {
                     <li key={id}><button type="button" title={nombre} onClick={() => onIr(id)}>{id}</button></li>
                 ))}
                 {tablas.length > visibles.length ? (
-                    <li><button type="button" className="is-mas" onClick={() => setTodas(true)}>y {tablas.length - visibles.length} más</button></li>
+                    <li><button type="button" className="is-mas" onClick={() => setTodas(true)}>y {formatNumber(tablas.length - visibles.length, 0)} más</button></li>
                 ) : null}
             </ul>
         </div>
@@ -250,7 +250,7 @@ const LagoTabla = ({ tabla, fecha, lago, versiones, onIr }) => {
             ) : null}
 
             <p className="sources-footnote">
-                Hay una versión por cada día en que la tabla cambió, tal como quedó al terminar ese día (hora UTC). Los
+                Hay una versión por cada día en que la tabla cambió, tal como quedó al terminar ese día (hora de Chile). Los
                 datos se muestran como están en el archivo, sin redondear ni traducir sus columnas.
                 {tabla.capa === 'gold' ? ' Gold guarda las series compactas (primera fecha, paso y valores): aquí se ven con una fila por fecha.' : null}
             </p>

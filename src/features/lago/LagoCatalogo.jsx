@@ -33,7 +33,7 @@ const LagoCatalogo = ({ lago, versiones, filtros, onFiltrar, onAbrir }) => {
                             <span className="lago-capa-nombre">{label}</span>
                             <b>{titulo}</b>
                             <span className="lago-capa-texto">{texto}</span>
-                            <span className="lago-capa-cuenta">{total} tablas · {tamano(bytes)}</span>
+                            <span className="lago-capa-cuenta">{formatNumber(total, 0)} tablas · {tamano(bytes)}</span>
                         </button>
                     </div>
                 ))}
@@ -94,7 +94,7 @@ const LagoCatalogo = ({ lago, versiones, filtros, onFiltrar, onAbrir }) => {
                                         </td>
                                         <td data-label="Formato">{formatoDe(tabla.archivo).toUpperCase()} · {tamano(tabla.bytes)}</td>
                                         <td data-label="Último cambio">{fechaLarga(suyas[0]?.fecha) || EMPTY}</td>
-                                        <td data-label="Versiones" className="is-num">{suyas.length || EMPTY}</td>
+                                        <td data-label="Versiones" className="is-num">{suyas.length ? formatNumber(suyas.length, 0) : EMPTY}</td>
                                     </tr>
                                 );
                             })}

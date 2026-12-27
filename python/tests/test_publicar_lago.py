@@ -1,6 +1,7 @@
 """Pruebas del índice del lago (publicar_lago.py): catálogo de las tres capas y días con versiones."""
 
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -51,7 +52,7 @@ def test_una_tabla_que_se_retira_y_vuelve_anota_su_ausencia():
 def repositorio(tmp_path, monkeypatch):
     """Repositorio de git temporal con un archivo de silver; publicar(fecha, valor) hace un commit."""
     def git(*argumentos, fecha="2026-12-01T12:00:00Z"):
-        entorno = {"GIT_AUTHOR_DATE": fecha, "GIT_COMMITTER_DATE": fecha, "PATH": "/usr/bin:/bin:/usr/local/bin",
+        entorno = {"GIT_AUTHOR_DATE": fecha, "GIT_COMMITTER_DATE": fecha, "PATH": os.environ["PATH"],
                    "HOME": str(tmp_path)}
         return subprocess.run(["git", "-c", "user.name=p", "-c", "user.email=p@p", "-c", "commit.gpgsign=false",
                                *argumentos], cwd=tmp_path, check=True, capture_output=True, text=True, env=entorno).stdout
@@ -71,12 +72,12 @@ def repositorio(tmp_path, monkeypatch):
 def test_versiones_desde_git_usan_el_ultimo_commit_de_cada_dia(repositorio):
     archivo, publicar = repositorio
     publicar("2026-12-01T10:00:00Z", "1")
-    segundo = publicar("2026-12-01T23:30:00Z", "2")
-    # 22:30 en Chile (UTC-3) ya es el día siguiente en UTC.
+    segundo = publicar("2026-12-02T01:30:00Z", "2")  # 22:30 del 1 en Chile
+    # Los días son los de Chile: a las 22:30 (UTC-3) en UTC ya es el día siguiente.
     tercero = publicar("2026-12-02T22:30:00-03:00", "3")
     archivo.write_text("4")  # lo que bajó la sincronización de hoy, sin commit todavía
     versiones = lago_indice.construir_versiones(["data/silver/x.json"], "main", "2026-12-05")
-    assert versiones == {"dias": [["2026-12-01", segundo], ["2026-12-03", tercero], ["2026-12-05", None]],
+    assert versiones == {"dias": [["2026-12-01", segundo], ["2026-12-02", tercero], ["2026-12-05", None]],
                          "cambios": {"data/silver/x.json": [0, 1, 2]}, "retiros": {}}
 
 

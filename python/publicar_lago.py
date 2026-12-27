@@ -17,7 +17,7 @@ Escribe dos archivos en public/data/gold/:
       Los Excel de bronze no van aquí: cada versión es un archivo propio con su fecha (lago.json, "copias").
 
 Necesita el historial de git (en GitHub Actions, checkout con fetch-depth: 0 y filter: blob:none). Las fechas
-son en UTC, igual que en los registros de bronze y de revisiones.
+son las del día en Chile, igual que en los Excel de bronze (su nombre) y en los registros de la sincronización.
 
 Fuentes, textos y relaciones entre tablas: config/lago.yaml.
 
@@ -29,9 +29,10 @@ import hashlib
 import os
 import subprocess
 import sys
-from datetime import UTC, datetime
+from datetime import datetime
 from fnmatch import fnmatchcase
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from openpyxl import load_workbook
 
@@ -43,6 +44,7 @@ from construir_gold import definicion_paquetes
 from lago import bronze, gold, rutas
 from lago.archivos import escribir_json, leer_json
 
+ZONA = "America/Santiago"  # cada versión es un día en Chile
 CAPAS = ("bronze", "silver", "gold")
 EXTENSIONES = {".json", ".csv", ".xml", ".xlsx"}
 # Dónde está cada capa dentro del repositorio (así se piden a GitHub y así las nombra git).
@@ -243,9 +245,9 @@ def _fuentes_de(ident, tablas, fuentes):
 # --- Versiones, desde el historial de git -------------------------------------------------------------
 
 def _git(*argumentos):
-    # core.quotepath=off: los nombres con tildes salen tal cual. TZ=UTC: los días se cuentan en UTC.
+    # core.quotepath=off: los nombres con tildes salen tal cual. TZ: el día de cada commit se cuenta en Chile.
     return subprocess.run(["git", "-c", "core.quotepath=off", *argumentos], cwd=rutas.RAIZ, check=True,
-                          capture_output=True, text=True, encoding="utf-8", env={**os.environ, "TZ": "UTC"}).stdout
+                          capture_output=True, text=True, encoding="utf-8", env={**os.environ, "TZ": ZONA}).stdout
 
 
 def ultimo_commit_por_dia(rama):
@@ -318,7 +320,7 @@ def main(argumentos=None):
     fuentes = [{"id": ident, "revisada": revisadas.get(f["revision"]),
                 **{campo: f[campo] for campo in ("nombre", "detalle", "enlace")}}
                for ident, f in config["fuentes"].items()]
-    hoy = datetime.now(UTC).date().isoformat()
+    hoy = datetime.now(ZoneInfo(ZONA)).date().isoformat()
     versiones = construir_versiones([t["archivo"] for t in tablas if "copias" not in t],
                                     rama or f"origin/{repositorio['rama']}", hoy)
     destino = Path(rutas.GOLD)

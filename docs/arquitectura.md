@@ -127,7 +127,7 @@ Todas las fuentes pasan por las mismas tres capas. El diseño completo está en
 
     **Las versiones pasadas no se copian**: ya están en el historial de git. Para cada día se anota el último
     commit de `main` que tocó los datos, y el navegador pide a GitHub (`raw.githubusercontent.com`, el repositorio
-    es público) el archivo de ese commit. Es una versión por día, como quedó al terminarlo (UTC); si un archivo
+    es público) el archivo de ese commit. Es una versión por día, como quedó al terminarlo (hora de Chile); si un archivo
     cambió varias veces en un día queda la última. Los Excel de
     bronze tienen un archivo por versión, así que se listan directamente. Así el índice pesa poco y sirve
     igual para bronze, silver y gold.
