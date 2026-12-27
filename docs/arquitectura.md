@@ -129,15 +129,14 @@ Las cinco fuentes pasan por las mismas tres capas. El diseño completo está en
     **Las versiones pasadas no se copian**: ya están en el historial de git. Para cada día se anota el último
     commit de `main` que tocó los datos, y el navegador pide a GitHub (`raw.githubusercontent.com`, el repositorio
     es público) el archivo de ese commit. Es una versión por día, como quedó al terminarlo (UTC); si un archivo
-    cambió varias veces en un día queda la última. El día en curso no lleva commit: se lee `main`. Los Excel de
+    cambió varias veces en un día queda la última. Los Excel de
     bronze tienen un archivo por versión, así que se listan directamente. Así el índice pesa poco y sirve
     igual para bronze, silver y gold.
 
-    El índice se rehace dentro del paso del commit de la sincronización, y solo si hubo datos nuevos o si quedó
-    pendiente: como nombra commits, cambiaría en cada corrida y habría una publicación aunque no haya datos. Está
-    pendiente cuando después de su último commit entraron otros datos a `main` (los publicó el flujo de los
-    modelos o el de la CASEN, o el índice falló en la corrida anterior), o cuando el último día anotado ya
-    terminó y falta fijarle su commit. Necesita el historial, por eso el
+    La sincronización guarda los datos en un commit y el índice en otro, en el mismo push: así el índice nombra el
+    commit exacto de cada día, también el de hoy, y todo lo que se ve de una tabla (datos, descarga, cambios) sale de
+    ese commit. El índice se rehace en cada corrida, pero con los mismos datos sale igual y no hay publicación; así
+    recoge también lo que publicaron los flujos de los modelos y de la CASEN. Necesita el historial, por eso el
     checkout de `data-sync.yml` lo baja completo pero sin el contenido de los archivos (`blob:none`). Si falla,
     quedan los dos archivos anteriores, los datos se publican igual y la corrida siguiente lo intenta de nuevo.
   - `catalogo.json` (series e indicadores) y `fuentes.json` (último día en que se revisó cada fuente).

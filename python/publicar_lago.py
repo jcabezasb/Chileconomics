@@ -9,8 +9,10 @@ Escribe dos archivos en public/data/gold/:
       los días en que cambió cada tabla. Las versiones pasadas no se copian: ya están en el historial de git.
       Para cada día se anota el último commit de main que tocó los datos ("dias": [[fecha, commit], ...]) y,
       para cada archivo, en cuáles de esos días cambió ("cambios": {archivo: [posición en dias, ...]}). Con
-      eso el sitio pide a GitHub el archivo tal como estaba al terminar ese día. El día de hoy va con commit
-      null: todavía puede cambiar, y mientras tanto lo vigente es lo que hay en main.
+      eso el sitio pide a GitHub el archivo tal como estaba al terminar ese día. La sincronización guarda primero
+      los datos en un commit y después el índice en otro, así que el día de hoy también lleva el suyo. Solo si se
+      corre con datos que aún no están en un commit (en un PC) ese día va con commit null, y se lee main.
+      Con los mismos datos el índice sale siempre igual: por eso se puede rehacer en cada corrida.
       Los Excel de bronze no van aquí: cada versión es un archivo propio con su fecha (lago.json, "copias").
 
 Necesita el historial de git (en GitHub Actions, checkout con fetch-depth: 0 y filter: blob:none). Las fechas
@@ -18,9 +20,10 @@ son en UTC, igual que en los registros de bronze y de revisiones.
 
 Fuentes, textos y relaciones entre tablas: config/lago.yaml.
 
-Uso: npm run lago:publicar
+Uso: npm run lago:publicar   (historial de origin/main; la sincronización usa --rama HEAD)
 """
 
+import argparse
 import hashlib
 import os
 import subprocess
@@ -41,6 +44,8 @@ CAPAS = ("bronze", "silver", "gold")
 EXTENSIONES = {".json", ".csv", ".xml", ".xlsx"}
 # Dónde está cada capa dentro del repositorio (así se piden a GitHub y así las nombra git).
 CARPETAS = {"bronze": "data/bronze", "silver": "data/silver", "gold": "public/data/gold"}
+# El propio índice no cuenta como un cambio de los datos.
+SIN_INDICE = [f":(exclude){CARPETAS['gold']}/{nombre}" for nombre in ("lago.json", "lago_versiones.json")]
 
 
 def coincide(ident, patrones):
@@ -225,7 +230,7 @@ def ultimo_commit_por_dia(rama):
     if _git("rev-parse", "--is-shallow-repository").strip() == "true":
         raise RuntimeError("Falta el historial de git (git fetch --unshallow): sin él no se conocen las versiones.")
     salida = _git("log", "--first-parent", "--format=%cd %H", "--date=format-local:%Y-%m-%d", rama, "--",
-                  *CARPETAS.values())
+                  *CARPETAS.values(), *SIN_INDICE)
     por_dia = {}
     for linea in salida.splitlines():  # del más nuevo al más antiguo: queda el primero de cada día
         fecha, commit = linea.split(" ")
@@ -264,16 +269,21 @@ def armar_versiones(estados, archivos):
 
 
 def construir_versiones(archivos, rama, hoy):
-    """Versiones de cada archivo: los días del historial de `rama` más lo que hay ahora en la carpeta."""
-    estados = [(fecha, commit, archivos_en(commit)) for fecha, commit in ultimo_commit_por_dia(rama)
-               if fecha != hoy]  # el día de hoy sale de la carpeta, que ya tiene todo lo de hoy
+    """Versiones de cada archivo: los días del historial de `rama`, más lo que haya en la carpeta sin commit."""
+    estados = [(fecha, commit, archivos_en(commit)) for fecha, commit in ultimo_commit_por_dia(rama)]
     ahora = {archivo: huella_git((Path(rutas.RAIZ) / archivo).read_bytes()) for archivo in archivos}
-    return armar_versiones([*estados, (hoy, None, ahora)], archivos)
+    ultimo = estados[-1][2] if estados else {}
+    if any(ultimo.get(archivo) != huella for archivo, huella in ahora.items()):
+        estados = [estado for estado in estados if estado[0] != hoy] + [(hoy, None, ahora)]
+    return armar_versiones(estados, archivos)
 
 
 # --- Publicar -----------------------------------------------------------------------------------------
 
-def main():
+def main(argumentos=None):
+    opciones = argparse.ArgumentParser(description="Publica el índice del lago de datos")
+    opciones.add_argument("--rama", help="historial que se lee (por defecto, el de main en GitHub)")
+    rama = opciones.parse_args(argumentos).rama
     config = cargar("lago")
     repositorio = config["repositorio"]
     tablas = construir_catalogo()
@@ -283,7 +293,7 @@ def main():
                for ident, f in config["fuentes"].items()]
     hoy = datetime.now(UTC).date().isoformat()
     versiones = construir_versiones([t["archivo"] for t in tablas if "copias" not in t],
-                                    f"origin/{repositorio['rama']}", hoy)
+                                    rama or f"origin/{repositorio['rama']}", hoy)
     destino = Path(rutas.GOLD)
     escribir_json(destino / "lago.json", {"repositorio": repositorio, "fuentes": fuentes, "tablas": tablas})
     escribir_json(destino / "lago_versiones.json", versiones)

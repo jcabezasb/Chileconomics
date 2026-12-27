@@ -61,7 +61,7 @@ export const resumenCapas = (tablas) => CAPAS.map((capa) => {
     return { ...capa, cantidad: suyas.length, bytes: suyas.reduce((suma, tabla) => suma + tabla.bytes, 0) };
 });
 
-// Dirección de un archivo tal como está hoy. Gold está en el mismo sitio; bronze y silver, en GitHub.
+// Dirección de un archivo que no tiene commit en el índice. Gold está en el mismo sitio; bronze y silver, en GitHub.
 export const urlVigente = (archivo, repositorio) => (
     archivo.startsWith(PREFIJO_GOLD)
         ? `/data/gold/${archivo.slice(PREFIJO_GOLD.length)}`
@@ -70,7 +70,7 @@ export const urlVigente = (archivo, repositorio) => (
 
 // Versiones de una tabla, de la más nueva a la más antigua: [{ fecha, archivo, ref, url }]. Hay una por cada
 // día en que cambió, tal como estaba al terminar ese día. `ref` es el commit de ese día, así la dirección
-// siempre entrega los mismos datos; solo el día en curso (aún sin commit en el índice) se lee de la rama.
+// siempre entrega los mismos datos; un día sin commit (índice hecho en un PC) se lee de la rama.
 export const versionesDe = (tabla, versiones, repositorio) => {
     if (tabla.copias) { // los Excel de bronze: un archivo por versión (el último, si hubo dos en un día)
         const porDia = new Map(tabla.copias);

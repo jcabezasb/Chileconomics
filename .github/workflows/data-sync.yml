@@ -123,50 +123,38 @@ jobs:
           git config user.name "GitHub Action"
           git config user.email "action@github.com"
           git add data public/data/gold docs/catalogo.md docs/calidad-saltos.md
-          # Índice de la sección "Lago de datos" (catálogo de tablas y días en que cambió cada una). Está
-          # pendiente si después de su último commit entraron otros datos a main: los publicó otro flujo
-          # (modelos, CASEN) o el índice falló en la corrida anterior. También si quedó abierto un día que ya
-          # terminó: hay que anotarle su commit para que sus enlaces no sigan leyendo main.
+          git diff --staged --quiet || git commit -m "data: actualización automática"
+          # Índice de la sección "Lago de datos" (catálogo de tablas y días en que cambió cada una). Va en un commit
+          # aparte, después del de los datos, para poder nombrarlo. Se rehace en cada corrida (también recoge lo que
+          # publicaron otros flujos o un cambio en config/lago.yaml); con los mismos datos sale igual y no hay commit.
           indice="public/data/gold/lago.json public/data/gold/lago_versiones.json"
-          ultimo=$(git log -1 --format=%H -- $indice)
-          pendiente=$(git log -1 --format=%H "$ultimo..HEAD" -- data public/data/gold \
-            ':!public/data/gold/lago.json' ':!public/data/gold/lago_versiones.json')
-          abierto=$(jq -r '.dias[-1] | select(.[1] == null) | .[0]' public/data/gold/lago_versiones.json)
-          if [ -n "$abierto" ] && [ "$abierto" != "$(date -u +%F)" ]; then
-            pendiente="$pendiente $abierto"
-          fi
-          if git diff --staged --quiet && [ -z "$pendiente" ]; then
-            echo "Sin cambios en los datos."
-          else
-            # --allow-empty: si solo falta el índice, el commit se completa más abajo.
-            git commit --allow-empty -m "data: actualización automática"
-            # Hasta 3 intentos: si otro flujo (por ejemplo, el de los modelos) publica en main justo entre el
-            # rebase y el push, el push se rechaza y se vuelve a intentar sobre el main nuevo.
-            for intento in 1 2 3; do
-              git pull --rebase origin main
-              # El índice va después del rebase, para que incluya lo que haya publicado otro flujo, y se agrega
-              # al mismo commit. Si falla, quedan los dos archivos anteriores, los datos se publican igual y la
-              # próxima corrida lo intenta de nuevo.
-              if ! python python/publicar_lago.py; then
-                echo "::warning::No se pudo actualizar el índice del lago"
-                git restore --source=origin/main --staged --worktree -- $indice
-              fi
-              git add $indice
-              git commit --amend --allow-empty --no-edit
-              if git diff --quiet origin/main HEAD; then
-                echo "Sin cambios en los datos ni en el índice."
-                exit 0
-              fi
-              # Si entró otro commit con el rebase, se vuelve a revisar que gold esté bien formado.
-              python python/calidad.py --solo-gold
-              if git push; then
-                exit 0
-              fi
-              echo "main cambió justo antes del push: se intenta de nuevo ($intento de 3)."
-              sleep $((intento * 5))
-            done
-            exit 1
-          fi
+          # Hasta 3 intentos: si otro flujo (por ejemplo, el de los modelos) publica en main justo entre el
+          # rebase y el push, el push se rechaza y se vuelve a intentar sobre el main nuevo.
+          for intento in 1 2 3; do
+            git pull --rebase origin main
+            datos=$(git rev-parse HEAD)
+            # Si falla, quedan los dos archivos anteriores, los datos se publican igual y la próxima corrida lo
+            # intenta de nuevo.
+            if ! python python/publicar_lago.py --rama HEAD; then
+              echo "::warning::No se pudo actualizar el índice del lago"
+              git restore -- $indice
+            fi
+            git add $indice
+            git diff --staged --quiet || git commit -m "lago: índice de versiones"
+            if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
+              echo "Sin cambios en los datos."
+              exit 0
+            fi
+            # Si entró otro commit con el rebase, se vuelve a revisar que gold esté bien formado.
+            python python/calidad.py --solo-gold
+            if git push; then
+              exit 0
+            fi
+            echo "main cambió justo antes del push: se intenta de nuevo ($intento de 3)."
+            git reset -q --hard "$datos"  # el índice se rehace: el rebase cambia el commit que nombra
+            sleep $((intento * 5))
+          done
+          exit 1
 
       # Aviso de fuentes atrasadas: si una fuente lleva más de 3 días sin revisarse con éxito (su paso
       # falló varios días seguidos), este paso falla, la corrida queda en rojo y GitHub manda un correo.

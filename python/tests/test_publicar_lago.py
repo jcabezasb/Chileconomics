@@ -73,6 +73,25 @@ def test_sin_cambios_hoy_no_agrega_el_dia(repositorio):
     assert lago_indice.construir_versiones(["data/silver/x.json"], "main", "2026-12-05")["dias"] == [["2026-12-01", commit]]
 
 
+def test_lo_publicado_hoy_ya_lleva_su_commit(repositorio):
+    _, publicar = repositorio
+    publicar("2026-12-01T10:00:00Z", "1")
+    hoy = publicar("2026-12-05T10:00:00Z", "2")
+    versiones = lago_indice.construir_versiones(["data/silver/x.json"], "main", "2026-12-05")
+    assert versiones["dias"][-1] == ["2026-12-05", hoy]
+
+
+def test_publicar_el_indice_no_cambia_el_indice(repositorio):
+    archivo, publicar = repositorio
+    publicar("2026-12-05T10:00:00Z", "1")
+    antes = lago_indice.construir_versiones(["data/silver/x.json"], "main", "2026-12-05")
+    indice = archivo.parents[2] / "public" / "data" / "gold" / "lago_versiones.json"
+    indice.parent.mkdir(parents=True)
+    indice.write_text("{}")
+    publicar("2026-12-05T10:01:00Z", "1")  # commit que solo trae el índice
+    assert lago_indice.construir_versiones(["data/silver/x.json"], "main", "2026-12-06") == antes
+
+
 # --- Con los datos del repositorio ----------------------------------------------------------------------
 
 @pytest.fixture(scope="module")
