@@ -34,7 +34,8 @@ Las tres capas:
 - El chatbot, su menú de herramientas, la función de Vercel y el semáforo.
 - Indicadores nuevos (tasas reales, umbrales de alerta, ratios nuevos): los define el dueño después,
   con el formato de gold.
-- Una interfaz para navegar versiones: basta el registro y una herramienta de línea de comandos.
+- Una interfaz para navegar versiones: basta el registro y una herramienta de línea de comandos. (Después se
+  agregó: sección Lago de datos del sitio, ver `docs/arquitectura.md`.)
 
 ## Anti-objetivos
 

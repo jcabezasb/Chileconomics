@@ -120,6 +120,24 @@ Todas las fuentes pasan por las mismas tres capas. El diseño completo está en
     se sacó de `config/modelos.yaml` (por ejemplo, porque se renombró) se borra en la corrida siguiente.
   - `biblioteca.json`: documentos que explican el porqué de los datos (IPoM, Informe de Finanzas Públicas, informes del Consejo Fiscal Autónomo y boletines del INE), desde las fichas de
     `biblioteca/`: enlace y resumen por tema, con la página de cada idea. Lo usa el chat.
+  - `lago.json` y `lago_versiones.json` (`python/publicar_lago.py`): el índice de la sección Lago de datos. El
+    primero describe cada tabla de las tres capas (nombre, fuente, archivo, período, de qué tablas sale; lo que no
+    está en el catálogo de series va en `config/lago.yaml`). El segundo dice qué días cambió cada archivo y
+    qué días dejó de estar, si se retiró y después volvió.
+
+    **Las versiones pasadas no se copian**: ya están en el historial de git. Para cada día se anota el último
+    commit de `main` que tocó los datos, y el navegador pide a GitHub (`raw.githubusercontent.com`, el repositorio
+    es público) el archivo de ese commit. Es una versión por día, como quedó al terminarlo (hora de Chile); si un archivo
+    cambió varias veces en un día queda la última. Los Excel de
+    bronze tienen un archivo por versión, así que se listan directamente. Así el índice pesa poco y sirve
+    igual para bronze, silver y gold.
+
+    La sincronización guarda los datos en un commit y el índice en otro, en el mismo push: así el índice nombra el
+    commit exacto de cada día, también el de hoy, y todo lo que se ve de una tabla (datos, descarga, cambios) sale de
+    ese commit. El índice se rehace en cada corrida, pero con los mismos datos sale igual y no hay publicación; así
+    recoge también lo que publicaron los flujos de los modelos y de la CASEN. Necesita el historial, por eso el
+    checkout de `data-sync.yml` lo baja completo pero sin el contenido de los archivos (`blob:none`). Si falla,
+    quedan los dos archivos anteriores, los datos se publican igual y la corrida siguiente lo intenta de nuevo.
   - `catalogo.json` (series e indicadores) y `fuentes.json` (último día en que se revisó cada fuente).
 
 Piezas:
@@ -209,6 +227,7 @@ trimestrales van con día `01`.
 | `features/pib/` | Composición del PIB por el lado del gasto (`usePibComposition`) |
 | `features/fiscal/` | Finanzas públicas: `useFiscalView` carga `finanzas_publicas.json` de gold, que ya trae el monto, el % del PIB y la variación real de cada partida por período; `fiscalView.js` arma el árbol, la historia y los textos; `FiscalTree` es la tabla desplegable |
 | `features/fuentes/` | Fuentes: un botón por institución y una tabla con cada dato, la sección donde se usa, su frecuencia, el último dato y la fecha de revisión. `sourcesCatalog.js` es la lista fija; `sourcesView.js` (funciones puras) lee las fechas de `fuentes.json` |
+| `features/lago/` | Lago de datos: catálogo de las tablas de las tres capas y ficha de cada una (fuente, de qué tablas sale y en cuáles se usa, filas, descarga del original y en CSV, versión de cada día y "Revisar cambios"). La tabla y la versión van en la URL (`useDestino`). `tablas.js` convierte JSON, CSV y XML en `{ columnas, filas, claves }` y compara dos versiones por sus claves; `excel.js` lee los `.xlsx` con `fflate` y se descarga solo al abrir uno. Los datos se muestran como están en el archivo: aquí no se calcula nada |
 | `shared/charts/` | Base propia de los gráficos, en SVG: `Plot` (tamaño, ejes, cursor, tooltip y teclado), `marks` (líneas, barras, rangos) y `scales` (marcas de los ejes) |
 | `features/blog*`, `contact/`, `development/` | Secciones de contenido |
 | `shared/components/` | `TrendChart` (gráfico de líneas en el tiempo), `SeriesTable` (tablas de series de tiempo: agrupar por período, variaciones, ordenar, copiar), `DataTable` (tablas simples), `DataTableModal`, `controls`, `DataReveal` (efecto de carga `ascii-reveal`, estilo dither, de todas las secciones de Datos: decodifica el contenido al llegar los datos y al cambiar de pestaña, período o región) |

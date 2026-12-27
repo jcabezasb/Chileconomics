@@ -16,5 +16,6 @@ export const SECTION_COMPONENTS = {
     ied: section(() => import('../ied/IedSection'), () => loadPaquete('ied'), () => loadGoldJson('ied_paises.json')),
     pib: section(() => import('../pib/PibCompositionSection'), () => loadPaquete('pib')),
     fiscal: section(() => import('../fiscal/FiscalSection'), () => loadGoldJson('finanzas_publicas.json')),
-    fuentes: section(() => import('../fuentes/SourcesSection'), () => loadGoldJson('fuentes.json'))
+    fuentes: section(() => import('../fuentes/SourcesSection'), () => loadGoldJson('fuentes.json')),
+    lago: section(() => import('../lago/LagoSection'), () => loadGoldJson('lago.json'), () => loadGoldJson('lago_versiones.json'))
 };

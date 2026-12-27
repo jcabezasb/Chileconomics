@@ -50,8 +50,12 @@ atrás es volver a un commit. Redis solo guarda el cupo diario y 30 días de reg
  ▼
  documentar_saltos.py          docs/calidad-saltos.md        queda el documento anterior
  ▼
- git diff ───┬─ sin cambios    fin, sin publicación
-             └─ con cambios    commit ► rebase ► push        hasta 3 intentos
+ commit de los datos           si cambiaron
+ publicar_lago.py              índice de /datos#lago         queda el índice anterior + aviso
+ commit del índice             si cambió
+ ▼
+ git ────────┬─ sin cambios    fin, sin publicación
+             └─ con cambios    rebase ► índice ► push        hasta 3 intentos
  ▼                                      ╌╌► Vercel publica
  revisar_fuentes.py            ¿alguna lleva > 3 días?       corrida en rojo ╌╌► correo de GitHub
  ▼
@@ -100,6 +104,7 @@ estaba, y el aviso llega por un canal aparte.
  ├─ series/tablas.yaml       ►  catalogo.py                            textos de las tablas (IED, proyecciones)
  ├─ dipres.yaml              ►  import_dipres.py                       filas y árbol del Excel fiscal
  ├─ paquetes.yaml            ►  construir_gold.py                      qué descarga cada sección
+ ├─ lago.yaml                ►  publicar_lago.py                       fuente, origen y textos de cada tabla
  ├─ semaforo.yaml            ►  semaforo.py                            umbrales de cada color
  ├─ calidad.yaml             ►  calidad.py, semaforo.py                atraso, recortes y saltos tolerados
  ├─ modelos.yaml             ►  modelos/                               modelos que compiten y su muestra
@@ -134,6 +139,7 @@ la sincronización.
  pib             usePibComposition.js        paquetes/pib
  fiscal          fiscalView.js               finanzas_publicas.json
  fuentes         sourcesView.js              fuentes.json
+ lago            lagoView.js, tablas.js      lago.json, lago_versiones.json + cada tabla, desde GitHub al abrirla
 
  loadGold.js     un pedido por archivo, compartido entre secciones
                  falla ► null ► estado vacío (nunca un dato de relleno) ► se reintenta al volver

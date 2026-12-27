@@ -55,7 +55,7 @@ export const pageMeta = (pathname, hash = '') => {
     const section = Object.entries(SECTION_PATHS).find(([, sectionPath]) => sectionPath === path);
     const meta = (post && POST_META[post[0]]) || (section && SECTION_META[section[0]]) || SECTION_META.landing;
     const { section: vista, parada } = resolveRoute(pathname, hash);
-    const seccionDeDatos = vista === 'datos' && hash === `#${parada}` ? `${paradaDe(parada).nombre} | ${SITE_NAME}` : null;
+    const seccionDeDatos = vista === 'datos' && hash.split('/')[0] === `#${parada}` ? `${paradaDe(parada).nombre} | ${SITE_NAME}` : null;
     const known = Boolean(post || section);
     return {
         title: seccionDeDatos || meta.title,

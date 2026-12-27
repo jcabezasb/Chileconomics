@@ -166,3 +166,26 @@ test('arrastrar sobre la curva arma una pregunta para el asistente', async () =>
     assert.deepEqual(errores, []);
     await pagina.close();
 });
+
+test('lago de datos: del catálogo a una tabla, y el botón atrás vuelve', async () => {
+    const { pagina, errores } = await abrir('/datos#lago', 'escritorio');
+    // Las tablas se piden a GitHub: aquí se responden con el archivo del repositorio.
+    await pagina.route('https://raw.githubusercontent.com/**', (pedido) => {
+        const archivo = new URL(pedido.request().url()).pathname.split('/').slice(4).join('/');
+        return pedido.fulfill({
+            headers: { 'access-control-allow-origin': '*' }, body: readFileSync(new URL(`../${archivo}`, import.meta.url))
+        });
+    });
+    await pagina.getByRole('button', { name: /^Gold/ }).click();
+    await pagina.getByPlaceholder(/^Buscar/).fill('dólar observado');
+    await pagina.getByRole('button', { name: 'Dólar observado', exact: true }).click();
+    await pagina.getByRole('region', { name: 'Filas de la tabla' }).waitFor();
+    assert.match(pagina.url(), /#lago\/gold\/series\/dolar$/);
+    assert.equal(await pagina.locator('h1').innerText(), 'Lago de datos');
+    assert.match(await pagina.locator('.lago-filas tbody tr').first().innerText(), /^\d{4}-\d{2}-\d{2}\s+[\d.,]+$/);
+
+    await pagina.goBack();
+    await pagina.getByPlaceholder(/^Buscar/).waitFor();
+    assert.deepEqual(errores, []);
+    await pagina.close();
+});

@@ -8,13 +8,15 @@ export const DATOS_SECTIONS = [
     { id: 'ied', label: 'Inversión extranjera', corto: 'Inversión' },
     { id: 'pib', label: 'PIB', corto: 'PIB' },
     { id: 'fiscal', label: 'Finanzas públicas', corto: 'Fiscal' },
-    { id: 'fuentes', label: 'Fuentes', corto: 'Fuentes' }
+    { id: 'fuentes', label: 'Fuentes', corto: 'Fuentes' },
+    { id: 'lago', label: 'Lago de datos', corto: 'Lago' }
 ];
 
 export const DEFAULT_SECTION = DATOS_SECTIONS[0].id;
 
-// '#proyecciones' -> 'proyecciones'; vacío o desconocido (por ejemplo la ficha '#ipc') -> la primera sección.
+// '#proyecciones' -> 'proyecciones'; vacío o desconocido (por ejemplo la ficha '#ipc') -> la primera sección. Después de
+// una barra va lo que se abre dentro de la sección ('#lago/silver/bcch/dolar' -> 'lago').
 export const sectionFromHash = (hash) => {
-    const id = decodeURIComponent(String(hash || '').replace(/^#/, '')).toLowerCase();
+    const id = decodeURIComponent(String(hash || '').replace(/^#/, '')).split('/')[0].toLowerCase();
     return DATOS_SECTIONS.some((section) => section.id === id) ? id : DEFAULT_SECTION;
 };
