@@ -48,7 +48,29 @@
 .ied-year-range {
     flex: 1;
     min-width: 0;
-    accent-color: var(--accent);
+    height: 24px;
+    background: linear-gradient(var(--border-strong) 0 0) center / 100% 2px no-repeat;
+    appearance: none;
+    cursor: pointer;
+}
+
+/* La perilla: hueca y con borde del acento, como los puntos de los gráficos */
+.ied-year-range::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: var(--bg-card);
+    appearance: none;
+}
+
+.ied-year-range::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: var(--bg-card);
 }
 
 .ied-year-value {
@@ -132,8 +154,8 @@
 }
 
 .ied-ribbon {
-    fill: var(--ied-neutro);
-    fill-opacity: 0.26;
+    fill: url(#ied-trama);
+    fill-opacity: 0.6;
     stroke: var(--bg-card);
     stroke-width: 1;
     cursor: pointer;
@@ -141,11 +163,11 @@
 }
 
 .ied-ribbon.is-country {
-    fill-opacity: 0.32;
+    fill-opacity: 0.75;
 }
 
 .ied-ribbon.is-back {
-    fill-opacity: 0.12;
+    fill-opacity: 0.3;
 }
 
 .ied-ribbon.is-chile,
@@ -154,7 +176,7 @@
 }
 
 .ied-ribbon.is-chile {
-    fill-opacity: 0.18;
+    fill-opacity: 0.45;
 }
 
 .ied-segment {
@@ -180,6 +202,28 @@
     stroke-width: 1.5;
 }
 
+/* Cintas: la trama de puntos del sitio, en gris o con el acento si están elegidas */
+.ied-trama rect {
+    fill: var(--ied-neutro);
+}
+
+#ied-trama-activa rect {
+    fill: var(--accent);
+}
+
+.ied-trama rect:first-child {
+    fill-opacity: 0.28;
+}
+
+/* Máscara del mapa de Chile: donde es blanca se ve todo el color; el resto queda atenuado */
+.ied-mapa-puntos rect {
+    fill: white;
+}
+
+.ied-mapa-puntos rect:first-child {
+    fill-opacity: 0.4;
+}
+
 .ied-hatch-bg {
     fill: var(--map-fill);
 }
@@ -191,7 +235,7 @@
 }
 
 .ied-region {
-    fill: color-mix(in srgb, var(--ied-neutro) 45%, var(--map-fill));
+    fill: var(--ied-neutro);
     stroke: var(--map-stroke);
     stroke-width: 0.8;
     cursor: pointer;
@@ -199,7 +243,7 @@
 }
 
 .ied-region.is-source {
-    fill: color-mix(in srgb, var(--ied-neutro) 70%, var(--map-fill));
+    fill: var(--serie-2);
 }
 
 .ied-region.is-active {
@@ -283,8 +327,8 @@
 }
 
 .ied-layers.has-active .ied-ribbon.is-active {
-    fill: var(--accent);
-    fill-opacity: 0.5;
+    fill: url(#ied-trama-activa);
+    fill-opacity: 1;
 }
 
 .ied-layers.has-active .ied-ribbon.is-country:not(.is-active) {
@@ -510,42 +554,9 @@
     margin: 0.35rem 0 0.1rem;
 }
 
-.ied-history svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: 56px;
-    overflow: visible;
-}
-
-.ied-history-area {
-    fill: var(--accent);
-    fill-opacity: 0.14;
-}
-
-.ied-history-line {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.8;
-    stroke-linejoin: round;
-}
-
-.ied-history-point {
+.ied-history-plot {
+    height: 72px;
     cursor: pointer;
-}
-
-.ied-history-hit {
-    fill: transparent;
-}
-
-.ied-history-dot {
-    fill: var(--bg-card);
-    stroke: var(--accent);
-    stroke-width: 1.4;
-}
-
-.ied-history-dot.is-current {
-    fill: var(--accent);
 }
 
 .ied-history-axis {

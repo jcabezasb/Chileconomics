@@ -209,7 +209,7 @@ trimestrales van con día `01`.
 | `features/pib/` | Composición del PIB por el lado del gasto (`usePibComposition`) |
 | `features/fiscal/` | Finanzas públicas: `useFiscalView` carga `finanzas_publicas.json` de gold, que ya trae el monto, el % del PIB y la variación real de cada partida por período; `fiscalView.js` arma el árbol, la historia y los textos; `FiscalTree` es la tabla desplegable |
 | `features/fuentes/` | Fuentes: un botón por institución y una tabla con cada dato, la sección donde se usa, su frecuencia, el último dato y la fecha de revisión. `sourcesCatalog.js` es la lista fija; `sourcesView.js` (funciones puras) lee las fechas de `fuentes.json` |
-| `shared/charts/` | Base propia de los gráficos, en SVG: `Plot` (tamaño, ejes, cursor, tooltip y teclado), `marks` (líneas, barras, rangos) y `scales` (marcas de los ejes) |
+| `shared/charts/` | Base propia de los gráficos, en SVG: `Plot` (tamaño, ejes, cursor, tooltip y teclado), `marks` (líneas, barras, puntos, rangos), `scales` (marcas de los ejes), `Mini` (minigráfico sin ejes) y `trama` (la trama de puntos bajo las líneas y dentro de las barras) |
 | `features/blog*`, `contact/`, `development/` | Secciones de contenido |
 | `shared/components/` | `TrendChart` (gráfico de líneas en el tiempo), `SeriesTable` (tablas de series de tiempo: agrupar por período, variaciones, ordenar, copiar), `DataTable` (tablas simples), `DataTableModal`, `controls`, `DataReveal` (efecto de carga `ascii-reveal`, estilo dither, de todas las secciones de Datos: decodifica el contenido al llegar los datos y al cambiar de pestaña, período o región) |
 | `shared/utils/` | Funciones puras con pruebas: fechas, formato, estadísticas, correlación, reducción de puntos |

@@ -7,7 +7,7 @@ const PanelAsistente = lazy(() => import('./PanelAsistente'));
 
 // El asistente se puede abrir desde varios lugares (el cuadro de la portada, el botón Preguntar, la curva,
 // "¿Por qué se mueve así?" en las tarjetas y el atajo Ctrl+K). Este contexto guarda un solo chat para todos.
-const ChatProvider = ({ theme, onVerEnSitio, children }) => {
+const ChatProvider = ({ onVerEnSitio, children }) => {
     const chat = useChat();
     const [abierto, setAbierto] = useState(false);
     const [usado, setUsado] = useState(false);
@@ -45,7 +45,7 @@ const ChatProvider = ({ theme, onVerEnSitio, children }) => {
     return (
         <ChatContext.Provider value={valor}>
             {children}
-            {usado ? <Suspense fallback={null}><PanelAsistente theme={theme} onVerEnSitio={onVerEnSitio} /></Suspense> : null}
+            {usado ? <Suspense fallback={null}><PanelAsistente onVerEnSitio={onVerEnSitio} /></Suspense> : null}
         </ChatContext.Provider>
     );
 };

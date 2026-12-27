@@ -1,9 +1,9 @@
 import { curveStepAfter } from 'd3-shape';
 import Plot from '../../shared/charts/Plot';
-import { LineMark, RuleMark, Tip } from '../../shared/charts/marks';
+import Mini from '../../shared/charts/Mini';
+import { AreaMark, DotMark, LineMark, RuleMark, Tip } from '../../shared/charts/marks';
 import { niceTicks, periodTicks } from '../../shared/charts/scales';
 import { formatNumber } from '../../shared/utils/format';
-import { buildSparklinePaths } from '../../shared/utils/sparkline';
 import { COUNTRY_COLOR, formatDay, formatMonthTick, formatPoints, formatRate } from './mercadosFormat';
 import { TENOR_YEARS } from './mercadosView';
 
@@ -29,17 +29,18 @@ const LinesPlot = ({ rows, lines, xOf, title, format = formatRate, zero = false,
             )}
             {...axes}
         >
-            {({ x, y, width }) => (
+            {({ x, y, width, height: plotHeight }) => (
                 <>
                     {zero ? <RuleMark y={y(0)} width={width} /> : null}
-                    {lines.map((line) => {
+                    {lines.map((line, i) => {
                         const points = rows.map((row, index) => [x(xOf(row, index)), row[line.key]])
                             .filter(([, value]) => Number.isFinite(value))
                             .map(([left, value]) => [left, y(value)]);
                         return (
                             <g key={line.key} className="plot-draw">
+                                {i === 0 ? <AreaMark points={points} height={plotHeight} escalon={Boolean(curve)} stroke={line.color} /> : null}
                                 <LineMark points={points} curve={curve} stroke={line.color} />
-                                {marker ? points.map(([cx, cy]) => <circle key={cx} className="plot-dot" cx={cx} cy={cy} r={4} fill={line.color} />) : null}
+                                {marker ? points.map(([cx, cy]) => <DotMark key={cx} x={cx} y={cy} color={line.color} />) : null}
                             </g>
                         );
                     })}
@@ -92,12 +93,6 @@ export const CurveChart = ({ curves }) => (
 );
 
 // Minigráfico de las tarjetas de mercados (últimos dos años).
-export const Sparkline = ({ points }) => {
-    if (points.length < 2) return null;
-    const { linePath } = buildSparklinePaths(points.map((point) => point.value), 200, 40);
-    return (
-        <svg className="mk-spark" viewBox="0 -2 200 44" preserveAspectRatio="none" aria-hidden="true">
-            <path d={linePath} />
-        </svg>
-    );
-};
+export const Sparkline = ({ points }) => (
+    points.length > 1 ? <div className="mk-spark"><Mini values={points.map((point) => point.value)} /></div> : null
+);

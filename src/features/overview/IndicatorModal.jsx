@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import IndicatorDetail from './detail/IndicatorDetail';
 import '../../styles/indicatorModal.css';
 
-const IndicatorModal = ({ indicator, theme, onClose }) => {
+const IndicatorModal = ({ indicator, onClose }) => {
     const dialogRef = useRef(null);
 
     useEffect(() => {
@@ -42,7 +42,7 @@ const IndicatorModal = ({ indicator, theme, onClose }) => {
                 tabIndex={-1}
                 onClick={(event) => event.stopPropagation()}
             >
-                <IndicatorDetail indicator={indicator} theme={theme} onClose={onClose} />
+                <IndicatorDetail indicator={indicator} onClose={onClose} />
             </div>
         </div>,
         document.body

@@ -102,7 +102,7 @@ const PibCompositionSection = () => {
                                 <span>COMPONENTE</span>
                                 <span className="pib-col-value">VALOR</span>
                                 <span className="pib-col-share">%PIB</span>
-                                <span className="pib-col-trend">TREND</span>
+                                <span className="pib-col-trend">Tendencia</span>
                             </div>
                             <div className="pib-table-rows">
                                 {tableRows.map((row) => (
@@ -125,7 +125,7 @@ const PibCompositionSection = () => {
                                                     d={buildSparklinePaths(row.history, 40, 16).linePath}
                                                     fill="none"
                                                     stroke={sparklineTrend(row.history) === 'up' ? 'var(--trend-up)' : 'var(--trend-down)'}
-                                                    strokeWidth="2"
+                                                    strokeWidth="1.5"
                                                 />
                                             </svg>
                                         </div>

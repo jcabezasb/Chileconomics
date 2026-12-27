@@ -2,7 +2,7 @@ import TrendChart from '../../shared/components/TrendChart';
 import { formatMonthLabelDash } from '../../shared/utils/format';
 
 // Fuerza de trabajo, ocupados y tasa de desocupación (región elegida o suma nacional).
-const LaborCards = ({ cards, theme, onOpenTable }) => (
+const LaborCards = ({ cards, onOpenTable }) => (
     <div className="regional-labor-grid">
         {cards.map((card) => {
             const latest = card.series.length ? card.series[card.series.length - 1].value : null;
@@ -32,7 +32,6 @@ const LaborCards = ({ cards, theme, onOpenTable }) => (
                                 height={70}
                                 averageFormatter={card.averageFormatter}
                                 valueFormatter={card.formatter}
-                                theme={theme}
                             />
                             <div className="regional-labor-range">
                                 <span>{formatMonthLabelDash(chartData[0].date)}</span>

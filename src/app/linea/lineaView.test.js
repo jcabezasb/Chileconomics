@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MUESTRAS, alturas, formatearCifra, hayPunto, indiceEn, periodo, transicion, valorEn } from './lineaView';
+import { MUESTRAS, alturas, formatearCifra, indiceEn, periodo, transicion, valorEn } from './lineaView';
 
 const INFLACION = {
     frase: 'la inflación',
@@ -41,12 +41,6 @@ describe('la curva', () => {
         const [primero, , ultimo] = transicion(desde, hasta, 100).curva;
         expect(primero).toBeGreaterThan(ultimo);
         expect(transicion(desde, hasta, Infinity)).toEqual({ curva: hasta, lista: true });
-    });
-
-    it('la trama va de vacía a llena', () => {
-        const celdas = Array.from({ length: 64 }, (_, i) => [i % 8, Math.floor(i / 8)]);
-        const pintados = (densidad) => celdas.filter(([x, y]) => hayPunto(densidad, x, y)).length;
-        expect([pintados(0), pintados(0.5), pintados(1)]).toEqual([0, 32, 64]);
     });
 });
 

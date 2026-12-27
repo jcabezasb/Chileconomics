@@ -72,7 +72,7 @@ function App() {
     };
 
     return (
-        <ChatProvider theme={theme} onVerEnSitio={verEnSitio}>
+        <ChatProvider onVerEnSitio={verEnSitio}>
             <header className="barra">
                 {portada ? null : <Enlace href="/" ir={ir} className="marca">Chileconomics</Enlace>}
                 <span className="barra-lema">Economía. Datos.</span>
@@ -107,7 +107,7 @@ function App() {
                 <div className="pagina" key={pagina}>
                     <Suspense fallback={null}>
                         {portada ? <Portada datos={datos} ir={ir} /> : null}
-                        {section === 'datos' ? <Seccion theme={theme} ir={ir} /> : null}
+                        {section === 'datos' ? <Seccion ir={ir} /> : null}
                         {PAGINAS[section]?.(ir)}
                     </Suspense>
                 </div>

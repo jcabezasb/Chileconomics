@@ -1,5 +1,5 @@
 import Plot from '../../shared/charts/Plot';
-import { BarMark, LineMark, RuleMark, Tip } from '../../shared/charts/marks';
+import { BarMark, DotMark, LineMark, RuleMark, Tip } from '../../shared/charts/marks';
 import { niceTicks } from '../../shared/charts/scales';
 import { FISCAL_COLORS as COLORS } from './fiscalFormat';
 
@@ -46,8 +46,8 @@ const FiscalHistoryChart = ({ data, series, axisFormat }) => {
                                     width={barWidth}
                                     from={y(0)}
                                     to={y(row[item.key])}
-                                    fill={item.signed ? (row[item.key] < 0 ? COLORS.down : COLORS.up) : item.color}
-                                    fillOpacity={row.partial ? 0.45 : 0.9}
+                                    color={item.signed ? (row[item.key] < 0 ? COLORS.down : COLORS.up) : item.color}
+                                    opacity={row.partial ? 0.5 : 1}
                                 />
                             ) : null)))}
                             {values.some((value) => value < 0) ? <RuleMark y={y(0)} width={width} /> : null}
@@ -56,7 +56,7 @@ const FiscalHistoryChart = ({ data, series, axisFormat }) => {
                                 return (
                                     <g key={item.key}>
                                         <LineMark points={points} gaps stroke={item.color} />
-                                        {points.filter((point) => Number.isFinite(point[1])).map(([cx, cy]) => <circle key={cx} cx={cx} cy={cy} r={3} fill={item.color} />)}
+                                        {points.filter((point) => Number.isFinite(point[1])).map(([cx, cy]) => <DotMark key={cx} x={cx} y={cy} r={3} color={item.color} />)}
                                     </g>
                                 );
                             })}

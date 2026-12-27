@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { MUESTRAS, hayPunto, transicion, valorEn } from './lineaView';
+import { densidadEn, hayPunto } from '../../shared/charts/trama';
+import { MUESTRAS, transicion, valorEn } from './lineaView';
 
 const TRAMA = { ancha: 6, angosta: 5 }; // px entre puntos de la trama, según el ancho de la pantalla
 const ALCANCE_CURSOR = 9000; // qué tan ancho es el realce de la trama alrededor del cursor
@@ -41,7 +42,7 @@ const pintar = (canvas, d, { curva, cursor, rango, techo, onForma }) => {
         g.globalAlpha = x >= x0 && x <= x1 ? 0.85 : 0.2;
         for (let fila = Math.ceil(inicio / separacion) + 1; fila * separacion < alto; fila += 1) {
             const lejania = Math.min(1, (fila * separacion - inicio) / (alto - arriba));
-            const densidad = (1 - lejania) ** 2.1 * 0.62 + realce * (1 - lejania);
+            const densidad = densidadEn(lejania) + realce * (1 - lejania);
             if (hayPunto(densidad, Math.round(x / separacion), fila)) g.fillRect(x, fila * separacion, 2, 2);
         }
     }

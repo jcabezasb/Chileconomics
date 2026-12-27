@@ -3,13 +3,13 @@ import { loadPaquete } from '../../data/gold/loadGold';
 import { INDICATORS, SERIES } from '../../data/seriesKeys';
 import useAsyncData from '../../shared/hooks/useAsyncData';
 import { formatNumber } from '../../shared/utils/format';
-import { buildPeriods, getTrendFromHistory } from '../../shared/utils/series';
+import { buildPeriods } from '../../shared/utils/series';
 
 const QUARTER_ORDER = ['Q1', 'Q2', 'Q3', 'Q4'];
 const HISTORY_POINTS = 4;
 
 // Componentes del gasto. La inversión total (FBKF + existencias) y el gasto de gobierno se calculan en gold,
-// igual que la variación y el peso en el PIB de cada uno.
+// igual que el peso en el PIB de cada uno.
 const COMPONENTS = [
     { id: 'pib', key: 'total', title: 'PIB Total', serie: SERIES.pibNominal },
     { id: 'consumo', key: 'consumo', title: 'Consumo Privado', serie: SERIES.consumo },
@@ -21,7 +21,7 @@ const COMPONENTS = [
 
 const cargar = () => loadPaquete('pib');
 
-// Valor, peso en el PIB, variación en 12 meses y últimos 4 trimestres de un componente.
+// Valor, peso en el PIB y últimos 4 trimestres de un componente.
 const componentAt = (data, { key, serie }, date) => {
     const series = data[serie] || [];
     const index = series.findIndex((entry) => entry.date === date);
@@ -29,7 +29,6 @@ const componentAt = (data, { key, serie }, date) => {
     const find = (id) => data[id]?.find((entry) => entry.date === date)?.value ?? null;
     return {
         value: series[index].value,
-        variation: find(INDICATORS.var12m(serie)),
         weight: key === 'total' ? 100 : find(INDICATORS.pesoPib(serie)),
         history: series.slice(Math.max(0, index - HISTORY_POINTS + 1), index + 1).map((entry) => entry.value)
     };
@@ -106,16 +105,13 @@ const usePibComposition = () => {
             const componentStats = stats[key];
             const value = compositionData[key];
             const history = componentStats?.history || [];
-            const variation = componentStats?.variation ?? null;
             return {
                 id,
                 key,
                 title,
                 value: `${formatNumber(value, 1)} MM CLP`,
                 weight: Number.isFinite(componentStats?.weight) ? formatNumber(componentStats.weight, 1) : null,
-                history,
-                variation,
-                trend: getTrendFromHistory(history, variation === null || variation >= 0 ? 'up' : 'down')
+                history
             };
         });
     }, [compositionData, stats]);

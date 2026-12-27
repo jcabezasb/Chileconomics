@@ -1,5 +1,5 @@
 import Plot from '../../shared/charts/Plot';
-import { RuleMark, Tip } from '../../shared/charts/marks';
+import { BarMark, RuleMark, Tip } from '../../shared/charts/marks';
 import { niceTicks } from '../../shared/charts/scales';
 import { formatNumber } from '../../shared/utils/format';
 import { PIB_COMPONENT_COLORS } from './pibColors';
@@ -49,16 +49,16 @@ const PibComparisonChart = ({ data }) => {
                     return (
                         <>
                             {stacks.map((stack, at) => stack.map(([from, to], i) => (
-                                <rect
+                                <BarMark
                                     key={`${rows[at].name}-${COMPONENTS[i].key}`}
                                     x={x(at) - barWidth / 2}
                                     width={barWidth}
-                                    y={y(Math.max(from, to))}
-                                    height={Math.max(y(Math.min(from, to)) - y(Math.max(from, to)), 0)}
-                                    fill={PIB_COMPONENT_COLORS[COMPONENTS[i].key]}
+                                    from={y(from)}
+                                    to={y(to)}
+                                    color={PIB_COMPONENT_COLORS[COMPONENTS[i].key]}
                                 />
                             )))}
-                            <RuleMark y={y(0)} width={width} style={{ strokeWidth: 2 }} />
+                            <RuleMark y={y(0)} width={width} />
                         </>
                     );
                 }}

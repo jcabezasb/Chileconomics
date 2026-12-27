@@ -9,7 +9,7 @@ const RANGES = [
 ];
 
 // PIB real (nacional o de la región elegida). Toda la tarjeta abre la tabla de datos.
-const RegionalPibCard = ({ view, theme, onOpenTable, onOpenActivities }) => {
+const RegionalPibCard = ({ view, onOpenTable, onOpenActivities }) => {
     const { pib, regionId, timeRange, setTimeRange } = view;
     const stop = (handler) => (event) => {
         event.stopPropagation();
@@ -73,7 +73,6 @@ const RegionalPibCard = ({ view, theme, onOpenTable, onOpenActivities }) => {
                     color="var(--accent)"
                     height={120}
                     valueFormatter={(value) => `${formatNumber(value, 1)} MM`}
-                    theme={theme}
                 />
                 {pib.startLabel || pib.endLabel ? (
                     <div className="regional-pib-range-labels">

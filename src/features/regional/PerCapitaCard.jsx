@@ -8,7 +8,7 @@ import { formatMillions } from './regionalTables';
 const quarterLabel = (date) => `${Math.floor((Number(date.slice(5, 7)) - 1) / 3) + 1}T ${date.slice(0, 4)}`;
 
 // PIB per cápita (año móvil): valor, variación real y posición entre regiones.
-const PerCapitaCard = ({ view, theme, onOpenRanking }) => {
+const PerCapitaCard = ({ view, onOpenRanking }) => {
     const { regionId, perCapita } = view;
     const { selected, history, ranking, extremes } = perCapita;
 
@@ -66,7 +66,6 @@ const PerCapitaCard = ({ view, theme, onOpenRanking }) => {
                         height={80}
                         valueFormatter={formatMillions}
                         averageFormatter={(value) => `$${formatNumber(value / 1e6, 1)}M`}
-                        theme={theme}
                     />
                     <div className="regional-labor-range">
                         <span>{history[0].date.slice(0, 4)}</span>

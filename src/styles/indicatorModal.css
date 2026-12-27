@@ -24,8 +24,7 @@
     width: min(920px, calc(100vw - 3rem));
     max-height: calc(100vh - 3rem);
     background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-strong);
     padding: 2.6rem 1.2rem 1.2rem;
     box-shadow: var(--shadow-lg);
     overflow: auto;
@@ -253,15 +252,13 @@
 .detail-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.9rem;
+    gap: 1.4rem 2rem;
 }
 
 .detail-panel {
     min-width: 0;
-    padding: 0.9rem 1rem 0.65rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--bg-card);
+    padding: 0.9rem 0 0.65rem;
+    border-top: 1px solid var(--border-strong);
 }
 
 .detail-panel.is-wide {
@@ -464,10 +461,6 @@
 
     .detail-grid {
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    .detail-panel {
-        padding: 0.8rem 0.75rem 0.55rem;
     }
 
     .detail-footer {

@@ -5,7 +5,6 @@
        Los tokens ya cambian con el tema, así que no hace falta repetirlos para el modo oscuro. */
     --mk-chile: var(--serie-1);
     --mk-us: var(--serie-2);
-    --mk-neutral: var(--serie-2);
 }
 
 .mk-toolbar {
@@ -119,15 +118,8 @@
 
 .mk-spark {
     width: 100%;
-    height: 40px;
-    margin: 0.3rem 0 0.2rem;
-}
-
-.mk-spark path {
-    fill: none;
-    stroke: var(--mk-neutral);
-    stroke-width: 1.5;
-    vector-effect: non-scaling-stroke;
+    height: 64px;
+    margin: 0.5rem 0 0.3rem;
 }
 
 /* Paneles con gráficos */

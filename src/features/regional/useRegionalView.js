@@ -4,7 +4,6 @@ import { INDICATORS, SERIES, regionalKey } from '../../data/seriesKeys';
 import { REGION_ID_BY_NAME } from '../../shared/constants/regions';
 import useAsyncData from '../../shared/hooks/useAsyncData';
 import { formatNumber, formatQuarterLabel, formatShortDate } from '../../shared/utils/format';
-import { getTrendFromHistory } from '../../shared/utils/series';
 import { EMPTY_PER_CAPITA, perCapitaFromGold, valueAt } from './perCapitaView';
 
 // Cuántos puntos muestra cada rango: trimestres para el PIB, meses para el empleo.
@@ -18,6 +17,13 @@ export const formatGrowth = (value) => (
 );
 // Igual que formatGrowth pero con '+' también para 0 (formato histórico de la tarjeta regional).
 const percentLabel = (value) => `${value >= 0 ? '+' : ''}${formatNumber(value, 1)}%`;
+
+// Titular de la tarjeta del PIB. El color (trend) sigue al signo de la variación en 12 meses, que es la que se muestra.
+export const pibHeadline = (latest, growth, regional) => ({
+    value: latest ? `${formatNumber(latest.value, 1)} MM${regional ? ' CLP' : ''}` : '...',
+    variation: regional && growth !== null ? percentLabel(growth) : formatGrowth(growth),
+    trend: (growth ?? 0) >= 0 ? 'up' : 'down'
+});
 const edgeLabel = (entry) => formatQuarterLabel(entry?.date) || formatShortDate(entry?.date);
 
 // Series de las fichas: las del país (el empleo es la suma de las 16 regiones) o las de una región.
@@ -86,19 +92,8 @@ const useRegionalView = () => {
         const chartData = takeLast(raw, PIB_POINTS[timeRange]);
         const latest = raw[raw.length - 1];
         const growth = latest ? valueAt(series.growth, latest.date) : null;
-        const headline = regionId && latest
-            ? {
-                value: `${formatNumber(latest.value, 1)} MM CLP`,
-                variation: growth === null ? '' : percentLabel(growth),
-                trend: getTrendFromHistory(raw.map((entry) => entry.value), growth === null || growth >= 0 ? 'up' : 'down')
-            }
-            : {
-                value: latest ? `${formatNumber(latest.value, 1)} MM` : '...',
-                variation: formatGrowth(growth),
-                trend: (growth ?? 0) >= 0 ? 'up' : 'down'
-            };
         return {
-            ...headline,
+            ...pibHeadline(latest, growth, Boolean(regionId)),
             raw,
             chartData,
             startLabel: edgeLabel(chartData[0]),

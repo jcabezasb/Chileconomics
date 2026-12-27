@@ -410,8 +410,8 @@
   top: 0;
   bottom: 0;
   border-right: 2px solid transparent;
-  background: var(--luz) padding-box;
-  border-radius: 1px;
+  background: linear-gradient(var(--luz) 0 0) top / 100% 3px no-repeat padding-box,
+    conic-gradient(var(--luz) 25%, color-mix(in srgb, var(--luz) 34%, transparent) 0) 0 0 / 4px 4px padding-box;
 }
 
 .semaforo-marca {

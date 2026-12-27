@@ -46,7 +46,7 @@ const PERIOD_LABELS = {
 };
 
 // Contenido de la ventana de detalle de un indicador.
-const IndicatorDetail = ({ indicator, theme, onClose }) => {
+const IndicatorDetail = ({ indicator, onClose }) => {
     const id = indicator.id;
     const {
         chartData,
@@ -75,7 +75,7 @@ const IndicatorDetail = ({ indicator, theme, onClose }) => {
         ? (latestYoY ? `${formatNumber(latestYoY.value, 1)}%` : '--')
         : indicator.value;
     const subtitle = yoyEnabled ? 'Var. % en 12 meses' : indicator.subtitle;
-    const breakdownProps = { theme, prepare, range, yoyEnabled };
+    const breakdownProps = { prepare, range, yoyEnabled };
 
     return (
         <div className="detail">
@@ -153,7 +153,6 @@ const IndicatorDetail = ({ indicator, theme, onClose }) => {
                             averageFormatter={format}
                             valueFormatter={format}
                             axisFormatter={makeAxisFormatter(axisUnit(id, yoyEnabled))}
-                            theme={theme}
                             detailed
                         />
                     )}
@@ -165,7 +164,6 @@ const IndicatorDetail = ({ indicator, theme, onClose }) => {
             {id === 'dolar' ? <FxBreakdown {...breakdownProps} /> : null}
             {id === 'cobre' ? (
                 <CobreBreakdown
-                    theme={theme}
                     cobreSeries={chartData}
                     mainSeries={displayData}
                     yoyEnabled={yoyEnabled}

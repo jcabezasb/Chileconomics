@@ -17,7 +17,7 @@ const ACTIVITY_LABELS = {
 };
 
 // PIB de una región por actividad económica (últimos 20 trimestres).
-const PibActivitiesModal = ({ regionId, regionName, theme, onClose }) => {
+const PibActivitiesModal = ({ regionId, regionName, onClose }) => {
     const series = useAsyncData(useCallback(() => loadPaquete(`region_${regionId}`), [regionId]));
     const entriesOf = (activity) => series[regionalKey.pibActivity(regionId, activity)] || [];
 
@@ -69,7 +69,6 @@ const PibActivitiesModal = ({ regionId, regionName, theme, onClose }) => {
                                         color="var(--accent)"
                                         height={60}
                                         valueFormatter={(value) => formatNumber(value, 1)}
-                                        theme={theme}
                                     />
                                 </div>
                             );

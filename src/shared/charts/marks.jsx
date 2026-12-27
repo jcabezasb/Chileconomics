@@ -1,4 +1,5 @@
 import { curveLinear, line } from 'd3-shape';
+import { tramaBajo, tramaBarra } from './trama';
 
 // Línea por puntos [[x, y]] en píxeles. Los puntos sin valor se saltan; con `gaps` cortan la línea.
 export const LineMark = ({ points, curve = curveLinear, gaps = false, ...props }) => {
@@ -7,16 +8,20 @@ export const LineMark = ({ points, curve = curveLinear, gaps = false, ...props }
     return path ? <path className="plot-line" d={path} {...props} /> : null;
 };
 
-// Barra desde `from` (la base) hasta `to`, con las dos esquinas del extremo redondeadas.
-export const BarMark = ({ x, width, from, to, radius = 3, ...props }) => {
+// Trama de puntos bajo una línea, hasta el fondo del área (`height`).
+export const AreaMark = ({ points, height, escalon, ...props }) => (
+    <path className="plot-trama" d={tramaBajo(points.filter((point) => Number.isFinite(point[1])), height, height, escalon)} {...props} />
+);
+
+// Barra desde `from` (la base) hasta `to`: una línea en el extremo y la trama hacia la base.
+export const BarMark = ({ x, width, from, to, color, ...props }) => {
     if (!Number.isFinite(to) || !Number.isFinite(from)) return null;
-    const r = Math.min(radius, width / 2, Math.abs(to - from));
-    const inner = to < from ? to + r : to - r;
     return (
-        <path
-            d={`M${x},${from}V${inner}Q${x},${to} ${x + r},${to}H${x + width - r}Q${x + width},${to} ${x + width},${inner}V${from}Z`}
-            {...props}
-        />
+        <g className="plot-bar" stroke={color} fill={color} {...props}>
+            <rect x={x} y={Math.min(from, to)} width={width} height={Math.abs(from - to)} />
+            <path className="plot-trama" d={tramaBarra(x, width, from, to)} />
+            <path className="plot-bar-cap" d={`M${x},${to}h${width}`} />
+        </g>
     );
 };
 
@@ -24,6 +29,9 @@ export const BarMark = ({ x, width, from, to, radius = 3, ...props }) => {
 export const RangeMark = ({ x, low, high, cap = 0, ...props }) => (
     <path className="plot-line" d={`M${x},${low}V${high}M${x - cap / 2},${low}h${cap}M${x - cap / 2},${high}h${cap}`} {...props} />
 );
+
+// Punto de un dato: hueco, con el borde del color de su serie.
+export const DotMark = ({ x = 0, y, color, r = 4 }) => <circle className="plot-dot" cx={x} cy={y} r={r} stroke={color} />;
 
 // Línea horizontal de referencia (cero, meta, promedio).
 export const RuleMark = ({ y, width, ...props }) => <line className="plot-rule" y1={y} y2={y} x2={width} {...props} />;

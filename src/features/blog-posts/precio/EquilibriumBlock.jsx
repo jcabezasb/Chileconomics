@@ -211,12 +211,11 @@ const EquilibriumBlock = ({ demand, supply }) => {
                                         className="equilibrium-price-dot"
                                     />
                                     <text
-                                        x={demandLayout.width - demandLayout.padding}
+                                        x={demandLayout.padding + 6}
                                         y={equilibriumY - 8}
-                                        textAnchor="end"
                                         className="equilibrium-price-label"
                                     >
-                                        Precio de equilibrio
+                                        Equilibrio
                                     </text>
                                 </>
                             ) : null}

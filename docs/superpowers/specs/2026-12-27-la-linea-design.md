@@ -39,6 +39,8 @@ fichas, el asistente y su aviso de privacidad.
 
 - La curva se dibuja en un `<canvas>` (la trama de puntos son miles de marcas; en SVG sería lenta). Los cálculos van en
   `lineaView.js`, sin React y con pruebas.
+- Los gráficos de las secciones llevan la misma trama, en SVG: son chicos y cada trama es un solo trazo (`shared/charts/trama.js`).
+  La línea une los datos con rectas: suavizarla dibujaría valores que no existen.
 - Sus series viajan en un paquete propio de gold (`linea`): un punto por mes desde 2012.
 - Páginas sin serie (Fuentes, Blog, Videos, Contacto, En desarrollo) muestran la línea plana: no se inventa una serie.
 - Con "reducir movimiento" activado, la curva cambia sin animación.

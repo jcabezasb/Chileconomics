@@ -18,7 +18,7 @@ import '../../styles/regional.css';
 
 // Análisis geográfico: mapa a la izquierda y fichas (PIB, per cápita, población, empleo) a la derecha.
 // Sin región elegida se muestran datos nacionales.
-const RegionalSection = ({ theme }) => {
+const RegionalSection = () => {
     const view = useRegionalView();
     const { selectedRegion, regionId } = view;
     const [table, setTable] = useState(null);
@@ -51,13 +51,11 @@ const RegionalSection = ({ theme }) => {
                                 <div className="regional-metrics-left">
                                     <RegionalPibCard
                                         view={view}
-                                        theme={theme}
                                         onOpenTable={() => openTable(pibTable({ ...context, pib: view.pib }))}
                                         onOpenActivities={() => setShowActivities(true)}
                                     />
                                     <PerCapitaCard
                                         view={view}
-                                        theme={theme}
                                         onOpenRanking={() => openTable(perCapitaRankingTable(view.perCapita.ranking))}
                                     />
                                     <PopulationCards
@@ -67,7 +65,6 @@ const RegionalSection = ({ theme }) => {
                                 </div>
                                 <LaborCards
                                     cards={view.laborCards}
-                                    theme={theme}
                                     onOpenTable={(card) => openTable(laborTable({ ...context, card }))}
                                 />
                             </div>
@@ -97,7 +94,6 @@ const RegionalSection = ({ theme }) => {
                 <PibActivitiesModal
                     regionId={regionId}
                     regionName={selectedRegion}
-                    theme={theme}
                     onClose={() => setShowActivities(false)}
                 />
             ) : null}

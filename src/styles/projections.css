@@ -8,7 +8,8 @@
     --proj-eee: var(--serie-1);
     --proj-ipom: var(--serie-2);
     --proj-weo: var(--serie-3);
-    --proj-actual: var(--serie-4);
+    /* Un gris entre las series 3 y 4: la 4 sola casi no se ve en trama */
+    --proj-actual: color-mix(in srgb, var(--serie-3) 60%, var(--serie-4));
 }
 
 .proj-empty {
