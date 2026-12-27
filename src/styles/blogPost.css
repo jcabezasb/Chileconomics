@@ -11,14 +11,23 @@
 }
 
 .blog-post {
-    padding: 6.5rem 0 5.5rem;
-    min-height: 100vh;
     display: flex;
     flex-direction: column;
     gap: 2.2rem;
     max-width: 980px;
-    margin: 0 auto;
     font-size: 1.05rem;
+}
+
+/* Aparición de cada bloque al entrar en pantalla */
+.reveal {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal.is-visible {
+    opacity: 1;
+    transform: none;
 }
 
 .blog-post-header {
@@ -37,11 +46,6 @@
     align-self: flex-start;
 }
 
-.blog-post-footer {
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
-}
-
 /* Área táctil más grande que el texto: al menos 44 px de alto (issue #85) */
 .blog-post-back {
     display: inline-flex;
@@ -52,13 +56,6 @@
 
 .blog-post-back:hover {
     color: var(--text-primary);
-}
-
-.blog-post-title {
-    font-size: clamp(2.4rem, 4.8vw, 3.4rem);
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    margin: 0;
 }
 
 .blog-post-lead {

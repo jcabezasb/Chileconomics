@@ -1,15 +1,11 @@
-.overview-section {
-    padding-top: 1.2rem;
-}
-
-/* Sección Datos: grilla de indicadores y composición del PIB */
+/* Indicadores: el IMACEC destacado y los otros cuatro */
 
 .overview-grid {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr;
     grid-template-rows: 1fr 1fr;
-    gap: 1rem;
-    height: 550px;
+    gap: 1.4rem 2.6rem;
+    height: 640px;
 }
 
 .overview-featured {
@@ -20,14 +16,10 @@
 }
 
 @media (max-width: 768px) {
-    .overview-section {
-        padding-top: 0.9rem;
-    }
-
     .overview-grid {
         grid-template-columns: 1fr;
         grid-template-rows: auto;
-        gap: 0.85rem;
+        gap: 1.4rem;
         height: auto;
     }
 

@@ -94,6 +94,7 @@ export const INDICATORS = {
     inflacionVolatil: 'inflacion_volatil',
     imacecVar12m: 'imacec_var12m',
     pibCrecimiento: 'pib_crecimiento',
+    balanceFiscalPib: 'balance_fiscal_pib',
     pibPerCapita: 'pib_per_capita',
     pibPerCapitaRegion: (regionId) => `pib_per_capita_${regionId}`,
     // Variación % en 12 meses de una serie (clave del Banco Central o de EE.UU.), por fecha.

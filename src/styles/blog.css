@@ -1,38 +1,14 @@
 /* Portada del blog: lista de artículos */
 
 .blog-section {
-    padding: 6.5rem 0 5.5rem;
-    min-height: 100vh;
     display: flex;
     flex-direction: column;
     gap: 2.6rem;
 }
 
-.blog-hero {
-    max-width: 760px;
-}
-
-/* Línea de marca en mono y debajo el título en Geist (como en Datos) */
-.blog-kicker {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 500;
-    letter-spacing: 0.3em;
-    color: var(--text-secondary);
-    text-transform: uppercase;
-}
-
-.blog-title {
-    font-size: clamp(2.2rem, 4.4vw, 3.1rem);
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    margin-top: 0.6rem;
-    margin-bottom: 0.6rem;
-}
-
 .blog-subtitle {
+    max-width: 64ch;
     font-size: 1.05rem;
-    color: var(--text-secondary);
     line-height: 1.7;
 }
 
@@ -45,7 +21,9 @@
     display: block;
     text-decoration: none;
     color: inherit;
-    padding: 0.35rem 0;
+    padding: 1.2rem 0;
+    border-top: 1px solid var(--border-strong);
+    transition: border-color 0.2s ease;
 }
 
 .blog-link:focus-visible {
@@ -65,9 +43,12 @@
 }
 
 .blog-link-title {
-    font-weight: 500;
-    margin-top: 0.65rem;
-    margin-bottom: 0.4rem;
+    margin: 0.65rem 0 0.8rem;
+    font-size: clamp(1.8rem, 5vw, 4.4rem);
+    font-weight: 300;
+    line-height: 1.02;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
 }
 
 .blog-link-excerpt {
@@ -88,8 +69,8 @@
     color: var(--accent-text);
 }
 
-.blog-link:hover .blog-link-title {
-    text-decoration: underline;
+.blog-link:hover {
+    border-color: var(--accent);
 }
 
 .blog-tag {
@@ -98,17 +79,7 @@
 
 @media (max-width: 768px) {
     .blog-section {
-        padding: 6rem 0 3.5rem;
         gap: 2rem;
-    }
-
-    .blog-kicker {
-        font-size: 0.8rem;
-        letter-spacing: 0.24em;
-    }
-
-    .blog-title {
-        font-size: clamp(1.8rem, 6vw, 2.4rem);
     }
 
     .blog-list {

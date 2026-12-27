@@ -24,7 +24,7 @@ const setProperty = (property, value) => setHeadTag(`meta[property="${property}"
 // `route` solo indica cuándo cambió la página; la dirección se lee de la URL.
 const useDocumentMeta = (route) => {
     useEffect(() => {
-        const meta = pageMeta(window.location.pathname);
+        const meta = pageMeta(window.location.pathname, window.location.hash);
         document.title = meta.title;
         setMeta('description', meta.description);
         setMeta('robots', meta.indexable ? 'index, follow' : 'noindex, follow');

@@ -61,7 +61,7 @@ from bcch_shared import COMERCIO_EXTERIOR, REGION_IDS, REGION_NOMBRES, SERIES_CA
 from config import cargar
 from lago import gold, rutas, silver
 from lago.archivos import escribir_json, leer_json
-from lago.gold import CAMPOS, compactar, leer_serie, semanal, ultimos_anios
+from lago.gold import CAMPOS, compactar, leer_serie, mensual, semanal, ultimos_anios
 
 
 CASEN = ("casen", "desigualdad.json")  # silver que escribe python/casen/indicadores.py
@@ -362,6 +362,8 @@ def escribir_paquetes():
                     datos = ultimos_anios(datos, bloque["anios"])
                 if "dias_completos" in bloque:
                     datos = semanal(datos, bloque["dias_completos"])
+                if bloque.get("mensual"):
+                    datos = mensual(datos)
                 paquete[clave] = compactar(datos)
         escribir_json(_gold(f"paquetes/{nombre}.json"), paquete)
     return len(paquetes)

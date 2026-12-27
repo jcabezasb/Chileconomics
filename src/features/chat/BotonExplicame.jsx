@@ -1,7 +1,6 @@
-import { Sparkles } from 'lucide-react';
 import { useAsistente } from './asistenteContexto';
 
-// "Explícame esto": abre el asistente con una pregunta sobre el gráfico donde está el botón.
+// "¿Por qué se mueve así?": abre el asistente con una pregunta sobre el gráfico donde está el botón.
 const BotonExplicame = ({ pregunta, className = '' }) => {
     const { activo, abrir, cargando } = useAsistente();
     if (!activo) return null;
@@ -17,8 +16,7 @@ const BotonExplicame = ({ pregunta, className = '' }) => {
             }}
             onKeyDown={(event) => event.stopPropagation()}
         >
-            <Sparkles size={12} aria-hidden="true" />
-            Explícame esto
+            ¿Por qué se mueve así?
         </button>
     );
 };

@@ -13,7 +13,7 @@ const sparklineTrend = (history) => {
     return valid[valid.length - 1] >= valid[0] ? 'up' : 'down';
 };
 
-const PibCompositionSection = ({ sectionRef }) => {
+const PibCompositionSection = () => {
     const [showPibInfo, setShowPibInfo] = useState(false);
     const [showPibModal, setShowPibModal] = useState(false);
     const {
@@ -31,13 +31,10 @@ const PibCompositionSection = ({ sectionRef }) => {
     } = usePibComposition();
 
     return (
-        <section
-            className="pib-composition-section reveal reveal-delay-3"
-            ref={sectionRef}
-        >
+        <section className="pib-composition-section">
             <div className="overview-pib">
                 <div className="overview-pib-header">
-                    <h3 className="overview-pib-title">Composición del PIB corriente</h3>
+                    <h2 className="overview-pib-title">Composición del PIB corriente</h2>
                     <div className="overview-pib-info">
                         <button
                             type="button"

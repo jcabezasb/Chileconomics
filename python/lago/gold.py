@@ -74,6 +74,11 @@ def ultimos_anios(puntos, anios):
     return [p for p in puntos if p["date"] >= desde]
 
 
+def mensual(puntos):
+    """El último dato de cada mes, con la fecha en el día 1 (así también se compactan las series diarias)."""
+    return [{"date": f"{mes}-01", "value": valor} for mes, valor in {p["date"][:7]: p["value"] for p in puntos}.items()]
+
+
 def semanal(puntos, dias_completos):
     """El último dato de cada semana (lunes a domingo) y, en los últimos `dias_completos` días, todos."""
     if not puntos:

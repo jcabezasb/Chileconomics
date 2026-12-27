@@ -116,13 +116,14 @@ la sincronización.
  index.html
  └─ main.jsx ► App.jsx ── routes.js: URL ► vista
     │
-    ├─ /              HeroHeader, SemaforoPortada ─────────────► gold/semaforo.json
+    ├─ todas          Cielo (curva), Recorrido ────────────────► paquetes/linea
+    ├─ /              Portada: semáforo e índice ──────────────► gold/semaforo.json
     ├─ /blog/<slug>   artículo (código y estilos propios)
     └─ /datos#<sección>
-       └─ DatosPage ► sections.js ── al abrir una sección pide, a la vez:
-                                     ├─ su código   import()
-                                     ├─ su CSS      lo importa el componente
-                                     └─ sus datos   loadGold.js
+       └─ sections.js ── al abrir una sección pide, a la vez:
+                         ├─ su código   import()
+                         ├─ su CSS      lo importa el componente
+                         └─ sus datos   loadGold.js
 
  SECCIÓN         CÁLCULO DE LA VISTA         DATOS (public/data/gold)
  indicadores     overview/indicators.js      paquetes/indicadores      + series/<clave> al abrir una ficha

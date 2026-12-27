@@ -85,7 +85,12 @@ python -m pytest python/tests
 
 - `src/app/`: `App.jsx` elige la vista según la URL (`routes.js`); hooks de ruta, tema y animaciones.
   Título, descripción y canónica de cada página en `pageMeta.js` (`useDocumentMeta`); una página nueva
-  va también en `public/sitemap.xml` (la prueba `pageMeta.test.js` lo exige).
+  va también en `public/sitemap.xml` (la prueba `pageMeta.test.js` lo exige). `PARADAS` (en `routes.js`) es el orden
+  del recorrido: de ahí salen la barra de abajo, el índice de la portada y "Sigue la línea".
+- `src/app/linea/`: el marco del sitio. `Cielo.jsx` es el encabezado de todas las páginas (título, última cifra y la
+  curva de su serie) y queda montado al navegar, para que la curva se transforme de una página a otra; `Linea.jsx` la dibuja
+  en canvas; cálculos en `lineaView.js`; qué serie lleva cada página, en `series.js` (paquete `linea` de gold);
+  `Recorrido.jsx`, la barra de abajo; `Indice.jsx`, el índice de la portada; `Enlace.jsx`, todo enlace interno.
 - `src/data/gold/loadGold.js`: único cargador de `public/data/gold` (cada archivo una vez, en caché;
   null si falla): `loadPaquete` (las series de una sección en un solo archivo), `loadSeries` (una serie por
   archivo) y `loadGoldJson` (lo demás). Las series viajan compactas y las abre `compacto.js`, que también usa el chat.
@@ -96,8 +101,7 @@ python -m pytest python/tests
   así la abre "Ver en el sitio" del asistente.
 - `src/features/regional/`: `useRegionalView` (arma la vista con datos de gold: crecimiento, per cápita
   y ranking en `pib_per_capita.json`, empleo del país) + componentes de cada ficha.
-- `src/features/datos/`: `DatosPage` con el menú de secciones (solo se muestra la elegida, que va en
-  la URL: `/datos#ied`). `sections.js` descarga el código y los datos de cada sección recién al abrirla; por eso
+- `src/features/datos/`: secciones de Datos (`datosSections.js`; la elegida va en la URL: `/datos#ied`). `sections.js` descarga el código y los datos de cada sección recién al abrirla; por eso
   cada componente importa la hoja de estilos que usa (lo revisa `cargaPorSeccion.test.js`).
 - `src/features/mercados/`: tasas y mercados de Chile y EE.UU. (tasas, tasas reales e inflación,
   monedas y materias primas). Diferenciales y variaciones vienen de gold; curvas y paso a semanal en
@@ -118,7 +122,7 @@ python -m pytest python/tests
   (color, valor, regla, fundamento, plazo de atraso e historia) y le da formato en `semaforoView.js`;
   la franja de colores de la historia en `HistoriaFranja.jsx`.
 - `src/features/chat/`: asistente de datos (aparece solo si `/api/chat` está activo): panel central con
-  pasos en vivo y gráficos, barra en la portada, "Explícame esto" en las tarjetas y atajo Ctrl+K.
+  pasos en vivo y gráficos, cuadro en la portada, preguntas desde la curva, "¿Por qué se mueve así?" en las tarjetas y atajo Ctrl+K.
 - `api/chat.js`: función de Vercel del chatbot; herramientas, instrucciones y ciclo con el modelo en
   `api/_lib/` (detalle en `docs/chatbot.md`). Usa OpenRouter (modelos gratuitos); la clave `OPENROUTER_API_KEY` va solo en Vercel. Las
   herramientas leen gold y no calculan nada que el sitio muestre: eso va en gold.

@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import TrendChart from '../../shared/components/TrendChart';
+import useMediaQuery from '../../app/hooks/useMediaQuery';
 import useIndicatorSeries from './useIndicatorSeries';
 import BotonExplicame from '../chat/BotonExplicame';
 import { cardEdgeDates, formatIndicatorValue } from './indicatorFormat';
@@ -12,7 +13,7 @@ const RANGE_OPTIONS = [
     { id: 'all', label: 'Todo' }
 ];
 
-// Pregunta de "Explícame esto": qué mide, cómo está y cómo ha cambiado (el asistente muestra el gráfico).
+// Pregunta de "¿Por qué se mueve así?": qué mide, cómo está y cómo ha cambiado (el asistente muestra el gráfico).
 const preguntaSobre = (indicator) => (
     `Explícame ${indicator.title}${indicator.subtitle ? ` (${indicator.subtitle})` : ''}: qué mide, cómo está hoy y cómo ha cambiado en los últimos 5 años.`
 );
@@ -23,7 +24,9 @@ const IndicatorCard = ({ indicator, theme, onOpen, featured = false }) => {
     const { displayData, timeRange, setTimeRange } = useIndicatorSeries(indicator.id);
     const edges = cardEdgeDates(displayData);
     const format = (value) => formatIndicatorValue(indicator.id, value);
-    const chartHeight = featured ? 260 : 110;
+    const celular = useMediaQuery('(max-width: 768px)');
+    const [alto, altoCelular] = featured ? [390, 260] : [130, 110];
+    const chartHeight = celular ? altoCelular : alto;
     const open = () => onOpen?.(indicator);
     const trendClass = indicator.trend === 'up' || indicator.trend === 'down' ? ` is-${indicator.trend}` : '';
 

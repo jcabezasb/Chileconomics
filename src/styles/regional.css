@@ -18,13 +18,12 @@
     display: flex;
     gap: 2rem;
     min-height: 550px;
-    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: flex-start;
 }
 
 .regional-map {
-    flex: 0 0 300px;
+    flex: 0 0 clamp(190px, 21vw, 300px);
     position: relative;
     display: flex;
     align-items: flex-start;
@@ -32,9 +31,6 @@
 }
 
 .macro-map-container {
-    border-radius: var(--radius-lg);
-    background: var(--bg-card);
-    padding: 0.8rem;
     height: 100%;
     width: 100%;
     box-sizing: border-box;
@@ -62,17 +58,18 @@
 }
 
 .regional-cards {
-    flex: 1 1 760px;
+    flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-    max-width: 860px;
 }
 
 .regional-highlight {
-    font-size: 1.3rem;
-    font-weight: 500;
+    font-size: clamp(1.8rem, 3.2vw, 3rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
     color: var(--accent-text);
     margin-bottom: 0.5rem;
     display: flex;
@@ -88,16 +85,16 @@
 }
 
 .regional-pib-card {
-    background: transparent;
-    padding: 1.5rem;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
+    padding: 1rem 0 0;
+    border-top: 1px solid var(--border-strong);
 }
 
 .regional-pib-header {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-start;
+    gap: 0.45rem;
     margin-bottom: 0.5rem;
 }
 
@@ -115,9 +112,11 @@
 }
 
 .regional-pib-value {
-    font-size: 2.3rem;
+    font-size: clamp(2.5rem, 3.6vw, 3.4rem);
     font-weight: 300;
-    letter-spacing: -0.02em;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
     margin: 0.2rem 0;
     font-variant-numeric: tabular-nums;
 }
@@ -182,7 +181,7 @@
 .regional-metrics-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr);
-    gap: 1.25rem;
+    gap: 1.5rem 2.6rem;
     align-items: stretch;
 }
 
@@ -200,10 +199,8 @@
 }
 
 .regional-pop-total {
-    background: transparent;
-    padding: 1.2rem;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
+    padding: 1rem 0;
+    border-top: 1px solid var(--border-strong);
     grid-column: span 2;
     display: flex;
     justify-content: space-between;
@@ -224,9 +221,9 @@
 }
 
 .regional-pop-value {
-    font-size: 1.7rem;
+    font-size: 2.1rem;
     font-weight: 300;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
 }
 
@@ -248,10 +245,8 @@
 }
 
 .regional-pop-card {
-    background: transparent;
-    padding: 1rem;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
+    padding: 0.8rem 0 0;
+    border-top: 1px solid var(--border);
 }
 
 .regional-labor-grid {
@@ -263,10 +258,8 @@
 }
 
 .regional-labor-card {
-    background: transparent;
-    padding: 0.85rem 0.95rem;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
+    padding: 0.85rem 0 0;
+    border-top: 1px solid var(--border-strong);
     display: flex;
     flex-direction: column;
 }
@@ -285,9 +278,10 @@
 }
 
 .regional-labor-value {
-    font-size: 1.3rem;
+    font-size: 2.1rem;
     font-weight: 300;
-    letter-spacing: -0.01em;
+    line-height: 1.1;
+    letter-spacing: -0.045em;
     font-variant-numeric: tabular-nums;
     margin-top: 0.35rem;
     display: flex;
@@ -296,6 +290,7 @@
 }
 
 .regional-labor-unit {
+    letter-spacing: 0;
     font-size: 0.7rem;
     color: var(--text-secondary);
     font-weight: 500;
@@ -369,23 +364,8 @@
     }
 
     .regional-highlight {
-        font-size: 1.05rem;
         margin-bottom: 0.3rem;
         scroll-margin-top: 76px;
-    }
-
-    .regional-pib-card {
-        padding: 1rem;
-    }
-
-    .regional-pib-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.45rem;
-    }
-
-    .regional-pib-value {
-        font-size: 1.6rem;
     }
 
     .regional-pib-trend {
@@ -425,22 +405,13 @@
 
     .regional-pop-total {
         grid-column: 1 / -1;
-        padding: 0.9rem;
         flex-direction: column;
         align-items: flex-start;
         gap: 0.5rem;
     }
 
-    .regional-pop-value {
-        font-size: 1.2rem;
-    }
-
     .regional-pop-meta {
         text-align: left;
-    }
-
-    .regional-pop-card {
-        padding: 0.8rem;
     }
 
     .regional-pop-card-value {
@@ -452,16 +423,11 @@
     }
 
     .regional-labor-card {
-        padding: 1.05rem;
         min-height: 190px;
     }
 
     .regional-labor-card .trend-chart {
         height: 120px !important;
-    }
-
-    .regional-labor-value {
-        font-size: 1.1rem;
     }
 }
 
@@ -539,13 +505,15 @@
 
 .regional-percapita-value {
     margin: 0.2rem 0;
-    font-size: 1.9rem;
+    font-size: clamp(2.4rem, 3.2vw, 3rem);
     font-weight: 300;
-    letter-spacing: -0.02em;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
     font-variant-numeric: tabular-nums;
 }
 
 .regional-percapita-unit {
+    letter-spacing: 0;
     font-size: 0.8rem;
     font-weight: 400;
     color: var(--text-secondary);
@@ -565,18 +533,11 @@
 
 .regional-pib-card.is-clickable {
     cursor: pointer;
-    outline: 1px solid transparent;
-    outline-offset: -1px;
-    transition: border-color 0.2s, outline-color 0.2s;
+    transition: border-color 0.2s;
 }
 
 .regional-pib-card.is-clickable:hover {
-    border-color: var(--border-strong);
-}
-
-.regional-pib-card.is-clickable:focus-visible {
     border-color: var(--accent);
-    outline-color: var(--accent);
 }
 
 .regional-range-button {

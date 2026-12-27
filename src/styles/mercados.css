@@ -6,20 +6,6 @@
     --mk-chile: var(--serie-1);
     --mk-us: var(--serie-2);
     --mk-neutral: var(--serie-2);
-    padding: 2rem 0;
-}
-
-.regional-card.mk-card {
-    padding: 1.25rem 1.5rem 1.5rem;
-}
-
-.mk-header {
-    margin-bottom: 0.9rem;
-    text-align: center;
-}
-
-.mk-header .regional-subtitle {
-    margin: 0.25rem auto 0;
 }
 
 .mk-toolbar {
@@ -50,8 +36,8 @@
 .mk-markets {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 0.75rem;
-    margin-bottom: 1rem;
+    gap: 1.6rem 2.6rem;
+    margin-bottom: 2rem;
 }
 
 .mk-tiles.is-two {
@@ -63,9 +49,8 @@
     flex-direction: column;
     gap: 0.15rem;
     min-width: 0;
-    padding: 0.75rem 0.9rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-strong);
 }
 
 .mk-tile-title {
@@ -78,9 +63,10 @@
 }
 
 .mk-tile-value {
-    font-size: 1.75rem;
+    font-size: clamp(2.2rem, 3.4vw, 3.4rem);
     font-weight: 300;
-    letter-spacing: -0.02em;
+    line-height: 1.1;
+    letter-spacing: -0.045em;
     color: var(--text-primary);
     font-variant-numeric: tabular-nums;
 }
@@ -106,9 +92,10 @@
 .mk-pair {
     display: flex;
     gap: 1.25rem;
-    font-size: 1.4rem;
+    font-size: 2rem;
     font-weight: 300;
-    letter-spacing: -0.01em;
+    line-height: 1.2;
+    letter-spacing: -0.04em;
     color: var(--text-primary);
     font-variant-numeric: tabular-nums;
 }
@@ -147,15 +134,14 @@
 .mk-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 1rem 2.6rem;
 }
 
 .mk-panel {
     min-width: 0;
-    margin-bottom: 1rem;
-    padding: 0.9rem 1rem 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    margin-bottom: 1.6rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border-strong);
 }
 
 .mk-panel-head {
@@ -198,10 +184,6 @@
 }
 
 @media (max-width: 760px) {
-    .regional-card.mk-card {
-        padding: 1rem 0.75rem 1.25rem;
-    }
-
     .mk-grid {
         grid-template-columns: minmax(0, 1fr);
     }

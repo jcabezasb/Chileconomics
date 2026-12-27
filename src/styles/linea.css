@@ -1,0 +1,714 @@
+/* Marco del sitio: la barra de arriba, la curva que encabeza cada página (el "cielo"), la barra del recorrido y la
+   portada. Sin cajas: líneas finas, texto a la izquierda y cifras grandes. El verde queda para la curva y lo elegido. */
+
+body {
+    padding-bottom: calc(var(--alto-recorrido) + env(safe-area-inset-bottom));
+}
+
+@keyframes entrar {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+}
+
+/* --- Barra de arriba ----------------------------------------------------------------------------- */
+
+.barra {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+    height: 60px;
+    padding: 0 var(--margen);
+    font: 400 0.8rem var(--font-mono);
+    color: var(--text-secondary);
+    pointer-events: none;
+}
+
+.barra a,
+.barra button {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+/* Con la marca a la izquierda, lo demás va junto a la derecha; en la portada no hay marca y el lema toma su lugar */
+.marca,
+.barra-lema:first-child {
+    margin-right: auto;
+}
+
+.barra button:hover {
+    color: var(--accent-text);
+}
+
+.barra .marca {
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 0.88rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+}
+
+/* --- Cielo: la curva y el nombre de la página ----------------------------------------------------- */
+
+.cielo {
+    position: relative;
+    height: clamp(330px, 54svh, 560px);
+    overflow: hidden;
+    transition: height 0.48s var(--sale);
+}
+
+.sin-serie .cielo {
+    height: clamp(260px, 40svh, 400px);
+}
+
+/* La portada ocupa la pantalla y se queda quieta mientras se baja el tramo de más: ahí el nombre deja paso a las
+   cifras. Después sigue el resto de la página. */
+:is(.es-portada, .es-cifras) .cielo {
+    position: sticky;
+    top: 0;
+    height: calc(100svh - var(--alto-recorrido) - env(safe-area-inset-bottom));
+}
+
+:is(.es-portada, .es-cifras)::after {
+    content: '';
+    display: block;
+    height: 85svh;
+}
+
+/* Nombre del sitio, de borde a borde. La copia "sumergida" es la misma palabra en verde, recortada con la forma de la
+   curva (Linea.jsx): las letras cambian de color donde quedan bajo la línea. */
+.rotulo {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding-bottom: 2svh;
+    color: var(--text-primary);
+    font-size: 15.4vw;
+    font-weight: 500;
+    line-height: 0.8;
+    letter-spacing: -0.065em;
+    pointer-events: none;
+    transition: opacity 0.4s ease, translate 0.7s var(--sale);
+}
+
+.rotulo.es-sumergido {
+    color: var(--accent);
+}
+
+.es-cifras .rotulo {
+    opacity: 0;
+    translate: 0 -18svh;
+}
+
+.es-portada :is(.cielo-titular, .cielo-indicadores) {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 30px;
+}
+
+:is(.es-portada, .es-cifras) :is(.cielo-titular, .cielo-indicadores) {
+    transition: opacity 0.5s 0.15s ease, translate 0.7s 0.1s var(--sale), visibility 0.5s;
+}
+
+.cielo-pie {
+    position: absolute;
+    right: var(--margen);
+    bottom: 18px;
+    left: var(--margen);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    pointer-events: none;
+}
+
+.cielo-pie > * {
+    padding: 0.2rem 0.6rem;
+    background: var(--bg-primary);
+    font: 400 0.8rem var(--font-mono);
+}
+
+.cielo-pie button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    border: 0;
+    color: var(--text-primary);
+    font-weight: 500;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.cielo-pie button:hover {
+    color: var(--accent-text);
+}
+
+.cielo-curva,
+.cielo-curva canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.cielo-curva.se-recorre {
+    cursor: crosshair;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.cielo-curva:focus-visible {
+    outline-offset: -4px;
+}
+
+.cielo-titular {
+    position: absolute;
+    top: 76px;
+    left: var(--margen);
+    max-width: calc(100% - 2 * var(--margen));
+    pointer-events: none;
+    animation: entrar 0.8s var(--sale);
+}
+
+.cielo-titular h1 {
+    margin: 0 0 0 -0.04em;
+    font-size: clamp(2.7rem, 7.4vw, 7.2rem);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.06em;
+    text-wrap: balance;
+}
+
+.cielo-titular h2 {
+    margin: 0;
+    font-size: clamp(1.3rem, 2.2vw, 2.1rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+}
+
+.cielo-cifra {
+    display: block;
+    width: fit-content;
+    margin-top: 0.5em;
+    color: var(--accent-text);
+    font-size: clamp(2rem, 3.6vw, 3.6rem);
+    font-weight: 300;
+    font-variant-numeric: tabular-nums;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+}
+
+.es-cifras .cielo-cifra,
+.es-portada .cielo-cifra {
+    margin: 0.06em 0 0.1em -0.04em;
+    color: var(--text-primary);
+    font-size: min(19vw, 17.5rem, 38svh);
+    line-height: 0.88;
+    letter-spacing: -0.065em;
+}
+
+.cielo-cifra small {
+    margin-left: 0.12em;
+    color: var(--text-secondary);
+    font-size: 0.32em;
+    letter-spacing: -0.02em;
+}
+
+.es-pagina .cielo-cifra small {
+    font-size: 0.6em;
+}
+
+.cielo-cifra small.es-antes {
+    margin: 0 0.22em 0 0.05em;
+    font-size: 0.26em;
+    line-height: 0;
+    vertical-align: 1.95em;
+}
+
+.cielo-titular p {
+    width: fit-content;
+    margin-top: 0.4rem;
+    font: 400 0.85rem var(--font-mono);
+    line-height: 1.5;
+}
+
+/* Fondo para que el texto se lea si la curva pasa por detrás */
+.es-pagina .cielo-titular :is(.cielo-cifra, p) {
+    padding-right: 0.5rem;
+    background: var(--bg-primary);
+}
+
+.cielo-indicadores {
+    position: absolute;
+    top: 88px;
+    right: var(--margen);
+    width: 250px;
+    list-style: none;
+}
+
+.cielo-indicadores button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 40px;
+    border: 0;
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.5s var(--sale);
+}
+
+.cielo-indicadores button:hover {
+    color: var(--text-primary);
+}
+
+.cielo-indicadores button[aria-pressed="true"] {
+    color: var(--accent-text);
+    transform: translateX(-14px);
+}
+
+.cielo-indicadores span:last-child {
+    font: 400 0.8rem var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.cielo-pista {
+    position: absolute;
+    right: var(--margen);
+    bottom: 14px;
+    padding: 3px 10px;
+    background: var(--bg-primary);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.es-cifras .cielo-pista {
+    right: 50%;
+    transform: translateX(50%);
+}
+
+/* Período elegido al arrastrar: los dos valores y la pregunta, bajo el centro del tramo */
+.cielo-periodo {
+    --medio: 165px;
+    position: absolute;
+    bottom: 22px;
+    left: clamp(var(--margen) + var(--medio), var(--centro), 100% - var(--margen) - var(--medio));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: max-content;
+    max-width: calc(2 * var(--medio));
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.cielo-periodo-valores {
+    padding: 0.35rem 0.8rem;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font: 500 0.9rem var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.cielo-periodo button {
+    min-height: 44px;
+    padding: 0.7rem 1rem;
+    border: 0;
+    background: var(--accent-text);
+    color: var(--text-on-accent);
+    font: 500 1rem var(--font-sans);
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: background 0.25s ease, color 0.25s ease;
+}
+
+.cielo-periodo button:hover:not(:disabled) {
+    background: var(--text-primary);
+    color: var(--bg-primary);
+}
+
+/* --- Página --------------------------------------------------------------------------------------- */
+
+/* Las secciones van directo sobre el fondo: lo que tomaba el color o las esquinas de la tarjeta toma los de la página.
+   Al menos una pantalla de alto, para que nada salte mientras cargan los datos. */
+.pagina {
+    --bg-card: var(--bg-primary);
+    --map-stroke: var(--bg-primary);
+    --radius-lg: 0;
+    max-width: 1520px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: clamp(2.2rem, 5vw, 4.5rem) var(--margen) 3rem;
+    animation: entrar 0.9s 0.12s var(--sale) backwards;
+}
+
+.sigue {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(3rem, 8vw, 7rem) var(--margen) clamp(2.5rem, 6vw, 5rem);
+    border-top: 1px solid var(--border);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: background 0.4s ease, color 0.4s ease;
+}
+
+.sigue span {
+    color: var(--text-secondary);
+    font: 400 0.88rem var(--font-mono);
+}
+
+.sigue b {
+    font-size: clamp(2.6rem, 9vw, 9rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.06em;
+    transition: transform 0.7s var(--sale);
+}
+
+.sigue:focus-visible {
+    outline-offset: -4px;
+}
+
+@media (hover: hover) {
+    .sigue:hover {
+        background: var(--accent-text);
+        color: var(--text-on-accent);
+    }
+
+    .sigue:hover span {
+        color: inherit;
+    }
+
+    .sigue:hover b {
+        transform: translateX(2vw);
+    }
+}
+
+/* --- Recorrido: todas las páginas en una línea --------------------------------------------------- */
+
+.recorrido {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 25;
+    display: flex;
+    height: calc(var(--alto-recorrido) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--bg-primary);
+}
+
+.recorrido-paradas {
+    --entre: clamp(4px, 1vw, 18px);
+    --fade-left: 0px;
+    --fade-right: 0px;
+    position: relative;
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    gap: var(--entre);
+    min-width: 0;
+    height: var(--alto-recorrido);
+    padding: 0 var(--margen);
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent 100%);
+}
+
+.recorrido-paradas::-webkit-scrollbar {
+    display: none;
+}
+
+/* Degradado donde quedan páginas ocultas: indica que la barra se desliza */
+.recorrido-paradas.has-more-left {
+    --fade-left: 28px;
+}
+
+.recorrido-paradas.has-more-right {
+    --fade-right: 36px;
+}
+
+.recorrido-paradas a {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-width: 44px;
+    padding: 0 8px;
+    color: var(--text-secondary);
+    font: 500 0.8rem var(--font-mono);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.recorrido-paradas a:hover {
+    color: var(--text-primary);
+}
+
+.recorrido-paradas a::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: calc(-1 * var(--entre));
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s var(--sale);
+}
+
+.recorrido-paradas a.es-pasada::before {
+    transform: none;
+    opacity: 0.45;
+}
+
+.recorrido-paradas a[aria-current]::before {
+    right: 0;
+    height: 4px;
+    transform: none;
+}
+
+.recorrido-paradas a[aria-current] {
+    color: var(--accent-text);
+}
+
+.recorrido-paradas a:focus-visible {
+    outline-offset: -4px;
+}
+
+.recorrido-preguntar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    height: 100%;
+    padding: 0 var(--margen) env(safe-area-inset-bottom) 1.4rem;
+    border: 0;
+    background: var(--accent-text);
+    color: var(--text-on-accent);
+    font: 500 1rem var(--font-sans);
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease;
+}
+
+.recorrido-preguntar:hover {
+    background: var(--text-primary);
+    color: var(--bg-primary);
+}
+
+.recorrido-preguntar:focus-visible {
+    outline-color: var(--text-primary);
+    outline-offset: -4px;
+}
+
+.recorrido-preguntar kbd {
+    font: 500 0.72rem var(--font-mono);
+}
+
+/* --- Portada: índice ------------------------------------------------------------------------------ */
+
+.indice h2 {
+    margin-bottom: 1.6rem;
+    font-size: clamp(2.2rem, 5.4vw, 5rem);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.055em;
+}
+
+.indice ul {
+    border-bottom: 1px solid var(--border-strong);
+    list-style: none;
+}
+
+.indice li {
+    border-top: 1px solid var(--border-strong);
+}
+
+.indice a {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: clamp(1rem, 3vw, 3rem);
+    min-height: 84px;
+    padding: 0.7rem 0;
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: padding-left 0.5s var(--sale), color 0.2s ease;
+}
+
+.indice-nombre {
+    font-size: clamp(1.7rem, 3.6vw, 3.2rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+}
+
+.indice svg {
+    width: 100%;
+    height: 44px;
+    overflow: visible;
+}
+
+.indice path {
+    fill: none;
+    stroke: var(--text-secondary);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    transition: stroke 0.2s ease;
+}
+
+.indice-dato b {
+    display: block;
+    font-size: 1.35rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+}
+
+.indice-dato span {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
+@media (hover: hover) {
+    .indice a:hover {
+        padding-left: 1.4rem;
+        color: var(--accent-text);
+    }
+
+    .indice a:hover path {
+        stroke: var(--accent);
+    }
+}
+
+/* --- Celular -------------------------------------------------------------------------------------- */
+
+@media (max-width: 760px) {
+    .barra {
+        gap: 1rem;
+        font-size: 0.75rem;
+    }
+
+    .barra .marca {
+        font-size: 0.8rem;
+        letter-spacing: 0.14em;
+    }
+
+    .marca + .barra-lema,
+    .cielo-pista,
+    .recorrido-preguntar kbd {
+        display: none;
+    }
+
+    /* En vertical el nombre va en dos líneas, cada una a todo el ancho */
+    .rotulo {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0 var(--margen) 4svh;
+        font-size: 22.6vw;
+        line-height: 0.86;
+    }
+
+    .cielo-pie {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
+        bottom: 8px;
+    }
+
+    .es-cifras .cielo-curva {
+        height: calc(100% - 63px);
+    }
+
+    :is(.es-portada, .es-cifras) .cielo-cifra {
+        font-size: min(29vw, 20svh);
+    }
+
+    .es-cifras .cielo-periodo {
+        bottom: 80px;
+    }
+
+    .cielo-indicadores {
+        inset: auto 0 0;
+        display: flex;
+        width: auto;
+        padding: 0 8px;
+        overflow-x: auto;
+        border-top: 1px solid var(--border);
+        background: var(--bg-primary);
+        scrollbar-width: none;
+    }
+
+    .cielo-indicadores button {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        min-height: 62px;
+        padding: 0 12px;
+        white-space: nowrap;
+    }
+
+    .cielo-indicadores button[aria-pressed="true"] {
+        transform: none;
+    }
+
+    .recorrido-preguntar {
+        padding-left: 1rem;
+    }
+
+    .indice a {
+        grid-template-columns: minmax(0, 1fr) 90px;
+        gap: 0.2rem 1rem;
+        min-height: 76px;
+    }
+
+    .indice svg {
+        height: 32px;
+    }
+
+    .indice-dato {
+        grid-column: 1 / -1;
+    }
+
+    .indice-dato b {
+        display: inline;
+        margin-right: 0.5rem;
+        font-size: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cielo-titular,
+    .pagina {
+        animation: none;
+    }
+
+    :is(.cielo, .cielo *, .recorrido *, .sigue, .sigue *, .indice *) {
+        transition: none !important;
+    }
+}

@@ -1,17 +1,8 @@
 /* Composición del PIB */
 
 .overview-pib {
-    background: var(--bg-card);
-    padding: 1.25rem;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
     display: flex;
     flex-direction: column;
-    grid-row: span 2;
-}
-
-.pib-composition-section {
-    padding: 4rem 0 5rem;
 }
 
 .overview-pib-header {
@@ -80,8 +71,9 @@
 
 .overview-pib-title {
     margin: 0;
-    font-size: 1rem;
-    font-weight: 500;
+    font-size: clamp(1.4rem, 2.4vw, 2.2rem);
+    font-weight: 300;
+    letter-spacing: -0.035em;
 }
 
 /* Envoltorio del efecto de carga: ocupa el alto que le deja el encabezado, como el cuerpo. */
@@ -94,9 +86,9 @@
 
 .overview-pib-body {
     display: flex;
-    gap: 1.5rem;
+    gap: 2.6rem;
     flex: 1;
-    min-height: 0;
+    min-height: 560px;
 }
 
 .pib-empty {
@@ -236,11 +228,6 @@
 }
 
 @media (max-width: 768px) {
-    .overview-pib {
-        padding: 1rem;
-        grid-row: auto;
-    }
-
     /* El título ocupa lo que dejan los botones (y pasa a dos líneas si no cabe), sin quedar debajo de ellos */
     .overview-pib-header {
         gap: 0.75rem;
@@ -262,13 +249,10 @@
         height: 40px;
     }
 
-    .overview-pib-title {
-        font-size: 0.95rem;
-    }
-
     .overview-pib-body {
         flex-direction: column;
         gap: 0.9rem;
+        min-height: 0;
     }
 
     /* El gráfico mide 100% del alto de su caja: en columna esa caja necesita un alto fijo */

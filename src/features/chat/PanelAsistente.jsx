@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowUp, Check, Sparkles, Square, X } from 'lucide-react';
+import Trazo from './Trazo';
+import { ArrowRight, ArrowUp, Check, Square, X } from 'lucide-react';
 import { formatNumber } from '../../shared/utils/format';
 import { EJEMPLOS, useAsistente } from './asistenteContexto';
 import { datosConsultados, formatoRespuesta, referenciasDe } from './formatoRespuesta';
@@ -183,7 +184,7 @@ const PanelAsistente = ({ theme, onVerEnSitio }) => {
             <section ref={panelRef} className="asistente-panel" role="dialog" tabIndex={-1} aria-modal="true" aria-label="Asistente de datos">
                 <header className="asistente-cabecera">
                     <div className="asistente-marca">
-                        <Sparkles size={16} aria-hidden="true" />
+                        <Trazo />
                         <span>Pregúntale a los datos</span>
                     </div>
                     <div className="asistente-acciones">

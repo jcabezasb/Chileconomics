@@ -10,7 +10,7 @@ import '../../styles/overview.css';
 const EMPTY_CARDS = buildCards({});
 
 // Grilla principal: IMACEC destacado a la izquierda y 4 indicadores (2x2) a la derecha.
-const OverviewSection = ({ sectionRef, theme }) => {
+const OverviewSection = ({ theme }) => {
     const cards = useAsyncData(getCards);
     const [featured, ...others] = cards || EMPTY_CARDS;
     const [activeIndicator, setActiveIndicator] = useState(null);
@@ -31,12 +31,7 @@ const OverviewSection = ({ sectionRef, theme }) => {
     }, [limpiarPedido]);
 
     return (
-        <section
-            id="datos"
-            className="overview-section reveal reveal-delay-1 is-visible"
-            ref={sectionRef}
-            style={{ paddingBottom: '4rem' }}
-        >
+        <section className="overview-section">
             <DataReveal loading={!cards}>
                 <div className="overview-grid">
                     <div className="overview-featured">

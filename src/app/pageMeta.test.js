@@ -19,6 +19,11 @@ describe('pageMeta', () => {
         });
     });
 
+    it('nombra cada sección de Datos en el título, con la misma canónica', () => {
+        expect(pageMeta('/datos', '#pib')).toMatchObject({ title: 'PIB | Chileconomics', url: `${SITE_URL}/datos` });
+        expect(pageMeta('/datos', '#ipc').title).toBe(pageMeta('/datos').title);
+    });
+
     it('marca como no indexable una dirección que no existe', () => {
         const meta = pageMeta('/no-existe');
         expect(meta.indexable).toBe(false);

@@ -2,7 +2,7 @@
 
 import pytest
 
-from lago.gold import compactar, expandir, semanal, ultimos_anios
+from lago.gold import compactar, expandir, mensual, semanal, ultimos_anios
 
 
 def _puntos(fechas):
@@ -38,3 +38,8 @@ def test_semanal_deja_el_ultimo_de_cada_semana_y_los_dias_recientes():
     fechas = [f"2026-01-{dia:02d}" for dia in (5, 6, 7, 8, 9, 12, 13, 14, 15, 16)]
     assert [p["date"] for p in semanal(_puntos(fechas), 2)] == [
         "2026-01-09", "2026-01-13", "2026-01-14", "2026-01-15", "2026-01-16"]
+
+
+def test_mensual_deja_el_ultimo_dato_de_cada_mes():
+    puntos = [{"date": "2026-01-05", "value": 1}, {"date": "2026-01-30", "value": 2}, {"date": "2026-02-02", "value": 3}]
+    assert compactar(mensual(puntos)) == {"desde": "2026-01-01", "paso": "1m", "valores": [2, 3]}

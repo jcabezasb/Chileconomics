@@ -35,8 +35,9 @@ navegador (src/features/chat)  ->  POST /api/chat  ->  modelo de IA (OpenRouter)
 - `src/features/chat/`: la interfaz. Solo aparece si `GET /api/chat` dice `activo: true`.
   - `ChatProvider.jsx`: un solo chat para todo el sitio, y el atajo Ctrl+K (⌘K en Mac) o "/".
   - `PanelAsistente.jsx`: el panel al centro de la pantalla, con los pasos en vivo y los gráficos.
-  - `BarraPregunta.jsx`: el cuadro de preguntas de la portada.
-  - `BotonExplicame.jsx`: "Explícame esto" en las tarjetas de Indicadores.
+  - `CampoPregunta.jsx`: el cuadro de preguntas de la portada.
+  - `BotonExplicame.jsx`: "¿Por qué se mueve así?" en las tarjetas de Indicadores. También se pregunta arrastrando sobre la
+    curva del encabezado (`src/app/linea/Cielo.jsx`).
   - `leerEventos.js`: lee la respuesta en vivo (una línea JSON por evento).
 
 ### Respuesta en vivo

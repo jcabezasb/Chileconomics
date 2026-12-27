@@ -5,8 +5,8 @@ import useChat from './useChat';
 // El panel se descarga la primera vez que se abre; después queda montado (conserva el borrador).
 const PanelAsistente = lazy(() => import('./PanelAsistente'));
 
-// El asistente se puede abrir desde varios lugares (la barra de la portada, el botón de la navegación,
-// "Explícame esto" en cada gráfico y el atajo Ctrl+K). Este contexto guarda un solo chat para todos.
+// El asistente se puede abrir desde varios lugares (el cuadro de la portada, el botón Preguntar, la curva,
+// "¿Por qué se mueve así?" en las tarjetas y el atajo Ctrl+K). Este contexto guarda un solo chat para todos.
 const ChatProvider = ({ theme, onVerEnSitio, children }) => {
     const chat = useChat();
     const [abierto, setAbierto] = useState(false);

@@ -7,12 +7,12 @@ import { after, before, test } from 'node:test';
 import { setTimeout as esperar } from 'node:timers/promises';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
-import { BLOG_POST_PATHS, SECTION_PATHS } from '../src/app/routes.js';
+import { BLOG_POST_PATHS, PARADAS, SECTION_PATHS } from '../src/app/routes.js';
 
 const PANTALLAS = { escritorio: { width: 1200, height: 900 }, telefono: { width: 390, height: 844 } };
-const SECCIONES = ['indicadores', 'mercados', 'proyecciones', 'regiones', 'ied', 'pib', 'fiscal', 'fuentes'];
 const RUTAS = [
-    ...Object.values(SECTION_PATHS), ...Object.values(BLOG_POST_PATHS), ...SECCIONES.map((seccion) => `/datos#${seccion}`)
+    ...Object.values(SECTION_PATHS), ...Object.values(BLOG_POST_PATHS), '/datos#indicadores',
+    ...PARADAS.map(({ href }) => href).filter((href) => href.includes('#'))
 ];
 const SALTO_MAXIMO = 0.1; // límite de "bueno" de Google para el salto de diseño (CLS)
 const DEMORA_DATOS = 300; // ms: en local los datos llegan al instante y no se vería el estado de carga
@@ -37,13 +37,13 @@ after(async () => {
 });
 
 // Abre una ruta, espera sus datos y entrega la página y los errores que fue dejando.
-const abrir = async (ruta, pantalla) => {
+const abrir = async (ruta, pantalla, asistente = {}) => {
     const pagina = await navegador.newPage({ viewport: PANTALLAS[pantalla] });
     const errores = [];
     pagina.on('pageerror', (error) => errores.push(error.message));
     pagina.on('console', (mensaje) => mensaje.type() === 'error' && errores.push(mensaje.text()));
-    // Lo que solo existe en Vercel: el asistente (se responde como inactivo) y las métricas.
-    await pagina.route('**/api/chat', (pedido) => pedido.fulfill({ json: {} }));
+    // Lo que solo existe en Vercel: el asistente (inactivo, salvo que la prueba lo simule) y las métricas.
+    await pagina.route('**/api/chat', (pedido) => pedido.fulfill({ json: asistente }));
     await pagina.route('**/_vercel/**', (pedido) => pedido.fulfill({ contentType: 'text/javascript', body: '' }));
     await pagina.route('**/data/gold/**', async (pedido) => {
         await esperar(DEMORA_DATOS);
@@ -109,3 +109,60 @@ for (const [nombre, [ruta, boton]] of Object.entries(FICHAS)) {
         await pagina.close();
     });
 }
+
+// Puntos pintados en la curva: 0 si el canvas está en blanco.
+const pintados = (pagina) => pagina.locator('.cielo canvas').evaluate((canvas) => (
+    canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.filter((valor, i) => i % 4 === 3 && valor).length
+));
+
+test('recorrido: la curva sigue de una página a otra, y el botón atrás vuelve', async () => {
+    const { pagina, errores } = await abrir('/datos', 'escritorio');
+    const titulo = pagina.locator('h1');
+    const actual = pagina.locator('.recorrido [aria-current="page"]');
+    assert.ok(await pintados(pagina) > 1000, 'la curva está en blanco');
+    await pagina.locator('.cielo canvas').evaluate((canvas) => { canvas.dataset.mismo = 'si'; });
+
+    await pagina.getByRole('link', { name: 'Regiones' }).click();
+    assert.equal(await titulo.innerText(), 'Regiones');
+    assert.equal(await actual.innerText(), 'Regiones');
+    assert.equal(await pagina.title(), 'Regiones | Chileconomics');
+    await pagina.locator('.sigue').click();
+    assert.equal(await titulo.innerText(), 'Inversión extranjera');
+    assert.equal(await pagina.evaluate(() => window.scrollY), 0);
+    assert.equal(await pagina.locator('.cielo canvas').getAttribute('data-mismo'), 'si');
+
+    await pagina.goBack();
+    assert.equal(await titulo.innerText(), 'Regiones');
+    assert.deepEqual(errores, []);
+    await pagina.close();
+});
+
+test('portada: parte con el nombre del sitio y al bajar muestra las cifras', async () => {
+    const { pagina, errores } = await abrir('/', 'escritorio');
+    assert.equal((await pagina.locator('h1').innerText()).replace(/\s/g, ''), 'Chileconomics');
+    assert.equal(await pagina.locator('.cielo-indicadores').isVisible(), false);
+    await pagina.getByRole('button', { name: 'Ver las cifras' }).click();
+    await pagina.locator('.cielo-indicadores').waitFor();
+    await pagina.getByRole('button', { name: /^Cobre/ }).click();
+    assert.match(await pagina.locator('.cielo-cifra').innerText(), /US\$\s*\d/);
+    assert.deepEqual(errores, []);
+    await pagina.close();
+});
+
+test('arrastrar sobre la curva arma una pregunta para el asistente', async () => {
+    const { pagina, errores } = await abrir('/datos', 'escritorio', { activo: true });
+    await pagina.mouse.move(300, 380);
+    await pagina.mouse.down();
+    await pagina.mouse.move(700, 380, { steps: 5 });
+    await pagina.mouse.up();
+    await pagina.getByRole('button', { name: /^¿Qué pasó con la inflación entre .+ y .+\?$/ }).waitFor();
+
+    // Con el teclado: una flecha lee el dato anterior y Escape vuelve al último.
+    const curva = pagina.getByRole('slider', { name: /Variación del IPC/ });
+    const ultimo = await curva.getAttribute('aria-valuetext');
+    await curva.press('Escape');
+    await curva.press('ArrowLeft');
+    assert.notEqual(await curva.getAttribute('aria-valuetext'), ultimo);
+    assert.deepEqual(errores, []);
+    await pagina.close();
+});

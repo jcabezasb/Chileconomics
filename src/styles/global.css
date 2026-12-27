@@ -4,11 +4,10 @@
 @import '@fontsource-variable/geist-mono/wght.css';
 @import './variables.css';
 @import './base.css';
-@import './shell.css';
+@import './linea.css';
 @import './placeholder.css';
 @import './blog.css';
 @import './development.css';
-@import './motion.css';
 @import './common.css';
 @import './chat.css';
 @import './semaforo.css';

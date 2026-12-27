@@ -3,6 +3,7 @@
 // sin actualizar src/data/seriesKeys.js, o falta agregarla al paquete.
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { INDICADORES_PORTADA, SERIE_DE_PAGINA } from '../app/linea/series';
 import { IED_ITEMS } from '../features/ied/iedGroups';
 import { viewKeys } from '../features/regional/useRegionalView';
 import { REGION_IDS } from '../shared/constants/regions';
@@ -30,6 +31,7 @@ describe('gold/paquetes', () => {
     const MERCADOS = [SERIES.dolar, SERIES.cobre, SERIES.wti, US_SERIES.dollarIndex, US_SERIES.vix];
     const GASTO = [SERIES.consumo, INDICATORS.inversionTotal, INDICATORS.gastoGobierno, SERIES.exportaciones, SERIES.importaciones];
     const PAQUETES = {
+        linea: [...INDICADORES_PORTADA, ...Object.values(SERIE_DE_PAGINA)].map((serie) => serie.clave),
         indicadores: [SERIES.imacec, INDICATORS.imacecVar12m, INDICATORS.inflacion, SERIES.dolar, SERIES.cobre, SERIES.desempleo],
         mercados: [
             SERIES.tpm, ...CHILE, US_SERIES.effr, US_SERIES.fedLow, US_SERIES.fedHigh, ...[1, 2, 3, 5, 10].map(US_SERIES.treasury),
