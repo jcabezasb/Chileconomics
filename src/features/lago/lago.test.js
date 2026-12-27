@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { strToU8, zipSync } from 'fflate';
 import { abrirExcel, letraDeColumna, numeroDeColumna, tablaDeCeldas, tablaDeHoja } from './excel';
 import {
     coincide, destinoDesdeHash, filtrarFilas, filtrarTablas, formatoDe, hashDe, nombreDescarga, posicionEn, relaciones, urlVigente, versionesDe
@@ -127,6 +128,15 @@ describe('Excel', () => {
     it('convierte letras y números de columna', () => {
         expect([0, 25, 26, 701, 702].map(letraDeColumna)).toEqual(['A', 'Z', 'AA', 'ZZ', 'AAA']);
         expect(['A', 'Z', 'AA', 'ZZ', 'AAA'].map(numeroDeColumna)).toEqual([0, 25, 26, 701, 702]);
+    });
+
+    it('una celda con el valor vacío queda en blanco, no en 0', () => {
+        const libro = abrirExcel(zipSync({
+            'xl/workbook.xml': strToU8('<sheets><sheet name="H" r:id="r1"/></sheets>'),
+            'xl/_rels/workbook.xml.rels': strToU8('<Relationship Id="r1" Target="worksheets/sheet1.xml"/>'),
+            'xl/worksheets/sheet1.xml': strToU8('<row><c r="A1"><v>0</v></c><c r="B1"><v></v></c><c r="C1"><v> </v></c><c r="D1"><v/></c></row>')
+        }));
+        expect(libro.celdas('H')).toEqual([{ celda: 'A1', fila: 1, columna: 0, valor: 0 }]);
     });
 
     it('lee el Excel del IPoM guardado en bronze', () => {

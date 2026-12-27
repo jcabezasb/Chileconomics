@@ -58,6 +58,7 @@ export const abrirExcel = (bytes) => {
         if (tipo === 's') return textos[Number(guardado)] ?? null;
         if (tipo === 'b') return guardado === '1';
         if (tipo === 'str' || tipo === 'e' || tipo === 'd') return sinEntidades(guardado);
+        if (!guardado.trim()) return null; // Number('') es 0: mostraría un dato que no está
         return esFecha[Number(atributo(etiqueta, 's') || 0)] ? fechaExcel(Number(guardado)) : Number(guardado);
     };
 
