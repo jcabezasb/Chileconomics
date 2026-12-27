@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { abrirExcel, letraDeColumna, numeroDeColumna, tablaDeCeldas, tablaDeHoja } from './excel';
 import {
-    coincide, destinoDesdeHash, filtrarTablas, formatoDe, hashDe, nombreDescarga, relaciones, urlVigente, versionesDe
+    coincide, destinoDesdeHash, filtrarFilas, filtrarTablas, formatoDe, hashDe, nombreDescarga, posicionEn, relaciones, urlVigente, versionesDe
 } from './lagoView';
 import { aCsv, compararTablas, decodificar, tablaDeCambios, tablaDesdeCsv, tablaDesdeJson, tablaDesdeTexto, tablaDesdeXml } from './tablas';
 
@@ -181,6 +181,20 @@ describe('versiones', () => {
             .toEqual({ fecha: '2026-12-02', archivo: 'data/silver/x.json', ref: 'c2', url: 'https://raw/c2/data/silver/x.json' });
     });
 
+    it('una fecha en que la tabla no existía no muestra la versión anterior', () => {
+        const conRetiro = {
+            dias: [['2026-12-01', 'c1'], ['2026-12-03', 'c3'], ['2026-12-05', 'c5'], ['2026-12-07', 'c7']],
+            cambios: { x: [0, 2, 3] },
+            retiros: { x: [1] }
+        };
+        const suyas = versionesDe({ archivo: 'x' }, conRetiro, repositorio);
+        expect(suyas.map(({ fecha, retirada }) => [fecha, retirada])).toEqual([['2026-12-07', undefined], ['2026-12-05', undefined], ['2026-12-01', '2026-12-03']]);
+        const vigente = (fecha) => suyas[posicionEn(suyas, fecha)]?.fecha;
+        expect(['', '2026-11-30', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-06', '2026-12-09'].map(vigente))
+            .toEqual(['2026-12-07', undefined, '2026-12-01', undefined, undefined, '2026-12-05', '2026-12-07']);
+        expect(posicionEn([], '')).toBe(-1);
+    });
+
     it('los Excel tienen un archivo por versión; de un mismo día queda el último', () => {
         const tabla = { archivo: 'b2', copias: [['2026-12-01', 'a'], ['2026-12-02', 'b'], ['2026-12-02', 'b2']] };
         expect(versionesDe(tabla, null, repositorio).map(({ archivo }) => archivo)).toEqual(['b2', 'a']);
@@ -192,6 +206,21 @@ describe('versiones', () => {
 
     it('todas las tablas publicadas tienen al menos una versión', () => {
         expect(lago.tablas.filter((tabla) => !versionesDe(tabla, versiones, lago.repositorio).length)).toEqual([]);
+    });
+});
+
+describe('filtrarFilas', () => {
+    it('encuentra lo que se ve en la tabla y lo que está en el archivo', () => {
+        const filas = [['2026-01-01', 1015.18, true], ['2026-02-01', 3.4, false], ['2026-03-01', null, 'Dólar']];
+        const fechas = (filtro) => filtrarFilas(filas, filtro).map(([fecha]) => fecha.slice(5, 7));
+        expect(fechas('1.015,18')).toEqual(['01']);
+        expect(fechas('1015.18')).toEqual(['01']);
+        expect(fechas('3,4')).toEqual(['02']);
+        expect(fechas('sí')).toEqual(['01']);
+        expect(fechas('no')).toEqual(['02']);
+        expect(fechas('dólar')).toEqual(['03']);
+        expect(fechas('.')).toEqual(['01', '02']);
+        expect(fechas(' ')).toEqual(['01', '02', '03']);
     });
 });
 

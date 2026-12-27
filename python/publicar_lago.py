@@ -8,10 +8,11 @@ Escribe dos archivos en public/data/gold/:
   lago_versiones.json
       los días en que cambió cada tabla. Las versiones pasadas no se copian: ya están en el historial de git.
       Para cada día se anota el último commit de main que tocó los datos ("dias": [[fecha, commit], ...]) y,
-      para cada archivo, en cuáles de esos días cambió ("cambios": {archivo: [posición en dias, ...]}). Con
-      eso el sitio pide a GitHub el archivo tal como estaba al terminar ese día. La sincronización guarda primero
-      los datos en un commit y después el índice en otro, así que el día de hoy también lleva el suyo. Solo si se
-      corre con datos que aún no están en un commit (en un PC) ese día va con commit null, y se lee main.
+      para cada archivo, en cuáles de esos días cambió ("cambios": {archivo: [posición en dias, ...]}). Si una
+      tabla se retiró y después volvió, "retiros" dice, en el mismo formato, qué días dejó de estar. Con eso el
+      sitio pide a GitHub el archivo tal como estaba al terminar ese día. La sincronización guarda primero los
+      datos en un commit y después el índice en otro, así que el día de hoy también lleva el suyo. Solo si se corre
+      con datos que aún no están en un commit (en un PC) ese día va con commit null, y se lee main.
       Con los mismos datos el índice sale siempre igual: por eso se puede rehacer en cada corrida.
       Los Excel de bronze no van aquí: cada versión es un archivo propio con su fecha (lago.json, "copias").
 
@@ -276,18 +277,22 @@ def huella_git(contenido: bytes):
 
 
 def armar_versiones(estados, archivos):
-    """{"dias", "cambios"} desde [(fecha, commit, {ruta: huella})] ordenados por fecha.
+    """{"dias", "cambios", "retiros"} desde [(fecha, commit, {ruta: huella})] ordenados por fecha.
 
-    Un archivo cambió un día si al terminar ese día es distinto de como terminó el día anterior con datos."""
-    dias, cambios, anterior = [], {archivo: [] for archivo in archivos}, {}
+    Un archivo cambió un día si al terminar ese día es distinto de como terminó el día anterior con datos. Se retiró
+    si estaba el día anterior y ya no está: entre ese día y su siguiente cambio, la tabla no existía."""
+    dias, cambios, retiros, anterior = [], {archivo: [] for archivo in archivos}, {}, {}
     for fecha, commit, estado in estados:
         cambiaron = [a for a in archivos if a in estado and estado[a] != anterior.get(a)]
-        if cambiaron:
-            for archivo in cambiaron:
-                cambios[archivo].append(len(dias))
+        retirados = [a for a in archivos if a in anterior and a not in estado]
+        for archivo in cambiaron:
+            cambios[archivo].append(len(dias))
+        for archivo in retirados:
+            retiros.setdefault(archivo, []).append(len(dias))
+        if cambiaron or retirados:
             dias.append([fecha, commit])
         anterior = estado
-    return {"dias": dias, "cambios": cambios}
+    return {"dias": dias, "cambios": cambios, "retiros": retiros}
 
 
 def construir_versiones(archivos, rama, hoy):

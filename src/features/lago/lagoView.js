@@ -70,7 +70,8 @@ export const urlVigente = (archivo, repositorio) => (
 
 // Versiones de una tabla, de la más nueva a la más antigua: [{ fecha, archivo, ref, url }]. Hay una por cada
 // día en que cambió, tal como estaba al terminar ese día. `ref` es el commit de ese día, así la dirección
-// siempre entrega los mismos datos; un día sin commit (índice hecho en un PC) se lee de la rama.
+// siempre entrega los mismos datos; un día sin commit (índice hecho en un PC) se lee de la rama. Si después de una
+// versión la tabla se retiró, `retirada` es el día en que dejó de estar.
 export const versionesDe = (tabla, versiones, repositorio) => {
     if (tabla.copias) { // los Excel de bronze: un archivo por versión (el último, si hubo dos en un día)
         const porDia = new Map(tabla.copias);
@@ -79,13 +80,39 @@ export const versionesDe = (tabla, versiones, repositorio) => {
         }));
     }
     const { archivo } = tabla;
-    const dias = (versiones?.cambios?.[archivo] || []).map((indice) => versiones.dias[indice]);
-    return dias.reverse().map(([fecha, commit]) => ({
-        fecha,
-        archivo,
-        ref: commit || repositorio.rama,
-        url: commit ? `${repositorio.archivos}/${commit}/${archivo}` : urlVigente(archivo, repositorio)
-    }));
+    const cambios = versiones?.cambios?.[archivo] || [];
+    const retiros = versiones?.retiros?.[archivo] || [];
+    return cambios.map((indice, i) => {
+        const [fecha, commit] = versiones.dias[indice];
+        const retiro = retiros.find((dia) => dia > indice && !(cambios[i + 1] < dia));
+        return {
+            fecha,
+            archivo,
+            ref: commit || repositorio.rama,
+            url: commit ? `${repositorio.archivos}/${commit}/${archivo}` : urlVigente(archivo, repositorio),
+            ...(retiro === undefined ? {} : { retirada: versiones.dias[retiro][0] })
+        };
+    }).reverse();
+};
+
+// Posición de la versión vigente en una fecha (sin fecha, la última); -1 si ese día la tabla no existía.
+export const posicionEn = (suyas, fecha) => {
+    if (!fecha) return suyas.length ? 0 : -1;
+    const posicion = suyas.findIndex((version) => version.fecha <= fecha);
+    return suyas[posicion]?.retirada <= fecha ? -1 : posicion;
+};
+
+// Filas que contienen el texto buscado, escrito como está en el archivo (3.4) o como se ve en la tabla (3,4).
+export const filtrarFilas = (filas, filtro) => {
+    const buscado = filtro.trim().toLowerCase();
+    if (!buscado) return filas;
+    const numero = buscado.replace(/\./g, '').replace(',', '.'); // '1.015,18' -> '1015.18'
+    const contiene = (valor) => {
+        if (typeof valor === 'boolean' && (valor ? 'sí' : 'no') === buscado) return true;
+        const texto = String(valor ?? '').toLowerCase();
+        return texto.includes(buscado) || (typeof valor === 'number' && numero !== '' && texto.includes(numero));
+    };
+    return filas.filter((fila) => fila.some(contiene));
 };
 
 // '#lago/silver/bcch/dolar@2026-12-15' -> { id: 'silver/bcch/dolar', fecha: '2026-12-15' }. Así cada tabla,

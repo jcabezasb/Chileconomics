@@ -122,7 +122,8 @@ Todas las fuentes pasan por las mismas tres capas. El diseño completo está en
     `biblioteca/`: enlace y resumen por tema, con la página de cada idea. Lo usa el chat.
   - `lago.json` y `lago_versiones.json` (`python/publicar_lago.py`): el índice de la sección Lago de datos. El
     primero describe cada tabla de las tres capas (nombre, fuente, archivo, período, de qué tablas sale; lo que no
-    está en el catálogo de series va en `config/lago.yaml`). El segundo dice qué días cambió cada archivo.
+    está en el catálogo de series va en `config/lago.yaml`). El segundo dice qué días cambió cada archivo y
+    qué días dejó de estar, si se retiró y después volvió.
 
     **Las versiones pasadas no se copian**: ya están en el historial de git. Para cada día se anota el último
     commit de `main` que tocó los datos, y el navegador pide a GitHub (`raw.githubusercontent.com`, el repositorio

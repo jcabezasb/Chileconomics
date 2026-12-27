@@ -4,7 +4,7 @@ import { Segmented } from '../../shared/components/controls';
 import { downloadCsv, downloadFile } from '../../shared/utils/download';
 import { formatNumber } from '../../shared/utils/format';
 import LagoFilas from './LagoFilas';
-import { CAPAS, FRECUENCIAS, fechaLarga, formatoDe, nombreDescarga, relaciones, tamano, versionesDe } from './lagoView';
+import { CAPAS, FRECUENCIAS, fechaLarga, formatoDe, nombreDescarga, posicionEn, relaciones, tamano, versionesDe } from './lagoView';
 import { aCsv, compararTablas, decodificar, tablaDeCambios, tablaDesdeTexto } from './tablas';
 import { useArchivos } from './useLago';
 
@@ -141,7 +141,7 @@ const LagoTabla = ({ tabla, fecha, lago, versiones, onIr }) => {
     const capa = CAPAS.find(({ id }) => id === tabla.capa);
 
     // Una fecha sin versión propia muestra la que estaba vigente ese día.
-    const posicion = fecha ? suyas.findIndex((version) => version.fecha <= fecha) : 0;
+    const posicion = posicionEn(suyas, fecha);
     const version = suyas[posicion];
     const anterior = version && suyas[posicion + 1];
     const esVigente = posicion === 0;
@@ -236,7 +236,7 @@ const LagoTabla = ({ tabla, fecha, lago, versiones, onIr }) => {
             {!version ? (
                 <Aviso>
                     {suyas.length
-                        ? `No hay una versión guardada para esa fecha: la primera es del ${fechaLarga(suyas[suyas.length - 1].fecha)}.`
+                        ? `Esta tabla no estaba en el lago el ${fechaLarga(fecha)}. Elige otra versión en la lista.`
                         : 'No se pudo cargar la lista de versiones. Recarga la página para intentarlo de nuevo.'}
                 </Aviso>
             ) : null}

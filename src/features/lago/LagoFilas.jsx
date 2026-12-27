@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowDownUp, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { IconButton } from '../../shared/components/controls';
 import { formatNumber } from '../../shared/utils/format';
+import { filtrarFilas } from './lagoView';
 
 const POR_PAGINA = 100;
 const FECHA = /^\d{4}-\d{2}-\d{2}/;
@@ -26,8 +27,7 @@ const LagoFilas = ({ tabla, recientesPrimero = false }) => {
     const [pagina, setPagina] = useState(0);
 
     const visibles = useMemo(() => {
-        const buscado = filtro.trim().toLowerCase();
-        const pasan = buscado ? filas.filter((fila) => fila.some((valor) => String(valor ?? '').toLowerCase().includes(buscado))) : filas;
+        const pasan = filtrarFilas(filas, filtro);
         return invertida ? [...pasan].reverse() : pasan;
     }, [filas, filtro, invertida]);
 

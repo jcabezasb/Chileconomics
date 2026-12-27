@@ -31,6 +31,19 @@ def test_un_dia_es_version_solo_si_el_archivo_termino_distinto():
     assert lago_indice.armar_versiones(estados, ["a", "b", "nuevo"]) == {
         "dias": [["2026-12-01", "c1"], ["2026-12-03", "c3"], ["2026-12-04", None]],
         "cambios": {"a": [0, 1], "b": [0, 2], "nuevo": [1]},
+        "retiros": {},
+    }
+
+
+def test_una_tabla_que_se_retira_y_vuelve_anota_su_ausencia():
+    estados = [("2026-12-01", "c1", {"a": "1", "b": "1"}),
+               ("2026-12-02", "c2", {"b": "1"}),
+               ("2026-12-03", "c3", {"b": "2"}),
+               ("2026-12-04", "c4", {"a": "1", "b": "2"})]  # vuelve igual que antes: es un cambio
+    assert lago_indice.armar_versiones(estados, ["a", "b"]) == {
+        "dias": [["2026-12-01", "c1"], ["2026-12-02", "c2"], ["2026-12-03", "c3"], ["2026-12-04", "c4"]],
+        "cambios": {"a": [0, 3], "b": [0, 2]},
+        "retiros": {"a": [1]},
     }
 
 
@@ -64,7 +77,7 @@ def test_versiones_desde_git_usan_el_ultimo_commit_de_cada_dia(repositorio):
     archivo.write_text("4")  # lo que bajó la sincronización de hoy, sin commit todavía
     versiones = lago_indice.construir_versiones(["data/silver/x.json"], "main", "2026-12-05")
     assert versiones == {"dias": [["2026-12-01", segundo], ["2026-12-03", tercero], ["2026-12-05", None]],
-                         "cambios": {"data/silver/x.json": [0, 1, 2]}}
+                         "cambios": {"data/silver/x.json": [0, 1, 2]}, "retiros": {}}
 
 
 def test_sin_cambios_hoy_no_agrega_el_dia(repositorio):
