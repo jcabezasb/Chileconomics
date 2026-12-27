@@ -1,32 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { buildSourceGroups, daysSince, formatDay, formatPeriod, latestDate } from './sourcesView';
 
-const point = (date) => [{ date, value: 1 }];
-
-const DATA = {
-    bcch: {
-        lastUpdate: '2026-10-19 04:22:24',
-        series: {
-            imacec: point('2026-08-01'),
-            imacec_no_minero: point('2026-07-01'),
-            dolar: point('2026-10-19'),
-            pib_total: point('2026-04-01'),
-            pob_total: point('2070-01-01'),
-            ied_total: point('2025-01-01'),
-            eee_pib_2026: point('2026-10-01'),
-            eee_pib_2027: point('2026-10-01')
-        }
-    },
-    fiscal: { last_period: '2026-06', checked_at: '2026-10-19' },
-    fuentes: { maximo_dias_sin_revisar: 3 },
-    iedPaises: { years: [2024, 2025], checked_at: '2026-10-18' },
-    projections: {
-        ipom: { vintages: [{ date: '2026-06-01' }, { date: '2026-09-01' }] },
-        weo: { vintages: [{ date: '2026-10-01' }], checked_at: '2026-10-19' }
-    },
-    us: {
-        sources: { treasury: { checked_at: '2026-10-19' } },
-        series: { ust_10: point('2026-10-16'), tips_5: point('2026-10-15') }
+const FUENTES = {
+    maximo_dias_sin_revisar: 3,
+    fuentes: [
+        { fuente: 'bcch', revisada: '2026-10-19' },
+        { fuente: 'dipres', revisada: '2026-10-19' },
+        { fuente: 'ied_paises', revisada: '2026-10-18' },
+        { fuente: 'proyecciones_ipom', revisada: null },
+        { fuente: 'proyecciones_fmi', revisada: '2026-10-19' },
+        { fuente: 'mercados_eeuu_treasury', revisada: '2026-10-19' }
+    ],
+    ultimo_dato: {
+        imacec: '2026-08-01',
+        imacec_no_minero: '2026-07-01',
+        dolar: '2026-10-19',
+        pib_total: '2026-04-01',
+        pob_total: '2070-01-01',
+        ied_total: '2025-01-01',
+        eee_pib_2026: '2026-10-01',
+        eee_pib_2027: '2026-10-01',
+        dipres_balance: '2026-06-01',
+        ied_paises: '2025-01-01',
+        proyecciones_ipom: '2026-09-01',
+        proyecciones_fmi: '2026-10-01',
+        ust_10: '2026-10-16',
+        tips_5: '2026-10-15'
     }
 };
 
@@ -50,14 +49,14 @@ describe('formatos de fecha', () => {
 
 describe('latestDate', () => {
     it('toma la fecha más reciente e ignora series que no están', () => {
-        expect(latestDate(DATA.bcch.series, ['imacec_no_minero', 'imacec', 'no_existe'])).toBe('2026-08-01');
-        expect(latestDate(DATA.bcch.series, ['no_existe'])).toBeNull();
+        expect(latestDate(FUENTES.ultimo_dato, ['imacec_no_minero', 'imacec', 'no_existe'])).toBe('2026-08-01');
+        expect(latestDate(FUENTES.ultimo_dato, ['no_existe'])).toBeNull();
         expect(latestDate(undefined, ['imacec'])).toBeNull();
     });
 });
 
 describe('buildSourceGroups', () => {
-    const rows = rowsById(buildSourceGroups(DATA, new Date(2026, 9, 19)));
+    const rows = rowsById(buildSourceGroups(FUENTES, new Date(2026, 9, 19)));
 
     it('lee el último dato y la revisión de las series del Banco Central', () => {
         expect(rows.imacec).toMatchObject({ lastData: 'ago 2026', checked: '19 oct 2026', sectionLabel: 'Indicadores' });
@@ -71,13 +70,13 @@ describe('buildSourceGroups', () => {
         expect(rows.poblacion.lastData).toBe('Proyección hasta 2070');
     });
 
-    it('lee DIPRES, IED por país y proyecciones de sus propios archivos', () => {
+    it('lee DIPRES, IED por país y proyecciones', () => {
         expect(rows.ejecucion).toMatchObject({ lastData: 'jun 2026', checked: '19 oct 2026', sectionLabel: 'Finanzas públicas' });
         expect(rows['ied-pais']).toMatchObject({ lastData: '2025', checked: '18 oct 2026' });
         expect(rows.weo).toMatchObject({ lastData: 'oct 2026', checked: '19 oct 2026' });
     });
 
-    it('lee las fuentes de EE.UU. de mercados_eeuu.json', () => {
+    it('lee las fuentes de EE.UU.', () => {
         expect(rows.tesoro).toMatchObject({ lastData: '16 oct 2026', checked: '19 oct 2026', sectionLabel: 'Tasas y mercados' });
         expect(rows.fed).toMatchObject({ lastData: null, checked: null });
     });
@@ -91,12 +90,12 @@ describe('buildSourceGroups', () => {
     });
 
     it('marca como atrasada una fuente con más de 3 días sin revisarse', () => {
-        const late = rowsById(buildSourceGroups(DATA, new Date(2026, 9, 22)));
+        const late = rowsById(buildSourceGroups(FUENTES, new Date(2026, 9, 22)));
         expect(late['ied-pais'].stale).toBe(true); // revisada el 18 oct: 4 días
         expect(late.imacec.stale).toBe(false); // revisada el 19 oct: 3 días
         expect(late.ipom.stale).toBe(false); // sin fecha: no se marca
-        const sinUmbral = rowsById(buildSourceGroups({ ...DATA, fuentes: null }, new Date(2026, 9, 22)));
-        expect(sinUmbral['ied-pais'].stale).toBe(false); // sin fuentes.json no se marca nada
+        const sinUmbral = rowsById(buildSourceGroups({ ...FUENTES, maximo_dias_sin_revisar: null }, new Date(2026, 9, 22)));
+        expect(sinUmbral['ied-pais'].stale).toBe(false); // sin el umbral no se marca nada
     });
 });
 

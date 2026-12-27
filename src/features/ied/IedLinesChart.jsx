@@ -1,28 +1,12 @@
 import { memo } from 'react';
-import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { curveMonotoneX } from 'd3-shape';
+import Plot from '../../shared/charts/Plot';
+import { LineMark, Tip } from '../../shared/charts/marks';
+import { niceTicks } from '../../shared/charts/scales';
 import { formatNumber } from '../../shared/utils/format';
 import { iedLineStyle, iedSwatchBackground } from './iedSeries';
 
 const thousands = (value) => formatNumber(value / 1000, 0);
-
-// La muestra de cada fila sale del estilo de su serie (Recharts no pasa el trazo discontinuo al
-// tooltip). Se busca por el id, porque las filas se ordenan por valor.
-const LinesTooltip = ({ active, payload, label, series }) => {
-    if (!active || !payload?.length) return null;
-    const rows = [...payload].sort((a, b) => b.value - a.value);
-    return (
-        <div className="ied-lines-tooltip">
-            <strong>{label}</strong>
-            {rows.map((row) => (
-                <span key={row.dataKey}>
-                    <i style={{ background: iedSwatchBackground(iedLineStyle(series.findIndex((entry) => entry.id === row.dataKey))) }} aria-hidden="true" />
-                    {row.name}
-                    <b>{formatNumber(row.value, 0)}</b>
-                </span>
-            ))}
-        </div>
-    );
-};
 
 // Vista tradicional: stock por año de los principales países (o regiones), una línea por cada uno.
 // La leyenda destaca una serie; la línea vertical marca el año elegido; tocar el gráfico cambia de año.
@@ -47,44 +31,48 @@ const IedLinesChart = ({ series, rows, year, activeId, onHover, onSelect, onChoo
         {/* La unidad va como texto y no girada junto al eje: girada se cortaba en celular (issue #87). */}
         <p className="ied-lines-unit">Miles de millones de US$</p>
         <div className="ied-lines-plot">
-            <ResponsiveContainer width="100%" height="100%">
-                <LineChart
-                    data={rows}
-                    margin={{ top: 12, right: 16, bottom: 4, left: 0 }}
-                    onClick={(state) => {
-                        if (Number.isFinite(state?.activeLabel)) onChooseYear(state.activeLabel);
-                    }}
-                >
-                    <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 4" />
-                    <XAxis dataKey="year" tick={{ fill: 'var(--text-secondary)', fontSize: 12 }} axisLine={{ stroke: 'var(--border)' }} tickLine={false} />
-                    <YAxis
-                        tickFormatter={thousands}
-                        tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
-                        axisLine={false}
-                        tickLine={false}
-                        width={40}
+            <Plot
+                label="Stock de inversión por año. Usa las flechas izquierda y derecha para recorrerlo."
+                xDomain={[0, rows.length - 1]}
+                xTicks={rows.map((row, at) => ({ at, label: row.year }))}
+                yTicks={niceTicks(rows.flatMap((row) => series.map((entry) => row[entry.id])))}
+                formatY={thousands}
+                targets={rows.map((_, x) => ({ x }))}
+                onPick={(index) => onChooseYear(rows[index].year)}
+                dots={(index) => series.map((entry, i) => ({ y: rows[index][entry.id], color: iedLineStyle(i).color }))}
+                tooltip={(index) => (
+                    <Tip
+                        title={rows[index].year}
+                        rows={series
+                            .map((entry, i) => ({ entry, swatch: iedSwatchBackground(iedLineStyle(i)), amount: rows[index][entry.id] }))
+                            .filter(({ amount }) => Number.isFinite(amount))
+                            .sort((a, b) => b.amount - a.amount)
+                            .map(({ entry, swatch, amount }) => ({ label: entry.label, swatch, value: formatNumber(amount, 0) }))}
                     />
-                    <ReferenceLine x={year} stroke="var(--text-secondary)" strokeDasharray="3 3" />
-                    <Tooltip content={<LinesTooltip series={series} />} cursor={{ stroke: 'var(--text-secondary)', strokeOpacity: 0.4 }} />
-                    {series.map((entry, index) => (
-                        <Line
-                            key={entry.id}
-                            type="monotone"
-                            dataKey={entry.id}
-                            name={entry.label}
-                            stroke={iedLineStyle(index).color}
-                            strokeDasharray={iedLineStyle(index).dash}
-                            strokeWidth={activeId === entry.id ? 3 : 2}
-                            strokeOpacity={activeId && activeId !== entry.id ? 0.2 : 1}
-                            dot={false}
-                            activeDot={{ r: 4, stroke: 'var(--bg-card)', strokeWidth: 2 }}
-                            isAnimationActive={false}
-                            onMouseEnter={() => onHover(entry.id)}
-                            onMouseLeave={() => onHover(null)}
-                        />
-                    ))}
-                </LineChart>
-            </ResponsiveContainer>
+                )}
+            >
+                {({ x, y, height }) => {
+                    const chosen = rows.findIndex((row) => row.year === year);
+                    return (
+                        <>
+                            {chosen >= 0 ? <line className="plot-cursor" x1={x(chosen)} x2={x(chosen)} y2={height} /> : null}
+                            {series.map((entry, index) => (
+                                <LineMark
+                                    key={entry.id}
+                                    points={rows.map((row, at) => [x(at), Number.isFinite(row[entry.id]) ? y(row[entry.id]) : NaN])}
+                                    curve={curveMonotoneX}
+                                    stroke={iedLineStyle(index).color}
+                                    strokeDasharray={iedLineStyle(index).dash}
+                                    style={{ strokeWidth: activeId === entry.id ? 3 : 2 }}
+                                    strokeOpacity={activeId && activeId !== entry.id ? 0.2 : 1}
+                                    onPointerEnter={() => onHover(entry.id)}
+                                    onPointerLeave={() => onHover(null)}
+                                />
+                            ))}
+                        </>
+                    );
+                }}
+            </Plot>
         </div>
     </div>
 );

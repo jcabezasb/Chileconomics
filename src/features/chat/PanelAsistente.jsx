@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowUp, Check, Sparkles, Square, X } from 'lucide-react';
-import TrendChart from '../../shared/components/TrendChart';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import Trazo from './Trazo';
+import { ArrowRight, ArrowUp, Check, Square, X } from 'lucide-react';
 import { formatNumber } from '../../shared/utils/format';
 import { EJEMPLOS, useAsistente } from './asistenteContexto';
 import { datosConsultados, formatoRespuesta, referenciasDe } from './formatoRespuesta';
+
+// La librería de gráficos se descarga recién con la primera respuesta que trae uno.
+const TrendChart = lazy(() => import('../../shared/components/TrendChart'));
 
 const Enlace = ({ href, children, ...resto }) => (
     <a href={href} target="_blank" rel="noopener noreferrer" {...resto}>{children}</a>
@@ -64,16 +67,18 @@ const Grafico = ({ grafico, theme, onVerEnSitio }) => {
                     Ver en el sitio <ArrowRight size={14} aria-hidden="true" />
                 </button>
             </figcaption>
-            <TrendChart
-                data={grafico.puntos}
-                color="var(--accent)"
-                height={190}
-                detailed
-                theme={theme}
-                valueFormatter={formato}
-                averageFormatter={formato}
-                axisFormatter={formato}
-            />
+            <Suspense fallback={<div style={{ height: 190 }} />}>
+                <TrendChart
+                    data={grafico.puntos}
+                    color="var(--accent)"
+                    height={190}
+                    detailed
+                    theme={theme}
+                    valueFormatter={formato}
+                    averageFormatter={formato}
+                    axisFormatter={formato}
+                />
+            </Suspense>
         </figure>
     );
 };
@@ -179,7 +184,7 @@ const PanelAsistente = ({ theme, onVerEnSitio }) => {
             <section ref={panelRef} className="asistente-panel" role="dialog" tabIndex={-1} aria-modal="true" aria-label="Asistente de datos">
                 <header className="asistente-cabecera">
                     <div className="asistente-marca">
-                        <Sparkles size={16} aria-hidden="true" />
+                        <Trazo />
                         <span>Pregúntale a los datos</span>
                     </div>
                     <div className="asistente-acciones">

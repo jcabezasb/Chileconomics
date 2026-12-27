@@ -94,7 +94,7 @@ const SummaryCard = ({ item, period, active, onSelect }) => {
 
 // Sección de finanzas públicas: ingresos y gastos del Gobierno Central (DIPRES), desplegables por
 // partida, con la evolución anual de la partida elegida.
-const FiscalSection = ({ sectionRef }) => {
+const FiscalSection = () => {
     const { loading, error, data, periods, period, setPeriodId, selectedId, setSelectedId, view } = useFiscalView();
     const [mode, setMode] = useState('pib');
     const [showTable, setShowTable] = useState(false);
@@ -126,85 +126,80 @@ const FiscalSection = ({ sectionRef }) => {
     const modes = selectedId === 'balance' ? MODES.filter((item) => item.id !== 'real') : MODES;
 
     return (
-        <section className="fiscal-section reveal reveal-delay-3" ref={sectionRef}>
-            <div className="regional-card fiscal-card">
-                <div className="regional-header fiscal-header">
-                    <h2 className="regional-title">Finanzas Públicas</h2>
-                    <p className="regional-subtitle">
-                        Cuánto recauda y cuánto gasta el Gobierno Central. Abre cada partida para ver de qué se compone.
-                    </p>
-                </div>
+        <section className="fiscal-section">
+            <p className="regional-subtitle">
+                Cuánto recauda y cuánto gasta el Gobierno Central. Abre cada partida para ver de qué se compone.
+            </p>
 
-                <DataReveal loading={loading} replayOn={[period?.id, mode]}>
-                    {loading ? <div className="data-loading" role="status" aria-label="Cargando datos" /> : null}
-                    {error ? <p className="fiscal-empty">No se pudieron cargar los datos de finanzas públicas.</p> : null}
+            <DataReveal loading={loading} replayOn={[period?.id, mode]}>
+                {loading ? <div className="data-loading" role="status" aria-label="Cargando datos" /> : null}
+                {error ? <p className="fiscal-empty">No se pudieron cargar los datos de finanzas públicas.</p> : null}
 
-                    {view && period ? (
-                        <>
-                            <div className="fiscal-toolbar" data-ascii="skip">
-                                <label className="fiscal-period">
-                                    <span>Período</span>
-                                    <select className="period-select" value={period.id} onChange={(event) => setPeriodId(event.target.value)}>
-                                        {periods.map((item) => (
-                                            <option key={item.id} value={item.id}>{item.label}</option>
-                                        ))}
-                                    </select>
-                                </label>
-                                <IconButton
-                                    icon={Download}
-                                    label="Descargar período (CSV)"
-                                    onClick={() => downloadCsv(treeCsv(view.tree, formatNumber), `finanzas-publicas-${period.id}.csv`)}
-                                />
-                            </div>
+                {view && period ? (
+                    <>
+                        <div className="fiscal-toolbar" data-ascii="skip">
+                            <label className="fiscal-period">
+                                <span>Período</span>
+                                <select className="period-select" value={period.id} onChange={(event) => setPeriodId(event.target.value)}>
+                                    {periods.map((item) => (
+                                        <option key={item.id} value={item.id}>{item.label}</option>
+                                    ))}
+                                </select>
+                            </label>
+                            <IconButton
+                                icon={Download}
+                                label="Descargar período (CSV)"
+                                onClick={() => downloadCsv(treeCsv(view.tree, formatNumber), `finanzas-publicas-${period.id}.csv`)}
+                            />
+                        </div>
 
-                            <div className="fiscal-kpis">
-                                {view.summary.map((item) => (
-                                    <SummaryCard key={item.id} item={item} period={period} active={selectedId === item.id} onSelect={selectNode} />
-                                ))}
-                            </div>
+                        <div className="fiscal-kpis">
+                            {view.summary.map((item) => (
+                                <SummaryCard key={item.id} item={item} period={period} active={selectedId === item.id} onSelect={selectNode} />
+                            ))}
+                        </div>
 
-                            <div className="fiscal-trees">
-                                {view.tree.map((root) => (
-                                    <FiscalTree key={root.id} root={root} selectedId={selectedId} onSelect={selectNode} />
-                                ))}
-                            </div>
+                        <div className="fiscal-trees">
+                            {view.tree.map((root) => (
+                                <FiscalTree key={root.id} root={root} selectedId={selectedId} onSelect={selectNode} />
+                            ))}
+                        </div>
 
-                            <div className="fiscal-detail" ref={detailRef}>
-                                <div className="fiscal-detail-header">
-                                    <div>
-                                        <h3 className="fiscal-detail-title">{selectedLabel}</h3>
-                                        <p className="fiscal-detail-note">{FISCAL_NOTES[selectedId]}</p>
-                                    </div>
-                                    <div className="fiscal-detail-actions">
-                                        {selectedId !== 'resumen' ? (
-                                            <>
-                                                <Segmented options={modes} value={mode} onChange={setMode} ariaLabel="Unidad del gráfico" />
-                                                <IconButton icon={Table2} label="Ver datos mensuales" onClick={() => setShowTable(true)} />
-                                                <IconButton icon={ArrowLeft} label="Volver al resumen" onClick={() => setSelectedId('resumen')} />
-                                            </>
-                                        ) : null}
-                                    </div>
+                        <div className="fiscal-detail" ref={detailRef}>
+                            <div className="fiscal-detail-header">
+                                <div>
+                                    <h3 className="fiscal-detail-title">{selectedLabel}</h3>
+                                    <p className="fiscal-detail-note">{FISCAL_NOTES[selectedId]}</p>
                                 </div>
-                                {chart ? <FiscalHistoryChart data={chart.data} series={chart.series} axisFormat={chart.axisFormat} /> : null}
-                                {selectedId === 'resumen' ? (
-                                    <div className="fiscal-legend">
-                                        <span><i style={{ background: COLORS.ingresos }} />Ingresos</span>
-                                        <span><i style={{ background: COLORS.gastos }} />Gastos</span>
-                                        <span><i className="is-line" style={{ background: COLORS.balance }} />Balance</span>
-                                    </div>
-                                ) : null}
+                                <div className="fiscal-detail-actions">
+                                    {selectedId !== 'resumen' ? (
+                                        <>
+                                            <Segmented options={modes} value={mode} onChange={setMode} ariaLabel="Unidad del gráfico" />
+                                            <IconButton icon={Table2} label="Ver datos mensuales" onClick={() => setShowTable(true)} />
+                                            <IconButton icon={ArrowLeft} label="Volver al resumen" onClick={() => setSelectedId('resumen')} />
+                                        </>
+                                    ) : null}
+                                </div>
                             </div>
+                            {chart ? <FiscalHistoryChart data={chart.data} series={chart.series} axisFormat={chart.axisFormat} /> : null}
+                            {selectedId === 'resumen' ? (
+                                <div className="fiscal-legend">
+                                    <span><i style={{ background: COLORS.ingresos }} />Ingresos</span>
+                                    <span><i style={{ background: COLORS.gastos }} />Gastos</span>
+                                    <span><i className="is-line" style={{ background: COLORS.balance }} />Balance</span>
+                                </div>
+                            ) : null}
+                        </div>
 
-                            <p className="fiscal-footnote">
-                                Fuente: <a href={data.sourceUrl} target="_blank" rel="noreferrer">DIPRES</a>, Estado de Operaciones del
-                                Gobierno Central Total (base devengado), e IPC y PIB del Banco Central. Montos en pesos de cada año.
-                                Var. real: comparación con los mismos meses del año anterior, descontando la inflación.
-                                {periods[0]?.partial ? ` *${periods[0].year}: acumulado ${periods[0].short.replace(` ${periods[0].year}`, '')} (año en curso).` : ''}
-                            </p>
-                        </>
-                    ) : null}
-                </DataReveal>
-            </div>
+                        <p className="fiscal-footnote">
+                            Fuente: <a href={data.sourceUrl} target="_blank" rel="noreferrer">DIPRES</a>, Estado de Operaciones del
+                            Gobierno Central Total (base devengado), e IPC y PIB del Banco Central. Montos en pesos de cada año.
+                            Var. real: comparación con los mismos meses del año anterior, descontando la inflación.
+                            {periods[0]?.partial ? ` *${periods[0].year}: acumulado ${periods[0].short.replace(` ${periods[0].year}`, '')} (año en curso).` : ''}
+                        </p>
+                    </>
+                ) : null}
+            </DataReveal>
 
             {showTable && data ? (
                 <DataTableModal

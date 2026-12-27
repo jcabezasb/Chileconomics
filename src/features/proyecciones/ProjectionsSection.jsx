@@ -94,7 +94,7 @@ const Summary = ({ summary, sourceProducts }) => {
 // Proyecciones de crecimiento del PIB: Banco Central (Encuesta de Expectativas e IPoM) y FMI.
 // "Por año" compara la última proyección de cada uno con el crecimiento efectivo; "Revisiones"
 // muestra cómo fue cambiando lo que se esperaba para un año.
-const ProjectionsSection = ({ sectionRef }) => {
+const ProjectionsSection = () => {
     const view = useProjectionsView();
     const {
         loading, hasData, actual, source, chooseSource, products, view: chartView, setView, years, targetYear, setTarget,
@@ -105,76 +105,71 @@ const ProjectionsSection = ({ sectionRef }) => {
     const editions = Object.fromEntries(products.map((product) => [product.id, latestForecast(product)?.label]));
 
     return (
-        <section className="proj-section reveal reveal-delay-1" ref={sectionRef}>
-            <div className="regional-card proj-card">
-                <div className="proj-header">
-                    <h2 className="regional-title">Proyecciones de Crecimiento</h2>
-                    <p className="regional-subtitle">
-                        Cuánto crecerá la economía chilena según el Banco Central y el FMI, y cómo han ido cambiando esas proyecciones.
-                    </p>
-                </div>
+        <section className="proj-section">
+            <p className="regional-subtitle">
+                Cuánto crecerá la economía chilena según el Banco Central y el FMI, y cómo han ido cambiando esas proyecciones.
+            </p>
 
-                <DataReveal loading={loading} replayOn={[source, chartView, targetYear]}>
-                    {loading ? <div className="data-loading" role="status" aria-label="Cargando proyecciones" /> : null}
-                    {!loading && !hasData ? <p className="proj-empty">Las proyecciones aún no están disponibles.</p> : null}
+            <DataReveal loading={loading} replayOn={[source, chartView, targetYear]}>
+                {loading ? <div className="data-loading" role="status" aria-label="Cargando proyecciones" /> : null}
+                {!loading && !hasData ? <p className="proj-empty">Las proyecciones aún no están disponibles.</p> : null}
 
-                    {!loading && hasData ? (
-                        <>
-                            <div className="proj-toolbar" data-ascii="skip">
-                                <Segmented
-                                    ariaLabel="Fuente"
-                                    options={SOURCES.map(({ id, label }) => ({ id, label }))}
-                                    value={source}
-                                    onChange={chooseSource}
-                                />
-                                <Segmented ariaLabel="Vista" options={VIEWS} value={chartView} onChange={setView} />
-                            </div>
+                {!loading && hasData ? (
+                    <>
+                        <div className="proj-toolbar" data-ascii="skip">
+                            <Segmented
+                                ariaLabel="Fuente"
+                                options={SOURCES.map(({ id, label }) => ({ id, label }))}
+                                value={source}
+                                onChange={chooseSource}
+                            />
+                            <Segmented ariaLabel="Vista" options={VIEWS} value={chartView} onChange={setView} />
+                        </div>
 
-                            <div className="proj-body">
-                                <div className="proj-stage">
-                                    <div className="proj-stage-head">
-                                        <ProductToggles view={view} />
-                                        {chartView === 'revisiones' && years.length ? (
-                                            <label className="proj-target">
-                                                <span>Proyecciones para</span>
-                                                <select value={targetYear ?? ''} onChange={(event) => setTarget(Number(event.target.value))}>
-                                                    {years.map((year) => <option key={year} value={year}>{year}</option>)}
-                                                </select>
-                                            </label>
-                                        ) : null}
-                                    </div>
-                                    {chartView === 'anual' ? (
-                                        <ProjectionsYearChart rows={rows} products={products} editions={editions} hoveredId={hoveredId} />
-                                    ) : (
-                                        <ProjectionsRevisionChart
-                                            series={revisions}
-                                            target={targetYear}
-                                            actual={actual[targetYear]}
-                                            hoveredId={hoveredId}
-                                        />
-                                    )}
+                        <div className="proj-body">
+                            <div className="proj-stage">
+                                <div className="proj-stage-head">
+                                    <ProductToggles view={view} />
+                                    {chartView === 'revisiones' && years.length ? (
+                                        <label className="proj-target">
+                                            <span>Proyecciones para</span>
+                                            <select value={targetYear ?? ''} onChange={(event) => setTarget(Number(event.target.value))}>
+                                                {years.map((year) => <option key={year} value={year}>{year}</option>)}
+                                            </select>
+                                        </label>
+                                    ) : null}
                                 </div>
-
-                                <aside className="proj-side">
-                                    <Summary summary={summary} sourceProducts={sourceProducts} />
-                                    <div className="proj-footer">
-                                        <p className="proj-footnote">
-                                            Variación anual del PIB real (%). Efectivo: Cuentas Nacionales del Banco Central.
-                                            Fuentes: Banco Central de Chile (EEE e IPoM) y FMI (World Economic Outlook).
-                                        </p>
-                                        <IconButton
-                                            icon={Table2}
-                                            label="Ver tabla"
-                                            showLabel
-                                            onClick={() => setTable(projectionsTable({ view: chartView, rows, revisions, products, editions, targetYear }))}
-                                        />
-                                    </div>
-                                </aside>
+                                {chartView === 'anual' ? (
+                                    <ProjectionsYearChart rows={rows} products={products} editions={editions} hoveredId={hoveredId} />
+                                ) : (
+                                    <ProjectionsRevisionChart
+                                        series={revisions}
+                                        target={targetYear}
+                                        actual={actual[targetYear]}
+                                        hoveredId={hoveredId}
+                                    />
+                                )}
                             </div>
-                        </>
-                    ) : null}
-                </DataReveal>
-            </div>
+
+                            <aside className="proj-side">
+                                <Summary summary={summary} sourceProducts={sourceProducts} />
+                                <div className="proj-footer">
+                                    <p className="proj-footnote">
+                                        Variación anual del PIB real (%). Efectivo: Cuentas Nacionales del Banco Central.
+                                        Fuentes: Banco Central de Chile (EEE e IPoM) y FMI (World Economic Outlook).
+                                    </p>
+                                    <IconButton
+                                        icon={Table2}
+                                        label="Ver tabla"
+                                        showLabel
+                                        onClick={() => setTable(projectionsTable({ view: chartView, rows, revisions, products, editions, targetYear }))}
+                                    />
+                                </div>
+                            </aside>
+                        </div>
+                    </>
+                ) : null}
+            </DataReveal>
 
             {table ? (
                 <DataTableModal

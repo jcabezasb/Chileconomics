@@ -1,135 +1,95 @@
-import { memo } from 'react';
-import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { curveStepAfter } from 'd3-shape';
+import Plot from '../../shared/charts/Plot';
+import { LineMark, RuleMark, Tip } from '../../shared/charts/marks';
+import { niceTicks, periodTicks } from '../../shared/charts/scales';
 import { formatNumber } from '../../shared/utils/format';
 import { buildSparklinePaths } from '../../shared/utils/sparkline';
 import { COUNTRY_COLOR, formatDay, formatMonthTick, formatPoints, formatRate } from './mercadosFormat';
 import { TENOR_YEARS } from './mercadosView';
 
-const AXIS_TICK = { fill: 'var(--text-secondary)', fontSize: 11 };
-const yearTick = (date) => date.slice(0, 4);
+const oneDecimal = (value) => formatNumber(value, 1);
+const yearOf = (date) => date.slice(0, 4);
+const twoMonthsOf = (date) => `${yearOf(date)}-${Math.floor((Number(date.slice(5, 7)) - 1) / 2)}`;
 
-// Una marca por año (o cada dos meses en rangos cortos): la primera fecha de cada período.
-const dateTicks = (rows, byYear) => {
-    const ticks = [];
-    let previous = null;
-    rows.forEach((row, index) => {
-        const month = Number(row.date.slice(5, 7));
-        const period = byYear ? row.date.slice(0, 4) : `${row.date.slice(0, 4)}-${Math.floor((month - 1) / 2)}`;
-        if (index > 0 && period !== previous) ticks.push(row.date);
-        previous = period;
-    });
-    return ticks;
-};
-
-// formatLabel: cómo se muestra la etiqueta (por defecto, la semana de la fecha).
-const ChartTooltip = ({ active, payload, label, unit, formatLabel = (date) => `Semana del ${formatDay(date)}` }) => {
-    if (!active || !payload?.length) return null;
-    return (
-        <div className="mk-tooltip">
-            <strong>{formatLabel(label)}</strong>
-            {payload.map((row) => (
-                <span key={row.dataKey}>
-                    <i style={{ background: row.color }} aria-hidden="true" />
-                    {row.name}
-                    <b>{unit === 'pp' ? formatPoints(row.value) : formatRate(row.value)}</b>
-                </span>
-            ))}
-        </div>
-    );
-};
+// Lo común a los dos gráficos: una línea por país (o diferencial) y el tooltip con el valor de cada una.
+const LinesPlot = ({ rows, lines, xOf, title, format = formatRate, zero = false, curve, marker, height = 240, ...axes }) => (
+    <div className="mk-chart" style={{ height }}>
+        <Plot
+            label={`Gráfico de ${lines.map((line) => line.label).join(' y ')}. Usa las flechas izquierda y derecha para recorrerlo.`}
+            yTicks={niceTicks(rows.flatMap((row) => lines.map((line) => row[line.key])), { zero })}
+            formatY={oneDecimal}
+            targets={rows.map((row, index) => ({ x: xOf(row, index) }))}
+            dots={(index) => lines.map((line) => ({ y: rows[index][line.key], color: line.color }))}
+            tooltip={(index) => (
+                <Tip
+                    title={title(rows[index])}
+                    rows={lines.filter((line) => Number.isFinite(rows[index][line.key]))
+                        .map((line) => ({ label: line.label, swatch: line.color, value: format(rows[index][line.key]) }))}
+                />
+            )}
+            {...axes}
+        >
+            {({ x, y, width }) => (
+                <>
+                    {zero ? <RuleMark y={y(0)} width={width} /> : null}
+                    {lines.map((line) => {
+                        const points = rows.map((row, index) => [x(xOf(row, index)), row[line.key]])
+                            .filter(([, value]) => Number.isFinite(value))
+                            .map(([left, value]) => [left, y(value)]);
+                        return (
+                            <g key={line.key} className="plot-draw">
+                                <LineMark points={points} curve={curve} stroke={line.color} />
+                                {marker ? points.map(([cx, cy]) => <circle key={cx} className="plot-dot" cx={cx} cy={cy} r={4} fill={line.color} />) : null}
+                            </g>
+                        );
+                    })}
+                </>
+            )}
+        </Plot>
+    </div>
+);
 
 // Líneas en el tiempo (semanales). lines: [{ key, label, color }]; unit: 'pct' o 'pp' (puntos).
-export const TimeChart = memo(({ rows, lines, unit = 'pct', zero = false, step = false, height = 240 }) => {
-    const spanYears = rows.length ? Number(rows[rows.length - 1].date.slice(0, 4)) - Number(rows[0].date.slice(0, 4)) : 0;
-    const byYear = spanYears >= 2;
+export const TimeChart = ({ rows, lines, unit = 'pct', zero = false, step = false, height }) => {
+    if (!rows.length) return null;
+    const byYear = Number(yearOf(rows[rows.length - 1].date)) - Number(yearOf(rows[0].date)) >= 2;
     return (
-        <div className="mk-chart" style={{ height }}>
-            <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={rows} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
-                    <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 4" />
-                    <XAxis
-                        dataKey="date"
-                        ticks={dateTicks(rows, byYear)}
-                        tickFormatter={byYear ? yearTick : formatMonthTick}
-                        interval="preserveStartEnd"
-                        minTickGap={24}
-                        tick={AXIS_TICK}
-                        axisLine={{ stroke: 'var(--border)' }}
-                        tickLine={false}
-                    />
-                    <YAxis tickFormatter={(value) => formatNumber(value, 1)} tick={AXIS_TICK} axisLine={false} tickLine={false} width={36} domain={['auto', 'auto']} />
-                    {zero ? <ReferenceLine y={0} stroke="var(--text-secondary)" strokeOpacity={0.6} /> : null}
-                    <Tooltip content={<ChartTooltip unit={unit} />} cursor={{ stroke: 'var(--text-secondary)', strokeOpacity: 0.4 }} />
-                    {lines.map((line) => (
-                        <Line
-                            key={line.key}
-                            type={step ? 'stepAfter' : 'linear'}
-                            dataKey={line.key}
-                            name={line.label}
-                            stroke={line.color}
-                            strokeWidth={2}
-                            dot={false}
-                            activeDot={{ r: 4, stroke: 'var(--bg-card)', strokeWidth: 2 }}
-                            connectNulls
-                            isAnimationActive={false}
-                        />
-                    ))}
-                </LineChart>
-            </ResponsiveContainer>
-        </div>
+        <LinesPlot
+            rows={rows}
+            lines={lines}
+            xOf={(_, index) => index}
+            xDomain={[0, rows.length - 1]}
+            xTicks={byYear ? periodTicks(rows, yearOf, yearOf) : periodTicks(rows, twoMonthsOf, formatMonthTick)}
+            title={(row) => `Semana del ${formatDay(row.date)}`}
+            format={unit === 'pp' ? formatPoints : formatRate}
+            zero={zero}
+            curve={step ? curveStepAfter : undefined}
+            height={height}
+        />
     );
-});
-TimeChart.displayName = 'TimeChart';
+};
 
-const CURVE_TICKS = [0, 1, 2, 3, 5, 10];
+const TENORS = Object.values(TENOR_YEARS).sort((a, b) => a - b);
+const COUNTRIES = [{ key: 'chile', label: 'Chile', color: COUNTRY_COLOR.chile }, { key: 'us', label: 'EE.UU.', color: COUNTRY_COLOR.us }];
 const tenorLabel = (years) => (years === 0 ? 'Política' : `${years} ${years === 1 ? 'año' : 'años'}`);
 
 // Curvas del día: el eje es el plazo (en raíz cuadrada, para que 1 a 3 años no queden apretados).
 // Cada país une solo los plazos que publica; los que no tiene quedan sin punto.
-export const CurveChart = memo(({ curves }) => {
-    // Ordenadas por plazo (en el objeto, 'policy' queda después de las claves numéricas).
-    const rows = Object.values(TENOR_YEARS).sort((a, b) => a - b).map((years) => ({
-        years,
-        chile: curves.chile.find((point) => point.years === years)?.value,
-        us: curves.us.find((point) => point.years === years)?.value
-    }));
-    return (
-        <div className="mk-chart" style={{ height: 240 }}>
-            <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={rows} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
-                    <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 4" />
-                    <XAxis
-                        dataKey="years"
-                        type="number"
-                        scale="sqrt"
-                        domain={[0, 10]}
-                        ticks={CURVE_TICKS}
-                        tickFormatter={(years) => (years === 0 ? 'Política' : `${years}a`)}
-                        tick={AXIS_TICK}
-                        axisLine={{ stroke: 'var(--border)' }}
-                        tickLine={false}
-                    />
-                    <YAxis tickFormatter={(value) => formatNumber(value, 1)} tick={AXIS_TICK} axisLine={false} tickLine={false} width={36} domain={['auto', 'auto']} />
-                    <Tooltip content={<ChartTooltip formatLabel={tenorLabel} />} cursor={{ stroke: 'var(--text-secondary)', strokeOpacity: 0.4 }} />
-                    {[['chile', 'Chile'], ['us', 'EE.UU.']].map(([key, name]) => (
-                        <Line
-                            key={key}
-                            dataKey={key}
-                            name={name}
-                            stroke={COUNTRY_COLOR[key]}
-                            strokeWidth={2}
-                            dot={{ r: 4, fill: COUNTRY_COLOR[key], stroke: 'var(--bg-card)', strokeWidth: 2 }}
-                            activeDot={{ r: 5, stroke: 'var(--bg-card)', strokeWidth: 2 }}
-                            connectNulls
-                            isAnimationActive={false}
-                        />
-                    ))}
-                </LineChart>
-            </ResponsiveContainer>
-        </div>
-    );
-});
-CurveChart.displayName = 'CurveChart';
+export const CurveChart = ({ curves }) => (
+    <LinesPlot
+        rows={TENORS.map((years) => ({
+            years,
+            chile: curves.chile.find((point) => point.years === years)?.value,
+            us: curves.us.find((point) => point.years === years)?.value
+        }))}
+        lines={COUNTRIES}
+        xOf={(row) => Math.sqrt(row.years)}
+        xDomain={[0, Math.sqrt(10)]}
+        xTicks={TENORS.map((years) => ({ at: Math.sqrt(years), label: years === 0 ? 'Política' : `${years}a` }))}
+        title={(row) => tenorLabel(row.years)}
+        marker
+    />
+);
 
 // Minigráfico de las tarjetas de mercados (últimos dos años).
 export const Sparkline = ({ points }) => {

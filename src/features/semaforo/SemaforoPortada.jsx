@@ -141,7 +141,7 @@ const TablaCriterios = ({ items }) => {
 
 // Bloque "¿Cómo está la economía?" de la portada (semaforo.json de gold). El color lo decide una regla
 // fija sobre el último dato; si falta el dato, se dice, sin inventar un color.
-const SemaforoPortada = ({ sectionRef, onIrADatos }) => {
+const SemaforoPortada = ({ onIrADatos }) => {
     const { cargando, semaforo } = useSemaforo();
     const [abierto, setAbierto] = useState(null);
     const columnas = useColumnas(COLUMNAS, COLUMNAS_ESCRITORIO);
@@ -153,7 +153,7 @@ const SemaforoPortada = ({ sectionRef, onIrADatos }) => {
         : Math.min(items.length, (Math.floor(posicionAbierto / columnas) + 1) * columnas) - 1;
 
     return (
-        <section className="semaforo landing-reveal" aria-labelledby="semaforo-titulo" ref={sectionRef}>
+        <section className="semaforo" aria-labelledby="semaforo-titulo">
             <header className="semaforo-encabezado">
                 <h2 id="semaforo-titulo">¿Cómo está la economía?</h2>
                 <p>Un color por criterio, con el último dato. Abre uno para ver la regla, el porqué y la serie.</p>

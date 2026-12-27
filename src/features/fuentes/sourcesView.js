@@ -22,18 +22,16 @@ export const formatPeriod = (date, period) => {
     return date.slice(0, 4);
 };
 
-// Fecha más reciente entre las últimas observaciones de varias series ({ clave: [{ date, value }] }).
-export const latestDate = (series, keys) => keys.reduce((latest, key) => {
-    const points = series?.[key];
-    const last = points?.length ? points[points.length - 1].date : null;
-    return last && (!latest || last > latest) ? last : latest;
-}, null);
+// Fecha más reciente entre las últimas observaciones de varias claves ({ clave: 'YYYY-MM-DD' }).
+export const latestDate = (dates, keys) => keys.reduce(
+    (latest, key) => (dates?.[key] && (!latest || dates[key] > latest) ? dates[key] : latest),
+    null
+);
 
-// Días sin una revisión exitosa para marcar una fuente como atrasada. Viene de gold/fuentes.json
-// (revision.maximo_dias_sin_revisar en config/fuentes.yaml, el mismo que usa python/revisar_fuentes.py).
-// Si ese archivo no se pudo cargar no se marca nada.
-export const staleDays = (data) => {
-    const days = data?.fuentes?.maximo_dias_sin_revisar;
+// Días sin una revisión exitosa para marcar una fuente como atrasada (revision.maximo_dias_sin_revisar en
+// config/fuentes.yaml, el mismo que usa python/revisar_fuentes.py). Sin el dato no se marca nada.
+export const staleDays = (fuentes) => {
+    const days = fuentes?.maximo_dias_sin_revisar;
     return Number.isFinite(days) ? days : null;
 };
 
@@ -46,63 +44,21 @@ export const daysSince = (value, today = new Date()) => {
     return Math.round((now - checked) / 86400000);
 };
 
-const lastVintage = (product) => product?.vintages?.[product.vintages.length - 1] || null;
-
-// Último dato y fecha de revisión (sin formato) de una fila, según el archivo del que sale. null si falta.
-const rowDates = (row, data, year) => {
-    const { bcch, fiscal, iedPaises, projections, us } = data;
-    switch (row.dataset) {
-        case 'bcch': {
-            const date = latestDate(bcch?.series, row.keys(year));
-            const lastData = row.projection && date ? `Proyección hasta ${date.slice(0, 4)}` : formatPeriod(date, row.period);
-            return { lastData, checkedAt: bcch?.lastUpdate };
-        }
-        case 'us':
-            return {
-                lastData: formatPeriod(latestDate(us?.series, row.keys(year)), 'D'),
-                checkedAt: us?.sources?.[row.source]?.checked_at
-            };
-        case 'dipres':
-            return {
-                lastData: fiscal?.last_period ? formatMonthLabelSpace(`${fiscal.last_period}-01`) : null,
-                checkedAt: fiscal?.checked_at
-            };
-        case 'iedPaises': {
-            const years = iedPaises?.years || [];
-            return { lastData: years.length ? String(years[years.length - 1]) : null, checkedAt: iedPaises?.checked_at };
-        }
-        case 'ipom':
-        case 'weo': {
-            const product = projections?.[row.dataset];
-            return { lastData: formatPeriod(lastVintage(product)?.date, 'M'), checkedAt: product?.checked_at };
-        }
-        default:
-            return { lastData: null, checkedAt: null };
-    }
-};
-
-// Fecha de revisión con formato y marca de atraso. Sin datos cargados no se marca nada.
-const withChecked = ({ lastData, checkedAt }, today, maxDays) => {
-    const days = daysSince(checkedAt, today);
-    return { lastData, checked: formatDay(checkedAt), stale: days !== null && maxDays !== null && days > maxDays };
-};
-
-// Grupos de SOURCE_GROUPS con las fechas de cada fila. data: { bcch: { lastUpdate, series }, fiscal,
-// iedPaises, projections, us: { sources, series }, fuentes } (cualquiera puede faltar: esas fechas quedan en null).
-export const buildSourceGroups = (data, today = new Date()) => {
-    const year = today.getFullYear();
-    const maxDays = staleDays(data);
-    return SOURCE_GROUPS.map((group) => ({
-        ...group,
-        rows: group.rows.map((row) => ({
-            id: row.id,
-            label: row.label,
-            note: row.note || null,
-            section: row.section,
+// Grupos de SOURCE_GROUPS con las fechas de cada fila, desde gold/fuentes.json (null: fechas vacías).
+export const buildSourceGroups = (fuentes, today = new Date()) => {
+    const maxDays = staleDays(fuentes);
+    const reviewed = Object.fromEntries((fuentes?.fuentes || []).map((entry) => [entry.fuente, entry.revisada]));
+    const buildRow = ({ keys, period, projection, source, note = null, ...row }) => {
+        const date = latestDate(fuentes?.ultimo_dato, keys(today.getFullYear()));
+        const days = daysSince(reviewed[source], today);
+        return {
+            ...row,
+            note,
             sectionLabel: SECTION_LABELS[row.section] || row.section,
-            frequency: row.frequency,
-            url: row.url,
-            ...withChecked(rowDates(row, data || {}, year), today, maxDays)
-        }))
-    }));
+            lastData: projection && date ? `Proyección hasta ${date.slice(0, 4)}` : formatPeriod(date, period),
+            checked: formatDay(reviewed[source]),
+            stale: days !== null && maxDays !== null && days > maxDays
+        };
+    };
+    return SOURCE_GROUPS.map((group) => ({ ...group, rows: group.rows.map(buildRow) }));
 };

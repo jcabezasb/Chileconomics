@@ -35,8 +35,9 @@ navegador (src/features/chat)  ->  POST /api/chat  ->  modelo de IA (OpenRouter)
 - `src/features/chat/`: la interfaz. Solo aparece si `GET /api/chat` dice `activo: true`.
   - `ChatProvider.jsx`: un solo chat para todo el sitio, y el atajo Ctrl+K (⌘K en Mac) o "/".
   - `PanelAsistente.jsx`: el panel al centro de la pantalla, con los pasos en vivo y los gráficos.
-  - `BarraPregunta.jsx`: el cuadro de preguntas de la portada.
-  - `BotonExplicame.jsx`: "Explícame esto" en las tarjetas de Indicadores.
+  - `CampoPregunta.jsx`: el cuadro de preguntas de la portada.
+  - `BotonExplicame.jsx`: "¿Por qué se mueve así?" en las tarjetas de Indicadores. También se pregunta arrastrando sobre la
+    curva del encabezado (`src/app/linea/Cielo.jsx`).
   - `leerEventos.js`: lee la respuesta en vivo (una línea JSON por evento).
 
 ### Respuesta en vivo
@@ -55,14 +56,13 @@ esconde el chat si esa dirección no responde. Para revisar la interfaz en un na
 cupo, se simula la API con Playwright: `GET` dice que está activo y `POST` responde como el servidor
 (una línea JSON por evento).
 
-Playwright no es dependencia del proyecto. Se instala una vez en el computador, sin tocar
-`package.json`: `npm install --no-save playwright` y después `npx playwright install chromium`.
+El proyecto ya trae `playwright-core`, que usa el Chrome instalado en el computador.
 
 ```js
 // node chat-simulado.cjs  (con `npm run build && npx vite preview --port 4173` corriendo)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright-core');
 (async () => {
-    const browser = await chromium.launch({ headless: false });
+    const browser = await chromium.launch({ channel: 'chrome', headless: false });
     const page = await browser.newPage();
     await page.route('**/api/chat', (route) => {
         if (route.request().method() === 'GET') return route.fulfill({ json: { activo: true } });

@@ -167,7 +167,7 @@ const LagoTabla = ({ tabla, fecha, lago, versiones, onIr }) => {
             </button>
             <header>
                 <p className="lago-capa-nombre">{capa.label} · {capa.titulo}</p>
-                <h2 className="regional-title">{tabla.nombre}</h2>
+                <h2 className="lago-titulo">{tabla.nombre}</h2>
                 {tabla.descripcion ? <p className="lago-descripcion">{tabla.descripcion}</p> : null}
             </header>
 
@@ -252,6 +252,7 @@ const LagoTabla = ({ tabla, fecha, lago, versiones, onIr }) => {
             <p className="sources-footnote">
                 Hay una versión por cada día en que la tabla cambió, tal como quedó al terminar ese día (hora UTC). Los
                 datos se muestran como están en el archivo, sin redondear ni traducir sus columnas.
+                {tabla.capa === 'gold' ? ' Gold guarda las series compactas (primera fecha, paso y valores): aquí se ven con una fila por fecha.' : null}
             </p>
         </article>
     );

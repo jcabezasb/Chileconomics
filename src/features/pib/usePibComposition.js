@@ -1,48 +1,36 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { INDICATORS, loadIndicators } from '../../data/gold/indicators';
-import { SERIES } from '../../data/bcch/seriesKeys';
+import { useCallback, useMemo, useState } from 'react';
+import { loadPaquete } from '../../data/gold/loadGold';
+import { INDICATORS, SERIES } from '../../data/seriesKeys';
+import useAsyncData from '../../shared/hooks/useAsyncData';
 import { formatNumber } from '../../shared/utils/format';
-import { getTrendFromHistory } from '../../shared/utils/series';
+import { buildPeriods, getTrendFromHistory } from '../../shared/utils/series';
 
 const QUARTER_ORDER = ['Q1', 'Q2', 'Q3', 'Q4'];
 const HISTORY_POINTS = 4;
 
-// Componentes del gasto. `gold` es la clave de la serie en gold (variación y peso en el PIB); la
-// inversión total (FBKF + existencias) y el gasto de gobierno también toman su nivel de gold.
+// Componentes del gasto. La inversión total (FBKF + existencias) y el gasto de gobierno se calculan en gold,
+// igual que la variación y el peso en el PIB de cada uno.
 const COMPONENTS = [
-    { id: 'pib', key: 'total', title: 'PIB Total', gold: SERIES.pibNominal },
-    { id: 'consumo', key: 'consumo', title: 'Consumo Privado', gold: SERIES.consumo },
-    { id: 'inversion', key: 'inversion', title: 'Inversión (FBKF)', gold: INDICATORS.inversionTotal },
-    { id: 'gasto', key: 'gasto', title: 'Gasto Gobierno', gold: INDICATORS.gastoGobierno },
-    { id: 'exportaciones', key: 'export', title: 'Exportaciones', gold: SERIES.exportaciones },
-    { id: 'importaciones', key: 'import', title: 'Importaciones', gold: SERIES.importaciones }
+    { id: 'pib', key: 'total', title: 'PIB Total', serie: SERIES.pibNominal },
+    { id: 'consumo', key: 'consumo', title: 'Consumo Privado', serie: SERIES.consumo },
+    { id: 'inversion', key: 'inversion', title: 'Inversión (FBKF)', serie: INDICATORS.inversionTotal },
+    { id: 'gasto', key: 'gasto', title: 'Gasto Gobierno', serie: INDICATORS.gastoGobierno },
+    { id: 'exportaciones', key: 'export', title: 'Exportaciones', serie: SERIES.exportaciones },
+    { id: 'importaciones', key: 'import', title: 'Importaciones', serie: SERIES.importaciones }
 ];
 
-const GOLD_IDS = Object.fromEntries(COMPONENTS.flatMap(({ key, gold }) => [
-    [`var:${key}`, INDICATORS.var12m(gold)],
-    ...(key === 'total' ? [] : [[`peso:${key}`, INDICATORS.pesoPib(gold)]])
-]).concat([['inversion', INDICATORS.inversionTotal], ['gasto', INDICATORS.gastoGobierno]]));
+const cargar = () => loadPaquete('pib');
 
-// Niveles de cada componente (miles de millones de pesos): del Banco Central o, si se calculan, de gold.
-const buildLevels = (nominalSeries, gold) => ({
-    total: nominalSeries?.pibSeries || [],
-    consumo: nominalSeries?.consumoSeries || [],
-    inversion: gold?.inversion || [],
-    gasto: gold?.gasto || [],
-    export: nominalSeries?.exportSeries || [],
-    import: nominalSeries?.importSeries || []
-});
-
-// Valor, peso en el PIB, variación en 12 meses (de gold) y últimos 4 trimestres de un componente.
-const componentAt = (levels, gold, key, date) => {
-    const series = levels[key];
+// Valor, peso en el PIB, variación en 12 meses y últimos 4 trimestres de un componente.
+const componentAt = (data, { key, serie }, date) => {
+    const series = data[serie] || [];
     const index = series.findIndex((entry) => entry.date === date);
     if (index < 0) return null;
-    const find = (values) => (values || []).find((entry) => entry.date === date)?.value ?? null;
+    const find = (id) => data[id]?.find((entry) => entry.date === date)?.value ?? null;
     return {
         value: series[index].value,
-        variation: find(gold[`var:${key}`]),
-        weight: key === 'total' ? 100 : find(gold[`peso:${key}`]),
+        variation: find(INDICATORS.var12m(serie)),
+        weight: key === 'total' ? 100 : find(INDICATORS.pesoPib(serie)),
         history: series.slice(Math.max(0, index - HISTORY_POINTS + 1), index + 1).map((entry) => entry.value)
     };
 };
@@ -50,7 +38,9 @@ const componentAt = (levels, gold, key, date) => {
 const lastQuarter = (quarters) => quarters[quarters.length - 1] ?? '';
 
 // Selector de año/trimestre + composición del PIB nominal en ese trimestre.
-const usePibComposition = (nominalSeries, availablePeriods) => {
+const usePibComposition = () => {
+    const data = useAsyncData(cargar);
+    const availablePeriods = useMemo(() => buildPeriods(data?.[SERIES.pibNominal] || []), [data]);
     // Lo que eligió la persona ('' al comienzo). Si no hay elección válida, se muestra el último año
     // y su último trimestre disponible; se calcula al dibujar, sin efectos que corrijan el estado.
     const [chosenYear, setChosenYear] = useState('');
@@ -84,24 +74,18 @@ const usePibComposition = (nominalSeries, availablePeriods) => {
         || null
     ), [availablePeriods, selectedYear, selectedQuarter]);
 
-    // Inversión total, gasto de gobierno, variaciones y pesos en el PIB: calculados en gold.
-    const [gold, setGold] = useState(null);
-    useEffect(() => {
-        let active = true;
-        loadIndicators(GOLD_IDS).then((series) => { if (active) setGold(series); });
-        return () => { active = false; };
-    }, []);
-    const levels = useMemo(() => buildLevels(nominalSeries, gold), [nominalSeries, gold]);
+    // Serie completa de cada componente, para la ventana de detalle.
+    const levels = useMemo(() => Object.fromEntries(COMPONENTS.map(({ key, serie }) => [key, data?.[serie] || []])), [data]);
 
     const stats = useMemo(() => {
-        if (!nominalSeries || !gold || !selectedDate) return null;
-        return Object.fromEntries(COMPONENTS.map(({ key }) => [key, componentAt(levels, gold, key, selectedDate)]));
-    }, [nominalSeries, gold, levels, selectedDate]);
+        if (!data || !selectedDate) return null;
+        return Object.fromEntries(COMPONENTS.map((component) => [component.key, componentAt(data, component, selectedDate)]));
+    }, [data, selectedDate]);
 
     // Valores para el gráfico de barras apiladas (importaciones en negativo).
     const compositionData = useMemo(() => {
         if (!stats?.total) return null;
-        // Si falta algún componente (por ejemplo, no cargó gold), no se muestra la composición: un
+        // Si falta algún componente (por ejemplo, no cargó el paquete), no se muestra la composición: un
         // cero aparecería como dato real.
         if (COMPONENTS.some(({ key }) => !Number.isFinite(stats[key]?.value))) return null;
         return {
@@ -137,8 +121,8 @@ const usePibComposition = (nominalSeries, availablePeriods) => {
     }, [compositionData, stats]);
 
     return {
-        // Ya cargó todo lo necesario (para distinguir "cargando" de "faltan datos").
-        ready: Boolean(nominalSeries && gold),
+        loading: data === null,
+        availablePeriods,
         periodYears,
         periodQuarters,
         selectedYear,

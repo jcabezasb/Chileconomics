@@ -40,6 +40,7 @@ dado desde 2016.
 """
 
 import math
+from statistics import median
 
 import numpy as np
 
@@ -47,8 +48,7 @@ ESCALA_MAD = 1.4826  # con datos normales, MAD x 1,4826 es la desviación están
 
 
 def validos(puntos):
-    return [p for p in puntos or [] if isinstance(p.get("value"), (int, float)) and not isinstance(p["value"], bool)
-            and math.isfinite(p["value"])]
+    return [p for p in puntos or [] if type(p.get("value")) in (int, float) and math.isfinite(p["value"])]
 
 
 def _numero(valor, decimales=1):
@@ -75,7 +75,8 @@ def estacionalidad(fechas, cambios, frecuencia, anios=10):
 
 
 def _piso(valores, i, relativo):
-    return relativo * float(np.mean(np.abs(valores[max(0, i - 12):i + 1])))
+    ultimos = valores[max(0, i - 12):i + 1]
+    return relativo * sum(map(abs, ultimos)) / len(ultimos)
 
 
 def elegir_metodo(puntos, frecuencia, tipo_variacion, cfg):
@@ -109,7 +110,7 @@ def elegir_metodo(puntos, frecuencia, tipo_variacion, cfg):
 
 
 def _cambios_brutos(datos, metodo, cfg):
-    valores = np.array([p["value"] for p in datos], dtype=float)
+    valores = [float(p["value"]) for p in datos]
     fechas, cambios = [], []
     for i in range(1, len(valores)):
         antes, ahora = valores[i - 1], valores[i]
@@ -134,59 +135,63 @@ def cambios(puntos, metodo, frecuencia, cfg):
     for fecha, cambio in zip(fechas, brutos, strict=True):
         previos = historia.setdefault(_periodo(fecha, frecuencia), [])
         if len(previos) >= 3:  # con menos de 3 años del mismo mes no hay "lo habitual en ese mes"
-            salida.append((fecha, cambio, cambio - float(np.median(previos[-cfg["anios_estacionales"]:]))))
+            salida.append((fecha, cambio, cambio - median(previos[-cfg["anios_estacionales"]:])))
         previos.append(cambio)
     return salida
 
 
-def _mad(valores):
-    return ESCALA_MAD * float(np.median(np.abs(valores - np.median(valores))))
+def _mad(filas):
+    """Dispersión de cada fila: mediana de las distancias a la mediana."""
+    return ESCALA_MAD * np.median(np.abs(filas - np.median(filas, axis=1, keepdims=True)), axis=1)
 
 
-def _del_mismo_mes(serie, fecha, metodo, frecuencia, cfg):
-    """Series de temporada (estacionales y con piso): los cambios ajustados de ese mismo mes en los años
-    anteriores que entran en la ventana. None en las demás series o si hay muy pocos años."""
-    if not (metodo["piso"] and metodo["estacional"]):
-        return None
+def _del_mismo_mes(serie, i, ventana, frecuencia, cfg):
+    """Dispersión de los cambios ajustados de ese mismo mes en los años anteriores que entran en la ventana (0 si
+    hay muy pocos años)."""
+    mes = _periodo(serie[i][0], frecuencia)
+    mismos = [ajustado for f, _, ajustado in serie[max(0, i - ventana):i] if _periodo(f, frecuencia) == mes]
+    if len(mismos) < cfg["anios_estacionales"]:
+        return 0.0
+    centro = median(mismos)
+    return ESCALA_MAD * median(abs(valor - centro) for valor in mismos)
+
+
+def desviaciones(serie, indices, metodo, frecuencia, cfg):
+    """{i: cuántas desviaciones de lo habitual está el cambio i de la serie}, cada uno medido solo con los cambios
+    anteriores a él. Quedan fuera los que no tienen historia suficiente. En las series de temporada (estacionales
+    y con piso) la dispersión es al menos la de ese mes en otros años.
+
+    Las ventanas completas se calculan todas juntas en una matriz (una fila por dato): una por una, las 190 mil
+    medianas de la revisión desde 2016 eran la mitad del tiempo de cálculo de la sincronización."""
+    ajustados = np.array([ajustado for _, _, ajustado in serie], dtype=float)
     ventana = cfg["ventana"].get(frecuencia) or len(serie)
-    mes = _periodo(fecha, frecuencia)
-    mismos = [ajustado for f, _, ajustado in serie[-ventana:] if _periodo(f, frecuencia) == mes]
-    return np.array(mismos, dtype=float) if len(mismos) >= cfg["anios_estacionales"] else None
+    medibles = [i for i in indices if min(i, ventana) >= cfg["minimo_datos"][frecuencia]]
+    completas = [i for i in medibles if i >= ventana]
+    bloques = [([i], ajustados[None, :i]) for i in medibles if i < ventana]
+    if completas:
+        filas = np.lib.stride_tricks.sliding_window_view(ajustados, ventana)
+        bloques.append((completas, filas[np.array(completas) - ventana]))
 
-
-def _desviaciones(historia, valor, frecuencia, cfg, mismo_mes=None):
-    """Cuántas desviaciones de lo habitual está `valor`, o None si la historia no alcanza. Con `mismo_mes`
-    (series de temporada), la dispersión es al menos la de ese mes en otros años."""
-    ventana = cfg["ventana"].get(frecuencia)
-    if ventana:
-        historia = historia[-ventana:]
-    if len(historia) < cfg["minimo_datos"][frecuencia]:
-        return None
-    centro = float(np.median(historia))
-    if cfg["escala"].get(frecuencia) == "desviacion_estandar":
-        escala = float(np.std(historia))
-    else:
-        escala = _mad(historia)
-        if escala == 0:
-            escala = float(np.std(historia))
-    if mismo_mes is not None:
-        escala = max(escala, _mad(mismo_mes))
-    return (valor - centro) / escala if escala > 0 else None
+    salida = {}
+    for grupo, historias in bloques:
+        escala = historias.std(axis=1)
+        if cfg["escala"].get(frecuencia) != "desviacion_estandar":
+            mad = _mad(historias)
+            escala = np.where(mad == 0, escala, mad)
+        if metodo["piso"] and metodo["estacional"]:
+            escala = np.maximum(escala, [_del_mismo_mes(serie, i, ventana, frecuencia, cfg) for i in grupo])
+        distancias = ajustados[grupo] - np.median(historias, axis=1)
+        salida |= {i: float(d / e) for i, d, e in zip(grupo, distancias, escala, strict=True) if e > 0}
+    return salida
 
 
 def historial(puntos, frecuencia, metodo, cfg, desde=None):
     """[(fecha, cambio bruto, desviaciones)] de cada dato desde `desde`, cada uno medido con la historia que
     había hasta el dato anterior (como si la revisión hubiera corrido ese día)."""
     serie = cambios(puntos, metodo, frecuencia, cfg)
-    ajustados = np.array([ajustado for _, _, ajustado in serie], dtype=float)
-    salida = []
-    for i, (fecha, bruto, ajustado) in enumerate(serie):
-        if desde and fecha < desde:
-            continue
-        z = _desviaciones(ajustados[:i], ajustado, frecuencia, cfg, _del_mismo_mes(serie[:i], fecha, metodo, frecuencia, cfg))
-        if z is not None:
-            salida.append((fecha, bruto, z))
-    return salida
+    indices = [i for i, (fecha, _, _) in enumerate(serie) if not desde or fecha >= desde]
+    medidos = desviaciones(serie, indices, metodo, frecuencia, cfg)
+    return [(serie[i][0], serie[i][1], medidos[i]) for i in indices if i in medidos]
 
 
 def _valor(valor):
@@ -208,13 +213,13 @@ def evaluar(puntos, frecuencia, metodo, cfg):
     serie = cambios(puntos, metodo, frecuencia, cfg)
     if not serie or serie[-1][0] != validos(puntos)[-1]["date"]:
         return None
-    fecha, bruto, ajustado = serie[-1]
-    z = _desviaciones(np.array([a for _, _, a in serie[:-1]], dtype=float), ajustado, frecuencia, cfg,
-                      _del_mismo_mes(serie[:-1], fecha, metodo, frecuencia, cfg))
+    fecha, bruto, _ = serie[-1]
+    ultimo = len(serie) - 1
+    z = desviaciones(serie, [ultimo], metodo, frecuencia, cfg).get(ultimo)
     if z is None:
         return None
-    anterior, ultimo = validos(puntos)[-2:]
-    texto = describir_cambio(bruto, metodo, anterior["value"], ultimo["value"])
+    antes, ahora = (p["value"] for p in validos(puntos)[-2:])
+    texto = describir_cambio(bruto, metodo, antes, ahora)
     if metodo["estacional"]:
         texto += " (descontado lo habitual en esa época del año)"
     return fecha, z, f"{texto}: {abs(z):.1f} veces su variación habitual".replace(".", ",")

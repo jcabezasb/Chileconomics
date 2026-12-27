@@ -99,7 +99,8 @@ origen_silver:
   "silver/mercados_eeuu/vix": ["bronze/mercados_eeuu/fred_VIXCLS"]
 
 # Nombre y descripción de las tablas que no están en el catálogo de series, y de qué tablas se arma cada una de
-# gold (un patrón que empieza con ! se descuenta de los anteriores).
+# gold (un patrón que empieza con ! se descuenta de los anteriores). Los paquetes de gold no llevan `origen`: sus series
+# están en config/paquetes.yaml.
 tablas:
   bronze/ied_paises/ied_pais_sector_region:
     nombre: IED por país, sector y región (Excel)
@@ -118,15 +119,29 @@ tablas:
     nombre: Países y agregados del Banco Mundial
     descripcion: Código, nombre en español, región y nivel de ingreso de cada país.
 
-  gold/bcch_series:
-    nombre: Series del Banco Central
-    descripcion: Las series del Banco Central que usan los gráficos del sitio, en un solo archivo (las de comercio
-      exterior van aparte).
-    origen: ["silver/bcch/*", "!silver/bcch/expo_*", "!silver/bcch/impo_*"]
-  gold/mercados_eeuu:
-    nombre: Tasas y mercados de EE.UU.
-    descripcion: Bonos del Tesoro, tasa de la Fed, dólar global y VIX.
-    origen: ["silver/mercados_eeuu/*"]
+  gold/paquetes/linea:
+    nombre: Series de la curva y la portada
+    descripcion: Un dato por mes de los últimos 15 años de cada serie que dibuja la curva de las páginas y el índice de la
+      portada, en un solo archivo.
+  gold/paquetes/indicadores:
+    nombre: Series de la sección Indicadores
+    descripcion: Las series de las tarjetas de Indicadores, en un solo archivo.
+  gold/paquetes/mercados:
+    nombre: Series de la sección Tasas y mercados
+    descripcion: Tasas, monedas y materias primas de los últimos 10 años (un dato por semana, y todos los días en los más
+      recientes), en un solo archivo.
+  gold/paquetes/proyecciones:
+    nombre: Series de la sección Proyecciones
+    descripcion: PIB efectivo y proyecciones de la Encuesta de Expectativas Económicas, en un solo archivo.
+  gold/paquetes/regiones:
+    nombre: Totales del país de la sección Regiones
+    descripcion: PIB, población y empleo de todo el país, en un solo archivo.
+  gold/paquetes/ied:
+    nombre: Series de la sección Inversión extranjera
+    descripcion: Inversión extranjera directa acumulada, total y por región, en un solo archivo.
+  gold/paquetes/pib:
+    nombre: Series de la sección PIB
+    descripcion: Componentes del gasto, su peso en el PIB y su variación, en un solo archivo.
   gold/finanzas_publicas:
     nombre: Finanzas públicas
     descripcion: Monto mensual de cada partida y, por período, su % del PIB y su variación real.
@@ -158,8 +173,8 @@ tablas:
   gold/semaforo:
     nombre: Semáforo de la economía
     descripcion: Color, valor y regla de inflación, actividad, desempleo, dólar y balance fiscal, con su historia.
-    origen: [gold/indicadores/inflacion, gold/indicadores/inflacion_subyacente, gold/indicadores/imacec_var12m,
-             gold/indicadores/desempleo_dif12m, gold/indicadores/dolar_var12m, gold/indicadores/balance_fiscal_pib]
+    origen: [gold/series/inflacion, gold/series/inflacion_subyacente, gold/series/imacec_var12m,
+             gold/series/desempleo_dif12m, gold/series/dolar_var12m, gold/series/balance_fiscal_pib]
   gold/catalogo:
     nombre: Catálogo de series e indicadores
     descripcion: Qué es cada serie e indicador, con su unidad, frecuencia, fuente y fórmula. Lo usa el asistente.
@@ -180,4 +195,4 @@ tablas:
     nombre: Modelos de la inflación
     descripcion: Pronósticos y evaluación de cada modelo de series de tiempo. Es un ejercicio académico, no un
       pronóstico oficial.
-    origen: [gold/indicadores/inflacion]
+    origen: [gold/series/inflacion]

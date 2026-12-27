@@ -1,0 +1,191 @@
+// Prueba de humo: abre el sitio ya construido en un Chrome de verdad, en escritorio y en teléfono. Detecta lo que las
+// pruebas de funciones no ven: errores de consola, gráficos en blanco, fichas invisibles, páginas que se desbordan o
+// que saltan al cargar. Usa el Chrome instalado en el equipo: `npm run build && npm run test:navegador`.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { after, before, test } from 'node:test';
+import { setTimeout as esperar } from 'node:timers/promises';
+import { chromium } from 'playwright-core';
+import { preview } from 'vite';
+import { BLOG_POST_PATHS, PARADAS, SECTION_PATHS } from '../src/app/routes.js';
+
+const PANTALLAS = { escritorio: { width: 1200, height: 900 }, telefono: { width: 390, height: 844 } };
+const RUTAS = [
+    ...Object.values(SECTION_PATHS), ...Object.values(BLOG_POST_PATHS), '/datos#indicadores',
+    ...PARADAS.map(({ href }) => href).filter((href) => href.includes('#'))
+];
+const SALTO_MAXIMO = 0.1; // límite de "bueno" de Google para el salto de diseño (CLS)
+const DEMORA_DATOS = 300; // ms: en local los datos llegan al instante y no se vería el estado de carga
+
+let servidor;
+let navegador;
+
+before(async () => {
+    // Los mismos encabezados que en producción: así también se ve si la política de seguridad bloquea algo.
+    const { headers } = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url)));
+    const comunes = headers.find(({ source }) => source === '/(.*)').headers;
+    servidor = await preview({
+        logLevel: 'error',
+        preview: { port: 0, headers: Object.fromEntries(comunes.map(({ key, value }) => [key, value])) }
+    });
+    navegador = await chromium.launch({ channel: 'chrome' });
+});
+
+after(async () => {
+    await navegador?.close();
+    await servidor?.close();
+});
+
+// Abre una ruta, espera sus datos y entrega la página y los errores que fue dejando.
+const abrir = async (ruta, pantalla, asistente = {}) => {
+    const pagina = await navegador.newPage({ viewport: PANTALLAS[pantalla] });
+    const errores = [];
+    pagina.on('pageerror', (error) => errores.push(error.message));
+    pagina.on('console', (mensaje) => mensaje.type() === 'error' && errores.push(mensaje.text()));
+    // Lo que solo existe en Vercel: el asistente (inactivo, salvo que la prueba lo simule) y las métricas.
+    await pagina.route('**/api/chat', (pedido) => pedido.fulfill({ json: asistente }));
+    await pagina.route('**/_vercel/**', (pedido) => pedido.fulfill({ contentType: 'text/javascript', body: '' }));
+    await pagina.route('**/data/gold/**', async (pedido) => {
+        await esperar(DEMORA_DATOS);
+        await pedido.continue();
+    });
+    await pagina.addInitScript(() => {
+        window.salto = 0;
+        new PerformanceObserver((lista) => lista.getEntries().forEach((cambio) => {
+            if (!cambio.hadRecentInput) window.salto += cambio.value;
+        })).observe({ type: 'layout-shift', buffered: true });
+    });
+    await pagina.goto(new URL(ruta, servidor.resolvedUrls.local[0]).href, { waitUntil: 'networkidle' });
+    return { pagina, errores };
+};
+
+for (const pantalla of Object.keys(PANTALLAS)) {
+    test(`páginas en ${pantalla}`, { concurrency: 4 }, async (t) => {
+        await Promise.all(RUTAS.map((ruta) => t.test(ruta, async () => {
+            const { pagina, errores } = await abrir(ruta, pantalla);
+            const estado = await pagina.evaluate(() => ({
+                texto: document.querySelector('main').innerText.trim().length,
+                desborde: document.documentElement.scrollWidth - window.innerWidth,
+                salto: window.salto,
+                // Un gráfico sin ancho o sin ninguna marca está en blanco.
+                graficos: [...document.querySelectorAll('.plot')].map((grafico) => (
+                    grafico.clientWidth > 50 && grafico.querySelectorAll('svg path, svg rect').length > 0
+                ))
+            }));
+            assert.deepEqual(errores, []);
+            assert.ok(estado.texto > 50, 'la página está vacía');
+            assert.ok(estado.desborde <= 0, `se desborda ${estado.desborde} px hacia el lado`);
+            assert.ok(estado.salto < SALTO_MAXIMO, `salta al cargar (${estado.salto.toFixed(3)})`);
+            assert.ok(estado.graficos.every(Boolean), 'hay un gráfico en blanco');
+            if (['indicadores', 'mercados', 'proyecciones', 'fiscal'].some((id) => ruta.endsWith(`#${id}`))) {
+                assert.ok(estado.graficos.length > 0, 'faltan los gráficos');
+            }
+            await pagina.close();
+        })));
+    });
+}
+
+// Cada ficha se abre entrando directo a su sección, sin haber pasado por otra que cargue sus estilos.
+const FICHAS = {
+    'ficha de un indicador': ['/datos#indicadores', '.indicator-card'],
+    'ficha desde la dirección': ['/datos#ipc', null],
+    'detalle del PIB': ['/datos#pib', 'text=Ver detalle']
+};
+for (const [nombre, [ruta, boton]] of Object.entries(FICHAS)) {
+    test(nombre, async () => {
+        const { pagina, errores } = await abrir(ruta, 'escritorio');
+        if (boton) await pagina.locator(boton).first().click();
+        const ficha = pagina.getByRole('dialog');
+        await ficha.waitFor();
+        const { height } = await ficha.boundingBox();
+        assert.ok(height > 300, `la ficha mide ${height} px de alto`);
+        assert.equal(await ficha.evaluate((nodo) => {
+            const { left, top, width } = nodo.getBoundingClientRect();
+            return nodo.contains(document.elementFromPoint(left + width / 2, Math.max(top, 0) + 100));
+        }), true, 'la ficha está tapada');
+        await pagina.keyboard.press('Escape');
+        await ficha.waitFor({ state: 'detached' });
+        assert.deepEqual(errores, []);
+        await pagina.close();
+    });
+}
+
+// Puntos pintados en la curva: 0 si el canvas está en blanco.
+const pintados = (pagina) => pagina.locator('.cielo canvas').evaluate((canvas) => (
+    canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.filter((valor, i) => i % 4 === 3 && valor).length
+));
+
+test('recorrido: la curva sigue de una página a otra, y el botón atrás vuelve', async () => {
+    const { pagina, errores } = await abrir('/datos', 'escritorio');
+    const titulo = pagina.locator('h1');
+    const actual = pagina.locator('.recorrido [aria-current="page"]');
+    assert.ok(await pintados(pagina) > 1000, 'la curva está en blanco');
+    await pagina.locator('.cielo canvas').evaluate((canvas) => { canvas.dataset.mismo = 'si'; });
+
+    await pagina.getByRole('link', { name: 'Regiones' }).click();
+    assert.equal(await titulo.innerText(), 'Regiones');
+    assert.equal(await actual.innerText(), 'Regiones');
+    assert.equal(await pagina.title(), 'Regiones | Chileconomics');
+    await pagina.locator('.sigue').click();
+    assert.equal(await titulo.innerText(), 'Inversión extranjera');
+    assert.equal(await pagina.evaluate(() => window.scrollY), 0);
+    assert.equal(await pagina.locator('.cielo canvas').getAttribute('data-mismo'), 'si');
+
+    await pagina.goBack();
+    assert.equal(await titulo.innerText(), 'Regiones');
+    assert.deepEqual(errores, []);
+    await pagina.close();
+});
+
+test('portada: parte con el nombre del sitio y al bajar muestra las cifras', async () => {
+    const { pagina, errores } = await abrir('/', 'escritorio');
+    assert.equal((await pagina.locator('h1').innerText()).replace(/\s/g, ''), 'Chileconomics');
+    assert.equal(await pagina.locator('.cielo-indicadores').isVisible(), false);
+    await pagina.getByRole('button', { name: 'Ver las cifras' }).click();
+    await pagina.locator('.cielo-indicadores').waitFor();
+    await pagina.getByRole('button', { name: /^Cobre/ }).click();
+    assert.match(await pagina.locator('.cielo-cifra').innerText(), /US\$\s*\d/);
+    assert.deepEqual(errores, []);
+    await pagina.close();
+});
+
+test('arrastrar sobre la curva arma una pregunta para el asistente', async () => {
+    const { pagina, errores } = await abrir('/datos', 'escritorio', { activo: true });
+    await pagina.mouse.move(300, 380);
+    await pagina.mouse.down();
+    await pagina.mouse.move(700, 380, { steps: 5 });
+    await pagina.mouse.up();
+    await pagina.getByRole('button', { name: /^¿Qué pasó con la inflación entre .+ y .+\?$/ }).waitFor();
+
+    // Con el teclado: una flecha lee el dato anterior y Escape vuelve al último.
+    const curva = pagina.getByRole('slider', { name: /Variación del IPC/ });
+    const ultimo = await curva.getAttribute('aria-valuetext');
+    await curva.press('Escape');
+    await curva.press('ArrowLeft');
+    assert.notEqual(await curva.getAttribute('aria-valuetext'), ultimo);
+    assert.deepEqual(errores, []);
+    await pagina.close();
+});
+
+test('lago de datos: del catálogo a una tabla, y el botón atrás vuelve', async () => {
+    const { pagina, errores } = await abrir('/datos#lago', 'escritorio');
+    // Las tablas se piden a GitHub: aquí se responden con el archivo del repositorio.
+    await pagina.route('https://raw.githubusercontent.com/**', (pedido) => {
+        const archivo = new URL(pedido.request().url()).pathname.split('/').slice(4).join('/');
+        return pedido.fulfill({
+            headers: { 'access-control-allow-origin': '*' }, body: readFileSync(new URL(`../${archivo}`, import.meta.url))
+        });
+    });
+    await pagina.getByRole('button', { name: /^Gold/ }).click();
+    await pagina.getByPlaceholder(/^Buscar/).fill('dólar observado');
+    await pagina.getByRole('button', { name: 'Dólar observado', exact: true }).click();
+    await pagina.getByRole('region', { name: 'Filas de la tabla' }).waitFor();
+    assert.match(pagina.url(), /#lago\/gold\/series\/dolar$/);
+    assert.equal(await pagina.locator('h1').innerText(), 'Lago de datos');
+    assert.match(await pagina.locator('.lago-filas tbody tr').first().innerText(), /^\d{4}-\d{2}-\d{2}\s+[\d.,]+$/);
+
+    await pagina.goBack();
+    await pagina.getByPlaceholder(/^Buscar/).waitFor();
+    assert.deepEqual(errores, []);
+    await pagina.close();
+});

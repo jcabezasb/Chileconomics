@@ -1,42 +1,29 @@
-/* Análisis geográfico: mapa, fichas regionales y PIB per cápita */
+/* Análisis geográfico: mapa, fichas regionales, PIB per cápita y ventana por actividad */
 
-.regional-card {
-    background: var(--bg-card);
-    padding: 2rem;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
-}
+@keyframes neonPulse {
+    0% {
+        fill: var(--map-fill);
+    }
 
-.regional-header {
-    margin-bottom: 2.5rem;
-    text-align: center;
-}
+    50% {
+        fill: var(--map-fill-hover);
+    }
 
-.regional-title {
-    font-size: 1.6rem;
-    margin-bottom: 0.5rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-}
-
-.regional-subtitle {
-    color: var(--text-secondary);
-    max-width: 650px;
-    margin: 0 auto;
-    font-size: 1rem;
+    100% {
+        fill: var(--map-fill);
+    }
 }
 
 .regional-layout {
     display: flex;
     gap: 2rem;
     min-height: 550px;
-    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: flex-start;
 }
 
 .regional-map {
-    flex: 0 0 300px;
+    flex: 0 0 clamp(190px, 21vw, 300px);
     position: relative;
     display: flex;
     align-items: flex-start;
@@ -44,9 +31,6 @@
 }
 
 .macro-map-container {
-    border-radius: var(--radius-lg);
-    background: var(--bg-card);
-    padding: 0.8rem;
     height: 100%;
     width: 100%;
     box-sizing: border-box;
@@ -74,17 +58,18 @@
 }
 
 .regional-cards {
-    flex: 1 1 760px;
+    flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-    max-width: 860px;
 }
 
 .regional-highlight {
-    font-size: 1.3rem;
-    font-weight: 500;
+    font-size: clamp(1.8rem, 3.2vw, 3rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
     color: var(--accent-text);
     margin-bottom: 0.5rem;
     display: flex;
@@ -100,16 +85,16 @@
 }
 
 .regional-pib-card {
-    background: transparent;
-    padding: 1.5rem;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
+    padding: 1rem 0 0;
+    border-top: 1px solid var(--border-strong);
 }
 
 .regional-pib-header {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-start;
+    gap: 0.45rem;
     margin-bottom: 0.5rem;
 }
 
@@ -127,9 +112,11 @@
 }
 
 .regional-pib-value {
-    font-size: 2.3rem;
+    font-size: clamp(2.5rem, 3.6vw, 3.4rem);
     font-weight: 300;
-    letter-spacing: -0.02em;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
     margin: 0.2rem 0;
     font-variant-numeric: tabular-nums;
 }
@@ -194,7 +181,7 @@
 .regional-metrics-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr);
-    gap: 1.25rem;
+    gap: 1.5rem 2.6rem;
     align-items: stretch;
 }
 
@@ -212,10 +199,8 @@
 }
 
 .regional-pop-total {
-    background: transparent;
-    padding: 1.2rem;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
+    padding: 1rem 0;
+    border-top: 1px solid var(--border-strong);
     grid-column: span 2;
     display: flex;
     justify-content: space-between;
@@ -236,9 +221,9 @@
 }
 
 .regional-pop-value {
-    font-size: 1.7rem;
+    font-size: 2.1rem;
     font-weight: 300;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
 }
 
@@ -260,10 +245,8 @@
 }
 
 .regional-pop-card {
-    background: transparent;
-    padding: 1rem;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
+    padding: 0.8rem 0 0;
+    border-top: 1px solid var(--border);
 }
 
 .regional-labor-grid {
@@ -275,10 +258,8 @@
 }
 
 .regional-labor-card {
-    background: transparent;
-    padding: 0.85rem 0.95rem;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
+    padding: 0.85rem 0 0;
+    border-top: 1px solid var(--border-strong);
     display: flex;
     flex-direction: column;
 }
@@ -297,9 +278,10 @@
 }
 
 .regional-labor-value {
-    font-size: 1.3rem;
+    font-size: 2.1rem;
     font-weight: 300;
-    letter-spacing: -0.01em;
+    line-height: 1.1;
+    letter-spacing: -0.045em;
     font-variant-numeric: tabular-nums;
     margin-top: 0.35rem;
     display: flex;
@@ -307,15 +289,8 @@
     gap: 0.45rem;
 }
 
-.regional-labor-card .trend-chart {
-    margin-top: 0.4rem !important;
-}
-
-.regional-labor-card .trend-chart>div:last-child {
-    width: 36px !important;
-}
-
 .regional-labor-unit {
+    letter-spacing: 0;
     font-size: 0.7rem;
     color: var(--text-secondary);
     font-weight: 500;
@@ -339,7 +314,6 @@
 .regional-labor-card .trend-chart {
     margin-top: 0.4rem !important;
     flex: 1;
-    align-items: stretch;
 }
 
 .regional-pop-card-label {
@@ -361,4 +335,291 @@
     font-weight: 400;
     font-variant-numeric: tabular-nums;
     margin-top: 0.3rem;
+}
+
+@media (max-width: 768px) {
+    .regional-layout {
+        flex-direction: column;
+        gap: 1.4rem;
+        min-height: auto;
+        align-items: stretch;
+    }
+
+    .regional-map {
+        min-width: 0;
+        width: 100%;
+        min-height: 260px;
+        flex: 1 1 auto;
+    }
+
+    .macro-map-frame {
+        max-width: 100%;
+        height: 320px;
+    }
+
+    .regional-cards {
+        min-width: 0;
+        width: 100%;
+        gap: 1rem;
+    }
+
+    .regional-highlight {
+        margin-bottom: 0.3rem;
+        scroll-margin-top: 76px;
+    }
+
+    .regional-pib-trend {
+        font-size: 0.8rem;
+    }
+
+    /* Al menos 40 px para tocarlos con el dedo y texto legible (issue #85) */
+    .regional-range-button {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.72rem;
+        min-width: 40px;
+        min-height: 40px;
+    }
+
+    /* "Por actividad", "Ranking", "Más detalles" */
+    .regional-download {
+        min-height: 40px;
+        padding: 0.3rem 0.85rem;
+        font-size: 0.75rem;
+    }
+
+    .regional-pib-chart {
+        margin-top: 0.85rem;
+        height: 140px;
+    }
+
+    .regional-metrics-grid {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+    }
+
+    /* Total arriba a todo el ancho; hombres y mujeres lado a lado */
+    .regional-pop-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+
+    .regional-pop-total {
+        grid-column: 1 / -1;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .regional-pop-meta {
+        text-align: left;
+    }
+
+    .regional-pop-card-value {
+        font-size: 0.95rem;
+    }
+
+    .regional-labor-grid {
+        gap: 0.8rem;
+    }
+
+    .regional-labor-card {
+        min-height: 190px;
+    }
+
+    .regional-labor-card .trend-chart {
+        height: 120px !important;
+    }
+}
+
+/* Análisis geográfico: PIB per cápita y ventana por actividad */
+
+/* ---------- PIB per cápita regional ---------- */
+
+.regional-map-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+.regional-region-picker {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .regional-region-picker {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+    }
+
+    .regional-region-picker select {
+        flex: 1;
+        min-height: 40px;
+        font-size: 1rem;
+    }
+}
+
+.regional-map-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    width: 100%;
+    max-width: 260px;
+}
+
+.regional-map-legend-title {
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.regional-map-legend-bar {
+    display: block;
+    height: 6px;
+    border-radius: var(--radius-sm);
+    /* Mismo gris de partida que el mapa (ver .macro-map-frame en regional.css) */
+    --map-fill: color-mix(in srgb, var(--text-primary) 18%, var(--bg-card));
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--map-fill-selected) 12%, var(--map-fill)),
+        var(--map-fill-selected)
+    );
+}
+
+.regional-map-legend-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.regional-percapita-value {
+    margin: 0.2rem 0;
+    font-size: clamp(2.4rem, 3.2vw, 3rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+}
+
+.regional-percapita-unit {
+    letter-spacing: 0;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+}
+
+.regional-percapita-context {
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.regional-percapita-context strong {
+    color: var(--text-primary);
+}
+
+/* Tarjeta de PIB regional: toda la tarjeta abre la tabla de datos */
+
+.regional-pib-card.is-clickable {
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.regional-pib-card.is-clickable:hover {
+    border-color: var(--accent);
+}
+
+.regional-range-button {
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+.regional-range-button:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+}
+
+.regional-range-button.is-active {
+    background: var(--bg-chip);
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+}
+
+.regional-pib-range-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--text-secondary);
+}
+
+/* Ventana "PIB por actividad" */
+
+.activity-modal-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.activity-modal-subtitle {
+    margin: 0.3rem 0 1rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.activity-modal-empty {
+    padding: 1.5rem 0;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.activity-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+}
+
+.activity-card {
+    padding: 0.75rem 0.85rem 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.activity-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.activity-card-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.activity-card-value {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+    .activity-modal-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

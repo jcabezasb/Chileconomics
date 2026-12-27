@@ -13,12 +13,8 @@ DECIMALES = 6
 
 def validos(datos):
     """Puntos con valor numérico (se descartan los null)."""
-    out = []
-    for punto in datos or []:
-        valor = punto.get("value")
-        if isinstance(valor, (int, float)) and not isinstance(valor, bool) and math.isfinite(valor):
-            out.append({"date": punto["date"], "value": float(valor)})
-    return out
+    return [{"date": p["date"], "value": float(v)} for p in datos or []
+            if type(v := p.get("value")) in (int, float) and math.isfinite(v)]  # type(), para dejar fuera a los bool
 
 
 def _redondear(serie):

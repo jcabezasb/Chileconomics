@@ -1,13 +1,14 @@
 import { useMemo } from 'react';
 import TrendChart from '../../../../shared/components/TrendChart';
-import { getFxDetailSeries, getFxDetailVar12m, getTcrDetailSeries, getTcrDetailVar12m } from '../../../../data/bcch/indicators';
+import { getFxDetail, getFxDetailVar12m } from '../../indicators';
+import useAsyncData from '../../../../shared/hooks/useAsyncData';
 import { mergeSeriesByDate } from '../../../../shared/utils/dates';
 import { downloadCsv } from '../../../../shared/utils/download';
 import { latestValueOf, makeAxisFormatter, makeValueFormatter, periodChangeOf } from '../../../../shared/utils/detailStats';
 import { DetailPanel, Legend } from '../DetailParts';
 import { buildCsv, multiSeriesTable, singleSeriesTable } from '../tables';
 import BreakdownSection from './BreakdownSection';
-import { indexOrPercent, legendItems, percentFormatter, useAsyncData } from './breakdownUtils';
+import { indexOrPercent, legendItems, percentFormatter } from './breakdownUtils';
 
 const CURRENCIES = [
     { key: 'cny', title: 'Yuan chino', code: 'CNY', color: 'var(--accent)' },
@@ -20,13 +21,10 @@ const TCR_SERIES = [
     { key: 'tcr5', label: 'TCR-5', color: 'var(--serie-2)' }
 ];
 
-// En nivel o como variación en 12 meses (ya calculada en gold).
-const loadFx = () => Promise.all([getFxDetailSeries(), getTcrDetailSeries()]).then(([fx, tcr]) => ({ fx, tcr }));
-const loadFxVar12m = () => Promise.all([getFxDetailVar12m(), getTcrDetailVar12m()]).then(([fx, tcr]) => ({ fx, tcr }));
-
-// Tipo de cambio: peso contra otras monedas y tipo de cambio real.
+// Tipo de cambio: peso contra otras monedas y tipo de cambio real, en nivel o como variación en 12 meses
+// (ya calculada en gold).
 const FxBreakdown = ({ theme, prepare, range, yoyEnabled }) => {
-    const raw = useAsyncData(yoyEnabled ? loadFxVar12m : loadFx);
+    const raw = useAsyncData(yoyEnabled ? getFxDetailVar12m : getFxDetail);
     const fileSuffix = yoyEnabled ? '-var12m' : '';
     // Monedas de valor bajo (ARS, JPY) necesitan 2 decimales.
     const fxFormat = (value) => (

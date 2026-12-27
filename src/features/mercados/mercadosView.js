@@ -36,16 +36,17 @@ export const lastYears = (series, years) => {
     return series.filter((point) => point.date >= from);
 };
 
-// Último dato de cada semana (lunes a domingo): aliviana los gráficos de series diarias.
-export const weekly = (series) => {
-    const byWeek = new Map();
-    (series || []).forEach((point) => {
-        const day = new Date(`${point.date}T00:00:00Z`);
-        day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
-        byWeek.set(day.toISOString().slice(0, 10), point);
-    });
-    return Array.from(byWeek.values());
+// Lunes de la semana (lunes a domingo) de una fecha.
+const mondayOf = (date) => {
+    const day = new Date(`${date}T00:00:00Z`);
+    day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
+    return day.toISOString().slice(0, 10);
 };
+
+// Último dato de cada semana: aliviana los gráficos de series diarias.
+export const weekly = (series) => (
+    Array.from(new Map((series || []).map((point) => [mondayOf(point.date), point])).values())
+);
 
 // Variación en 12 meses del último dato, desde la serie ya calculada en gold (var12m). Solo si es del
 // mismo día que el último dato de la serie (si no, null: no se muestra una variación de otra fecha).
@@ -73,14 +74,15 @@ export const yieldCurves = (chile, us) => {
 };
 
 // Filas para un gráfico de varias líneas: { clave: serie } -> [{ date, clave1, clave2 }], semanal y
-// dentro del rango.
+// dentro del rango. Se juntan por semana, no por día: un feriado en un solo país no parte la fila en dos.
 export const chartRows = (seriesByKey, years) => {
     const rows = new Map();
     Object.entries(seriesByKey).forEach(([key, series]) => {
         weekly(lastYears(series, years)).forEach((point) => {
-            const row = rows.get(point.date) || { date: point.date };
-            row[key] = point.value;
-            rows.set(point.date, row);
+            const week = mondayOf(point.date);
+            const row = rows.get(week);
+            const date = row?.date > point.date ? row.date : point.date;
+            rows.set(week, { ...row, date, [key]: point.value });
         });
     });
     return Array.from(rows.values()).sort((a, b) => a.date.localeCompare(b.date));

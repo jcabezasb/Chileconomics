@@ -36,8 +36,10 @@ from openpyxl import load_workbook
 
 import import_dipres
 import revisar_fuentes
+from bcch_shared import REGION_NOMBRES
 from config import cargar
-from lago import bronze, rutas
+from construir_gold import definicion_paquetes
+from lago import bronze, gold, rutas
 from lago.archivos import escribir_json, leer_json
 
 CAPAS = ("bronze", "silver", "gold")
@@ -144,6 +146,26 @@ def _describir_bronze(ident, ruta, silver):
     return {}
 
 
+def _describir_serie_de_gold(clave, contenido, silver):
+    """Una serie de gold: un indicador trae sus textos y sus series de origen; las demás son la misma de silver."""
+    propia = _serie_de_silver(clave, silver) if "series_origen" not in contenido else None
+    textos = silver.get(propia, contenido)
+    datos = gold.expandir(contenido)
+    return {**{c: textos.get(c) for c in ("nombre", "descripcion", "unidad", "frecuencia", "formula")},
+            "filas": len(datos), "desde": datos[0]["date"] if datos else None,
+            "hasta": datos[-1]["date"] if datos else None,
+            "origen": [propia] if propia else [_serie_de_silver(una, silver) for una in contenido["series_origen"]]}
+
+
+def _describir_paquete(nombre, bloques):
+    """Un paquete de gold (config/paquetes.yaml). Los de región llevan el nombre de la región; el resto, en lago.yaml."""
+    region = REGION_NOMBRES.get(nombre.removeprefix("region_"))
+    textos = {"nombre": f"Series de la región: {region}",
+              "descripcion": f"PIB, población y empleo de {region}, en un solo archivo: lo que lee la sección Regiones "
+                             "al elegirla en el mapa."} if region else {}
+    return {**textos, "origen": [f"gold/series/{patron}" for bloque in bloques for patron in bloque["series"]]}
+
+
 def construir_catalogo():
     """Lista de tablas de las tres capas, con sus textos, su fuente y las tablas de las que sale cada una."""
     config = cargar("lago")
@@ -173,15 +195,15 @@ def construir_catalogo():
         if copias:
             tablas[ident]["copias"] = [[copia.stem.partition("_")[0], archivo_en_repo("bronze", copia)]
                                        for copia in copias]
+    paquetes = definicion_paquetes()
     for ident, ruta, _ in encontradas["gold"]:
         contenido = leer_json(ruta)
         contenido = contenido if isinstance(contenido, dict) else {}
         campos = {c: contenido.get(c) for c in ("nombre", "descripcion", "unidad", "frecuencia", "formula")}
-        if ident.startswith("gold/indicadores/"):
-            datos = contenido.get("datos") or []
-            campos |= {"filas": len(datos), "desde": datos[0]["date"] if datos else None,
-                       "hasta": datos[-1]["date"] if datos else None,
-                       "origen": [_serie_de_silver(clave, silver) for clave in contenido.get("series_origen", [])]}
+        if ident.startswith("gold/series/"):
+            campos = _describir_serie_de_gold(ruta.stem, contenido, silver)
+        elif ident.startswith("gold/paquetes/"):
+            campos = _describir_paquete(ruta.stem, paquetes.get(ruta.stem, []))
         elif ident.startswith("gold/mundo/"):
             origen = ident.replace("gold/mundo/", "silver/banco_mundial/", 1)
             campos["origen"] = [origen]

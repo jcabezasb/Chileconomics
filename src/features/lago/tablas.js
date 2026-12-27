@@ -6,6 +6,8 @@
 //   valores. Con ellas se sabe si entre dos versiones una fila es nueva, cambió o ya no está.
 // Los nombres de las columnas son los del archivo: aquí se muestra el dato tal como está guardado.
 
+import { expandir } from '../../data/gold/compacto';
+
 const VALORES = new Set(['valor', 'minimo', 'maximo']); // las mismas de python/lago/revisiones.py
 
 const esObjeto = (valor) => valor !== null && typeof valor === 'object' && !Array.isArray(valor);
@@ -41,8 +43,22 @@ const desdeArbol = (contenido) => {
     return { columnas: ['ruta', 'valor'], filas, claves: ['ruta'] };
 };
 
+// Series de gold, que guardan la primera fecha, el paso y los valores: aquí vuelven a ser una fila por fecha.
+const esCompacta = (valor) => esObjeto(valor) && Array.isArray(valor.valores) && typeof valor.paso === 'string';
+const puntos = (serie) => (serie.desde ? expandir(serie) : []);
+
 export const tablaDesdeJson = (contenido) => {
-    // Series de silver e indicadores de gold.
+    if (esCompacta(contenido)) return desdeObjetos(puntos(contenido), ['date'], ['date', 'value']);
+    // Paquetes de gold: las series de una sección, juntas.
+    const paquete = esObjeto(contenido) ? Object.entries(contenido) : [];
+    if (paquete.length && paquete.every(([, serie]) => esCompacta(serie))) {
+        return {
+            columnas: ['serie', 'date', 'value'],
+            filas: paquete.flatMap(([clave, serie]) => puntos(serie).map(({ date, value }) => [clave, date, value])),
+            claves: ['serie', 'date']
+        };
+    }
+    // Series de silver.
     if (Array.isArray(contenido?.datos)) return desdeObjetos(contenido.datos, ['date'], ['date', 'value']);
     // Tablas de silver.
     if (Array.isArray(contenido?.registros) && Array.isArray(contenido.columnas)) {
@@ -58,15 +74,6 @@ export const tablaDesdeJson = (contenido) => {
     if (Array.isArray(contenido) && Array.isArray(contenido[1])) {
         const porAnio = contenido[1].some((fila) => 'date' in fila);
         return desdeObjetos(contenido[1], porAnio ? ['country.id', 'countryiso3code', 'date'] : ['id']);
-    }
-    // Gold con muchas series en un archivo.
-    const series = esObjeto(contenido?.series) ? Object.entries(contenido.series) : [];
-    if (series.length && series.every(([, serie]) => Array.isArray(serie?.data))) {
-        return {
-            columnas: ['serie', 'date', 'value'],
-            filas: series.flatMap(([clave, serie]) => serie.data.map((punto) => [clave, punto.date, punto.value ?? null])),
-            claves: ['serie', 'date']
-        };
     }
     // Gold del Banco Mundial: valores por país, alineados con los años.
     if (Array.isArray(contenido?.anios) && esObjeto(contenido.valores)) {

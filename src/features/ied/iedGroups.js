@@ -24,5 +24,3 @@ const GROUP_BY_REGION = Object.fromEntries(
 );
 
 export const iedGroupOfRegion = (regionId) => GROUP_BY_REGION[regionId] || null;
-
-export const iedItem = (id) => IED_ITEMS.find((item) => item.id === id) || null;

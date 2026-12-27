@@ -9,20 +9,6 @@
     --proj-ipom: var(--serie-2);
     --proj-weo: var(--serie-3);
     --proj-actual: var(--serie-4);
-    padding: 2rem 0;
-}
-
-.regional-card.proj-card {
-    padding: 1.25rem 1.5rem 1.5rem;
-}
-
-.proj-header {
-    margin-bottom: 0.9rem;
-    text-align: center;
-}
-
-.proj-header .regional-subtitle {
-    margin: 0.25rem auto 0;
 }
 
 .proj-empty {
@@ -43,7 +29,7 @@
 .proj-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 290px;
-    gap: 1.25rem;
+    gap: 1.25rem 2.6rem;
     align-items: start;
 }
 
@@ -106,7 +92,6 @@
 }
 
 .proj-key i,
-.proj-tooltip i,
 .proj-summary i {
     display: inline-block;
     flex: none;
@@ -115,8 +100,7 @@
     border-radius: 1px;
 }
 
-.proj-key i.is-actual,
-.proj-tooltip i.is-actual {
+.proj-key i.is-actual {
     background: var(--proj-actual);
 }
 
@@ -138,31 +122,6 @@
     border-radius: var(--radius-sm);
 }
 
-.proj-tooltip {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.55rem 0.7rem;
-    font-size: 0.8rem;
-    color: var(--text-primary);
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-lg);
-}
-
-.proj-tooltip span {
-    display: grid;
-    grid-template-columns: 10px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.45rem;
-}
-
-.proj-tooltip b {
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-}
-
 /* Panel lateral */
 .proj-side {
     display: flex;
@@ -177,10 +136,8 @@
     flex-direction: column;
     gap: 0.5rem;
     min-height: 0;
-    padding: 0.75rem 0.9rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-strong);
     overflow-y: auto;
 }
 
@@ -290,10 +247,6 @@
 @media (max-width: 640px) {
     .proj-section {
         --proj-stage-h: 340px;
-    }
-
-    .regional-card.proj-card {
-        padding: 1rem 0.75rem 1.25rem;
     }
 
     .proj-toolbar {

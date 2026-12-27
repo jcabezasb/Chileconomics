@@ -43,4 +43,9 @@ describe('mercadosView', () => {
         const rows = chartRows({ a: s([['2026-10-12', 1], ['2026-10-16', 2]]), b: s([['2026-10-16', 3]]) }, 1);
         expect(rows).toEqual([{ date: '2026-10-16', a: 2, b: 3 }]);
     });
+
+    it('chartRows junta en una fila la semana en que un país tuvo feriado el viernes', () => {
+        const rows = chartRows({ chile: s([['2023-10-26', 9]]), us: s([['2023-10-27', 5.33]]) }, 1);
+        expect(rows).toEqual([{ date: '2023-10-27', chile: 9, us: 5.33 }]);
+    });
 });

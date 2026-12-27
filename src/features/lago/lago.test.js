@@ -18,6 +18,21 @@ describe('tablas desde cada formato', () => {
             .toEqual({ columnas: ['date', 'value'], filas: [['2026-01-01', 3], ['2026-02-01', null]], claves: ['date'] });
     });
 
+    it('serie de gold: una fila por fecha, sin los días sin dato', () => {
+        expect(tablaDesdeJson({ clave: 'x', desde: '2026-01-02', paso: '1d', valores: [3, null, 4.5] }))
+            .toEqual({ columnas: ['date', 'value'], filas: [['2026-01-02', 3], ['2026-01-04', 4.5]], claves: ['date'] });
+        expect(tablaDesdeJson({ desde: null, paso: '1d', valores: [] }).filas).toEqual([]);
+    });
+
+    it('paquete de gold: una fila por serie y fecha', () => {
+        const tabla = tablaDesdeJson({ a: { desde: '2026-01-01', paso: '3m', valores: [1, 2] }, b: { desde: '2025-01-01', paso: '12m', valores: [5] } });
+        expect(tabla).toEqual({
+            columnas: ['serie', 'date', 'value'],
+            filas: [['a', '2026-01-01', 1], ['a', '2026-04-01', 2], ['b', '2025-01-01', 5]],
+            claves: ['serie', 'date']
+        });
+    });
+
     it('tabla larga: las claves son las columnas que no son valores', () => {
         const tabla = tablaDesdeJson({ columnas: ['pais', 'anio', 'valor'], registros: [{ pais: 'CHL', anio: 2025, valor: 1.5 }] });
         expect(tabla.claves).toEqual(['pais', 'anio']);
@@ -140,9 +155,8 @@ describe('catálogo', () => {
     it('sigue un dato desde la fuente hasta el sitio', () => {
         expect(relaciones(buscar('silver/bcch/dolar'), lago.tablas).origen.map(({ id }) => id)).toEqual(['bronze/bcch/dolar']);
         const destino = relaciones(buscar('silver/bcch/dolar'), lago.tablas).destino.map(({ id }) => id);
-        expect(destino).toContain('gold/indicadores/dolar_var12m');
-        expect(destino).toContain('gold/bcch_series');
-        expect(relaciones(buscar('silver/bcch/expo_total'), lago.tablas).destino.map(({ id }) => id)).not.toContain('gold/bcch_series');
+        expect(destino).toEqual(expect.arrayContaining(['gold/series/dolar', 'gold/series/dolar_var12m']));
+        expect(relaciones(buscar('gold/series/dolar'), lago.tablas).destino.map(({ id }) => id)).toContain('gold/paquetes/mercados');
         expect(coincide('silver/bcch/dolar', undefined)).toBe(false);
     });
 });
@@ -173,7 +187,7 @@ describe('versiones', () => {
     });
 
     it('gold se lee del mismo sitio', () => {
-        expect(urlVigente('public/data/gold/indicadores/inflacion.json', repositorio)).toBe('/data/gold/indicadores/inflacion.json');
+        expect(urlVigente('public/data/gold/series/inflacion.json', repositorio)).toBe('/data/gold/series/inflacion.json');
     });
 
     it('todas las tablas publicadas tienen al menos una versión', () => {

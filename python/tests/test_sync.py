@@ -3,6 +3,7 @@
 import json
 import os
 import sys
+from datetime import date
 
 import pytest
 
@@ -78,8 +79,8 @@ def test_eee_codes_follow_bde_patterns():
 
 
 def test_frontend_keys_exist_in_config():
-    """Las claves que usa src/data/bcch/seriesKeys.js deben estar en la configuración."""
-    keys_file = os.path.join(os.path.dirname(__file__), "..", "..", "src", "data", "bcch", "seriesKeys.js")
+    """Las claves que usa src/data/seriesKeys.js deben estar en la configuración."""
+    keys_file = os.path.join(os.path.dirname(__file__), "..", "..", "src", "data", "seriesKeys.js")
     with open(keys_file, encoding="utf-8") as file:
         source = file.read()
     national = [line.split("'")[1] for line in source.split("export const SERIES")[1].split("};")[0].splitlines() if "'" in line]
@@ -127,6 +128,7 @@ def test_latin1_response_is_read():
 def run_sync(lago, monkeypatch):
     monkeypatch.setattr(sync_bcch_data, "RETRIES", 0)
     monkeypatch.setattr(sync_bcch_data, "load_dotenv", lambda: None)
+    monkeypatch.setattr(sync_bcch_data, "descargar_catalogos", lambda usuario, clave: [])  # sin catálogo: baja todo
     monkeypatch.setenv("BCCH_USER", "usuario")
     monkeypatch.setenv("BCCH_PASSWORD", "clave")
     monkeypatch.setattr(sync_bcch_data, "SERIES_CONFIG", {
@@ -168,6 +170,16 @@ def test_unchanged_response_does_not_create_a_new_version(run_sync):
     assert len(bronze.leer_registro("bcch")) == 2
 
 
+def test_revisar_otra_vez_el_mismo_dia_no_cambia_nada(run_sync, lago):
+    # Con la hora en el estado, cada corrida hacía commit y publicaba el sitio aunque no hubiera datos nuevos.
+    respuestas = {"ID.A": respuesta([("01-01-2024", "1")]), "ID.B": respuesta([("01-01-2024", "2")])}
+    run_sync(respuestas)
+    assert date.fromisoformat(silver.estado("bcch")["actualizado"])
+    antes = {ruta: ruta.read_bytes() for ruta in lago.rglob("*") if ruta.is_file()}
+    run_sync(respuestas)
+    assert {ruta: ruta.read_bytes() for ruta in lago.rglob("*") if ruta.is_file()} == antes
+
+
 def test_failed_series_above_threshold_writes_nothing(run_sync, lago):
     previous = {"a": [{"date": "2023-01-01", "value": 1}], "b": [{"date": "2023-01-01", "value": 2}]}
     # 1 de 2 falla = 50% > umbral: no se escribe
@@ -184,6 +196,60 @@ def test_failed_series_below_threshold_is_preserved(run_sync, monkeypatch):
     assert code == 0
     assert data["a"] == [{"date": "2023-01-01", "value": 1}]
     assert data["b"] == [{"date": "2024-01-01", "value": 3.0}]
+
+
+# --- Bajar solo lo que cambió ----------------------------------------------------------------------
+
+SERIES = {"a": {"id": "ID.A"}, "b": {"id": "ID.B"}}
+
+
+@pytest.mark.parametrize("actualizadas, bajadas, esperado", [
+    ({"ID.A": "2026-12-20", "ID.B": "2026-12-20"}, {"a": "2026-12-22", "b": "2026-12-22"}, []),
+    ({"ID.A": "2026-12-23", "ID.B": "2026-12-20"}, {"a": "2026-12-22", "b": "2026-12-22"}, ["a"]),
+    # El catálogo trae el día, no la hora: si cambió el mismo día de la descarga, puede haber sido después.
+    ({"ID.A": "2026-12-22", "ID.B": "2026-12-20"}, {"a": "2026-12-22", "b": "2026-12-22"}, ["a"]),
+    ({"ID.B": "2026-12-20"}, {"a": "2026-12-22", "b": "2026-12-22"}, ["a"]),  # no está en el catálogo
+    ({"ID.A": "2026-12-20", "ID.B": "2026-12-20"}, {"b": "2026-12-22"}, ["a"]),  # nunca se bajó
+    ({"ID.A": "2026-01-01", "ID.B": "2026-01-01"}, {"a": "2026-12-16", "b": "2026-12-22"}, ["a"]),  # más de 7 días
+    ({}, {"a": "2026-12-22", "b": "2026-12-22"}, ["a", "b"]),  # falló el catálogo
+])
+def test_por_bajar(actualizadas, bajadas, esperado):
+    assert sync_bcch_data.por_bajar(SERIES, actualizadas, bajadas, date(2026, 12, 24)) == esperado
+
+
+def test_solo_se_baja_lo_que_cambio(run_sync, monkeypatch):
+    respuestas = {"ID.A": respuesta([("01-01-2024", "1")]), "ID.B": respuesta([("01-01-2024", "2")])}
+    run_sync(respuestas)
+    catalogo = [("MONTHLY", [{"seriesId": "ID.A", "updatedAt": "31-12-2099"}, {"seriesId": "ID.B", "updatedAt": "01-01-2024"}])]
+    monkeypatch.setattr(sync_bcch_data, "descargar_catalogos", lambda usuario, clave: catalogo)
+    code, data, session = run_sync({**respuestas, "ID.A": respuesta([("01-01-2024", "1"), ("01-02-2024", "3")])})
+    assert code == 0
+    assert [p["timeseries"] for p in session.params] == ["ID.A"]
+    assert data["a"][-1] == {"date": "2024-02-01", "value": 3.0} and data["b"] == [{"date": "2024-01-01", "value": 2.0}]
+
+
+def test_una_serie_que_falla_se_vuelve_a_pedir(run_sync, monkeypatch):
+    monkeypatch.setattr(sync_bcch_data, "MAX_FAILURE_SHARE", 0.6)
+    respuestas = {"ID.A": respuesta([("01-01-2024", "1")]), "ID.B": respuesta([("01-01-2024", "2")])}
+    run_sync(respuestas)
+    catalogo = [("MONTHLY", [{"seriesId": "ID.A", "updatedAt": "31-12-2099"}, {"seriesId": "ID.B", "updatedAt": "01-01-2024"}])]
+    monkeypatch.setattr(sync_bcch_data, "descargar_catalogos", lambda usuario, clave: catalogo)
+    silver.guardar_estado("bcch", {**silver.estado("bcch"), "actualizado": "2020-01-01 00:00:00"})
+    code, _, session = run_sync({"ID.A": RuntimeError("caída")})
+    # Lo único que cambió no se pudo bajar: la fuente no cuenta como revisada (así avisa si sigue fallando).
+    assert code == 0 and len(session.params) == 1
+    assert silver.estado("bcch")["actualizado"] == "2020-01-01 00:00:00"
+
+
+def test_fecha_con_formato_raro_se_ignora():
+    assert sync_bcch_data.leer_respuesta(respuesta([("2024-01-01", "1"), ("01-13-2024", "2"), ("01-02-2024", "3")])) == [
+        {"date": "2024-02-01", "value": 3.0}]
+
+
+def test_los_errores_no_muestran_las_credenciales(run_sync, capsys):
+    run_sync({"ID.A": RuntimeError("500 for url: https://api?user=usuario&pass=clave"), "ID.B": respuesta([("01-01-2024", "2")])})
+    salida = capsys.readouterr().out
+    assert "ERROR: RuntimeError" in salida and "pass=" not in salida
 
 
 @pytest.fixture

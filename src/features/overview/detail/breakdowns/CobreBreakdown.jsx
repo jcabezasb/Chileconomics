@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import TrendChart from '../../../../shared/components/TrendChart';
-import { getChartData, getChartVar12m } from '../../../../data/bcch/indicators';
+import { getChartData, getChartVar12m } from '../../indicators';
+import useAsyncData from '../../../../shared/hooks/useAsyncData';
 import { mergeSeriesByDate } from '../../../../shared/utils/dates';
 import { downloadCsv } from '../../../../shared/utils/download';
 import { formatNumber } from '../../../../shared/utils/format';
@@ -8,7 +9,7 @@ import { buildJoinedReturns, buildRollingCorrelation, correlationBetween, toWeek
 import { DetailPanel, Legend } from '../DetailParts';
 import { buildCsv, multiSeriesTable } from '../tables';
 import BreakdownSection from './BreakdownSection';
-import { indexFormatter, legendItems, percentAxis, percentFormatter, plainAxis, useAsyncData } from './breakdownUtils';
+import { indexFormatter, legendItems, percentAxis, percentFormatter, plainAxis } from './breakdownUtils';
 
 const PAIR = [
     { key: 'cobre', label: 'Cobre (US$/lb)', color: 'var(--serie-1)' },

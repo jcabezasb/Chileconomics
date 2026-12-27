@@ -2,8 +2,8 @@
 
 Guía para cualquier agente de IA (Claude, Codex, Cursor, Copilot, Gemini u otro) que trabaje en este
 repositorio. Es el único archivo de instrucciones: `CLAUDE.md` y `GEMINI.md` solo apuntan aquí, así
-que los cambios se hacen en este archivo. Detalles en `docs/arquitectura.md` y
-`docs/flujo-de-trabajo.md`.
+que los cambios se hacen en este archivo. Planos del sistema en
+`docs/diagramas.md`; detalles en `docs/arquitectura.md` y `docs/flujo-de-trabajo.md`.
 
 ## Contexto
 
@@ -50,10 +50,10 @@ español, y preferir soluciones simples y legibles.
 - Silver tiene solo dos formas (`python/lago/silver.py`): serie (`{"clave", "datos"}`) o tabla larga
   (`{"clave", "columnas", "registros"}`).
 - Las series se referencian por **clave** (`dolar`, `pib_reg_RM`), definidas en
-  `config/series/bcch.yaml` y `src/data/bcch/seriesKeys.js`. Nunca por el código del Banco Central
+  `config/series/bcch.yaml` y `src/data/seriesKeys.js`. Nunca por el código del Banco Central
   dentro del frontend.
 - Nada de datos inventados o de relleno en la interfaz: si falta un dato, mostrar estado vacío.
-- Antes de terminar: `npm run lint`, `npm test`, `npm run build` y, si se tocó Python,
+- Antes de terminar: `npm run lint`, `npm test`, `npm run build`, `npm run test:navegador` y, si se tocó Python,
   `ruff check python` y `python -m pytest python/tests`.
 
 ## Comandos
@@ -62,8 +62,9 @@ español, y preferir soluciones simples y legibles.
 npm run dev          # http://localhost:5173
 npm run lint         # ESLint (.js y .jsx, sin avisos permitidos)
 npm test             # Vitest
+npm run test:navegador  # abre cada página del build en Chrome (e2e/): errores, gráficos en blanco, desbordes, saltos
 npm run build
-npm run sync-data    # requiere .env con BCCH_USER/BCCH_PASSWORD y el venv de Python activo
+npm run sync-data    # todas las fuentes a la vez; requiere .env con BCCH_USER/BCCH_PASSWORD y el venv de Python activo
 npm run import-dipres                   # finanzas públicas (también corre solo en la sincronización)
 npm run import-ied-paises               # IED por país (también corre solo en la sincronización)
 npm run import-proyecciones             # IPoM y FMI (también corre solo en la sincronización)
@@ -85,21 +86,27 @@ python -m pytest python/tests
 
 - `src/app/`: `App.jsx` elige la vista según la URL (`routes.js`); hooks de ruta, tema y animaciones.
   Título, descripción y canónica de cada página en `pageMeta.js` (`useDocumentMeta`); una página nueva
-  va también en `public/sitemap.xml` (la prueba `pageMeta.test.js` lo exige).
+  va también en `public/sitemap.xml` (la prueba `pageMeta.test.js` lo exige). `PARADAS` (en `routes.js`) es el orden
+  del recorrido: de ahí salen la barra de abajo, el índice de la portada y "Sigue la línea".
+- `src/app/linea/`: el marco del sitio. `Cielo.jsx` es el encabezado de todas las páginas (título, última cifra y la
+  curva de su serie) y queda montado al navegar, para que la curva se transforme de una página a otra; `Linea.jsx` la dibuja
+  en canvas; cálculos en `lineaView.js`; qué serie lleva cada página, en `series.js` (paquete `linea` de gold);
+  `Recorrido.jsx`, la barra de abajo; `Indice.jsx`, el índice de la portada; `Enlace.jsx`, todo enlace interno.
 - `src/data/gold/loadGold.js`: único cargador de `public/data/gold` (cada archivo una vez, en caché;
-  null si falla). `src/data/gold/indicators.js`: indicadores ya calculados. `src/data/bcch/`: `client.js`
-  (series del Banco Central), `indicators.js` (tarjetas y series de detalle), `useBcchData.js` (página Datos).
-- `src/features/overview/`: `IndicatorCard` y la vista de detalle en `detail/` (desgloses por
+  null si falla): `loadPaquete` (las series de una sección en un solo archivo), `loadSeries` (una serie por
+  archivo) y `loadGoldJson` (lo demás). Las series viajan compactas y las abre `compacto.js`, que también usa el chat.
+  Qué trae cada paquete se define en `config/paquetes.yaml`.
+- `src/features/overview/`: `indicators.js` (tarjetas y series de detalle), `IndicatorCard` y la vista de detalle en `detail/` (desgloses por
   indicador en `detail/breakdowns/`). Rango de fechas y variación en 12 meses (leída de gold) en
   `useIndicatorSeries`. Una ficha se abre también desde la URL (`/datos#ipc`, `useIndicadorEnUrl`):
   así la abre "Ver en el sitio" del asistente.
 - `src/features/regional/`: `useRegionalView` (arma la vista con datos de gold: crecimiento, per cápita
   y ranking en `pib_per_capita.json`, empleo del país) + componentes de cada ficha.
-- `src/features/datos/`: `DatosPage` con el menú de secciones (solo se muestra la elegida, que va en
-  la URL: `/datos#ied`).
+- `src/features/datos/`: secciones de Datos (`datosSections.js`; la elegida va en la URL: `/datos#ied`). `sections.js` descarga el código y los datos de cada sección recién al abrirla; por eso
+  cada componente importa la hoja de estilos que usa (lo revisa `cargaPorSeccion.test.js`).
 - `src/features/mercados/`: tasas y mercados de Chile y EE.UU. (tasas, tasas reales e inflación,
   monedas y materias primas). Diferenciales y variaciones vienen de gold; curvas y paso a semanal en
-  `mercadosView.js`; datos de EE.UU. en `src/data/mercados/`.
+  `mercadosView.js`.
 - `src/features/proyecciones/`: proyecciones de crecimiento (EEE, IPoM y FMI). Cálculos en
   `projectionsView.js`; vistas "Por año" y "Revisiones".
 - `src/features/ied/`: inversión extranjera directa: globo, barra y mapa de Chile o lista de sectores
@@ -122,16 +129,20 @@ python -m pytest python/tests
   (color, valor, regla, fundamento, plazo de atraso e historia) y le da formato en `semaforoView.js`;
   la franja de colores de la historia en `HistoriaFranja.jsx`.
 - `src/features/chat/`: asistente de datos (aparece solo si `/api/chat` está activo): panel central con
-  pasos en vivo y gráficos, barra en la portada, "Explícame esto" en las tarjetas y atajo Ctrl+K.
+  pasos en vivo y gráficos, cuadro en la portada, preguntas desde la curva, "¿Por qué se mueve así?" en las tarjetas y atajo Ctrl+K.
 - `api/chat.js`: función de Vercel del chatbot; herramientas, instrucciones y ciclo con el modelo en
   `api/_lib/` (detalle en `docs/chatbot.md`). Usa OpenRouter (modelos gratuitos); la clave `OPENROUTER_API_KEY` va solo en Vercel. Las
   herramientas leen gold y no calculan nada que el sitio muestre: eso va en gold.
-- `src/shared/components/TrendChart.jsx`: todos los gráficos de línea (`detailed` agrega ejes).
+- `src/shared/charts/`: base propia de todos los gráficos, en SVG. `Plot.jsx` mide el espacio y pone ejes, cursor,
+  tooltip y teclado; `marks.jsx`, líneas, barras y rangos; `scales.js`, las marcas de los ejes.
+- `src/shared/components/TrendChart.jsx`: gráfico de líneas en el tiempo (`detailed` agrega ejes).
 - `src/shared/components/DataReveal.jsx`: efecto de carga de todas las secciones de Datos (`ascii-reveal`,
   estilo dither, instalado desde GitHub fijado a un commit). Recibe `loading` y `replayOn` (lo que,
   al cambiar, vuelve a decodificar el contenido); `data-ascii="skip"` deja quietas las barras de botones.
+- `e2e/`: prueba de humo con Chrome sobre el build, en escritorio y teléfono (una página nueva entra sola desde `routes.js`).
 - `src/shared/utils/`: funciones puras con pruebas (`*.test.js`).
-- `src/styles/`: `global.css` importa las partes en orden; variables de tema en `variables.css`.
+- `src/styles/`: `global.css` importa lo que usan todas las páginas; cada sección y cada artículo del blog importa su hoja en
+  su componente, con sus ajustes para celular al final. Variables de tema en `variables.css`.
 - `python/lago/`: núcleo del lago (`bronze.py`: versiones y registro de cambios; `silver.py`; `revisiones.py`: registro de cada dato
   revisado en `data/revisiones/` y reconstrucción de versiones pasadas; rutas).
   `python/config.py` (lee `config/*.yaml`), `python/catalogo.py` (catálogo de series),
@@ -148,7 +159,8 @@ python -m pytest python/tests
   `python/saltos.py` (dato anormal: cada serie contra su propia historia; método por serie en
   `docs/calidad-saltos.md`, que escribe `python/documentar_saltos.py`), `python/documentar_catalogo.py`,
   `python/lago_cambios.py`, `python/lago_revisiones.py`, `python/publicar_lago.py` (índice de la sección Lago de datos).
-- `python/`: `bcch_shared.py` (registro de series, desde `config/series/bcch.yaml`), `sync_bcch_data.py`, `import_dipres.py`,
+- `python/`: `descargar_fuentes.py` (corre a la vez todos los importadores), `bcch_shared.py` (registro de series, desde
+  `config/series/bcch.yaml`), `sync_bcch_data.py` (baja solo las series que el catálogo de la API marca como cambiadas), `import_dipres.py`,
   `import_ied_paises.py` (Excel de IED por país y sector), `import_proyecciones.py` (IPoM y FMI), `import_mercados_eeuu.py` (Tesoro, NY Fed y FRED), `import_banco_mundial.py` (indicadores de todos los países; cuáles, en `config/series/banco_mundial.yaml`; gold `mundo/`), `buscar_series.py` (busca códigos en el catálogo
   de la API), pruebas en `python/tests/`.
 - `biblioteca/`: fichas de documentos (IPoM, DIPRES, CFA, INE): enlace y resumen por tema, con la página de cada idea; nunca el PDF.

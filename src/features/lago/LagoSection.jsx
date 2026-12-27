@@ -10,12 +10,12 @@ const FILTROS_INICIALES = { capa: 'silver', fuente: '', busqueda: '' };
 
 // Lago de datos: todas las tablas que hay detrás del sitio, en sus tres capas (bronze, silver y gold). Se
 // pueden abrir, descargar y ver tal como estaban en cualquier fecha guardada.
-const LagoSection = ({ sectionRef }) => {
+const LagoSection = () => {
     const { loading, error, lago, versiones } = useCatalogo();
     const { id, fecha, ir } = useDestino();
     // Los filtros viven aquí para que sigan puestos al volver de una tabla.
     const [filtros, setFiltros] = useState(FILTROS_INICIALES);
-    const tarjeta = useRef(null);
+    const seccion = useRef(null);
     const tabla = lago?.tablas.find((una) => una.id === id);
 
     // Al abrir una tabla (o volver) la página sube al inicio de la sección: el catálogo es largo.
@@ -23,7 +23,7 @@ const LagoSection = ({ sectionRef }) => {
     useEffect(() => {
         if (anterior.current === id) return;
         anterior.current = id;
-        tarjeta.current?.scrollIntoView({ block: 'start' });
+        seccion.current?.scrollIntoView({ block: 'start' });
     }, [id]);
 
     let contenido = null;
@@ -43,19 +43,14 @@ const LagoSection = ({ sectionRef }) => {
     }
 
     return (
-        <section className="sources-section reveal reveal-delay-1" ref={sectionRef}>
-            <div className="regional-card sources-card lago-card" ref={tarjeta}>
-                {id ? null : (
-                    <div className="sources-header">
-                        <h2 className="regional-title">Lago de datos</h2>
-                        <p className="regional-subtitle">
-                            Todas las tablas que hay detrás del sitio, desde el archivo original de cada fuente hasta el
-                            dato del gráfico. Puedes abrirlas, descargarlas y ver cómo estaban en cada fecha.
-                        </p>
-                    </div>
-                )}
-                <DataReveal loading={loading}>{contenido}</DataReveal>
-            </div>
+        <section className="sources-section lago-seccion" ref={seccion}>
+            {id ? null : (
+                <p className="regional-subtitle">
+                    Todas las tablas que hay detrás del sitio, desde el archivo original de cada fuente hasta el
+                    dato del gráfico. Puedes abrirlas, descargarlas y ver cómo estaban en cada fecha.
+                </p>
+            )}
+            <DataReveal loading={loading}>{contenido}</DataReveal>
         </section>
     );
 };

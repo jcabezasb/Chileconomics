@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "sync-data": "python python/sync_bcch_data.py",
+    "sync-data": "python python/descargar_fuentes.py",
     "import-dipres": "python python/import_dipres.py",
     "import-ied-paises": "python python/import_ied_paises.py",
     "import-proyecciones": "python python/import_proyecciones.py",
@@ -25,22 +25,25 @@
     "lago:cambios": "python python/lago_cambios.py",
     "lago:revisiones": "python python/lago_revisiones.py",
     "build": "vite build",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "eslint . --max-warnings 0 --cache",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:navegador": "node --test --test-reporter=spec e2e/secciones.test.js",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^6.0.0",
+    "@fontsource-variable/geist-mono": "^6.0.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
     "ascii-reveal": "github:quanhoangindex/ascii-reveal#7339882106c2a3b771c44670344b448f5c5a674a",
     "d3-geo": "^3.1.2",
+    "d3-shape": "^3.2.1",
     "fflate": "^0.8.4",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-simple-maps": "^5.1.0",
-    "recharts": "^3.11.3",
     "redis": "^6.4.0",
     "topojson-client": "^3.1.0",
     "world-atlas": "^2.0.2"
@@ -55,6 +58,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
+    "playwright-core": "^1.63.0",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }

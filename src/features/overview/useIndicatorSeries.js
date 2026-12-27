@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getChartData, getChartVar12m } from '../../data/bcch/indicators';
+import { getChartData, getChartVar12m } from './indicators';
 import { filterByRange } from '../../shared/utils/dates';
 import { DEFAULT_RANGE, YOY_ELIGIBLE } from './indicatorFormat';
 

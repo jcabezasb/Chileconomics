@@ -1,19 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { loadGoldJson } from '../../data/gold/loadGold';
+import useAsyncData from '../../shared/hooks/useAsyncData';
 import { destinoDesdeHash, hashDe } from './lagoView';
+
+const cargar = async () => {
+    const [lago, versiones] = await Promise.all([loadGoldJson('lago.json'), loadGoldJson('lago_versiones.json')]);
+    return { lago, versiones };
+};
 
 // Catálogo del lago y versiones de cada tabla. `error`: no se pudo cargar el catálogo.
 export const useCatalogo = () => {
-    const [datos, setDatos] = useState(null);
-    useEffect(() => {
-        let vigente = true;
-        Promise.all([loadGoldJson('lago.json'), loadGoldJson('lago_versiones.json')]).then(([lago, versiones]) => {
-            if (vigente) setDatos({ lago, versiones });
-        });
-        return () => {
-            vigente = false;
-        };
-    }, []);
+    const datos = useAsyncData(cargar);
     return { loading: datos === null, error: datos !== null && !datos.lago, lago: datos?.lago, versiones: datos?.versiones };
 };
 

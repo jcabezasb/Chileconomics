@@ -3,7 +3,7 @@
   bronze: data/bronze/mercados_eeuu/   CSV y JSON exactos de cada fuente (uno por año en Tesoro y NY Fed)
   silver: data/silver/mercados_eeuu/<clave>.json   {"clave", "datos": [{"date", "value"}]}
 
-El JSON que lee la sección Mercados (public/data/gold/mercados_eeuu.json) lo arma construir_gold.py.
+El paquete que lee la sección Mercados (public/data/gold/paquetes/mercados.json) lo arma construir_gold.py.
 
 Uso: npm run import-mercados-eeuu
 

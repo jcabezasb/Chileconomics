@@ -1,8 +1,8 @@
 /* Lago de datos (features/lago): catálogo de tablas por capa y la vista de cada tabla con sus versiones.
    La lista del catálogo usa los estilos de sources.css (en celular, cada fila es una ficha). */
 
-.lago-card {
-    scroll-margin-top: 4rem; /* el menú de Datos queda fijo arriba */
+.lago-seccion {
+    scroll-margin-top: 4rem; /* deja lugar a la barra de arriba */
 }
 
 /* --- Las tres capas --- */
@@ -250,8 +250,10 @@
     color: var(--text-primary);
 }
 
-.lago-tabla .regional-title {
+.lago-titulo {
     margin: 0.2rem 0 0.35rem;
+    font-size: 1.5rem;
+    font-weight: 500;
 }
 
 .lago-descripcion {
