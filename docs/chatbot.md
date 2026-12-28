@@ -72,7 +72,8 @@ Un modelo puede escribir un número que nadie le dio (pasó en las pruebas: inve
 Antes de mostrar la respuesta, `verificar.js` busca cada cifra en los datos que el modelo recibió de gold. Lo que dice la
 conversación no cuenta como dato; para las preguntas anteriores, el servidor vuelve a armar sus datos desde gold.
 El error de una herramienta tampoco cuenta, porque puede repetir lo que escribió el modelo. Acepta redondeos,
-miles o millones, y la diferencia o variación entre dos cifras de la misma línea. Si alguna no aparece, se le pide al modelo
+miles o millones, y la diferencia o variación entre dos cifras de la misma línea. El signo
+también cuenta: "+5%" o "subió 5%" no valen si el dato es -5%. Si alguna no aparece, se le pide al modelo
 que corrija una vez, y ahí puede consultar el dato que le falte; si insiste, la frase con esa cifra se saca. **No** revisa que la frase interprete bien la cifra: eso
 sigue dependiendo del modelo.
 

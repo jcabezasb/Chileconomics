@@ -173,12 +173,13 @@ const armarUno = (clave, expediente, pregunta, fuente, hoy) => {
 // Preguntas que se responden con una sola herramienta conocida: se corre de inmediato.
 const POBLACION = /poblacion|habitantes|cuant[ao]s? (gente|personas|chilenos) (viv|hay en|habia en|somos|eramos)|cuantos (somos|eramos)/;
 // La población de un grupo es otra serie: la busca el modelo.
-const POBLACION_DE_UN_GRUPO = /ocupad|activa|trabajo|migrante|extranjer|mujer|hombre|edad|mayores|ninos/;
+const POBLACION_DE_UN_GRUPO = /ocupad|activa|trabaj|migrante|extranjer|mujer|hombre|edad|mayores|ninos/;
 const TEMAS_REGION = [[/desempleo|desocupa|cesantia/, 'desempleo'], [/per capita/, 'pib_per_capita'], [/\bocupad[oa]s?\b|empleo/, 'ocupados'],
     [POBLACION, 'poblacion'], [/crec/, 'crecimiento_pib'], [/pib|economia/, 'pib']];
 
 const esPoblacion = (texto) => POBLACION.test(texto) && !POBLACION_DE_UN_GRUPO.test(texto);
-const esDeUnGrupo = (texto) => POBLACION.test(texto) && POBLACION_DE_UN_GRUPO.test(texto);
+// "¿Y las mujeres?" después de una pregunta por la población también es por un grupo.
+const esDeUnGrupo = (texto, anterior = '') => (POBLACION.test(texto) || POBLACION.test(anterior)) && POBLACION_DE_UN_GRUPO.test(texto);
 
 const nombresDeRegiones = (fuente) => fuente.catalogo().series.filter((s) => /^labor_des_reg_/.test(s.clave))
     .map((s) => sinTildes(s.nombre.split(', ').slice(1).join(', '))).filter(Boolean);
@@ -222,7 +223,7 @@ const armar = (mensajes, fuente, hoy) => {
     };
     let elegidos = nombrados(texto);
     // "¿Y en 2021?": el indicador es el de la pregunta anterior.
-    if (!elegidos.length && !esDeUnGrupo(texto) && mensajes.length > 1 && texto.length < 60) {
+    if (!elegidos.length && !esDeUnGrupo(texto, sinTildes(anterior)) && mensajes.length > 1 && texto.length < 60) {
         elegidos = nombrados(sinTildes(anterior));
     }
     const armados = elegidos.slice(0, MAX_INDICADORES).map(([clave, e]) => armarUno(clave, e, pregunta, fuente, hoy)).filter(Boolean);

@@ -126,6 +126,10 @@ describe('expediente', () => {
         expect(armar('¿Cuál era la población ocupada en 2018?')).toBeNull();
         expect(armar('¿Cuál es la población ocupada?')).toBeNull();
         expect(seguir('¿Y la población ocupada en 2018?')).toBeNull();
+        expect(seguir('¿Y las mujeres en 2018?')).toBeNull();
+        expect(seguir('¿Y cuántos trabajaban en 2018?')).toBeNull();
+        expect(seguir('¿Y en 2019?').consultas[0].entrada.clave).toBe('pob_total');
+        expect(seguir('¿Y afectó al trabajo en 2018?', pregunta('inflación en mayo de 2018')).consultas[0].entrada.clave).toBe('inflacion');
         expect(armar('¿Cuánto creció la población desde 2018?').consultas.map((c) => c.entrada.clave)).toEqual(['pob_total']);
     });
 
@@ -207,6 +211,18 @@ describe('revisión de cifras', () => {
     it('revisa lo que va entre corchetes, salvo citas y marcas de gráfico', () => {
         expect(cifrasSinRespaldo('Fue alta [12,3%].', datos).map((c) => c.crudo)).toEqual(['12,3']);
         expect(cifrasSinRespaldo('Subió [ipom-2019-12, p. 140]. [grafico: inflacion]', datos)).toEqual([]);
+    });
+
+    it('una cifra con el signo contrario al dato no tiene respaldo', () => {
+        const conSigno = numerosEnDatos(['{"cambio":-5.2}', 'subió (+37,1%)', 'de 2018-01-01 a 2019-2020']);
+        const mal = (texto) => cifrasSinRespaldo(texto, conSigno).map((c) => c.crudo);
+        expect(mal('Cambió -5,2%. Cayó 5,2%. Una caída de 5,2%. Cambió −5,2% y luego +37,1%; subió 37,1%.')).toEqual([]);
+        expect(mal('Pasó de -5,2% a 37,1%: 42,3 puntos más.')).toEqual([]);
+        expect(mal('Cambió +5,2%.')).toEqual(['+5,2']);
+        expect(mal('Cambió -37,1%.')).toEqual(['-37,1']);
+        expect(mal('El dólar subió un **5,2%**.')).toEqual(['5,2']);
+        expect(mal('Hubo un aumento de 5,2%.')).toEqual(['5,2']);
+        expect(sacarSinRespaldo('Subió 37,1%. Después cambió +5,2%.', conSigno)).toBe('Subió 37,1%.');
     });
 
     it('una diferencia válida no se pierde al sacar otra frase de la línea', () => {

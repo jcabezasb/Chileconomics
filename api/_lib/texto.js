@@ -6,3 +6,9 @@ export const numero = (valor, decimales = 2) => new Intl.NumberFormat('es-CL', {
 
 const conSigno = (valor, decimales) => `${valor > 0 ? '+' : ''}${numero(valor, decimales)}`;
 export { conSigno };
+
+// Para String.replace: saca una marca o una cita sin pegar lo que queda a los lados ("4[...]5" no pasa a ser "45").
+export const sacarSinPegar = (marca, ...resto) => {
+    const [posicion, completo] = resto.slice(-2);
+    return /^[.,]?\w/.test(completo.slice(posicion + marca.length)) ? ' ' : '';
+};

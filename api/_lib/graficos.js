@@ -2,6 +2,7 @@
 // estadisticas o ultimo_dato, o en el expediente), los puntos de gold en el mismo rango de fechas. No pasan por el
 // modelo: van directo al navegador, así que no gastan llamadas ni pueden ser inventados.
 import { agrupar, entreFechas, fechaOpcional, hastaHoy, hastaOpcional } from './herramientas.js';
+import { sacarSinPegar } from './texto.js';
 
 const CON_GRAFICO = new Set(['expediente', 'serie', 'variacion', 'estadisticas', 'ultimo_dato']);
 const MAX_GRAFICOS = 2;
@@ -71,7 +72,7 @@ const leerFecha = (valor, leer) => {
 // saca del texto; si la clave no existe, simplemente no hay gráfico.
 export const MARCA = /[ \t]*\[gr[áa]fico:?\s*([^\]]*)\]/gi;
 export const sacarMarcas = (respuesta) => ({
-    texto: respuesta.replace(MARCA, '').trim(),
+    texto: respuesta.replace(MARCA, sacarSinPegar).trim(),
     claves: [...respuesta.matchAll(MARCA)].flatMap(([, claves]) => claves.split(/[\s,;"`]+/).filter(Boolean))
 });
 

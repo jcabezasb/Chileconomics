@@ -15,17 +15,23 @@ const leer = (crudo) => {
     return { valor: Number(limpio), decimales: (limpio.split('.')[1] || '').length };
 };
 
+// El signo que la respuesta afirma: escrito ("+5,2%") o dicho justo antes ("subió un 5,2%"). "Cayó 5,2%" no afirma ninguno:
+// así se cuenta bien un -5,2%.
+const SUBE = /\b(?:subio|aumento|crecio|avanzo|alza|incremento|crecimiento)(?: de)?(?: un)? $/;
+const signoDe = (escrito, antes) => (escrito === '+' || (!escrito && SUBE.test(sinTildes(antes))) ? 1 : Number(/[-−]/.test(escrito)) * -1);
+
 const numerosDe = (texto) => [...texto.matchAll(NUMERO)].map((m) => ({
-    crudo: m[1], ...leer(m[1]), resto: sinTildes(texto.slice(m.index + m[0].length, m.index + m[0].length + 12))
+    crudo: m[0], ...leer(m[1]), signo: signoDe(m[0].slice(0, -m[1].length), texto.slice(Math.max(0, m.index - 24), m.index)), resto: sinTildes(texto.slice(m.index + m[0].length, m.index + m[0].length + 12))
 }));
 
-// Los números de los datos. En JSON van con punto decimal ("1035.123"), que en chileno podrían ser miles: valen ambos.
+// Los números de los datos, con su signo. En JSON van con punto decimal ("1035.123"), que en chileno podrían ser miles: valen ambos.
 export const numerosEnDatos = (textos) => {
     const valores = new Set();
     textos.forEach((texto) => {
-        [...String(texto || '').replace(/\d{4}-\d{2}(-\d{2})?/g, ' ').matchAll(/\d+(?:[.,]\d+)*/g)].forEach(([crudo]) => {
-            valores.add(leer(crudo).valor);
-            if (/^\d+\.\d+$/.test(crudo)) valores.add(Number(crudo));
+        [...String(texto || '').replace(/\d{4}-\d{2}(-\d{2})?/g, ' ').matchAll(/((?<![\w.,)%])[-−])?(\d+(?:[.,]\d+)*)/g)].forEach(([, menos, crudo]) => {
+            const signo = menos ? -1 : 1;
+            valores.add(signo * leer(crudo).valor);
+            if (/^\d+\.\d+$/.test(crudo)) valores.add(signo * Number(crudo));
         });
     });
     valores.delete(NaN);
@@ -53,14 +59,20 @@ const frasesDe = (linea) => {
         .map((frase) => frase.replace(/\u0001(\d+)\u0002/g, (_, i) => citas[i]));
 };
 
+const conSuSigno = ({ crudo, valor }) => (/^[-−]/.test(crudo) ? -valor : valor);
+
 /** Cifras de `respuesta` que no salen de `datos` (numerosEnDatos): [{ crudo, linea }]. */
 export const cifrasSinRespaldo = (respuesta, datos) => respuesta.split('\n').flatMap((linea, i) => {
     const numeros = numerosDe(limpiar(linea));
-    const estan = (n) => datos.some((d) => redondea(d, n) || (d >= 1000 && (redondea(d / 1000, n) || redondea(d / 1e6, n))));
+    const estan = (n) => datos.some((dato) => {
+        if (n.signo * dato < 0) return false;
+        const d = Math.abs(dato);
+        return redondea(d, n) || (d >= 1000 && (redondea(d / 1000, n) || redondea(d / 1e6, n)));
+    });
     const conRespaldo = numeros.filter(estan);
     // También vale la diferencia o la variación entre dos cifras con respaldo de la misma línea ("de 4% a 4,5%: 0,5 puntos").
     const derivada = (n) => conRespaldo.some((a) => conRespaldo.some((b) => a !== b && (
-        redondea(Math.abs(a.valor - b.valor), n) || (a.valor - b.valor >= 1000 && redondea((a.valor - b.valor) / 1000, n)) || (b.valor !== 0 && redondea(Math.abs(a.valor / b.valor - 1) * 100, n)))));
+        redondea(Math.abs(a.valor - b.valor), n) || redondea(Math.abs(conSuSigno(a) - conSuSigno(b)), n) || (a.valor - b.valor >= 1000 && redondea((a.valor - b.valor) / 1000, n)) || (b.valor !== 0 && redondea(Math.abs(a.valor / b.valor - 1) * 100, n)))));
     return numeros.filter((n) => seRevisa(n) && !estan(n) && !derivada(n)).map(({ crudo }) => ({ crudo, linea: i }));
 });
 

@@ -4,6 +4,8 @@
 // El modelo no escribe enlaces: copia una cita corta, "[ipom-2026-12, p. 4]", que le entrega la herramienta
 // buscar_contexto. Aquí se revisa que el documento exista y que la página sea una de las de su ficha, y se
 // arma el enlace. Así una cita inventada no llega a la persona.
+import { sacarSinPegar } from './texto.js';
+
 // El id es el nombre de la ficha (documento, año y mes); lo que sigue, hasta cerrar el corchete, son las páginas.
 const ID = '[a-z][a-z0-9]*(?:-[a-z0-9]+)*-[0-9]{4}(?:-[0-9]{2})?';
 // Un id con algo más al final ("ipom-2026-12-anexo") también se revisa: no existe, así que se saca.
@@ -38,10 +40,10 @@ export const idsCitados = (texto) => [...separar(texto).matchAll(CITA)].map(([, 
 export const revisarCitas = (respuesta, fuente, leidos) => {
     const documentos = new Map(documentosDe(fuente).filter((d) => leidos.has(d.id)).map((d) => [d.id, d]));
     const citados = new Set();
-    const texto = separar(respuesta).replace(CITA, (_, crudo, numeros) => {
+    const texto = separar(respuesta).replace(CITA, (cita, crudo, numeros, ...resto) => {
         const id = crudo.toLowerCase();
         const documento = documentos.get(id);
-        if (!documento) return '';
+        if (!documento) return sacarSinPegar(cita, ...resto);
         citados.add(id);
         const existen = paginasDe(documento);
         return ` ${escribirCita(id, [...new Set(leerPaginas(numeros))].filter((p) => existen.has(p)))}`;

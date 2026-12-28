@@ -71,7 +71,7 @@ export const quitarDatosPersonales = (texto) => typeof texto !== 'string' ? text
 
 // Lo que el modelo pidió a una herramienta podría repetir un dato que la persona escribió.
 const sinDatosPersonales = (entrada) => (entrada && typeof entrada === 'object'
-    ? Object.fromEntries(Object.entries(entrada).map(([k, v]) => [k, quitarDatosPersonales(typeof v === 'string' ? v : JSON.stringify(v))]))
+    ? Object.fromEntries(Object.entries(entrada).map(([k, v]) => [quitarDatosPersonales(k), quitarDatosPersonales(typeof v === 'string' ? v : JSON.stringify(v))]))
     : entrada);
 
 // Con los puntos suspensivos incluidos, nunca pasa de max caracteres.

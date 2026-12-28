@@ -36,7 +36,7 @@ describe('registro de conversaciones: qué se guarda', () => {
                 { role: 'user', content: '¿Cuánto subió este año?' }
             ],
             respuesta: 'y'.repeat(MAX_RESPUESTA + 10),
-            consultas: [{ herramienta: 'variacion', entrada: { clave: 'dolar', desde: '2018-01-01', texto: 'llama al +56 9 1234 5678' }, ok: true, sobra: 1 }],
+            consultas: [{ herramienta: 'variacion', entrada: { clave: 'dolar', desde: '2018-01-01', texto: 'llama al +56 9 1234 5678', 'ana@correo.cl': 1, contacto: { correo: 'ana@correo.cl' }, fono: 56912345678 }, ok: true, sobra: 1 }],
             modelo: 'modelo/gratis',
             intentos: [{ modelo: 'modelo/gratis', ms: 900, estado: 'ok', sobra: 1 }],
             revision: { sin_respaldo: ['12,3'], sacadas: [] }
@@ -44,7 +44,7 @@ describe('registro de conversaciones: qué se guarda', () => {
         expect(entrada).toMatchObject({
             fecha: '2026-12-21T15:00:00.000Z', entorno: 'production', resultado: 'respondio',
             pregunta: '¿Cuánto subió este año?', duracion_ms: 42000, modelo: 'modelo/gratis', error: null,
-            consultas: [{ herramienta: 'variacion', entrada: { clave: 'dolar', desde: '2018-01-01', texto: 'llama al [número]' }, ok: true }],
+            consultas: [{ herramienta: 'variacion', entrada: { clave: 'dolar', desde: '2018-01-01', texto: 'llama al [número]', '[correo]': '1', contacto: '{"correo":"[correo]"}', fono: '[número]' }, ok: true }],
             intentos: [{ modelo: 'modelo/gratis', ms: 900, estado: 'ok' }], revision: { sin_respaldo: 1, sacadas: 0 }
         });
         expect(entrada.id).toMatch(/^[0-9a-f-]{36}$/);

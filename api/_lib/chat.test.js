@@ -203,6 +203,8 @@ describe('gráfico sin consultar la serie', () => {
 
     it('saca la marca del texto y grafica la serie pedida; una clave inventada no rompe nada', () => {
         expect(sacarMarcas('Bajó a 8%.\n[grafico: desempleo]')).toEqual({ texto: 'Bajó a 8%.', claves: ['desempleo'] });
+        // Al sacar la marca no se pegan dos cifras: "4" y "5" no pasan a ser "45" ni "4,5".
+        expect(sacarMarcas('Es 4[grafico: tpm]5 o 4[grafico: tpm],5 [grafico: tpm].').texto).toBe('Es 4 5 o 4 ,5.');
         expect(sacarMarcas('Bajó.\n\n[Gráfico: desempleo, dolar]').claves).toEqual(['desempleo', 'dolar']);
         expect(claves(graficosDeRespuesta([], ['desempleo', 'inventada'], fuente))).toEqual(['desempleo']);
         expect(graficosDeRespuesta([], ['inventada'], fuente)).toEqual([]);
@@ -224,6 +226,11 @@ describe('gráfico sin consultar la serie', () => {
 
 describe('citas de documentos', () => {
     const revisar = (t) => revisarCitas(t, fuente, new Set(['ipom-2026-12', 'ipom-2026-09']));
+
+    it('sacar una cita que no corresponde no pega dos cifras', () => {
+        expect(revisar('Es 4[ipom-2001-01]5 [ipom-2001-01].').texto).toBe('Es 4 5.');
+    });
+
 
     it('ordena la forma de la cita y deja solo las páginas de la ficha', () => {
         expect(revisar('Subió [IPoM-2026-12, pág. 4 y 48].')).toEqual({ texto: 'Subió [ipom-2026-12, p. 4, 48].', citados: ['ipom-2026-12'] });
