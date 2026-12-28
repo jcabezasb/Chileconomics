@@ -2,7 +2,8 @@
 # proyecciones del IPoM y del FMI, mercados de EE.UU. e informe de la DIPRES) y las pasa por el lago:
 #   bronze (data/bronze): copia exacta de cada fuente, una versión nueva solo si cambió algo;
 #   silver (data/silver): datos limpios y catálogo;
-#   gold (public/data/gold): lo que lee el sitio, armado al final por construir_gold.py (y docs/catalogo.md).
+#   gold (public/data/gold): lo que lee el sitio, armado al final por construir_gold.py (y docs/catalogo.md);
+#   lago.json y lago_versiones.json: el índice de las tres capas que muestra la sección "Lago de datos".
 # Si algo cambió, hace commit en main, lo que dispara la publicación en Vercel (producción).
 # Corre cuatro veces al día, al hacer merge a main y a mano desde la pestaña Actions.
 name: Data Sync
@@ -47,6 +48,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
+          # Historial completo para saber qué día cambió cada tabla (python/publicar_lago.py). Con blob:none se
+          # baja solo la lista de commits y carpetas, no el contenido de cada versión pasada.
+          fetch-depth: 0
+          filter: blob:none
 
       - uses: actions/setup-python@v7
         with:
@@ -93,24 +98,38 @@ jobs:
           git config user.name "GitHub Action"
           git config user.email "action@github.com"
           git add data public/data/gold docs/catalogo.md docs/calidad-saltos.md
-          if git diff --staged --quiet; then
-            echo "Sin cambios en los datos."
-          else
-            git commit -m "data: actualización automática"
-            # Hasta 3 intentos: si otro flujo (por ejemplo, el de los modelos) publica en main justo entre el
-            # rebase y el push, el push se rechaza y se vuelve a intentar sobre el main nuevo.
-            for intento in 1 2 3; do
-              git pull --rebase origin main
-              # Si entró otro commit con el rebase, se vuelve a revisar que gold esté bien formado.
-              python python/calidad.py --solo-gold
-              if git push; then
-                exit 0
-              fi
-              echo "main cambió justo antes del push: se intenta de nuevo ($intento de 3)."
-              sleep $((intento * 5))
-            done
-            exit 1
-          fi
+          git diff --staged --quiet || git commit -m "data: actualización automática"
+          # Índice de la sección "Lago de datos" (catálogo de tablas y días en que cambió cada una). Va en un commit
+          # aparte, después del de los datos, para poder nombrarlo. Se rehace en cada corrida (también recoge lo que
+          # publicaron otros flujos o un cambio en config/lago.yaml); con los mismos datos sale igual y no hay commit.
+          indice="public/data/gold/lago.json public/data/gold/lago_versiones.json"
+          # Hasta 3 intentos: si otro flujo (por ejemplo, el de los modelos) publica en main justo entre el
+          # rebase y el push, el push se rechaza y se vuelve a intentar sobre el main nuevo.
+          for intento in 1 2 3; do
+            git pull --rebase origin main
+            datos=$(git rev-parse HEAD)
+            # Si falla, quedan los dos archivos anteriores, los datos se publican igual y la próxima corrida lo
+            # intenta de nuevo.
+            if ! python python/publicar_lago.py --rama HEAD; then
+              echo "::warning::No se pudo actualizar el índice del lago"
+              git restore -- $indice
+            fi
+            git add $indice
+            git diff --staged --quiet || git commit -m "lago: índice de versiones"
+            if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
+              echo "Sin cambios en los datos."
+              exit 0
+            fi
+            # Si entró otro commit con el rebase, se vuelve a revisar que gold esté bien formado.
+            python python/calidad.py --solo-gold
+            if git push; then
+              exit 0
+            fi
+            echo "main cambió justo antes del push: se intenta de nuevo ($intento de 3)."
+            git reset -q --hard "$datos"  # el índice se rehace: el rebase cambia el commit que nombra
+            sleep $((intento * 5))
+          done
+          exit 1
 
       # Aviso de fuentes atrasadas: si una fuente lleva más de 3 días sin revisarse con éxito (su paso
       # falló varios días seguidos), este paso falla, la corrida queda en rojo y GitHub manda un correo.

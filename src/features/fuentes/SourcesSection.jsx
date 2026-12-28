@@ -88,7 +88,10 @@ const SourcesSection = ({ ir }) => {
                             {' '}Si una fuente lleva más de {maxDays} días sin poder revisarse, se marca como{' '}
                             <b>atrasada</b>.
                         </>
-                    ) : null}
+                    ) : null}{' '}
+                    <Enlace className="sources-section-link" href={paradaDe('lago').href} ir={ir}>
+                        Ver y descargar las tablas en el lago de datos
+                    </Enlace>
                 </p>
             </DataReveal>
         </section>
