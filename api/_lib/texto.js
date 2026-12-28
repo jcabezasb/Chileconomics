@@ -7,8 +7,10 @@ export const numero = (valor, decimales = 2) => new Intl.NumberFormat('es-CL', {
 const conSigno = (valor, decimales) => `${valor > 0 ? '+' : ''}${numero(valor, decimales)}`;
 export { conSigno };
 
-// Para String.replace: saca una marca o una cita sin pegar lo que queda a los lados ("4[...]5" no pasa a ser "45").
+// Para String.replace: saca una marca o una cita sin pegar lo que queda a los lados ("4[...]5" no pasa a ser "45"). Deja un
+// espacio, salvo que siga un espacio, el final, otra marca o el signo que cierra la frase (también si la negrita se cierra ahí).
+const NO_SE_PEGA = /^\**(?:\s|$|\[|[.,;:!?)]+(?![\d*]))/;
 export const sacarSinPegar = (marca, ...resto) => {
     const [posicion, completo] = resto.slice(-2);
-    return /^[.,]?\w/.test(completo.slice(posicion + marca.length)) ? ' ' : '';
+    return NO_SE_PEGA.test(completo.slice(posicion + marca.length)) ? '' : ' ';
 };

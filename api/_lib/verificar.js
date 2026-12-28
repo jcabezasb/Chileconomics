@@ -61,9 +61,9 @@ const frasesDe = (linea) => {
 
 const conSuSigno = ({ crudo, valor }) => (/^[-−]/.test(crudo) ? -valor : valor);
 
-/** Cifras de `respuesta` que no salen de `datos` (numerosEnDatos): [{ crudo, linea }]. */
+/** Cifras de `respuesta` que no salen de `datos` (numerosEnDatos): [{ crudo, linea, orden }], con su orden en la línea. */
 export const cifrasSinRespaldo = (respuesta, datos) => respuesta.split('\n').flatMap((linea, i) => {
-    const numeros = numerosDe(limpiar(linea));
+    const numeros = numerosDe(limpiar(linea)).map((n, orden) => ({ ...n, orden }));
     const estan = (n) => datos.some((dato) => {
         if (n.signo * dato < 0) return false;
         const d = Math.abs(dato);
@@ -73,16 +73,26 @@ export const cifrasSinRespaldo = (respuesta, datos) => respuesta.split('\n').fla
     // También vale la diferencia o la variación entre dos cifras con respaldo de la misma línea ("de 4% a 4,5%: 0,5 puntos").
     const derivada = (n) => conRespaldo.some((a) => conRespaldo.some((b) => a !== b && (
         redondea(Math.abs(a.valor - b.valor), n) || redondea(Math.abs(conSuSigno(a) - conSuSigno(b)), n) || (a.valor - b.valor >= 1000 && redondea((a.valor - b.valor) / 1000, n)) || (b.valor !== 0 && redondea(Math.abs(a.valor / b.valor - 1) * 100, n)))));
-    return numeros.filter((n) => seRevisa(n) && !estan(n) && !derivada(n)).map(({ crudo }) => ({ crudo, linea: i }));
+    return numeros.filter((n) => seRevisa(n) && !estan(n) && !derivada(n)).map(({ crudo, orden }) => ({ crudo, linea: i, orden }));
 });
 
-/** Saca las frases que tienen una cifra sin respaldo. */
-export const sacarSinRespaldo = (respuesta, datos) => respuesta.split('\n').flatMap((linea) => {
+// Una línea sin las frases que tienen una cifra sin respaldo ('' si no queda nada).
+const limpiarLinea = (linea, datos) => {
     // Se decide con la línea completa: "el aumento fue 0,5 puntos" se apoya en las cifras de la frase anterior.
-    const malas = new Set(cifrasSinRespaldo(linea, datos).map((c) => c.crudo));
-    if (!malas.size) return [linea];
-    const vineta = linea.match(/^\s*[-*•]\s/);
-    if (vineta) return [];
-    const quedan = frasesDe(linea).filter((frase) => !numerosDe(limpiar(frase)).some((n) => seRevisa(n) && malas.has(n.crudo)));
-    return quedan.length ? [quedan.join(' ')] : [];
-}).join('\n').trim();
+    const malas = new Set(cifrasSinRespaldo(linea, datos).map((c) => c.orden));
+    if (!malas.size) return linea;
+    if (/^\s*[-*•]\s/.test(linea)) return '';
+    const frases = frasesDe(linea);
+    let vistas = 0;
+    const quedan = frases.filter((frase) => {
+        const desde = vistas;
+        vistas += numerosDe(limpiar(frase)).length;
+        return ![...malas].some((orden) => orden >= desde && orden < vistas);
+    });
+    // Lo que queda se revisa de nuevo: pudo irse la frase en que se apoyaba otra cifra.
+    return quedan.length < frases.length ? limpiarLinea(quedan.join(' '), datos) : '';
+};
+
+/** Saca las frases que tienen una cifra sin respaldo. */
+export const sacarSinRespaldo = (respuesta, datos) => respuesta.split('\n')
+    .flatMap((linea) => (linea.trim() ? [limpiarLinea(linea, datos)].filter(Boolean) : [linea])).join('\n').trim();

@@ -214,16 +214,17 @@ const armar = (mensajes, fuente, hoy) => {
         return ok ? { texto: `Resultado de ${herramienta} ${JSON.stringify(entrada)}: ${JSON.stringify(resultado)}`, consultas: [{ herramienta, entrada, ok }], documentos: [] } : null;
     }
     const indicadores = Object.entries(fuente.leer('expedientes.json')?.indicadores || {});
+    const deUnGrupo = esDeUnGrupo(texto, sinTildes(anterior));
     const nombrados = (t) => {
         // "¿Cuánto creció la población?": el tema es la población; "creció" no pide el Imacec.
-        const tema = POBLACION.test(t) ? t.replace(/\bcrec\w+/g, ' ') : t;
+        const tema = deUnGrupo || POBLACION.test(t) ? t.replace(/\b(crec\w+|economia|actividad)\b/g, ' ') : t;
         const lista = indicadores.filter(([, e]) => nombraAlguna(tema, e.palabras));
         const total = esPoblacion(t) && !/\bregion/.test(t) && !nombraAlguna(t, nombresDeRegiones(fuente));
         return total ? [['pob_total', {}], ...lista] : lista;
     };
     let elegidos = nombrados(texto);
     // "¿Y en 2021?": el indicador es el de la pregunta anterior.
-    if (!elegidos.length && !esDeUnGrupo(texto, sinTildes(anterior)) && mensajes.length > 1 && texto.length < 60) {
+    if (!elegidos.length && !deUnGrupo && mensajes.length > 1 && texto.length < 60) {
         elegidos = nombrados(sinTildes(anterior));
     }
     const armados = elegidos.slice(0, MAX_INDICADORES).map(([clave, e]) => armarUno(clave, e, pregunta, fuente, hoy)).filter(Boolean);

@@ -205,6 +205,8 @@ describe('gráfico sin consultar la serie', () => {
         expect(sacarMarcas('Bajó a 8%.\n[grafico: desempleo]')).toEqual({ texto: 'Bajó a 8%.', claves: ['desempleo'] });
         // Al sacar la marca no se pegan dos cifras: "4" y "5" no pasan a ser "45" ni "4,5".
         expect(sacarMarcas('Es 4[grafico: tpm]5 o 4[grafico: tpm],5 [grafico: tpm].').texto).toBe('Es 4 5 o 4 ,5.');
+        expect(sacarMarcas('Es 4[grafico: tpm]**5** y 4[grafico: tpm]**,5**.').texto).toBe('Es 4 **5** y 4 **,5**.');
+        expect(sacarMarcas('Subió[grafico: tpm]él. Es **9%[grafico: tpm]**, fin[grafico: a][grafico: b].').texto).toBe('Subió él. Es **9%**, fin.');
         expect(sacarMarcas('Bajó.\n\n[Gráfico: desempleo, dolar]').claves).toEqual(['desempleo', 'dolar']);
         expect(claves(graficosDeRespuesta([], ['desempleo', 'inventada'], fuente))).toEqual(['desempleo']);
         expect(graficosDeRespuesta([], ['inventada'], fuente)).toEqual([]);

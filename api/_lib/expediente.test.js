@@ -128,6 +128,11 @@ describe('expediente', () => {
         expect(seguir('¿Y la población ocupada en 2018?')).toBeNull();
         expect(seguir('¿Y las mujeres en 2018?')).toBeNull();
         expect(seguir('¿Y cuántos trabajaban en 2018?')).toBeNull();
+        const imacec = { palabras: ['imacec', 'crecimiento', 'economia'], tema: 'actividad', acompanan: [] };
+        const conImacec = crearFuente((n) => (n === 'expedientes.json' ? { indicadores: { inflacion: imacec } } : GOLD[n]) ?? null);
+        const trasPoblacion = (texto) => armarExpediente([...primera, ...pregunta(texto)], conImacec, '2020-01-15');
+        expect(trasPoblacion('¿Y el crecimiento de las mujeres en 2018?')).toBeNull();
+        expect(trasPoblacion('¿Y el imacec y las mujeres en 2018?')).not.toBeNull();
         expect(seguir('¿Y en 2019?').consultas[0].entrada.clave).toBe('pob_total');
         expect(seguir('¿Y afectó al trabajo en 2018?', pregunta('inflación en mayo de 2018')).consultas[0].entrada.clave).toBe('inflacion');
         expect(armar('¿Cuánto creció la población desde 2018?').consultas.map((c) => c.entrada.clave)).toEqual(['pob_total']);
@@ -223,6 +228,12 @@ describe('revisión de cifras', () => {
         expect(mal('El dólar subió un **5,2%**.')).toEqual(['5,2']);
         expect(mal('Hubo un aumento de 5,2%.')).toEqual(['5,2']);
         expect(sacarSinRespaldo('Subió 37,1%. Después cambió +5,2%.', conSigno)).toBe('Subió 37,1%.');
+    });
+
+    it('saca solo la frase con la cifra mala, y vuelve a revisar lo que queda', () => {
+        expect(sacarSinRespaldo('El PIB cayó 5,2%. La inversión subió 5,2%.', numerosEnDatos(['-5.2']))).toBe('El PIB cayó 5,2%.');
+        // "0,5 puntos" se apoyaba en la frase que se va: también se saca.
+        expect(sacarSinRespaldo('Pasó de 4% a 4,5% y a 9,9%. El alza fue de 0,5 puntos. Hoy es 11,6%.', datos)).toBe('Hoy es 11,6%.');
     });
 
     it('una diferencia válida no se pierde al sacar otra frase de la línea', () => {
