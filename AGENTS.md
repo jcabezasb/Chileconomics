@@ -19,6 +19,11 @@ español, y preferir soluciones simples y legibles.
 - **Nunca trabajar directo en `main`.** Rama nueva → PR. Antes del merge tienen que estar en verde el
   CI, la vista previa de Vercel y la revisión de CodeRabbit (`.coderabbit.yaml`): leer cada comentario,
   corregir lo que sea real y explicar lo que no.
+- **La revisión de CodeRabbit se pide a mano** en cada PR, con el comentario `@coderabbitai review` (el repositorio
+  tiene menos de 10 estrellas y no siempre revisa solo). Un check que dice "skipped" no es una revisión. Es gratis, pero
+  con pocas revisiones por hora: juntar los arreglos en un solo push antes de pedir otra.
+- **Cada PR lleva menos de 100 archivos**, el límite de CodeRabbit: sobre eso no revisa nada. No cuentan los que excluye
+  `.coderabbit.yaml` (`data/`, `public/data/`, `package-lock.json`). Si un cambio es más grande, dividirlo en varios PR.
 - **El merge a `main` lo aprueba el dueño** (publica en producción). Después del merge, revisar en
   chileconomics.cl que el cambio funcione.
 - **Verificar de verdad, no solo con pruebas:** si el cambio se ve en el sitio, abrirlo en un
