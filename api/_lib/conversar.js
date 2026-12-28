@@ -111,8 +111,9 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', e
         'fin', datos.choices?.[0]?.finish_reason, 'tokens', datos.usage?.completion_tokens,
         'razonamiento', datos.usage?.completion_tokens_details?.reasoning_tokens);
 
-    // Todo lo que el modelo pudo leer: de aquí tienen que salir las cifras de su respuesta.
-    const datosLeidos = [resumen, expediente?.texto, ...mensajes.map((m) => m.content)];
+    // De aquí tienen que salir las cifras de la respuesta: los datos y las respuestas anteriores (ya revisadas). No cuentan
+    // las de la persona: "¿la inflación fue 12,3%?" no hace que 12,3% sea un dato.
+    const datosLeidos = [resumen, expediente?.texto, ...mensajes.filter((m) => m.role === 'assistant').map((m) => m.content)];
     // Revisa las cifras. Si alguna no está en los datos, se le pide una vez que corrija; lo que siga sin respaldo se saca.
     const revisar = async (texto, datos) => {
         const respaldo = numerosEnDatos(datosLeidos);
@@ -131,6 +132,7 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', e
         try {
             if (quedan > 0) {
                 const otra = await pedir('none', quedan);
+                if (otra.choices?.[0]?.finish_reason === 'content_filter') return terminar(NO_PUEDO, otra.model);
                 corregida = textoDe(otra);
                 modelo = otra.model || modelo;
             }

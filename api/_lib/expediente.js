@@ -51,18 +51,27 @@ const serieDe = (fuente, clave) => {
     return datos?.length ? { meta, datos } : null;
 };
 
+// Las partes tienen que ser de las mismas fechas que el total: si a una le falta un extremo, sus cambios serían de otro período.
 const lineasDePartes = (expediente, fuente, { desde, hasta, maximo }, frecuencia) => {
-    const partes = Object.entries(expediente.partes || {}).flatMap(([clave, nombre]) => {
+    const pedidas = Object.entries(expediente.partes || {});
+    const partes = pedidas.flatMap(([clave, nombre]) => {
         const serie = serieDe(fuente, clave);
-        const tramo = serie && extremos(serie.datos, desde, hasta);
-        if (!tramo) return [];
+        if (!serie) return [];
+        // Partes mensuales de un total trimestral (el Imacec en el PIB): el último mes del trimestre, y se dice cuál es.
+        const mensual = frecuencia === 'T' && serie.meta.frecuencia === 'M';
+        const [d, h] = [desde, hasta].map((fecha) => (mensual ? sumarMeses(fecha, 2) : fecha));
+        const tramo = extremos(serie.datos, d, h);
+        if (!tramo || tramo.inicio.date.slice(0, 7) !== d.slice(0, 7) || tramo.fin.date.slice(0, 7) !== h.slice(0, 7)) return [];
         const enMaximo = datoEn(serie.datos, maximo.date);
-        return [{ nombre, meta: serie.meta, ...tramo, enMaximo, cambio: redondeado(tramo.fin.value) - redondeado(tramo.inicio.value) }];
+        return [{ nombre, mensual, meta: serie.meta, ...tramo, enMaximo, cambio: redondeado(tramo.fin.value) - redondeado(tramo.inicio.value) }];
     });
+    if (expediente.suman && partes.length < pedidas.length) return ['El aporte de cada parte no está disponible para todo ese período.'];
     if (!partes.length) return [];
     partes.sort((a, b) => Math.abs(b.cambio) - Math.abs(a.cambio));
     if (!expediente.suman) {
-        return ['Partes (de la que más cambió a la que menos):',
+        const { mensual, inicio, fin } = partes[0];
+        const meses = mensual ? `; son datos de un mes, ${fechaEnPalabras(inicio.date, 'M')} y ${fechaEnPalabras(fin.date, 'M')}, no de todo el trimestre` : '';
+        return [`Partes (de la que más cambió a la que menos${meses}):`,
             ...partes.map((p) => `- ${p.nombre}: de ${conUnidad(p.inicio.value, p.meta.unidad)} a ${conUnidad(p.fin.value, p.meta.unidad)} (${cambioDe(p.inicio, p.fin, p.meta)})`)];
     }
     const alFinal = [...partes].sort((a, b) => b.fin.value - a.fin.value)[0];
@@ -108,12 +117,19 @@ const razones = (tema, fuente, { desde, hasta }) => {
         ...documentos.flatMap((d) => [`${d.documento} (publicado el ${d.publicado}):`, ...d.ideas.map((i) => `- ${i.texto} ${i.cita}`)])] };
 };
 
+// Un año está completo cuando ya se publicó su último período, no cuando cambia el calendario.
+const anioCompleto = (ultimaFecha, frecuencia, hoy) => {
+    if (frecuencia === 'A') return true;
+    if (frecuencia === 'D') return ultimaFecha.slice(0, 4) < hoy.slice(0, 4) && ultimaFecha.slice(5, 7) === '12';
+    return ultimaFecha.slice(5, 7) === (frecuencia === 'T' ? '10' : '12');
+};
+
 // Un año en una línea, con la dirección ya dicha: si solo van los dos cierres, un modelo chico escribe "bajó" cuando subió.
 const lineaDeAnio = (anio, a, previo, meta, hoy) => {
-    const enCurso = anio === hoy.slice(0, 4);
+    const enCurso = !anioCompleto(a.fecha_cierre, meta.frecuencia, hoy);
     const verbo = !previo || a.cierre === previo.cierre ? '' : a.cierre > previo.cierre ? 'subió, ' : 'bajó, ';
     const cambio = previo ? ` (${cambioDe({ value: previo.cierre }, { value: a.cierre }, meta)} frente al cierre de ${anio - 1})` : '';
-    return `- ${anio}: ${verbo}${enCurso ? 'va en' : 'cerró en'} ${numero(a.cierre)}${cambio}${enCurso ? ', el año no ha terminado' : ''}; `
+    return `- ${anio}: ${verbo}${enCurso ? 'va en' : 'cerró en'} ${numero(a.cierre)}${cambio}${enCurso ? `, con datos hasta ${fechaEnPalabras(a.fecha_cierre, meta.frecuencia)}: el año no está completo` : ''}; `
         + `promedió ${numero(a.promedio)} y estuvo entre ${numero(a.minimo)} y ${numero(a.maximo)}`;
 };
 
@@ -122,7 +138,7 @@ const armarUno = (clave, expediente, pregunta, fuente, hoy) => {
     if (!serie) return null;
     const { meta, datos } = serie;
     const ultimo = datos.at(-1);
-    const periodo = periodoDe(pregunta, ultimo.date);
+    const periodo = periodoDe(pregunta, ultimo.date, hoy);
     if (periodo.desde > ultimo.date) return null; // pregunta por el futuro: para eso están las proyecciones
     const tramo = extremos(datos, periodo.desde, periodo.hasta);
     if (!tramo) return null;
@@ -136,7 +152,7 @@ const armarUno = (clave, expediente, pregunta, fuente, hoy) => {
     const contexto = razones(expediente.tema, fuente, rango);
     const lineas = [
         `## ${meta.nombre} (clave "${clave}"), de ${fechaEnPalabras(inicio.date, meta.frecuencia)} a ${fechaEnPalabras(fin.date, meta.frecuencia)}`,
-        `Empezó en ${en(inicio)} y ${fin === ultimo && fin.date.slice(0, 4) === hoy.slice(0, 4) ? `va en ${en(fin)}, el último dato` : `terminó en ${en(fin)}`}: cambio de ${cambioDe(inicio, fin, meta)}.`,
+        `Empezó en ${en(inicio)} y ${fin === ultimo && !anioCompleto(fin.date, meta.frecuencia, hoy) ? `va en ${en(fin)}, el último dato` : `terminó en ${en(fin)}`}: cambio de ${cambioDe(inicio, fin, meta)}.`,
         `Máximo del período: ${en(maximo)}. Mínimo: ${en(minimo)}. Promedio: ${conUnidad(agrupar(puntos, 'anio').reduce((s, g) => s + g.promedio * g.observaciones, 0) / puntos.length, meta.unidad)}.`,
         ...(expediente.referencia ? [expediente.referencia] : []),
         ...(meta.frecuencia !== 'A' && anios.length > 1 && anios.length <= MAX_ANIOS

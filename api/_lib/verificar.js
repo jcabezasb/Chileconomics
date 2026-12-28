@@ -35,11 +35,23 @@ const redondea = (dato, { valor, decimales }) => Math.abs(dato - valor) <= 0.5 *
 // Qué no se revisa: los años y los enteros chicos sin unidad ("16 regiones", "12 meses", "2 de cada 3").
 const seRevisa = ({ valor, decimales, resto }) => decimales > 0 || SIN_UNIDAD.test(resto) || (valor >= 100 && !(valor >= 1900 && valor <= 2100));
 
-const sinCitas = (texto) => texto.replace(/\[[^\]]*\]/g, ' ');
+const CITA = /\[[^\]]*\]/g;
+// Sin citas ni negritas: "**9**%" se lee igual que "**9%**".
+const limpiar = (texto) => texto.replace(CITA, ' ').replace(/\*\*/g, '');
+
+// Las frases de una línea, cada una con sus citas. Corta en un punto seguido de espacio: no rompe "1.035,9" ni "[..., p. 4]".
+const frasesDe = (linea) => {
+    const citas = [];
+    const marcada = linea.replace(CITA, (cita) => `\u0001${citas.push(cita) - 1}\u0002`);
+    // eslint-disable-next-line no-control-regex -- marcas propias que no aparecen en un texto
+    return (marcada.match(/\S.*?[.!?](?:\*\*)?(?:\s*\u0001\d+\u0002)*(?=\s|$)|\S.*$/g) || [])
+        // eslint-disable-next-line no-control-regex
+        .map((frase) => frase.replace(/\u0001(\d+)\u0002/g, (_, i) => citas[i]));
+};
 
 /** Cifras de `respuesta` que no salen de `datos` (numerosEnDatos): [{ crudo, linea }]. */
 export const cifrasSinRespaldo = (respuesta, datos) => respuesta.split('\n').flatMap((linea, i) => {
-    const numeros = numerosDe(sinCitas(linea));
+    const numeros = numerosDe(limpiar(linea));
     const estan = (n) => datos.some((d) => redondea(d, n) || (d >= 1000 && (redondea(d / 1000, n) || redondea(d / 1e6, n))));
     const conRespaldo = numeros.filter(estan);
     // También vale la diferencia o la variación entre dos cifras con respaldo de la misma línea ("de 4% a 4,5%: 0,5 puntos").
@@ -53,7 +65,6 @@ export const sacarSinRespaldo = (respuesta, datos) => respuesta.split('\n').flat
     if (!cifrasSinRespaldo(linea, datos).length) return [linea];
     const vineta = linea.match(/^\s*[-*•]\s/);
     if (vineta) return [];
-    // Corta por frases (un punto seguido de espacio), sin romper "1.035,9".
-    const quedan = linea.split(/(?<=[.!?])\s+/).filter((frase) => !cifrasSinRespaldo(frase, datos).length);
+    const quedan = frasesDe(linea).filter((frase) => !cifrasSinRespaldo(frase, datos).length);
     return quedan.length ? [quedan.join(' ')] : [];
 }).join('\n').trim();

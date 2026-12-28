@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { conversar } from './conversar';
+import { conversar, NO_PUEDO } from './conversar';
 import { crearFuente } from './datos';
 import { armarExpediente } from './expediente';
 import { INSTRUCCIONES } from './instrucciones';
@@ -30,13 +30,14 @@ const GOLD = {
         temas: { inflacion: [{ texto: 'Subió por la energía.', paginas: [4] }] } }] },
     'expedientes.json': { indicadores: {
         inflacion: { palabras: ['inflacion', 'ipc'], tema: 'inflacion', suman: true, referencia: 'La meta es 3%.',
-            partes: { ap_servicios: 'servicios', ap_energia: 'energía', no_existe: 'otra' }, acompanan: ['dolar'],
-            anios: { 2018: { cierre: 2.5, promedio: 2.2, minimo: 2, maximo: 2.5 }, 2019: { cierre: 3, promedio: 2.8, minimo: 2.5, maximo: 3 } } },
+            partes: { ap_servicios: 'servicios', ap_energia: 'energía' }, acompanan: ['dolar'],
+            anios: { 2018: { cierre: 2.5, promedio: 2.2, minimo: 2, maximo: 2.5, fecha_cierre: '2018-12-01' }, 2019: { cierre: 3, promedio: 2.8, minimo: 2.5, maximo: 3, fecha_cierre: '2019-12-01' } } },
         balance: { palabras: ['balance fiscal'], tema: 'finanzas_publicas', acompanan: ['dolar'] }
     } }
 };
 const fuente = crearFuente((nombre) => GOLD[nombre] ?? null);
 const pregunta = (content) => [{ role: 'user', content }];
+const con = (cambios, texto, hoy = '2020-01-15') => armarExpediente(pregunta(texto), crearFuente((n) => (n in cambios ? cambios[n] : GOLD[n]) ?? null), hoy);
 const armar = (texto) => armarExpediente(pregunta(texto), fuente, '2020-01-15');
 
 describe('período de una pregunta', () => {
@@ -50,9 +51,20 @@ describe('período de una pregunta', () => {
         ['desde 2023', '2023-01-01', '2026-11-01'],
         ['los últimos 5 años', '2021-11-01', '2026-11-01'],
         ['en los últimos seis meses', '2026-05-01', '2026-11-01'],
+        ['el segundo trimestre de 2022', '2021-04-01', '2022-06-31'],
+        ['entre el primer trimestre de 2020 y el cuarto trimestre del 2021', '2020-01-01', '2021-12-31'],
+        ['los últimos siete años', '2019-11-01', '2026-11-01'],
+        ['las últimas dos décadas', '2006-11-01', '2026-11-01'],
+        ['el último año', '2025-11-01', '2026-11-01'],
         ['este año', '2025-12-31', '2026-11-01']
     ])('%s', (texto, desde, hasta) => {
         expect(periodoDe(texto, '2026-11-01')).toEqual({ desde, hasta, explicito: true });
+    });
+
+    it('un monto no es un año', () => {
+        for (const texto of ['¿Por qué el dólar no llega a 2000 pesos?', 'el dólar a $2000', 'subió 2000 millones']) {
+            expect(periodoDe(texto, '2026-11-01').explicito).toBe(false);
+        }
     });
 
     it('sin período, mira los últimos 12 meses', () => {
@@ -112,10 +124,37 @@ describe('expediente', () => {
         expect(armar('¿Cuántas personas hay desempleadas?')).toBeNull();
     });
 
-    it('del año en curso no dice que "cerró"', () => {
-        const { texto } = armarExpediente(pregunta('inflación entre 2018 y 2019'), fuente, '2019-12-20');
+    it('un año "cerró" solo si ya está su último dato, aunque haya cambiado el calendario', () => {
+        const anios = { 2018: GOLD['expedientes.json'].indicadores.inflacion.anios[2018], 2019: { cierre: 2.9, promedio: 2.7, minimo: 2.5, maximo: 2.9, fecha_cierre: '2019-11-01' } };
+        const { texto } = con({
+            'series/inflacion.json': mensual('2018-01-01', lineal(2, 2.9, 23)),
+            'expedientes.json': { indicadores: { inflacion: { ...GOLD['expedientes.json'].indicadores.inflacion, anios } } }
+        }, 'inflación entre 2018 y 2019', '2020-01-01');
         expect(texto).toContain('- 2018: cerró en');
-        expect(texto).toContain('- 2019: subió, va en 3 (+0,5 puntos frente al cierre de 2018), el año no ha terminado;');
+        expect(texto).toContain('- 2019: subió, va en 2,9 (+0,4 puntos frente al cierre de 2018), con datos hasta noviembre de 2019: el año no está completo;');
+        expect(texto).toContain('va en 2,9% en noviembre de 2019, el último dato');
+    });
+
+    it('no muestra aportes que no cubren el mismo período que el total', () => {
+        const tarde = con({ 'series/ap_energia.json': mensual('2018-06-01', lineal(0.5, 2, 19)) }, 'inflación entre ene 2018 y dic 2019');
+        expect(tarde.texto).toContain('El aporte de cada parte no está disponible para todo ese período.');
+        expect(tarde.texto).not.toContain('aportaba');
+        const falta = con({ 'series/ap_energia.json': null }, 'inflación entre ene 2018 y dic 2019');
+        expect(falta.texto).not.toContain('aportaba');
+    });
+
+    it('las partes mensuales de un total trimestral dicen de qué mes son', () => {
+        const catalogo = { series: [], indicadores: [...GOLD['catalogo.json'].indicadores, indicador('pib', 'PIB', '%', 'diferencia', 'T')] };
+        const { texto } = con({
+            'catalogo.json': catalogo, 'series/pib.json': { desde: '2018-01-01', paso: '3m', valores: [1, 2, 3, 4, 5, 6, 7, 8] },
+            'expedientes.json': { indicadores: { pib: { palabras: ['pib'], tema: 'inflacion', partes: { ap_energia: 'energía' } } } }
+        }, 'pib entre T1 2018 y T3 2019');
+        expect(texto).toContain('son datos de un mes, marzo de 2018 y septiembre de 2019, no de todo el trimestre');
+        expect(texto).toContain(`energía: de 0,63 puntos porcentuales a 1,8 puntos porcentuales`);
+    });
+
+    it('en enero, "este año" no es el año pasado', () => {
+        expect(armar('inflación este año')).toBeNull();
     });
 
     it('si gold viene malo, el chat sigue sin expediente', () => {
@@ -141,6 +180,15 @@ describe('revisión de cifras', () => {
         expect(malas('La región con más desempleo es Aysén, con **12,3 %**.')).toEqual(['12,3']);
         expect(malas('Chile tiene 19.537.000 habitantes.')).toEqual(['19.537.000']);
         expect(malas('El mes 10%')).toEqual(['10']); // el 10 de una fecha no cuenta como dato
+    });
+
+    it('lee la unidad aunque la negrita la separe del número', () => {
+        expect(malas('La inflación es **9**%.')).toEqual(['9']);
+    });
+
+    it('una frase se va con su cita, sin dejar pedazos', () => {
+        expect(sacarSinRespaldo('Es 9,9% [ipom-2026-12, p. 4]. El dólar vale 1.035,9 pesos [x, p. 2].', datos)).toBe('El dólar vale 1.035,9 pesos [x, p. 2].');
+        expect(sacarSinRespaldo('Es 9,9%. [ipom-2026-12, p. 4] El dólar vale 1.035,9 pesos.', datos)).toBe('El dólar vale 1.035,9 pesos.');
     });
 
     it('saca el punto o la frase con la cifra, sin tocar el resto', () => {
@@ -179,5 +227,19 @@ describe('conversar con expediente y revisión', () => {
 
         const caido = vi.fn().mockResolvedValueOnce(texto('Subió a 3%.\n- Aysén: 12,3%')).mockRejectedValueOnce(new Error('caído'));
         expect((await conversar({ ...base, llamar: caido })).respuesta).toBe('Subió a 3%.');
+    });
+
+    it('una cifra que solo aparece en la pregunta no es un dato', async () => {
+        const revision = {};
+        const llamar = vi.fn().mockResolvedValueOnce(texto('Sí, fue 12,3%.')).mockResolvedValueOnce(texto('No: subió a 3%.'));
+        const r = await conversar({ ...base, mensajes: pregunta('¿La inflación fue 12,3%?'), llamar, revision });
+        expect(revision.sin_respaldo).toEqual(['12,3']);
+        expect(r.respuesta).toBe('No: subió a 3%.');
+    });
+
+    it('si el proveedor filtra la corrección, avisa que no puede responder', async () => {
+        const filtrada = { model: 'm', choices: [{ finish_reason: 'content_filter', message: { content: 'algo' } }] };
+        const llamar = vi.fn().mockResolvedValueOnce(texto('Subió a 12,3%.')).mockResolvedValueOnce(filtrada);
+        expect((await conversar({ ...base, llamar })).respuesta).toBe(NO_PUEDO);
     });
 });

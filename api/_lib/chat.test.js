@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { conversar, MAX_VUELTAS, PLAZO_MS } from './conversar';
-import { crearLlamada, ErrorDelModelo, MODELOS_POR_DEFECTO, modelosDesde } from './openrouter';
+import { MAX_INTENTOS, crearLlamada, ErrorDelModelo, MODELOS_POR_DEFECTO, modelosDesde } from './openrouter';
 import { crearFuente } from './datos';
 import { revisarCitas } from './biblioteca';
 import { ejecutarHerramienta, TEMAS_BIBLIOTECA } from './herramientas';
@@ -444,14 +444,32 @@ describe('openrouter', () => {
         const senales = [];
         const fetch = vi.fn((_, { body, signal }) => {
             senales.push(signal);
-            return JSON.parse(body).model === 'lento'
+            return JSON.parse(body).model === 'lento:free'
                 ? new Promise((_r, rechazar) => { signal.addEventListener('abort', () => rechazar(signal.reason)); })
                 : Promise.resolve(respuesta(200, buena));
         });
         const intentos = [];
-        expect(await crearLlamada({ clave: 'x', modelos: ['lento', 'rapido', 'otro'], intentos, esperaMs: 5, fetch })({})).toEqual(buena);
-        expect(intentos.map((i) => [i.modelo, i.estado])).toEqual([['lento', 'cortado'], ['rapido', 'ok']]);
+        expect(await crearLlamada({ clave: 'x', modelos: ['lento:free', 'rapido:free', 'otro:free'], intentos, esperaMs: 5, fetch })({})).toEqual(buena);
+        expect(intentos.map((i) => [i.modelo, i.estado])).toEqual([['lento:free', 'cortado'], ['rapido:free', 'ok']]);
         expect(senales[0].aborted).toBe(true);
+    });
+
+    it('no llama a un modelo pagado mientras el gratuito sigue escribiendo; sí cuando falla', async () => {
+        const demora = (cuerpo, estado) => new Promise((listo) => { setTimeout(() => listo(respuesta(estado, cuerpo)), 30); });
+        const lento = vi.fn(() => demora(buena, 200));
+        await crearLlamada({ clave: 'x', modelos: ['g1:free', 'pagado'], esperaMs: 5, fetch: lento })({});
+        expect(lento).toHaveBeenCalledTimes(1);
+        const cae = vi.fn().mockImplementationOnce(() => demora({ error: { code: 500 } }, 500)).mockResolvedValue(respuesta(200, buena));
+        expect(await crearLlamada({ clave: 'x', modelos: ['g2:free', 'pagado'], esperaMs: 5, fetch: cae })({})).toEqual(buena);
+    });
+
+    it('tiene un tope de intentos por pregunta, y después prueba un solo modelo por llamada', async () => {
+        const fetch = vi.fn().mockResolvedValue(respuesta(500, { error: { code: 500, message: 'caído' } }));
+        const intentos = Array.from({ length: MAX_INTENTOS - 1 }, () => ({}));
+        const llamar = crearLlamada({ clave: 'x', modelos: ['t1:free', 't2:free', 't3:free'], intentos, fetch });
+        await expect(llamar({})).rejects.toMatchObject({ estado: 500 });
+        await expect(llamar({})).rejects.toMatchObject({ estado: 500 });
+        expect(fetch).toHaveBeenCalledTimes(2);
     });
 
     it('si todos fallan, el error es el que mejor lo explica; si la persona se va, no sigue probando', async () => {
@@ -461,7 +479,7 @@ describe('openrouter', () => {
         await expect(crearLlamada({ clave: 'x', modelos: ['p', 'q'], fetch })({})).rejects.toMatchObject({ estado: 429 });
         const persona = new AbortController();
         const colgado = vi.fn((_, { signal }) => new Promise((_r, rechazar) => { signal.addEventListener('abort', () => rechazar(signal.reason)); }));
-        const pendiente = crearLlamada({ clave: 'x', modelos: ['r', 's'], esperaMs: 20, fetch: colgado })({}, persona.signal);
+        const pendiente = crearLlamada({ clave: 'x', modelos: ['r:free', 's:free'], esperaMs: 20, fetch: colgado })({}, persona.signal);
         persona.abort();
         await expect(pendiente).rejects.toMatchObject({ name: 'AbortError' });
         await new Promise((listo) => setTimeout(listo, 40));

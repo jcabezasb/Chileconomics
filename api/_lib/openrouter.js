@@ -28,6 +28,13 @@ const razonamientoDe = (modelo) => (SIN_PENSAR.test(modelo) ? { enabled: false }
 // Si un modelo no ha respondido en este tiempo, se le pregunta también al siguiente y gana el primero que conteste.
 export const ESPERA_MS = 2500;
 
+// Tope de intentos por pregunta, para que una racha de modelos saturados no gaste el cupo diario de la cuenta (cada intento
+// cuenta). Al llegar, cada llamada que falte prueba un solo modelo.
+export const MAX_INTENTOS = 12;
+
+// Un modelo pagado no se llama "por si acaso" mientras otro sigue escribiendo: solo cuando los anteriores fallaron.
+const esGratis = (modelo) => modelo.endsWith(':free') || modelo === 'openrouter/free';
+
 // Lee la lista de modelos de la variable CHAT_MODELOS ("a, b, c"); si está vacía, la de arriba.
 export const modelosDesde = (texto) => {
     const lista = String(texto || '').split(',').map((m) => m.trim()).filter(Boolean);
@@ -100,7 +107,7 @@ const errorPrincipal = (errores) => errores.find((e) => e.estado === 429 || e.es
 
 /**
  * Devuelve una función que envía una petición y entrega la primera respuesta que sirva. Pregunta al primer modelo; si
- * falla, o si no contesta en `esperaMs`, parte el siguiente sin cortar el anterior. Al ganar uno, los demás se cortan.
+ * falla, o si no contesta en `esperaMs`, parte el siguiente (si es gratuito) sin cortar el anterior. Al ganar uno, los demás se cortan.
  * @param {object} opciones
  * @param {string}   opciones.clave     OPENROUTER_API_KEY
  * @param {string[]} opciones.modelos   modelos en orden de preferencia
@@ -129,9 +136,10 @@ export const crearLlamada = ({ clave, modelos, intentos = [], esperaMs = ESPERA_
             carrera.abort();
         };
         function alCortar() { terminar(rechazar, signal.reason); }
+        const quedan = () => siguiente < fila.length && (siguiente === 0 || intentos.length < MAX_INTENTOS);
         const lanzar = () => {
             clearTimeout(reloj);
-            if (terminado || siguiente >= fila.length) return;
+            if (terminado || !quedan()) return;
             const modelo = fila[siguiente];
             siguiente += 1;
             enCurso += 1;
@@ -154,13 +162,13 @@ export const crearLlamada = ({ clave, modelos, intentos = [], esperaMs = ESPERA_
             }).finally(() => {
                 enCurso -= 1;
                 if (terminado) return;
-                if (siguiente < fila.length) lanzar();
+                if (quedan() && (esGratis(fila[siguiente]) || !enCurso)) lanzar();
                 else if (!enCurso) {
                     if (vacia) terminar(resolver, vacia);
                     else terminar(rechazar, errorPrincipal(errores));
                 }
             });
-            reloj = setTimeout(lanzar, esperaMs);
+            if (quedan() && esGratis(fila[siguiente])) reloj = setTimeout(lanzar, esperaMs);
         };
         if (signal?.aborted) { alCortar(); return; }
         signal?.addEventListener('abort', alCortar);

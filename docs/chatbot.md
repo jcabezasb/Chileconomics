@@ -158,7 +158,8 @@ compraron al menos US$10 de créditos. Para que el chat no se coma el cupo que s
   venía en el expediente. Si el modelo devuelve la respuesta sin texto,
   se le pide una vez más (una llamada extra, solo en ese caso). La revisión de cifras puede sumar otra.
 - **Modelos saturados o lentos**: si uno falla o tarda más de 2,5 segundos se le pregunta al siguiente, y ese intento
-  también puede contar para el cupo de OpenRouter. Un modelo sin cupo se deja para el final por 30 segundos.
+  también puede contar para el cupo de OpenRouter. El tope es de 12 intentos por pregunta (`MAX_INTENTOS`); después, cada
+  llamada que falte prueba un solo modelo. Un modelo sin cupo se deja para el final por 30 segundos.
 - **Razonamiento acotado**: varios modelos gratuitos "piensan" antes de escribir y eso cuenta dentro
   del límite de tokens de la respuesta. Se pide no pensar, o pensar poco si el modelo no permite apagarlo, y se deja
   un tope de 3000 tokens; con 1500, un modelo que pensaba de más se quedaba sin espacio y el chat
@@ -230,7 +231,8 @@ coma (por ejemplo `google/gemma-4-31b-it:free,openrouter/free`). Los modelos gra
 cuidadosos que los pagados: pueden equivocarse al elegir herramienta o redactar peor. Con la misma clave
 se puede pasar a un modelo pagado (por ejemplo `anthropic/claude-haiku-5.5`; ver nombres y
 precios en openrouter.ai/models). **Ojo:** si la lista mezcla un modelo `:free` con uno pagado y el
-gratuito falla, la pregunta se cobra al precio del pagado.
+gratuito falla, la pregunta se cobra al precio del pagado. Un modelo pagado se llama solo si los anteriores fallaron, no
+cuando el gratuito simplemente tarda.
 
 ## Registro de preguntas
 

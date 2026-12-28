@@ -112,6 +112,10 @@ def pesos_canasta(general, partes, desde, hasta):
     return [float(peso) for peso in np.linalg.lstsq(x, y, rcond=None)[0]]
 
 
+def _numero_de_mes(mes):
+    return int(mes[:4]) * 12 + int(mes[5:7])
+
+
 def aportes_inflacion(general, partes, canastas):
     """Cuántos puntos de la inflación en 12 meses aporta cada parte del IPC: {clave: serie}.
 
@@ -133,12 +137,12 @@ def aportes_inflacion(general, partes, canastas):
             escala = peso * total[tramo[0]] / indice[tramo[0]]
             for antes, mes in zip(tramo, tramo[1:], strict=False):
                 puntos[clave][mes] = escala * (indice[mes] - indice[antes])
-    out = {}
-    for clave, por_mes in puntos.items():
-        out[clave] = _redondear([
-            {"date": f"{mes}-01", "value": sum(por_mes[m] for m in meses[i - 11:i + 1]) / total[meses[i - 12]] * 100}
-            for i, mes in enumerate(meses) if i >= 12 and all(m in por_mes for m in meses[i - 11:i + 1])])
-    return out
+    # Doce meses de verdad, no doce observaciones: si a una parte le falta un mes, las ventanas que lo cruzan no se publican.
+    ventanas = [(mes, meses[i - 12], meses[i - 11:i + 1]) for i, mes in enumerate(meses)
+                if i >= 12 and _numero_de_mes(mes) - _numero_de_mes(meses[i - 12]) == 12]
+    return {clave: _redondear([{"date": f"{mes}-01", "value": sum(por_mes[m] for m in ventana) / total[base] * 100}
+                               for mes, base, ventana in ventanas if all(m in por_mes for m in ventana)])
+            for clave, por_mes in puntos.items()}
 
 
 # --- Resumen por año -------------------------------------------------------------------------------

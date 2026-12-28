@@ -63,6 +63,16 @@ def test_aportes_inflacion_suman_la_inflacion_aunque_cambie_la_canasta():
     assert aportes["a"][0]["value"] == pytest.approx(30 * (a[meses[12]] / a[meses[0]] - 1), abs=1e-4)
 
 
+def test_aportes_inflacion_no_publica_ventanas_con_un_mes_faltante():
+    meses = [f"{2018 + i // 12}-{i % 12 + 1:02d}-01" for i in range(36)]
+    a = [{"date": m, "value": 100 + i + i % 4} for i, m in enumerate(meses)]
+    b = [{"date": m, "value": 100 + i % 5} for i, m in enumerate(meses)]
+    total = [{"date": m, "value": (x["value"] + y["value"]) / 2} for m, x, y in zip(meses, a, b, strict=True)]
+    a[18]["value"] = None  # julio de 2019
+    fechas = [p["date"] for p in c.aportes_inflacion(total, {"a": a, "b": b}, ["2018-01"])["a"]]
+    assert fechas == [*meses[12:18], *meses[31:]]  # vuelve cuando los 13 meses están completos
+
+
 def test_aportes_inflacion_espera_a_tener_meses_para_la_canasta_nueva():
     meses = [f"{2018 + i // 12}-{i % 12 + 1:02d}-01" for i in range(26)]
     a = s(*[(m, 100 + i + i % 4) for i, m in enumerate(meses)])
