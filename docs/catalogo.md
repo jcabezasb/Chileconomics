@@ -66,11 +66,11 @@ Las descripciones las redactó Claude y conviene que las valide un economista, s
 | `ipc_general` | IPC general | índice (base 2023 = 100) | mensual | porcentual | Índice de precios al consumidor: mide el costo de una canasta de bienes y servicios que compran los hogares. Su variación en 12 meses es la inflación. | inflación, precios, costo de la vida, ipc |
 | `ipc_core` | IPC subyacente (sin volátiles) | índice (base 2023 = 100) | mensual | porcentual | IPC sin los productos de precios más volátiles (alimentos y energía): muestra la tendencia de fondo de los precios. | inflación subyacente, ipcsv, inflación de fondo, core |
 | `ipc_volatile` | IPC volátil | índice (base 2023 = 100) | mensual | porcentual | IPC de los productos de precios más volátiles: alimentos y energía. | inflación volátil, alimentos y energía |
-| `ipc_alimentos_volatiles` | IPC alimentos volátiles *(sin datos)* | índice (base 2023 = 100) | mensual | porcentual | Precios de los alimentos que más cambian de un mes a otro, como frutas y verduras. | precio de los alimentos, comida, frutas y verduras |
-| `ipc_energia` | IPC energía *(sin datos)* | índice (base 2023 = 100) | mensual | porcentual | Precios de la energía que pagan los hogares, como los combustibles y la electricidad. | bencina, combustibles, electricidad, luz, gas |
-| `ipc_resto_volatiles` | IPC resto de volátiles *(sin datos)* | índice (base 2023 = 100) | mensual | porcentual | Precios de los otros bienes y servicios que cambian mucho de un mes a otro y no son alimentos ni energía. | otros volátiles, resto volátil |
-| `ipc_bienes` | IPC bienes sin volátiles *(sin datos)* | índice (base 2023 = 100) | mensual | porcentual | Precios de los bienes que cambian poco de un mes a otro (parte del IPC subyacente). | inflación de bienes, bienes subyacentes |
-| `ipc_servicios` | IPC servicios sin volátiles *(sin datos)* | índice (base 2023 = 100) | mensual | porcentual | Precios de los servicios que cambian poco de un mes a otro (parte del IPC subyacente). | inflación de servicios, servicios subyacentes |
+| `ipc_alimentos_volatiles` | IPC alimentos volátiles | índice (base 2023 = 100) | mensual | porcentual | Precios de los alimentos que más cambian de un mes a otro, como frutas y verduras. | precio de los alimentos, comida, frutas y verduras |
+| `ipc_energia` | IPC energía | índice (base 2023 = 100) | mensual | porcentual | Precios de la energía que pagan los hogares, como los combustibles y la electricidad. | bencina, combustibles, electricidad, luz, gas |
+| `ipc_resto_volatiles` | IPC resto de volátiles | índice (base 2023 = 100) | mensual | porcentual | Precios de los otros bienes y servicios que cambian mucho de un mes a otro y no son alimentos ni energía. | otros volátiles, resto volátil |
+| `ipc_bienes` | IPC bienes sin volátiles | índice (base 2023 = 100) | mensual | porcentual | Precios de los bienes que cambian poco de un mes a otro (parte del IPC subyacente). | inflación de bienes, bienes subyacentes |
+| `ipc_servicios` | IPC servicios sin volátiles | índice (base 2023 = 100) | mensual | porcentual | Precios de los servicios que cambian poco de un mes a otro (parte del IPC subyacente). | inflación de servicios, servicios subyacentes |
 
 ### Mercado laboral
 

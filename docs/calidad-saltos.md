@@ -38,11 +38,11 @@ Cada dato desde 2016 medido con la historia que había hasta el dato anterior, c
 corrido ese día. Los avisos de una serie aparecen en su fila, con las desviaciones entre paréntesis (signo:
 subió o bajó).
 
-**Avisos por año:** 2016: 8, 2017: 5, 2018: 9, 2019: 29, 2020: 124, 2021: 34, 2022: 23, 2023: 17, 2024: 6, 2025: 5, 2026: 13.
+**Avisos por año:** 2016: 8, 2017: 5, 2018: 9, 2019: 29, 2020: 124, 2021: 35, 2022: 23, 2023: 18, 2024: 6, 2025: 5, 2026: 14.
 
-**Por frecuencia:** diaria 94, mensual 156, trimestral 23.
+**Por frecuencia:** diaria 94, mensual 159, trimestral 23.
 
-**Métodos:** % (log), estacional: 207; % (log): 123; diferencia: 41; % (log), con piso: 10; % (log), con piso, estacional: 9; diferencia, estacional: 7; escalonada (límite fijo): 7.
+**Métodos:** % (log), estacional: 209; % (log): 126; diferencia: 41; % (log), con piso: 10; % (log), con piso, estacional: 9; diferencia, estacional: 7; escalonada (límite fijo): 7.
 
 ## Actividad (8 series, 23 avisos)
 
@@ -323,11 +323,16 @@ subió o bajó).
 | `fed_low` | Rango meta de la Fed (piso) | diaria | escalonada (límite fijo) | 99% de los últimos cambios son cero: se mueve de a escalones | 0 | — |
 | `ust_10` | Bono del Tesoro de EE.UU. a 10 años | diaria | diferencia | es una tasa o un saldo: se mide la diferencia en su unidad | 0 | — |
 
-## Precios (3 series, 1 avisos)
+## Precios (8 series, 4 avisos)
 
 | Clave | Serie | Frecuencia | Método | Por qué | Avisos | Cuándo |
 |---|---|---|---|---|---|---|
+| `ipc_energia` | IPC energía | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2026-04 (+7,2) |
+| `ipc_resto_volatiles` | IPC resto de volátiles | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2021-10 (+7,8) |
+| `ipc_servicios` | IPC servicios sin volátiles | mensual | % (log), estacional (60%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 60% de sus cambios) | 1 | 2023-03 (+5,9) |
 | `ipc_volatile` | IPC volátil | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2021-10 (+5,6) |
+| `ipc_alimentos_volatiles` | IPC alimentos volátiles | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
+| `ipc_bienes` | IPC bienes sin volátiles | mensual | % (log), estacional (28%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 28% de sus cambios) | 0 | — |
 | `ipc_core` | IPC subyacente (sin volátiles) | mensual | % (log), estacional (36%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 36% de sus cambios) | 0 | — |
 | `ipc_general` | IPC general | mensual | % (log), estacional (25%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 25% de sus cambios) | 0 | — |
 

@@ -246,8 +246,8 @@
    "region": null,
    "codigo_fuente": "G073.IPCAV.IND.2023.M",
    "archivo": "bcch/ipc_alimentos_volatiles.json",
-   "desde": null,
-   "hasta": null
+   "desde": "1998-12-01",
+   "hasta": "2026-11-01"
   },
   {
    "clave": "ipc_energia",
@@ -269,8 +269,8 @@
    "region": null,
    "codigo_fuente": "G073.IPCEN.IND.2023.M",
    "archivo": "bcch/ipc_energia.json",
-   "desde": null,
-   "hasta": null
+   "desde": "1998-12-01",
+   "hasta": "2026-11-01"
   },
   {
    "clave": "ipc_resto_volatiles",
@@ -289,8 +289,8 @@
    "region": null,
    "codigo_fuente": "G073.IPCRV.IND.2023.M",
    "archivo": "bcch/ipc_resto_volatiles.json",
-   "desde": null,
-   "hasta": null
+   "desde": "1998-12-01",
+   "hasta": "2026-11-01"
   },
   {
    "clave": "ipc_bienes",
@@ -309,8 +309,8 @@
    "region": null,
    "codigo_fuente": "G073.IPCBSV.IND.2023.M",
    "archivo": "bcch/ipc_bienes.json",
-   "desde": null,
-   "hasta": null
+   "desde": "1998-12-01",
+   "hasta": "2026-11-01"
   },
   {
    "clave": "ipc_servicios",
@@ -329,8 +329,8 @@
    "region": null,
    "codigo_fuente": "G073.IPCSSV.IND.2023.M",
    "archivo": "bcch/ipc_servicios.json",
-   "desde": null,
-   "hasta": null
+   "desde": "1998-12-01",
+   "hasta": "2026-11-01"
   },
   {
    "clave": "dolar",
@@ -541,7 +541,7 @@
    "codigo_fuente": "F022.TPM.TIN.D001.NO.Z.D",
    "archivo": "bcch/tpm.json",
    "desde": "1997-02-07",
-   "hasta": "2026-12-28"
+   "hasta": "2026-12-29"
   },
   {
    "clave": "bcp_2",

@@ -246,8 +246,8 @@
    "region": null,
    "codigo_fuente": "G073.IPCAV.IND.2023.M",
    "archivo": "bcch/ipc_alimentos_volatiles.json",
-   "desde": null,
-   "hasta": null
+   "desde": "1998-12-01",
+   "hasta": "2026-11-01"
   },
   {
    "clave": "ipc_energia",
@@ -269,8 +269,8 @@
    "region": null,
    "codigo_fuente": "G073.IPCEN.IND.2023.M",
    "archivo": "bcch/ipc_energia.json",
-   "desde": null,
-   "hasta": null
+   "desde": "1998-12-01",
+   "hasta": "2026-11-01"
   },
   {
    "clave": "ipc_resto_volatiles",
@@ -289,8 +289,8 @@
    "region": null,
    "codigo_fuente": "G073.IPCRV.IND.2023.M",
    "archivo": "bcch/ipc_resto_volatiles.json",
-   "desde": null,
-   "hasta": null
+   "desde": "1998-12-01",
+   "hasta": "2026-11-01"
   },
   {
    "clave": "ipc_bienes",
@@ -309,8 +309,8 @@
    "region": null,
    "codigo_fuente": "G073.IPCBSV.IND.2023.M",
    "archivo": "bcch/ipc_bienes.json",
-   "desde": null,
-   "hasta": null
+   "desde": "1998-12-01",
+   "hasta": "2026-11-01"
   },
   {
    "clave": "ipc_servicios",
@@ -329,8 +329,8 @@
    "region": null,
    "codigo_fuente": "G073.IPCSSV.IND.2023.M",
    "archivo": "bcch/ipc_servicios.json",
-   "desde": null,
-   "hasta": null
+   "desde": "1998-12-01",
+   "hasta": "2026-11-01"
   },
   {
    "clave": "dolar",
@@ -541,7 +541,7 @@
    "codigo_fuente": "F022.TPM.TIN.D001.NO.Z.D",
    "archivo": "bcch/tpm.json",
    "desde": "1997-02-07",
-   "hasta": "2026-12-28"
+   "hasta": "2026-12-29"
   },
   {
    "clave": "bcp_2",
@@ -7214,6 +7214,96 @@
     "ipc_general"
    ],
    "archivo": "series/inflacion_mensual.json"
+  },
+  {
+   "id": "inflacion_aporte_alimentos",
+   "nombre": "Aporte a la inflación: alimentos volátiles",
+   "descripcion": "Cuántos puntos de la inflación en 12 meses se deben a alimentos volátiles. Los cinco aportes suman la inflación.",
+   "formula": "Suma de 12 meses de lo que ipc_alimentos_volatiles movió el IPC (con su peso en la canasta vigente, despejado de los índices) / IPC de 12 meses atrás × 100",
+   "unidad": "puntos porcentuales",
+   "frecuencia": "M",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "ipc_general",
+    "ipc_alimentos_volatiles",
+    "ipc_energia",
+    "ipc_resto_volatiles",
+    "ipc_bienes",
+    "ipc_servicios"
+   ],
+   "archivo": "series/inflacion_aporte_alimentos.json"
+  },
+  {
+   "id": "inflacion_aporte_energia",
+   "nombre": "Aporte a la inflación: energía",
+   "descripcion": "Cuántos puntos de la inflación en 12 meses se deben a energía. Los cinco aportes suman la inflación.",
+   "formula": "Suma de 12 meses de lo que ipc_energia movió el IPC (con su peso en la canasta vigente, despejado de los índices) / IPC de 12 meses atrás × 100",
+   "unidad": "puntos porcentuales",
+   "frecuencia": "M",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "ipc_general",
+    "ipc_alimentos_volatiles",
+    "ipc_energia",
+    "ipc_resto_volatiles",
+    "ipc_bienes",
+    "ipc_servicios"
+   ],
+   "archivo": "series/inflacion_aporte_energia.json"
+  },
+  {
+   "id": "inflacion_aporte_otros_volatiles",
+   "nombre": "Aporte a la inflación: otros volátiles",
+   "descripcion": "Cuántos puntos de la inflación en 12 meses se deben a otros volátiles. Los cinco aportes suman la inflación.",
+   "formula": "Suma de 12 meses de lo que ipc_resto_volatiles movió el IPC (con su peso en la canasta vigente, despejado de los índices) / IPC de 12 meses atrás × 100",
+   "unidad": "puntos porcentuales",
+   "frecuencia": "M",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "ipc_general",
+    "ipc_alimentos_volatiles",
+    "ipc_energia",
+    "ipc_resto_volatiles",
+    "ipc_bienes",
+    "ipc_servicios"
+   ],
+   "archivo": "series/inflacion_aporte_otros_volatiles.json"
+  },
+  {
+   "id": "inflacion_aporte_bienes",
+   "nombre": "Aporte a la inflación: bienes sin volátiles",
+   "descripcion": "Cuántos puntos de la inflación en 12 meses se deben a bienes sin volátiles. Los cinco aportes suman la inflación.",
+   "formula": "Suma de 12 meses de lo que ipc_bienes movió el IPC (con su peso en la canasta vigente, despejado de los índices) / IPC de 12 meses atrás × 100",
+   "unidad": "puntos porcentuales",
+   "frecuencia": "M",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "ipc_general",
+    "ipc_alimentos_volatiles",
+    "ipc_energia",
+    "ipc_resto_volatiles",
+    "ipc_bienes",
+    "ipc_servicios"
+   ],
+   "archivo": "series/inflacion_aporte_bienes.json"
+  },
+  {
+   "id": "inflacion_aporte_servicios",
+   "nombre": "Aporte a la inflación: servicios sin volátiles",
+   "descripcion": "Cuántos puntos de la inflación en 12 meses se deben a servicios sin volátiles. Los cinco aportes suman la inflación.",
+   "formula": "Suma de 12 meses de lo que ipc_servicios movió el IPC (con su peso en la canasta vigente, despejado de los índices) / IPC de 12 meses atrás × 100",
+   "unidad": "puntos porcentuales",
+   "frecuencia": "M",
+   "tipo_variacion": "diferencia",
+   "series_origen": [
+    "ipc_general",
+    "ipc_alimentos_volatiles",
+    "ipc_energia",
+    "ipc_resto_volatiles",
+    "ipc_bienes",
+    "ipc_servicios"
+   ],
+   "archivo": "series/inflacion_aporte_servicios.json"
   },
   {
    "id": "desempleo_dif12m",
