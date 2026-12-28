@@ -130,7 +130,7 @@ export const armarRevision = ({ entradas, dias, conPreguntas = true, error = nul
         lineas.push(`- **Llamadas a modelos:** ${(llamadas / conIntentos.length).toFixed(1).replace('.', ',')} por pregunta`);
     }
     // Solo las que terminaron: si la persona la detuvo a medio corregir, no se alcanzó a corregir nada.
-    const corregidas = produccion.filter((e) => ['respondio', 'sin_respuesta'].includes(e.resultado) && e.revision?.sin_respaldo?.length);
+    const corregidas = produccion.filter((e) => ['respondio', 'sin_respuesta'].includes(e.resultado) && e.revision?.sin_respaldo > 0);
     if (corregidas.length) {
         lineas.push(`- **Revisión de cifras:** en ${corregidas.length} preguntas el modelo escribió una cifra que no estaba en los datos y se corrigió o se sacó antes de mostrarla`);
     }

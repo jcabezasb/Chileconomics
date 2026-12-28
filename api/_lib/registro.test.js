@@ -45,7 +45,7 @@ describe('registro de conversaciones: qué se guarda', () => {
             fecha: '2026-12-21T15:00:00.000Z', entorno: 'production', resultado: 'respondio',
             pregunta: '¿Cuánto subió este año?', duracion_ms: 42000, modelo: 'modelo/gratis', error: null,
             consultas: [{ herramienta: 'variacion', entrada: { clave: 'dolar' }, ok: true }],
-            intentos: [{ modelo: 'modelo/gratis', ms: 900, estado: 'ok' }], revision: { sin_respaldo: ['12,3'], sacadas: [] }
+            intentos: [{ modelo: 'modelo/gratis', ms: 900, estado: 'ok' }], revision: { sin_respaldo: 1, sacadas: 0 }
         });
         expect(entrada.id).toMatch(/^[0-9a-f-]{36}$/);
         expect(entrada.historial[0]).toEqual({ rol: 'usuario', texto: '¿Y el dólar?' });

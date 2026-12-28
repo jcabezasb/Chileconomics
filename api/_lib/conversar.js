@@ -63,6 +63,7 @@ const resultadoHerramienta = (llamada, fuente) => {
  * @param {string}   [opciones.hoy]    fecha AAAA-MM-DD
  * @param {string}   [opciones.resumen] últimos datos de gold (armarResumen), para ahorrar llamadas
  * @param {object}   [opciones.expediente] datos ya reunidos para esta pregunta (armarExpediente)
+ * @param {string[]} [opciones.datosPrevios] datos de gold de las preguntas anteriores (datosAnteriores)
  * @param {object}   [opciones.revision] se anota aquí el resultado de la revisión de cifras, para el registro
  * @param {Function} [opciones.avisar]  recibe cada paso ({ tipo: 'paso', texto }) para mostrarlo en vivo
  * @param {number}   [opciones.plazoMs] tiempo máximo total
@@ -71,7 +72,7 @@ const resultadoHerramienta = (llamada, fuente) => {
  *                                        puede leerla aunque la conversación termine en error
  * @returns {Promise<{respuesta: string, consultas: Array, graficos: Array, documentos: Array, modelo?: string}>}
  */
-export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', expediente = null, avisar = () => {}, plazoMs = PLAZO_MS, cancelada, consultas = [], revision = {} }) => {
+export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', expediente = null, avisar = () => {}, plazoMs = PLAZO_MS, cancelada, consultas = [], revision = {}, datosPrevios = [] }) => {
     const leidos = new Set(expediente?.documentos); // documentos que recibió el modelo
     consultas.push(...(expediente?.consultas || []));
     // En una conversación que sigue, se puede volver a citar lo que ya citó una respuesta anterior.
@@ -111,9 +112,9 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', e
         'fin', datos.choices?.[0]?.finish_reason, 'tokens', datos.usage?.completion_tokens,
         'razonamiento', datos.usage?.completion_tokens_details?.reasoning_tokens);
 
-    // De aquí tienen que salir las cifras de la respuesta: los datos y las respuestas anteriores (ya revisadas). No cuentan
-    // las de la persona: "¿la inflación fue 12,3%?" no hace que 12,3% sea un dato.
-    const datosLeidos = [resumen, expediente?.texto, ...mensajes.filter((m) => m.role === 'assistant').map((m) => m.content)];
+    // De aquí tienen que salir las cifras de la respuesta: solo de gold. Los mensajes no cuentan: ni la pregunta ("¿la
+    // inflación fue 12,3%?" no hace que 12,3% sea un dato) ni el historial, que lo manda el navegador.
+    const datosLeidos = [resumen, expediente?.texto, ...datosPrevios];
     // Revisa las cifras. Si alguna no está en los datos, se le pide una vez que corrija; lo que siga sin respaldo se saca.
     const revisar = async (texto, datos) => {
         const respaldo = numerosEnDatos(datosLeidos);

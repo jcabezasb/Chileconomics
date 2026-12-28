@@ -19,7 +19,7 @@ import { createClient } from 'redis';
 import { conversar } from './_lib/conversar.js';
 import { contadorDesdeEntorno, quedaCupo, topeDesde } from './_lib/cupoDiario.js';
 import { crearFuente, leerDelDisco } from './_lib/datos.js';
-import { armarExpediente } from './_lib/expediente.js';
+import { armarExpediente, datosAnteriores } from './_lib/expediente.js';
 import { limitar } from './_lib/limites.js';
 import { validarMensajes } from './_lib/mensajes.js';
 import { crearLlamada, ErrorDelModelo, modelosDesde } from './_lib/openrouter.js';
@@ -121,6 +121,7 @@ export default async function handler(req, res) {
             hoy,
             resumen: armarResumen(fuente),
             expediente: armarExpediente(mensajes, fuente, hoy),
+            datosPrevios: datosAnteriores(mensajes, fuente, hoy),
             avisar: enVivo ? enviar : undefined,
             cancelada: persona.signal,
             consultas,

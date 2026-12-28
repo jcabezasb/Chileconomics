@@ -235,3 +235,10 @@ export const armarExpediente = (mensajes, fuente, hoy = new Date().toISOString()
         return null;
     }
 };
+
+/**
+ * Los datos de las preguntas anteriores de la conversación, armados de nuevo desde gold: respaldan las cifras que se repiten.
+ * No se usan las respuestas anteriores, porque el historial lo manda el navegador y podría venir cambiado.
+ */
+export const datosAnteriores = (mensajes, fuente, hoy) => mensajes.slice(0, -1).flatMap((m, i) => (
+    (m.role === 'user' && armarExpediente(mensajes.slice(0, i + 1), fuente, hoy)?.texto) || []));

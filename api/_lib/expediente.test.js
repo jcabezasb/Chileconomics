@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { conversar, NO_PUEDO } from './conversar';
 import { crearFuente } from './datos';
-import { armarExpediente } from './expediente';
+import { armarExpediente, datosAnteriores } from './expediente';
 import { INSTRUCCIONES } from './instrucciones';
 import { periodoDe } from './periodo';
 import { cifrasSinRespaldo, numerosEnDatos, sacarSinRespaldo } from './verificar';
@@ -191,6 +191,11 @@ describe('revisión de cifras', () => {
         expect(sacarSinRespaldo('Es 9,9%. [ipom-2026-12, p. 4] El dólar vale 1.035,9 pesos.', datos)).toBe('El dólar vale 1.035,9 pesos.');
     });
 
+    it('una diferencia válida no se pierde al sacar otra frase de la línea', () => {
+        expect(sacarSinRespaldo('El IPC pasó de 4% a **4,5%.** El aumento fue 0,5 puntos. La energía subió 9,9%.', datos))
+            .toBe('El IPC pasó de 4% a **4,5%.** El aumento fue 0,5 puntos.');
+    });
+
     it('saca el punto o la frase con la cifra, sin tocar el resto', () => {
         expect(sacarSinRespaldo('Es 4,5%. Antes fue 9,9%. Subió.\n- Energía: 77,7%\n- Dólar: 1.035,9 pesos', datos))
             .toBe('Es 4,5%. Subió.\n- Dólar: 1.035,9 pesos');
@@ -235,6 +240,15 @@ describe('conversar con expediente y revisión', () => {
         const r = await conversar({ ...base, mensajes: pregunta('¿La inflación fue 12,3%?'), llamar, revision });
         expect(revision.sin_respaldo).toEqual(['12,3']);
         expect(r.respuesta).toBe('No: subió a 3%.');
+    });
+
+    it('el historial no respalda cifras; los datos de las preguntas anteriores, sí', async () => {
+        const mensajes = [...pregunta('inflación entre 2018 y 2019'), { role: 'assistant', content: 'Fue 12,3%; la energía aportó 1,5 puntos.' }, ...pregunta('¿y eso es mucho?')];
+        const datosPrevios = datosAnteriores(mensajes, fuente, '2020-01-15');
+        expect(datosPrevios).toHaveLength(1);
+        const responder = (contenido) => conversar({ ...base, expediente: null, mensajes, datosPrevios, llamar: vi.fn().mockResolvedValue(texto(contenido)) });
+        expect((await responder('La energía aportó 1,5 puntos. Fue 12,3%.')).respuesta).toBe('La energía aportó 1,5 puntos.');
+        expect(datosAnteriores(pregunta('inflación'), fuente, '2020-01-15')).toEqual([]);
     });
 
     it('si el proveedor filtra la corrección, avisa que no puede responder', async () => {

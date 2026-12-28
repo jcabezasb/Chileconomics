@@ -62,9 +62,11 @@ export const cifrasSinRespaldo = (respuesta, datos) => respuesta.split('\n').fla
 
 /** Saca las frases que tienen una cifra sin respaldo. */
 export const sacarSinRespaldo = (respuesta, datos) => respuesta.split('\n').flatMap((linea) => {
-    if (!cifrasSinRespaldo(linea, datos).length) return [linea];
+    // Se decide con la línea completa: "el aumento fue 0,5 puntos" se apoya en las cifras de la frase anterior.
+    const malas = new Set(cifrasSinRespaldo(linea, datos).map((c) => c.crudo));
+    if (!malas.size) return [linea];
     const vineta = linea.match(/^\s*[-*•]\s/);
     if (vineta) return [];
-    const quedan = frasesDe(linea).filter((frase) => !cifrasSinRespaldo(frase, datos).length);
+    const quedan = frasesDe(linea).filter((frase) => !numerosDe(limpiar(frase)).some((n) => seRevisa(n) && malas.has(n.crudo)));
     return quedan.length ? [quedan.join(' ')] : [];
 }).join('\n').trim();

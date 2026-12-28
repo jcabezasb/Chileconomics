@@ -57,7 +57,13 @@ const descansos = new Map();
 const enOrden = (modelos) => {
     const ahora = Date.now();
     const descansa = (m) => (descansos.get(m) || 0) > ahora;
-    return [...modelos.filter((m) => !descansa(m)), ...modelos.filter(descansa)];
+    // Se reordena solo entre gratuitos seguidos: uno que descansa nunca deja pasar antes a un pagado que iba después.
+    const tramos = [[]];
+    modelos.forEach((m) => {
+        if (esGratis(m)) tramos.at(-1).push(m);
+        else tramos.push([m], []);
+    });
+    return tramos.flatMap((tramo) => [...tramo.filter((m) => !descansa(m)), ...tramo.filter(descansa)]);
 };
 
 const pedirUno = async ({ clave, modelo, cuerpo, signal, pedir }) => {

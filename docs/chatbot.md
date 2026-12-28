@@ -69,7 +69,8 @@ cálculos nuestros, no una cifra publicada por el Banco Central, y parten en 200
 ### La revisión de cifras
 
 Un modelo puede escribir un número que nadie le dio (pasó en las pruebas: inventó un desempleo de 12,3% para Aysén).
-Antes de mostrar la respuesta, `verificar.js` busca cada cifra en los datos que el modelo recibió. Acepta redondeos,
+Antes de mostrar la respuesta, `verificar.js` busca cada cifra en los datos que el modelo recibió de gold. Lo que dice la
+conversación no cuenta como dato; para las preguntas anteriores, el servidor vuelve a armar sus datos desde gold. Acepta redondeos,
 miles o millones, y la diferencia o variación entre dos cifras de la misma línea. Si alguna no aparece, se le pide al modelo
 que corrija una vez; si insiste, la frase con esa cifra se saca. **No** revisa que la frase interprete bien la cifra: eso
 sigue dependiendo del modelo.
@@ -241,7 +242,7 @@ queda guardada en la misma base Redis del tope diario (`api/_lib/registro.js`):
 
 - **Qué se guarda:** fecha, ambiente (`production` o `preview`), la pregunta y la conversación previa
   (las respuestas anteriores acortadas a 500 caracteres), la respuesta (hasta 4.000), cuánto tardó (`duracion_ms`),
-  cada llamada a un modelo con su demora y cómo terminó (`intentos`), qué cifras corrigió o sacó la revisión (`revision`),
+  cada llamada a un modelo con su demora y cómo terminó (`intentos`), cuántas cifras corrigió o sacó la revisión (`revision`; solo la cantidad),
   el modelo que respondió, las herramientas que pidió y, si falló, el tipo y el mensaje del error. No
   se guarda la IP ni ningún otro dato de quien pregunta, y antes de guardar se borra de sus
   preguntas lo que parezca correo, RUT o teléfono. Un nombre o una dirección no se detectan (por eso el aviso

@@ -70,8 +70,8 @@ describe('revisión del chat: el issue', () => {
     it('dice cuántas llamadas hizo cada pregunta, cómo respondió cada modelo y cuántas cifras se corrigieron', () => {
         const entradas = [
             entrada('respondio', { intentos: [{ modelo: 'a:free', ms: 200, estado: '429' }, { modelo: 'b:free', ms: 3000, estado: 'ok' }] }),
-            entrada('respondio', { intentos: [{ modelo: 'a:free', ms: 1000, estado: 'ok' }], revision: { sin_respaldo: ['12,3'], sacadas: [] } }),
-            entrada('detenida', { revision: { sin_respaldo: ['9,9'], sacadas: [] } })
+            entrada('respondio', { intentos: [{ modelo: 'a:free', ms: 1000, estado: 'ok' }], revision: { sin_respaldo: 1, sacadas: 0 } }),
+            entrada('detenida', { revision: { sin_respaldo: 1, sacadas: 0 } })
         ];
         const { cuerpo } = armarRevision({ entradas, dias: DIAS, conPreguntas: false });
         expect(cuerpo).toContain('**Llamadas a modelos:** 1,5 por pregunta');

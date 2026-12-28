@@ -432,12 +432,12 @@ describe('openrouter', () => {
             .mockResolvedValueOnce(respuesta(200, { choices: [{ message: { content: '' } }] }))
             .mockResolvedValue(respuesta(200, buena));
         const intentos = [];
-        const llamar = crearLlamada({ clave: 'x', modelos: ['lleno', 'vacio', 'bueno'], intentos, fetch });
+        const llamar = crearLlamada({ clave: 'x', modelos: ['lleno:free', 'vacio:free', 'bueno:free'], intentos, fetch });
         expect(await llamar({})).toEqual(buena);
-        expect(intentos.map((i) => [i.modelo, i.estado])).toEqual([['lleno', '429'], ['vacio', 'vacia'], ['bueno', 'ok']]);
+        expect(intentos.map((i) => [i.modelo, i.estado])).toEqual([['lleno:free', '429'], ['vacio:free', 'vacia'], ['bueno:free', 'ok']]);
         // El que no tiene cupo descansa: la llamada siguiente parte por otro.
         await llamar({});
-        expect(modeloDe(fetch.mock.calls[3])).toBe('vacio');
+        expect(modeloDe(fetch.mock.calls[3])).toBe('vacio:free');
     });
 
     it('si el primero se demora, pregunta al segundo, gana el que contesta antes y el otro se corta', async () => {
@@ -461,6 +461,15 @@ describe('openrouter', () => {
         expect(lento).toHaveBeenCalledTimes(1);
         const cae = vi.fn().mockImplementationOnce(() => demora({ error: { code: 500 } }, 500)).mockResolvedValue(respuesta(200, buena));
         expect(await crearLlamada({ clave: 'x', modelos: ['g2:free', 'pagado'], esperaMs: 5, fetch: cae })({})).toEqual(buena);
+    });
+
+    it('un gratuito que descansa sigue antes que un pagado', async () => {
+        const sinCupo = vi.fn().mockResolvedValueOnce(respuesta(429, { error: { code: 429 } })).mockResolvedValue(respuesta(200, buena));
+        const llamar = crearLlamada({ clave: 'x', modelos: ['d1:free', 'd2:free', 'pagado'], fetch: sinCupo });
+        await llamar({});
+        const soloUno = vi.fn().mockResolvedValue(respuesta(200, buena));
+        await crearLlamada({ clave: 'x', modelos: ['d1:free', 'pagado'], fetch: soloUno })({});
+        expect(modeloDe(soloUno.mock.calls[0])).toBe('d1:free');
     });
 
     it('tiene un tope de intentos por pregunta, y después prueba un solo modelo por llamada', async () => {
