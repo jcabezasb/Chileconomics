@@ -23,7 +23,7 @@ const GOLD = {
     'series/ap_servicios.json': mensual('2018-01-01', lineal(1.5, 1, 24)),
     'series/dolar.json': mensual('2018-01-01', lineal(600, 750, 24)),
     'series/labor_des_reg_V.json': mensual('2018-01-01', lineal(7, 8, 24)),
-    'series/pob_total.json': { desde: '2018-01-01', paso: '12m', valores: [18, 19] },
+    'series/pob_total.json': { desde: '2017-01-01', paso: '12m', valores: [17, 18, 19, 20, 21] },
     'series/balance.json': { desde: '2018-01-01', paso: '12m', valores: [-1.5, -2.5] },
     'semaforo.json': { nota: '', items: [] },
     'biblioteca.json': { documentos: [{ id: 'ipom-2019-12', titulo: 'IPoM diciembre 2019', institucion: 'BC', fecha: '2019-12-05', enlace: 'x',
@@ -114,6 +114,16 @@ describe('expediente', () => {
     it('corre de inmediato la herramienta cuando la pregunta es de regiones o del semáforo', () => {
         expect(armar('¿Qué región tiene el desempleo más alto?').consultas).toEqual([{ herramienta: 'comparar_regiones', entrada: { tema: 'desempleo' }, ok: true }]);
         expect(armar('¿Cómo está el semáforo de la economía?').consultas[0].herramienta).toBe('semaforo');
+    });
+
+    it('población con fecha, y la repregunta "desde entonces" usa la fecha anterior', () => {
+        const primera = pregunta('¿Cuánta gente vivía en Chile en 2018?');
+        expect(armarExpediente(primera, fuente, '2020-01-15').texto).toContain('18');
+        const seguir = (texto, antes = primera) => armarExpediente([...antes, { role: 'assistant', content: 'x' }, ...pregunta(texto)], fuente, '2020-01-15');
+        expect(seguir('¿y cuánto ha crecido desde entonces?').consultas[0].entrada).toEqual({ clave: 'pob_total', desde: '2018-01-01', hasta: '2020-01-01' });
+        expect(seguir('¿y cuánto cambió desde entonces?', pregunta('inflación en mayo de 2018')).consultas[0].entrada)
+            .toEqual({ clave: 'inflacion', desde: '2018-05-01', hasta: '2019-12-01' });
+        expect(armar('¿Cuál era la población ocupada en 2018?')).toBeNull();
     });
 
     it('entiende las preguntas por la población aunque no digan "población"', () => {
@@ -263,11 +273,12 @@ describe('conversar con expediente y revisión', () => {
         const mensajes = [...pregunta('¿Cuánta gente vivía en Chile en 2018?'), { role: 'assistant', content: 'Vivían 18,7 millones.' }, ...pregunta('¿y en qué región?')];
         const conPoblacion = crearFuente((n) => (n === 'series/pob_total.json' ? { desde: '2018-01-01', paso: '12m', valores: [18.7, 19.1] } : GOLD[n]) ?? null);
         const llamar = vi.fn().mockResolvedValueOnce(texto('De los 18,7 millones, no tengo el detalle.'))
+            .mockResolvedValueOnce(pide('buscar_datos', { texto: 'población' }))
             .mockResolvedValueOnce(pide('serie', { clave: 'pob_total', desde: '2018', hasta: '2019' }))
             .mockResolvedValueOnce(texto('De los 18,7 millones, no tengo el detalle.'));
         const r = await conversar({ ...base, fuente: conPoblacion, expediente: null, mensajes, llamar });
         expect(r.respuesta).toBe('De los 18,7 millones, no tengo el detalle.');
-        expect(llamar.mock.calls.map(([c]) => c.tool_choice)).toEqual(['auto', 'auto', 'none']);
+        expect(llamar.mock.calls.map(([c]) => c.tool_choice)).toEqual(['auto', 'auto', 'auto', 'none']);
     });
 
     it('si el proveedor filtra la corrección, avisa que no puede responder', async () => {

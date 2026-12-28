@@ -141,7 +141,7 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', e
         let corregida = '';
         let modelo = datos.model;
         try {
-            for (const eleccion of ['auto', 'none']) {
+            for (const eleccion of ['auto', 'auto', 'none']) { // buscar la serie, leerla y responder
                 const quedan = termina - Date.now();
                 if (quedan <= 0) break;
                 const otra = await pedir(eleccion, quedan);

@@ -69,3 +69,12 @@ export const periodoDe = (pregunta, ultimo, hoy = ultimo) => {
     }
     return { desde: sumarMeses(ultimo, -12), hasta: ultimo, explicito: false };
 };
+
+/** "¿Y cuánto ha crecido desde entonces?": cambia "entonces" por la fecha de la pregunta anterior ("desde 2010"). */
+export const conFechaAnterior = (pregunta, anterior) => {
+    const entonces = /\bdesde (entonces|esa fecha|es[ea] (ano|mes|trimestre))\b/;
+    const fecha = fechasDe(sinTildes(anterior || '')).at(-1);
+    if (!fecha || !entonces.test(sinTildes(pregunta))) return pregunta;
+    const [anio, mes] = fecha.inicio.split('-');
+    return sinTildes(pregunta).replace(entonces, `desde ${fecha.tipo === 'anio' ? '' : `${MESES[Number(mes) - 1]} `}${anio}`);
+};

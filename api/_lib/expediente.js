@@ -7,7 +7,7 @@
 //
 // Qué datos explican cada indicador se define en config/expedientes.yaml (gold expedientes.json).
 import { agrupar, datoEn, ejecutarHerramienta, entreFechas } from './herramientas.js';
-import { periodoDe, sumarMeses } from './periodo.js';
+import { conFechaAnterior, periodoDe, sumarMeses } from './periodo.js';
 import { conSigno, numero, sinTildes } from './texto.js';
 
 const MAX_INDICADORES = 2;
@@ -136,7 +136,9 @@ const lineaDeAnio = (anio, a, previo, meta, hoy) => {
 const armarUno = (clave, expediente, pregunta, fuente, hoy) => {
     const serie = serieDe(fuente, clave);
     if (!serie) return null;
-    const { meta, datos } = serie;
+    const { meta } = serie;
+    const datos = serie.datos.filter((d) => d.date <= hoy); // la población trae proyecciones hasta 2070
+    if (!datos.length) return null;
     const ultimo = datos.at(-1);
     const periodo = periodoDe(pregunta, ultimo.date, hoy);
     if (periodo.desde > ultimo.date) return null; // pregunta por el futuro: para eso están las proyecciones
@@ -149,7 +151,7 @@ const armarUno = (clave, expediente, pregunta, fuente, hoy) => {
     const en = (punto) => `${conUnidad(punto.value, meta.unidad)} en ${fechaEnPalabras(punto.date, meta.frecuencia)}`;
     const anios = Object.entries(expediente.anios || {}).filter(([anio]) => anio >= inicio.date.slice(0, 4) && anio <= fin.date.slice(0, 4));
     const rango = { desde: inicio.date, hasta: fin.date, maximo };
-    const contexto = razones(expediente.tema, fuente, rango);
+    const contexto = expediente.tema ? razones(expediente.tema, fuente, rango) : { lineas: [], ids: [] };
     const lineas = [
         `## ${meta.nombre} (clave "${clave}"), de ${fechaEnPalabras(inicio.date, meta.frecuencia)} a ${fechaEnPalabras(fin.date, meta.frecuencia)}`,
         `Empezó en ${en(inicio)} y ${fin === ultimo && !anioCompleto(fin.date, meta.frecuencia, hoy) ? `va en ${en(fin)}, el último dato` : `terminó en ${en(fin)}`}: cambio de ${cambioDe(inicio, fin, meta)}.`,
@@ -169,7 +171,9 @@ const armarUno = (clave, expediente, pregunta, fuente, hoy) => {
 };
 
 // Preguntas que se responden con una sola herramienta conocida: se corre de inmediato.
-const POBLACION = /poblacion|habitantes|cuant[ao]s? (gente|personas|chilenos) (vive|hay en|somos)|cuantos somos/;
+const POBLACION = /poblacion|habitantes|cuant[ao]s? (gente|personas|chilenos) (viv|hay en|habia en|somos|eramos)|cuantos (somos|eramos)/;
+// La población de un grupo es otra serie: la busca el modelo.
+const POBLACION_DE_UN_GRUPO = /ocupad|activa|trabajo|migrante|extranjer|mujer|hombre|edad|mayores|ninos/;
 const TEMAS_REGION = [[/desempleo|desocupacion|cesantia/, 'desempleo'], [/per capita/, 'pib_per_capita'],
     [/crec/, 'crecimiento_pib'], [POBLACION, 'poblacion'], [/ocupados|empleo/, 'ocupados'], [/pib|economia/, 'pib']];
 
@@ -184,7 +188,7 @@ const herramientaDirecta = (texto, fuente, hoy) => {
         // Con un período pedido hace falta la historia de la región: la busca el modelo.
         return tema && !conPeriodo ? ['comparar_regiones', { tema }] : 'modelo';
     }
-    if (POBLACION.test(texto)) return conPeriodo ? 'modelo' : ['ultimo_dato', { clave: 'pob_total' }];
+    if (POBLACION.test(texto)) return conPeriodo ? null : ['ultimo_dato', { clave: 'pob_total' }];
     if (/\b(proyec\w+|pronostic\w+|expectativas?|va a crecer|crecera)\b/.test(texto)) {
         if (!/\b(crec\w+|pib|economia|actividad)\b/.test(texto)) return 'modelo';
         const anio = texto.match(/\b20\d{2}\b/)?.[0] || String(Number(hoy.slice(0, 4)) + (Number(hoy.slice(5, 7)) > 6 ? 1 : 0));
@@ -194,7 +198,8 @@ const herramientaDirecta = (texto, fuente, hoy) => {
 };
 
 const armar = (mensajes, fuente, hoy) => {
-    const pregunta = mensajes.at(-1)?.content || '';
+    const anterior = mensajes.slice(0, -1).findLast((m) => m.role === 'user')?.content || '';
+    const pregunta = conFechaAnterior(mensajes.at(-1)?.content || '', anterior);
     const texto = sinTildes(pregunta);
     const directa = herramientaDirecta(texto, fuente, hoy);
     if (directa === 'modelo') return null;
@@ -204,12 +209,15 @@ const armar = (mensajes, fuente, hoy) => {
         return ok ? { texto: `Resultado de ${herramienta} ${JSON.stringify(entrada)}: ${JSON.stringify(resultado)}`, consultas: [{ herramienta, entrada, ok }], documentos: [] } : null;
     }
     const indicadores = Object.entries(fuente.leer('expedientes.json')?.indicadores || {});
-    const nombrados = (t) => indicadores.filter(([, e]) => nombraAlguna(t, e.palabras));
+    const nombrados = (t) => {
+        const lista = indicadores.filter(([, e]) => nombraAlguna(t, e.palabras));
+        const poblacion = POBLACION.test(t) && !POBLACION_DE_UN_GRUPO.test(t) && !/\bregion/.test(t) && !nombraAlguna(t, nombresDeRegiones(fuente));
+        return lista.length || !poblacion ? lista : [['pob_total', {}]];
+    };
     let elegidos = nombrados(texto);
     // "¿Y en 2021?": el indicador es el de la pregunta anterior.
     if (!elegidos.length && mensajes.length > 1 && texto.length < 60) {
-        const anterior = mensajes.slice(0, -1).findLast((m) => m.role === 'user');
-        elegidos = nombrados(sinTildes(anterior?.content));
+        elegidos = nombrados(sinTildes(anterior));
     }
     const armados = elegidos.slice(0, MAX_INDICADORES).map(([clave, e]) => armarUno(clave, e, pregunta, fuente, hoy)).filter(Boolean);
     if (!armados.length) return null;
