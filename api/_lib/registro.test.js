@@ -36,14 +36,21 @@ describe('registro de conversaciones: qué se guarda', () => {
                 { role: 'user', content: '¿Cuánto subió este año?' }
             ],
             respuesta: 'y'.repeat(MAX_RESPUESTA + 10),
-            consultas: [{ herramienta: 'variacion', entrada: { clave: 'dolar' }, ok: true, sobra: 1 }],
-            modelo: 'modelo/gratis'
+            consultas: [{ herramienta: 'variacion', entrada: { clave: 'dolar', desde: '2018-01-01', texto: 'llama al +56 9 1234 5678', 'ana@correo.cl': 1, contacto: { correo: 'ana@correo.cl', lista: ['+56 9\n1234 5678'] }, fono: 56912345678 }, ok: true, sobra: 1 }],
+            modelo: 'modelo/gratis',
+            intentos: [{ modelo: 'modelo/gratis', ms: 900, estado: 'ok', sobra: 1 }],
+            revision: { sin_respaldo: ['12,3'], sacadas: [] }
         });
         expect(entrada).toMatchObject({
             fecha: '2026-12-21T15:00:00.000Z', entorno: 'production', resultado: 'respondio',
             pregunta: '¿Cuánto subió este año?', duracion_ms: 42000, modelo: 'modelo/gratis', error: null,
-            consultas: [{ herramienta: 'variacion', entrada: { clave: 'dolar' }, ok: true }]
+            consultas: [{ herramienta: 'variacion', entrada: { clave: 'dolar', desde: '2018-01-01', texto: 'llama al [número]', '[correo]': '1', contacto: '{"correo":"[correo]","lista":["[número]"]}', fono: '[número]' }, ok: true }],
+            intentos: [{ modelo: 'modelo/gratis', ms: 900, estado: 'ok' }], revision: { sin_respaldo: 1, sacadas: 0 }
         });
+        // Sin campos de más: toMatchObject no los detecta.
+        expect(Object.keys(entrada.consultas[0]).sort()).toEqual(['entrada', 'herramienta', 'ok']);
+        expect(Object.keys(entrada.consultas[0].entrada).sort()).toEqual(['[correo]', 'clave', 'contacto', 'desde', 'fono', 'texto']);
+        expect(Object.keys(entrada.intentos[0]).sort()).toEqual(['estado', 'modelo', 'ms']);
         expect(entrada.id).toMatch(/^[0-9a-f-]{36}$/);
         expect(entrada.historial[0]).toEqual({ rol: 'usuario', texto: '¿Y el dólar?' });
         expect(entrada.historial[1].texto).toHaveLength(MAX_HISTORIAL_ASISTENTE);

@@ -1,23 +1,26 @@
 # Asistente de datos (chatbot)
 
 Un chat en el sitio que responde preguntas sobre la economía chilena con los datos de Chileconomics.
-El modelo de IA **no hace las cuentas ni recuerda cifras**: elige qué herramienta usar y con qué datos,
-y nuestro código calcula con los archivos de gold. Así el chat dice lo mismo que los gráficos.
+El modelo de IA **no hace las cuentas ni recuerda cifras**: nuestro código reúne los datos de gold, ya calculados, y el
+modelo los explica. Al final se revisa que cada cifra de la respuesta venga de esos datos.
 
 ## Cómo funciona
 
 ```
-navegador (src/features/chat)  ->  POST /api/chat  ->  modelo de IA (OpenRouter)
-                                        |                  | pide una herramienta
-                                        |   <--------------+
-                                        +-> api/_lib/herramientas.js lee public/data/gold y calcula
-                                        |   devuelve el resultado al modelo; se repite (máx. 3 vueltas)
-                                        +-> respuesta en texto + lista de datos consultados
+pregunta -> api/chat.js
+              |  1. expediente.js reúne lo que la pregunta necesita (gold, sin modelo: milisegundos)
+              |  2. el modelo escribe la respuesta (OpenRouter); si le falta un dato, pide una
+              |     herramienta (herramientas.js) y vuelve a escribir (máx. 3 vueltas)
+              |  3. verificar.js y biblioteca.js revisan cifras y citas
+              +-> respuesta + gráficos + datos consultados
 ```
 
 - `api/chat.js`: la función de Vercel. Guarda la clave, limita preguntas por persona y maneja errores.
 - `api/_lib/conversar.js`: el ciclo con el modelo (pregunta, herramientas, respuesta).
-- `api/_lib/openrouter.js`: la conexión con OpenRouter y la lista de modelos por defecto.
+- `api/_lib/expediente.js`: el expediente, los datos de cada pregunta antes de llamar al modelo (ver abajo).
+- `api/_lib/periodo.js`: qué fechas pide la pregunta ("entre 2018 y 2019", "desde marzo de 2022", "los últimos 5 años").
+- `api/_lib/verificar.js`: la revisión de las cifras de la respuesta (ver abajo).
+- `api/_lib/openrouter.js`: la conexión con OpenRouter, la lista de modelos y la carrera entre ellos.
 - `api/_lib/herramientas.js`: el menú de herramientas. Cada una tiene una descripción para el modelo y
   una función que calcula.
 - `api/_lib/biblioteca.js`: los documentos que explican el porqué, y la revisión de cada cita.
@@ -39,6 +42,40 @@ navegador (src/features/chat)  ->  POST /api/chat  ->  modelo de IA (OpenRouter)
   - `BotonExplicame.jsx`: "¿Por qué se mueve así?" en las tarjetas de Indicadores. También se pregunta arrastrando sobre la
     curva del encabezado (`src/app/linea/Cielo.jsx`).
   - `leerEventos.js`: lee la respuesta en vivo (una línea JSON por evento).
+
+### El expediente: los datos antes que el modelo
+
+Lo lento del chat no son las cuentas (leer gold y restar toma milisegundos), sino cada ida y vuelta con el modelo. Antes, el
+modelo leía la pregunta, pedía un dato, lo leía, pedía otro y recién ahí escribía. Ahora el servidor reconoce el
+indicador y las fechas y le entrega todo junto, así casi siempre basta **una** llamada:
+
+- valor al inicio y al final del período, cambio, máximo y mínimo con su fecha, y resumen por año;
+- **qué lo movió**: el aporte de cada parte al inicio y al final, ordenado por cuánto cambió;
+- cómo se movieron otros indicadores en las mismas fechas (contexto, no causa);
+- razones según los informes de la biblioteca publicados en esas fechas, con su cita. Si no hay, se le dice que no
+  invente causas.
+
+Qué indicadores tienen expediente, sus partes y su contexto se definen en `config/expedientes.yaml`; gold los publica en
+`expedientes.json`. Para agregar uno se edita ese archivo, no el código. Las preguntas por el semáforo, el ranking de
+regiones, la población o las proyecciones corren de inmediato la herramienta que corresponde. Si la pregunta no calza con
+nada, el modelo usa las herramientas como siempre.
+
+**De dónde salen los aportes a la inflación.** El Banco Central publica índices de cinco partes que no se repiten y suman
+el IPC: alimentos volátiles, energía, resto de volátiles, bienes sin volátiles y servicios sin volátiles. El peso de cada
+una se despeja de los propios índices, por canasta (`pesos_canasta` en `python/calculos.py`), y el aporte es la parte de
+la inflación anual que viene de ella (`aportes_inflacion`). Una prueba revisa que los aportes sumen la inflación. Son
+cálculos nuestros, no una cifra publicada por el Banco Central, y parten en 2009.
+
+### La revisión de cifras
+
+Un modelo puede escribir un número que nadie le dio (pasó en las pruebas: inventó un desempleo de 12,3% para Aysén).
+Antes de mostrar la respuesta, `verificar.js` busca cada cifra en los datos que el modelo recibió de gold. Lo que dice la
+conversación no cuenta como dato; para las preguntas anteriores, el servidor vuelve a armar sus datos desde gold.
+El error de una herramienta tampoco cuenta, porque puede repetir lo que escribió el modelo. Acepta redondeos,
+miles o millones, y la diferencia o variación entre dos cifras de la misma línea. El signo
+también cuenta: "+5%" o "subió 5%" no valen si el dato es -5%. Si alguna no aparece, se le pide al modelo
+que corrija una vez, y ahí puede consultar el dato que le falte; si insiste, la frase con esa cifra se saca. **No** revisa que la frase interprete bien la cifra: eso
+sigue dependiendo del modelo.
 
 ### Respuesta en vivo
 
@@ -119,17 +156,20 @@ Cada vez que el sitio le habla al modelo es una **llamada** a OpenRouter, sea el
 Los modelos gratuitos tienen un cupo diario por **cuenta** (no por clave): unas 1.000 llamadas si se
 compraron al menos US$10 de créditos. Para que el chat no se coma el cupo que se usa en otros proyectos:
 
-- **Resumen de gold en cada pregunta**: las preguntas simples se responden en 1 llamada.
-- **Máximo 3 vueltas por pregunta** (`MAX_VUELTAS`): una de tendencia ("la inflación en 15 años") usa
-  2 (pedir la serie por años y responder), a veces 3. Si el modelo devuelve la respuesta sin texto,
-  se le pide una vez más (una llamada extra, solo en ese caso).
+- **Expediente y resumen de gold en cada pregunta**: la mayoría se responde en 1 llamada.
+- **Máximo 3 vueltas por pregunta** (`MAX_VUELTAS`): se usan cuando falta un dato que no
+  venía en el expediente. Si el modelo devuelve la respuesta sin texto,
+  se le pide una vez más (una llamada extra, solo en ese caso). La revisión de cifras puede sumar otra.
+- **Modelos saturados o lentos**: si uno falla o tarda más de 2,5 segundos se le pregunta al siguiente, y ese intento
+  también puede contar para el cupo de OpenRouter. El tope es de 12 intentos por pregunta (`MAX_INTENTOS`); después, cada
+  llamada que falte prueba un solo modelo. Un modelo sin cupo se deja para el final por 30 segundos.
 - **Razonamiento acotado**: varios modelos gratuitos "piensan" antes de escribir y eso cuenta dentro
-  del límite de tokens de la respuesta. Se pide pensar poco (`reasoning: { effort: 'low' }`) y se deja
+  del límite de tokens de la respuesta. Se pide no pensar, o pensar poco si el modelo no permite apagarlo, y se deja
   un tope de 3000 tokens; con 1500, un modelo que pensaba de más se quedaba sin espacio y el chat
   respondía "No alcancé a armar una respuesta" (pasó el 21 de diciembre de 2026 con la pregunta del
   cobre, en 29 segundos: no era falta de tiempo).
-- **50 preguntas al día para todo el sitio** (`CHAT_PREGUNTAS_DIARIAS` lo cambia): como máximo unas 150
-  llamadas diarias (200 si todas necesitaran la llamada extra).
+- **50 preguntas al día para todo el sitio** (`CHAT_PREGUNTAS_DIARIAS` lo cambia): lo normal es
+  gastar entre 50 y 150 llamadas diarias, más los intentos en modelos saturados. El informe de los miércoles dice cuántas se usan.
 - **5 preguntas por hora por persona**, para que nadie gaste solo el cupo del día.
 
 El tope diario necesita un contador compartido, porque Vercel corre varias copias de la función y cada
@@ -160,10 +200,22 @@ Sin la clave, el sitio funciona igual y el botón no aparece.
 
 ## Modelos y cupo
 
-Por defecto prueba, en orden, `google/gemma-4-31b-it:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`
-y `openrouter/free` (un modelo gratuito al azar que acepte herramientas). Si uno no responde (sin cupo,
-caído o saturado), OpenRouter pasa al siguiente en la misma llamada. Los registros de Vercel dicen qué
-modelo respondió cada pregunta.
+La lista está en `MODELOS_POR_DEFECTO` (`api/_lib/openrouter.js`): son todos gratuitos y de distintos proveedores, porque
+los gratuitos se saturan seguido. Se parte por el primero; si falla, o si no contesta en 2,5 segundos, se le pregunta
+también al siguiente y gana el primero que responda. Medidos el 27 y 28 de diciembre de 2026 (pocas llamadas a cada uno: sirve
+para ordenarlos, no como promedio):
+
+| Modelo | Demora por llamada | Notas |
+|---|---|---|
+| `prime-intellect/intellect-4:free` | 1 a 4 s | La mejor redacción; a veces sin cupo |
+| `z-ai/glm-5.3:free` | sin medir | Sin cupo en todas las pruebas; falla al instante, no demora |
+| `nvidia/nemotron-3.5-super-vl:free` | 1 a 6 s | Buen respaldo |
+| `google/gemma-4-31b-it:free` | sin medir | Sin cupo en todas las pruebas |
+| `nvidia/nemotron-3.5-lightning:free` | 0,6 a 1,5 s | El más rápido y el que más se equivoca |
+| `openrouter/free` | muy variable | Uno al azar, a veces de más de un minuto: último recurso |
+
+Los registros de Vercel y el informe de los miércoles dicen qué modelo respondió y cuánto tardó cada uno. Sirven para
+reordenar la lista: los modelos gratuitos aparecen y desaparecen.
 
 Los modelos gratuitos no cobran, pero tienen cupo (a diciembre de 2026; revisar en la documentación
 de OpenRouter):
@@ -173,7 +225,7 @@ de OpenRouter):
 | Sin compras de créditos | 20 llamadas por minuto, 50 al día |
 | Con al menos US$ 10 comprados alguna vez | 20 por minuto, 1.000 al día |
 
-Cada pregunta hace entre 2 y 5 llamadas al modelo, así que 50 llamadas alcanzan para unas 10 a 25
+Con 1 a 3 llamadas por pregunta, 50 llamadas alcanzan para unas 15 a 50
 preguntas al día **en todo el sitio**. Al agotarse, el chat avisa "alcanzó su límite de uso" hasta el
 día siguiente. Comprar US$ 10 de créditos una vez sube el cupo y los modelos gratuitos siguen sin cobrar.
 
@@ -182,7 +234,8 @@ coma (por ejemplo `google/gemma-4-31b-it:free,openrouter/free`). Los modelos gra
 cuidadosos que los pagados: pueden equivocarse al elegir herramienta o redactar peor. Con la misma clave
 se puede pasar a un modelo pagado (por ejemplo `anthropic/claude-haiku-5.5`; ver nombres y
 precios en openrouter.ai/models). **Ojo:** si la lista mezcla un modelo `:free` con uno pagado y el
-gratuito falla, la pregunta se cobra al precio del pagado.
+gratuito falla, la pregunta se cobra al precio del pagado. Un modelo pagado se llama solo si los anteriores fallaron, no
+cuando el gratuito simplemente tarda.
 
 ## Registro de preguntas
 
@@ -190,7 +243,8 @@ Para saber qué falla y arreglarlo, cada pregunta que pasa los filtros (formato 
 queda guardada en la misma base Redis del tope diario (`api/_lib/registro.js`):
 
 - **Qué se guarda:** fecha, ambiente (`production` o `preview`), la pregunta y la conversación previa
-  (las respuestas anteriores acortadas a 500 caracteres), la respuesta (hasta 4.000), cuánto tardó,
+  (las respuestas anteriores acortadas a 500 caracteres), la respuesta (hasta 4.000), cuánto tardó (`duracion_ms`),
+  cada llamada a un modelo con su demora y cómo terminó (`intentos`), cuántas cifras corrigió o sacó la revisión (`revision`; solo la cantidad),
   el modelo que respondió, las herramientas que pidió y, si falló, el tipo y el mensaje del error. No
   se guarda la IP ni ningún otro dato de quien pregunta, y antes de guardar se borra de sus
   preguntas lo que parezca correo, RUT o teléfono. Un nombre o una dirección no se detectan (por eso el aviso
@@ -233,7 +287,7 @@ Para leerlo a mano: en Vercel, *Storage* > la base Redis > abrir el explorador d
 de verano) y también a mano (*Actions* > *Revisión del chat* > *Run workflow*). Con
 `scripts/revision-chat.js` lee el registro de los 7 días anteriores (de miércoles a martes) y abre un
 issue nuevo, **"Revisión del chat: semana del 16 al 22 de diciembre de 2026"**, con el total de
-preguntas, la tasa de éxito, los tiempos, los datos más consultados, los modelos y las fallas agrupadas por causa (con el error y
+preguntas, la tasa de éxito, los tiempos (también por modelo), las cifras corregidas, los datos más consultados, los modelos y las fallas agrupadas por causa (con el error y
 ejemplos). Se abre aunque no haya habido conversaciones, y si no pudo leer Redis lo dice en el issue.
 Las preguntas de las vistas previas no se cuentan.
 
@@ -253,9 +307,9 @@ Las preguntas de las vistas previas no se cuentan.
 - Las herramientas solo leen gold, no escriben nada, y solo aceptan claves del catálogo.
 - Si el modelo escribe mal los datos de una herramienta, recibe un error y puede corregirse; si el
   proveedor filtra la pregunta, el chat responde con un aviso.
-- Cada pregunta tiene hasta 280 segundos (Vercel corta la función a los 300, el máximo de
-  `maxDuration` en `vercel.json`); si se pasa, el chat avisa que tardó demasiado. Es holgado porque
-  los modelos gratuitos a veces tardan más de 30 segundos en una sola llamada. Mientras espera, la
+- Cada pregunta tiene hasta 60 segundos (`PLAZO_MS`; Vercel corta la función a los 90, `maxDuration` en
+  `vercel.json`); si se pasa, el chat avisa que tardó demasiado. Lo normal son unos segundos: el resto es margen para
+  cuando varios modelos fallan seguido. Mientras espera, la
   persona puede detener la respuesta (el botón de enviar pasa a ser ■) o empezar una conversación
   nueva; en ambos casos la función deja de esperar al modelo.
 - El texto del modelo se muestra como texto (párrafos, listas y negritas), nunca como HTML.

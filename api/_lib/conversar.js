@@ -8,23 +8,15 @@ import { DEFINICIONES, ejecutarHerramienta } from './herramientas.js';
 import { graficosDeRespuesta, sacarMarcas } from './graficos.js';
 import { INSTRUCCIONES } from './instrucciones.js';
 import { textoDePaso } from './pasos.js';
+import { cifrasSinRespaldo, numerosEnDatos, sacarSinRespaldo } from './verificar.js';
 
-// Cada vuelta es una llamada a OpenRouter. Con 3 alcanza: pedir datos, (si hace falta) pedir otra
-// serie y responder. Así una pregunta gasta como máximo 3 llamadas, más una si la respuesta vino sin
-// texto (se le pide de nuevo una sola vez).
+// Con el expediente (expediente.js) la mayoría de las preguntas se responde en la primera vuelta. Si hace falta otro dato,
+// quedan dos más: pedirlo y responder.
 export const MAX_VUELTAS = 3;
-// Varios modelos gratuitos "piensan" antes de responder y ese razonamiento cuenta dentro de
-// MAX_TOKENS: con 1500, un modelo que pensaba de más se quedaba sin espacio y terminaba sin escribir
-// nada (finish_reason "length"), y el chat mostraba SIN_RESPUESTA. Por eso se pide pensar poco
-// (effort "low"), no devolver ese razonamiento (exclude) y se deja más espacio. Con modelos gratuitos
-// no cambia el costo; con uno de pago, 3000 es el tope por llamada, no lo que se gasta siempre.
-const MAX_TOKENS = 3000;
-const RAZONAMIENTO = { effort: 'low', exclude: true };
-// Tiempo máximo de una pregunta. Los modelos gratuitos son lentos (una sola llamada puede tardar más
-// de 30 segundos), así que se usa casi todo lo que Vercel permite: la función se corta a los
-// `maxDuration` segundos de vercel.json (300, el máximo) y se dejan 20 de margen para responder un
-// error ordenado. Si se cambia uno, cambiar el otro (una prueba lo revisa).
-export const PLAZO_MS = 280000;
+const MAX_TOKENS = 3000; // incluye lo que el modelo "piensa" antes de escribir (openrouter.js pide que sea poco)
+// Tiempo máximo de una pregunta: bastante más que lo normal (unos segundos), para el caso en que varios modelos fallen
+// seguido. Vercel corta la función a los `maxDuration` segundos de vercel.json; una prueba revisa que quede margen.
+export const PLAZO_MS = 60000;
 
 export const NO_PUEDO = 'No puedo responder esa pregunta. Prueba preguntando por algún dato de la economía chilena.';
 export const SIN_RESPUESTA = 'No alcancé a armar una respuesta. Prueba con una pregunta más concreta.';
@@ -70,6 +62,9 @@ const resultadoHerramienta = (llamada, fuente) => {
  * @param {Array}    opciones.mensajes [{ role: 'user' | 'assistant', content: string }], el último del usuario
  * @param {string}   [opciones.hoy]    fecha AAAA-MM-DD
  * @param {string}   [opciones.resumen] últimos datos de gold (armarResumen), para ahorrar llamadas
+ * @param {object}   [opciones.expediente] datos ya reunidos para esta pregunta (armarExpediente)
+ * @param {string[]} [opciones.datosPrevios] datos de gold de las preguntas anteriores (datosAnteriores)
+ * @param {object}   [opciones.revision] se anota aquí el resultado de la revisión de cifras, para el registro
  * @param {Function} [opciones.avisar]  recibe cada paso ({ tipo: 'paso', texto }) para mostrarlo en vivo
  * @param {number}   [opciones.plazoMs] tiempo máximo total
  * @param {AbortSignal} [opciones.cancelada] se activa si la persona se fue (detuvo o cerró la página)
@@ -77,8 +72,9 @@ const resultadoHerramienta = (llamada, fuente) => {
  *                                        puede leerla aunque la conversación termine en error
  * @returns {Promise<{respuesta: string, consultas: Array, graficos: Array, documentos: Array, modelo?: string}>}
  */
-export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', avisar = () => {}, plazoMs = PLAZO_MS, cancelada, consultas = [] }) => {
-    const leidos = new Set(); // documentos que entregó buscar_contexto
+export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', expediente = null, avisar = () => {}, plazoMs = PLAZO_MS, cancelada, consultas = [], revision = {}, datosPrevios = [] }) => {
+    const leidos = new Set(expediente?.documentos); // documentos que recibió el modelo
+    consultas.push(...(expediente?.consultas || []));
     // En una conversación que sigue, se puede volver a citar lo que ya citó una respuesta anterior.
     // El historial lo manda el navegador: quien lo altere solo cambia lo que ve en su propia pantalla.
     const anteriores = mensajes.filter((m) => m.role === 'assistant').flatMap((m) => idsCitados(m.content));
@@ -92,7 +88,7 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', a
         };
     };
     const historial = [
-        { role: 'system', content: `${INSTRUCCIONES}${resumen ? `\n\n${resumen}` : ''}\n\nHoy es ${hoy}.` },
+        { role: 'system', content: `${INSTRUCCIONES}${resumen ? `\n\n${resumen}` : ''}${expediente ? `\n\n# Expediente de esta pregunta\n${expediente.texto}` : ''}\n\nHoy es ${hoy}.` },
         ...mensajes
     ];
     const termina = Date.now() + plazoMs;
@@ -103,7 +99,6 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', a
         tools: HERRAMIENTAS_CHAT,
         tool_choice: eleccionHerramientas,
         max_tokens: MAX_TOKENS,
-        reasoning: RAZONAMIENTO,
         // Respuestas de datos: poca creatividad.
         temperature: 0.2
     }, cancelada ? AbortSignal.any([AbortSignal.timeout(restante), cancelada]) : AbortSignal.timeout(restante));
@@ -117,7 +112,60 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', a
         'fin', datos.choices?.[0]?.finish_reason, 'tokens', datos.usage?.completion_tokens,
         'razonamiento', datos.usage?.completion_tokens_details?.reasoning_tokens);
 
+    // De aquí tienen que salir las cifras de la respuesta: solo de gold. Los mensajes no cuentan: ni la pregunta ("¿la
+    // inflación fue 12,3%?" no hace que 12,3% sea un dato) ni el historial, que lo manda el navegador.
+    const datosLeidos = [resumen, expediente?.texto, ...datosPrevios];
+    // Corre las herramientas que pidió el modelo y le devuelve su turno y un mensaje por resultado.
+    const consultar = (mensaje) => {
+        historial.push({ role: 'assistant', content: mensaje.content || null, tool_calls: mensaje.tool_calls });
+        const resultados = mensaje.tool_calls.map((llamada) => resultadoHerramienta(llamada, fuente));
+        consultas.push(...resultados.map((r) => r.consulta));
+        resultados.flatMap((r) => r.documentos).forEach((id) => leidos.add(id));
+        resultados.forEach(({ consulta }) => avisar({ tipo: 'paso', texto: textoDePaso(consulta.herramienta, consulta.entrada, fuente) }));
+        historial.push(...resultados.map((r) => r.mensaje));
+        // Un error no es un dato: puede repetir lo que escribió el modelo ("no existe la serie 12,3").
+        datosLeidos.push(...resultados.filter((r) => r.consulta.ok).map((r) => r.mensaje.content));
+    };
+    // Revisa las cifras. Si alguna no está en los datos, se le pide una vez que corrija (y puede consultar el dato que le
+    // falte: por ejemplo, uno que leyó en una pregunta anterior); lo que siga sin respaldo se saca.
+    const revisar = async (texto, datos) => {
+        const malas = cifrasSinRespaldo(texto, numerosEnDatos(datosLeidos));
+        if (!malas.length) return terminar(texto, datos.model);
+        revision.sin_respaldo = malas.map((m) => m.crudo);
+        avisar({ tipo: 'paso', texto: 'Revisando las cifras' });
+        historial.push({ role: 'assistant', content: texto }, {
+            role: 'user',
+            content: `Revisión automática: estas cifras no están en los datos que recibiste: ${revision.sin_respaldo.join(', ')}. `
+                + 'Escribe de nuevo la respuesta completa solo con cifras de los datos, copiadas tal cual. Si falta el dato, pídelo con una herramienta; si no existe, dilo. No menciones esta revisión.'
+        });
+        let corregida = '';
+        let modelo = datos.model;
+        try {
+            for (const eleccion of ['auto', 'auto', 'none']) { // buscar la serie, leerla y responder
+                const quedan = termina - Date.now();
+                if (quedan <= 0) break;
+                const otra = await pedir(eleccion, quedan);
+                if (otra.choices?.[0]?.finish_reason === 'content_filter') return terminar(NO_PUEDO, otra.model);
+                corregida = textoDe(otra);
+                modelo = otra.model || modelo;
+                const mensaje = otra.choices?.[0]?.message;
+                if (eleccion === 'none' || !mensaje?.tool_calls?.length) break;
+                corregida = '';
+                consultar(mensaje);
+            }
+        } catch (error) {
+            // Si la persona se fue, se termina; si fallaron los modelos, queda la primera respuesta sin esas cifras.
+            if (cancelada?.aborted) throw error;
+        }
+        const base = corregida || texto;
+        const respaldo = numerosEnDatos(datosLeidos);
+        revision.sacadas = cifrasSinRespaldo(base, respaldo).map((m) => m.crudo);
+        return terminar(revision.sacadas.length ? sacarSinRespaldo(base, respaldo) : base, modelo);
+    };
+
     avisar({ tipo: 'paso', texto: 'Leyendo tu pregunta' });
+    (expediente?.consultas || []).forEach(({ herramienta, entrada }) => avisar({ tipo: 'paso', texto: textoDePaso(herramienta, entrada, fuente) }));
+    if (expediente) avisar({ tipo: 'paso', texto: 'Escribiendo la respuesta' });
     for (let vuelta = 1; vuelta <= MAX_VUELTAS; vuelta += 1) {
         const restante = termina - Date.now();
         if (restante <= 0) break;
@@ -131,7 +179,7 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', a
         const pedidas = mensaje?.tool_calls || [];
         if (!pedidas.length || ultima) {
             const texto = textoDe(datos);
-            if (texto) return terminar(texto, datos.model);
+            if (texto) return revisar(texto, datos);
             // Sin texto (se quedó sin espacio pensando, o pidió herramientas cuando ya no podía): se le
             // pide la respuesta una sola vez más, sin herramientas. Con "openrouter/free" puede tocar
             // otro modelo, y los datos ya consultados siguen en el historial.
@@ -142,16 +190,10 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', a
             if (otra.choices?.[0]?.finish_reason === 'content_filter') return terminar(NO_PUEDO, otra.model);
             const segundo = textoDe(otra);
             if (!segundo) avisarVacia(otra, 'de nuevo vacía');
-            return terminar(segundo || SIN_RESPUESTA, otra.model || datos.model);
+            return segundo ? revisar(segundo, otra) : terminar(SIN_RESPUESTA, otra.model || datos.model);
         }
 
-        // Se devuelve el turno del modelo (texto y herramientas pedidas) y un mensaje por resultado.
-        historial.push({ role: 'assistant', content: mensaje.content || null, tool_calls: pedidas });
-        const resultados = pedidas.map((llamada) => resultadoHerramienta(llamada, fuente));
-        consultas.push(...resultados.map((r) => r.consulta));
-        resultados.flatMap((r) => r.documentos).forEach((id) => leidos.add(id));
-        resultados.forEach(({ consulta }) => avisar({ tipo: 'paso', texto: textoDePaso(consulta.herramienta, consulta.entrada, fuente) }));
-        historial.push(...resultados.map((r) => r.mensaje));
+        consultar(mensaje);
         avisar({ tipo: 'paso', texto: vuelta + 1 === MAX_VUELTAS ? 'Escribiendo la respuesta' : 'Analizando los datos' });
     }
     return terminar(SIN_RESPUESTA);

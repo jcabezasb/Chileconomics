@@ -170,6 +170,10 @@ tablas:
     nombre: Biblioteca de documentos
     descripcion: Resumen por tema, con sus páginas, de los informes que explican los datos (IPoM, DIPRES, CFA e INE).
     origen: []
+  gold/expedientes:
+    nombre: Expedientes del asistente
+    descripcion: Por cada indicador que más se pregunta, los datos que explican su movimiento y un resumen de cada año.
+    origen: ["silver/bcch/*", "silver/dipres/*", "silver/mercados_eeuu/*"]
   gold/semaforo:
     nombre: Semáforo de la economía
     descripcion: Color, valor y regla de inflación, actividad, desempleo, dólar y balance fiscal, con su historia.

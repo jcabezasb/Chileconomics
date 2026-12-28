@@ -69,6 +69,17 @@ export const quitarDatosPersonales = (texto) => typeof texto !== 'string' ? text
     .replace(/\b\d{1,2}\.?\d{3}\.?\d{3}-?[\dkK]\b/g, '[RUT]')
     .replace(/\+?\d[\d\s().-]{6,}\d/g, (numero) => (FECHA_O_RANGO.test(numero) ? numero : '[número]'));
 
+// Lo que el modelo pidió a una herramienta podría repetir un dato que la persona escribió.
+// Se limpia cada texto antes de pasarlo a JSON, donde un salto de línea dentro de un teléfono ya no se reconoce.
+const limpiarTodo = (valor) => {
+    if (Array.isArray(valor)) return valor.map(limpiarTodo);
+    if (valor && typeof valor === 'object') return Object.fromEntries(Object.entries(valor).map(([k, v]) => [quitarDatosPersonales(k), limpiarTodo(v)]));
+    return quitarDatosPersonales(valor);
+};
+const sinDatosPersonales = (entrada) => (entrada && typeof entrada === 'object'
+    ? Object.fromEntries(Object.entries(limpiarTodo(entrada)).map(([k, v]) => [k, typeof v === 'string' ? v : quitarDatosPersonales(JSON.stringify(v))]))
+    : entrada);
+
 // Con los puntos suspensivos incluidos, nunca pasa de max caracteres.
 const acortar = (texto, max) => (typeof texto === 'string' && texto.length > max ? `${texto.slice(0, max - 1)}…` : texto);
 
@@ -83,10 +94,13 @@ const acortar = (texto, max) => (typeof texto === 'string' && texto.length > max
  * @param {Array}  [datos.consultas] herramientas pedidas ([{ herramienta, entrada, ok }])
  * @param {string} [datos.modelo]
  * @param {Error}  [datos.error]
+ * @param {Array}  [datos.intentos] cada llamada a un modelo ([{ modelo, ms, estado }]): dice en qué se fue el tiempo
+ * @param {object} [datos.revision] cifras sin respaldo que encontró la revisión ({ sin_respaldo, sacadas }). Se
+ *   guarda solo cuántas: una podría repetir un número personal que la persona escribió
  * @param {string} [datos.entorno]  production, preview o development (VERCEL_ENV)
  * @param {number} [datos.ahora]
  */
-export const armarEntrada = ({ inicio, resultado, mensajes = [], respuesta = null, consultas = [], modelo = null, error = null, entorno = null, ahora = Date.now() }) => {
+export const armarEntrada = ({ inicio, resultado, mensajes = [], respuesta = null, consultas = [], modelo = null, error = null, entorno = null, intentos = [], revision = {}, ahora = Date.now() }) => {
     const ultimo = mensajes[mensajes.length - 1];
     return {
         id: randomUUID(),
@@ -100,7 +114,9 @@ export const armarEntrada = ({ inicio, resultado, mensajes = [], respuesta = nul
         respuesta: acortar(respuesta, MAX_RESPUESTA),
         duracion_ms: Math.max(0, ahora - inicio),
         modelo,
-        consultas: consultas.map(({ herramienta, entrada, ok }) => ({ herramienta, entrada, ok })),
+        intentos: intentos.map(({ modelo: cual, ms, estado }) => ({ modelo: cual, ms, estado })),
+        ...(revision.sin_respaldo ? { revision: { sin_respaldo: revision.sin_respaldo.length, sacadas: revision.sacadas?.length || 0 } } : {}),
+        consultas: consultas.map(({ herramienta, entrada, ok }) => ({ herramienta, entrada: sinDatosPersonales(entrada), ok })),
         error: error ? { tipo: String(error.estado || error.name || 'Error'), mensaje: acortar(String(error.message || ''), MAX_ERROR) } : null
     };
 };

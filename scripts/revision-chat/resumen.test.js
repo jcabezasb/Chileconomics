@@ -59,12 +59,24 @@ describe('revisión del chat: el issue', () => {
         expect(cuerpo).toContain('**Preguntas:** 6');
         // 3 respondidas de 4 (no cuentan la detenida ni la rechazada por el tope).
         expect(cuerpo).toContain('**Tasa de éxito:** 75% (3 respondidas de 4');
-        expect(cuerpo).toContain('mediana 20,0 s, máximo 30,0 s');
+        expect(cuerpo).toContain('mediana 20,0 s, 9 de cada 10 en menos de 30,0 s, máximo 30,0 s');
         expect(cuerpo).toContain('con error 1');
         expect(cuerpo).toContain('### Se acabó el tiempo (1)');
         expect(cuerpo).toContain('`TimeoutError: tardó` (1)');
         expect(cuerpo).toContain('`escríbeme a [correo]`');
         expect(cuerpo).toContain('| gemma:free | 5 |');
+    });
+
+    it('dice cuántas llamadas hizo cada pregunta, cómo respondió cada modelo y cuántas cifras se corrigieron', () => {
+        const entradas = [
+            entrada('respondio', { intentos: [{ modelo: 'a:free', ms: 200, estado: '429' }, { modelo: 'b:free', ms: 3000, estado: 'ok' }] }),
+            entrada('respondio', { intentos: [{ modelo: 'a:free', ms: 1000, estado: 'ok' }], revision: { sin_respaldo: 1, sacadas: 0 } }),
+            entrada('detenida', { revision: { sin_respaldo: 1, sacadas: 0 } })
+        ];
+        const { cuerpo } = armarRevision({ entradas, dias: DIAS, conPreguntas: false });
+        expect(cuerpo).toContain('**Llamadas a modelos:** 1,5 por pregunta');
+        expect(cuerpo).toContain('| a:free | 2 | 1 | 1 | 1,0 s |');
+        expect(cuerpo).toContain('**Revisión de cifras:** en 1 preguntas');
     });
 
     it('cuenta en cuántas preguntas se consultó cada dato, sin búsquedas ni errores', () => {

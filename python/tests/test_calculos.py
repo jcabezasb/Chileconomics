@@ -41,6 +41,54 @@ def test_diferencia_por_fecha_solo_en_fechas_comunes():
     assert c.diferencia_por_fecha(chile, eeuu) == s(("2026-10-15", 0.9))
 
 
+def test_aportes_inflacion_suman_la_inflacion_aunque_cambie_la_canasta():
+    # Dos partes con pesos conocidos: 30/70 en la primera canasta y 50/50 en la segunda.
+    meses = [f"{2018 + i // 12}-{i % 12 + 1:02d}" for i in range(48)]
+    a = {mes: 100 * 1.010 ** i * (1.02 if i % 3 else 1) for i, mes in enumerate(meses)}
+    b = {mes: 100 * 1.002 ** i for i, mes in enumerate(meses)}
+    general, base = {meses[0]: 100.0}, meses[0]
+    for i, mes in enumerate(meses[1:], start=1):
+        peso = 0.3 if i <= 23 else 0.5
+        base = meses[0] if i <= 23 else meses[23]
+        general[mes] = general[base] * (peso * a[mes] / a[base] + (1 - peso) * b[mes] / b[base])
+
+    def serie(valores):
+        return [{"date": f"{mes}-01", "value": v} for mes, v in valores.items()]
+    aportes = c.aportes_inflacion(serie(general), {"a": serie(a), "b": serie(b)}, [meses[0], meses[23]])
+    inflacion = c.var_por_rezago(serie(general), 12)
+    assert [p["date"] for p in aportes["a"]] == [p["date"] for p in inflacion]
+    for pa, pb, total in zip(aportes["a"], aportes["b"], inflacion, strict=True):
+        assert pa["value"] + pb["value"] == pytest.approx(total["value"], abs=1e-4)
+    # Sube más y pesa 30%: 0,3 × 12,68% = 3,8 puntos en el primer mes con dato.
+    assert aportes["a"][0]["value"] == pytest.approx(30 * (a[meses[12]] / a[meses[0]] - 1), abs=1e-4)
+
+
+def test_aportes_inflacion_no_publica_ventanas_con_un_mes_faltante():
+    meses = [f"{2018 + i // 12}-{i % 12 + 1:02d}-01" for i in range(36)]
+    a = [{"date": m, "value": 100 + i + i % 4} for i, m in enumerate(meses)]
+    b = [{"date": m, "value": 100 + i % 5} for i, m in enumerate(meses)]
+    total = [{"date": m, "value": (x["value"] + y["value"]) / 2} for m, x, y in zip(meses, a, b, strict=True)]
+    a[18]["value"] = None  # julio de 2019
+    fechas = [p["date"] for p in c.aportes_inflacion(total, {"a": a, "b": b}, ["2018-01"])["a"]]
+    assert fechas == [*meses[12:18], *meses[31:]]  # vuelve cuando los 13 meses están completos
+
+
+def test_aportes_inflacion_espera_a_tener_meses_para_la_canasta_nueva():
+    meses = [f"{2018 + i // 12}-{i % 12 + 1:02d}-01" for i in range(26)]
+    a = s(*[(m, 100 + i + i % 4) for i, m in enumerate(meses)])
+    b = s(*[(m, 100 + i % 5) for i, m in enumerate(meses)])
+    total = s(*[(m, (x["value"] + y["value"]) / 2) for m, x, y in zip(meses, a, b, strict=True)])
+    aportes = c.aportes_inflacion(total, {"a": a, "b": b}, ["2018-01", "2019-12"])
+    assert aportes["a"][-1]["date"] == "2019-12-01"  # la canasta de 2020 tiene solo 3 meses
+
+
+def test_resumen_por_anio():
+    resumen = c.resumen_por_anio(s(("2025-01-01", 4), ("2025-02-01", 1), ("2025-03-01", 7), ("2026-01-01", 5)))
+    assert resumen["2025"] == {"cierre": 7, "fecha_cierre": "2025-03-01", "promedio": 4, "minimo": 1,
+                               "fecha_minimo": "2025-02-01", "maximo": 7, "fecha_maximo": "2025-03-01"}
+    assert list(resumen) == ["2025", "2026"]
+
+
 def test_ignora_valores_nulos():
     assert c.diferencia_por_fecha(s(("2026-01-01", None)), s(("2026-01-01", 1))) == []
 

@@ -5,6 +5,7 @@ const nombreDe = (fuente, clave) => (clave && fuente.meta(String(clave))?.nombre
 const TEXTOS = {
     buscar_datos: (e) => `Buscando en el catálogo: “${e.texto || 'la pregunta'}”`,
     ultimo_dato: (e, f) => `Leyendo el último dato: ${nombreDe(f, e.clave)}`,
+    expediente: (e, f) => `Reuniendo los datos: ${nombreDe(f, e.clave)}`,
     serie: (e, f) => `Revisando la historia: ${nombreDe(f, e.clave)}`,
     variacion: (e, f) => `Calculando la variación: ${nombreDe(f, e.clave)}`,
     estadisticas: (e, f) => `Calculando promedio, mínimo y máximo: ${nombreDe(f, e.clave)}`,

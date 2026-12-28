@@ -167,7 +167,7 @@ la sincronización.
 
 Un gráfico nuevo define sus dominios y dibuja sus marcas; la medición, los ejes y la accesibilidad ya vienen.
 
-## 7. Asistente: el modelo elige, el código calcula
+## 7. Asistente: el código reúne y calcula, el modelo explica
 
 ```text
  Navegador            api/chat.js              conversar.js            herramientas.js      OpenRouter
@@ -175,17 +175,18 @@ Un gráfico nuevo define sus dominios y dibuja sus marcas; la medición, los eje
      ├────────────────────►│ IP: 5 por hora         │                        │                  │
      │                     │ formato y largo        │                        │                  │
      │                     │ cupo: 50 al día [1]    │                        │                  │
-     │                     ├───────────────────────►│  mensajes + definición de herramientas    │
+     │                     │ expediente [2]         │                        │                  │
+     │                     ├───────────────────────►│  mensajes + expediente + herramientas     │
      │                     │                        ├──────────────────────────────────────────►│
      │                     │                        │◄──────────────────────────────────────────┤
-     │  {tipo: paso}       │                        │  "usa variacion(dolar)"                   │
+     │  {tipo: paso}       │                        │  si falta un dato: "usa variacion(dolar)" │
      │◄────────────────────┼────────────────────────┤                        │                  │
      │                     │                        ├───────────────────────►│ lee gold         │
      │                     │                        │◄───────────────────────┤ y responde       │
      │                     │                        │                        │                  │
      │                     │                        │  ... hasta 3 vueltas; la última, sin herramientas
      │                     │                        │                        │                  │
-     │                     │◄───────────────────────┤ revisa citas y arma gráficos              │
+     │                     │◄───────────────────────┤ revisa cifras y citas, arma gráficos      │
      │  {tipo: fin}        │                        │                        │                  │
      │◄────────────────────┤                        │                        │                  │
      │                     ├──► Redis: registro, 30 días                     │                  │
@@ -193,6 +194,8 @@ Un gráfico nuevo define sus dominios y dibuja sus marcas; la medición, los eje
 
 - **[1]** El cupo se descuenta al final de las revisiones, para no gastarlo en pedidos que igual se rechazan. Si Redis no
   responde, el asistente no atiende: prefiere no contestar a gastar sin control.
+- **[2]** Los datos que la pregunta necesita, ya calculados (`expediente.js`, gold `expedientes.json`). Con eso, casi
+  siempre basta una llamada al modelo.
 
 ## 8. Entrega: del cambio a producción
 

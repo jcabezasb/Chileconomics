@@ -63,6 +63,7 @@ const mediana = (valores) => {
     const medio = Math.floor(orden.length / 2);
     return orden.length % 2 ? orden[medio] : (orden[medio - 1] + orden[medio]) / 2;
 };
+const percentil90 = (valores) => [...valores].sort((a, b) => a - b)[Math.ceil(valores.length * 0.9) - 1];
 // "|" rompe las tablas de Markdown; los saltos de línea también.
 const celda = (texto) => String(texto ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 // Texto de afuera (preguntas y errores) como código: así una mención (@alguien), un enlace o una imagen
@@ -116,11 +117,22 @@ export const armarRevision = ({ entradas, dias, conPreguntas = true, error = nul
     lineas.push('## Resumen', '');
     lineas.push(`- **Preguntas:** ${produccion.length}${otras ? ` (más ${otras} en vistas previas, que no se cuentan)` : ''}`);
     lineas.push(`- **Tasa de éxito:** ${porcentaje(exitos.length, exitos.length + fallas.length)} (${exitos.length} respondidas de ${exitos.length + fallas.length}; no cuentan las detenidas ni las rechazadas por el tope del día)`);
-    if (tiempos.length) lineas.push(`- **Tiempo de respuesta:** mediana ${segundos(mediana(tiempos))}, máximo ${segundos(Math.max(...tiempos))}`);
+    if (tiempos.length) lineas.push(`- **Tiempo de respuesta:** mediana ${segundos(mediana(tiempos))}, 9 de cada 10 en menos de ${segundos(percentil90(tiempos))}, máximo ${segundos(Math.max(...tiempos))}`);
     const consultas = produccion.flatMap((e) => e.consultas || []);
     if (consultas.length) {
         const fallidas = consultas.filter((c) => c.ok === false).length;
         lineas.push(`- **Herramientas pedidas:** ${consultas.length}, con error ${fallidas} (${porcentaje(fallidas, consultas.length)})`);
+    }
+
+    const conIntentos = produccion.filter((e) => e.intentos?.length);
+    if (conIntentos.length) {
+        const llamadas = conIntentos.reduce((suma, e) => suma + e.intentos.length, 0);
+        lineas.push(`- **Llamadas a modelos:** ${(llamadas / conIntentos.length).toFixed(1).replace('.', ',')} por pregunta`);
+    }
+    // Solo las que terminaron: si la persona la detuvo a medio corregir, no se alcanzó a corregir nada.
+    const corregidas = produccion.filter((e) => ['respondio', 'sin_respuesta'].includes(e.resultado) && e.revision?.sin_respaldo > 0);
+    if (corregidas.length) {
+        lineas.push(`- **Revisión de cifras:** en ${corregidas.length} preguntas el modelo escribió una cifra que no estaba en los datos y se corrigió o se sacó antes de mostrarla`);
     }
 
     lineas.push('', '## Cómo terminaron', '', '| Resultado | Preguntas |', '| --- | ---: |');
@@ -145,6 +157,17 @@ export const armarRevision = ({ entradas, dias, conPreguntas = true, error = nul
         lineas.push('', '## Modelos', '', '| Modelo | Preguntas | Mediana |', '| --- | ---: | ---: |');
         [...modelos.entries()].sort((a, b) => b[1].total - a[1].total)
             .forEach(([modelo, { total, tiempos: t }]) => lineas.push(`| ${celda(modelo)} | ${total} | ${t.length ? segundos(mediana(t)) : ''} |`));
+    }
+
+    // Cada llamada a un modelo: cuántas sirvieron y cuánto tardaron. Dice qué modelo conviene sacar o subir en la lista.
+    const porModelo = new Map();
+    conIntentos.flatMap((e) => e.intentos).forEach((i) => porModelo.set(i.modelo, [...(porModelo.get(i.modelo) || []), i]));
+    if (porModelo.size) {
+        lineas.push('', '## Llamadas por modelo', '', '| Modelo | Llamadas | Sirvieron | Sin cupo | Mediana |', '| --- | ---: | ---: | ---: | ---: |');
+        [...porModelo.entries()].sort((a, b) => b[1].length - a[1].length).forEach(([modelo, lista]) => {
+            const buenas = lista.filter((i) => i.estado === 'ok');
+            lineas.push(`| ${celda(modelo)} | ${lista.length} | ${buenas.length} | ${lista.filter((i) => i.estado === '429').length} | ${buenas.length ? segundos(mediana(buenas.map((i) => i.ms))) : ''} |`);
+        });
     }
 
     if (fallas.length) {
