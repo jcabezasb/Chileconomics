@@ -133,6 +133,9 @@ describe('expediente', () => {
         const trasPoblacion = (texto) => armarExpediente([...primera, ...pregunta(texto)], conImacec, '2020-01-15');
         expect(trasPoblacion('¿Y el crecimiento de las mujeres en 2018?')).toBeNull();
         expect(trasPoblacion('¿Y el imacec y las mujeres en 2018?')).not.toBeNull();
+        const claves = (texto) => armarExpediente(pregunta(texto), conImacec, '2020-01-15').consultas.map((c) => c.entrada.clave);
+        expect(claves('Compara la población y la economía desde 2018')).toEqual(['pob_total', 'inflacion']);
+        expect(claves('¿Cuánto creció la población desde 2018?')).toEqual(['pob_total']);
         expect(seguir('¿Y en 2019?').consultas[0].entrada.clave).toBe('pob_total');
         expect(seguir('¿Y afectó al trabajo en 2018?', pregunta('inflación en mayo de 2018')).consultas[0].entrada.clave).toBe('inflacion');
         expect(armar('¿Cuánto creció la población desde 2018?').consultas.map((c) => c.entrada.clave)).toEqual(['pob_total']);

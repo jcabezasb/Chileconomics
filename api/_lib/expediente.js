@@ -217,7 +217,8 @@ const armar = (mensajes, fuente, hoy) => {
     const deUnGrupo = esDeUnGrupo(texto, sinTildes(anterior));
     const nombrados = (t) => {
         // "¿Cuánto creció la población?": el tema es la población; "creció" no pide el Imacec.
-        const tema = deUnGrupo || POBLACION.test(t) ? t.replace(/\b(crec\w+|economia|actividad)\b/g, ' ') : t;
+        const genericas = deUnGrupo ? /\b(crec\w+|economia|actividad)\b/g : /\bcrec\w+/g;
+        const tema = deUnGrupo || POBLACION.test(t) ? t.replace(genericas, ' ') : t;
         const lista = indicadores.filter(([, e]) => nombraAlguna(tema, e.palabras));
         const total = esPoblacion(t) && !/\bregion/.test(t) && !nombraAlguna(t, nombresDeRegiones(fuente));
         return total ? [['pob_total', {}], ...lista] : lista;
