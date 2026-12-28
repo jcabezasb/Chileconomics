@@ -69,6 +69,11 @@ export const quitarDatosPersonales = (texto) => typeof texto !== 'string' ? text
     .replace(/\b\d{1,2}\.?\d{3}\.?\d{3}-?[\dkK]\b/g, '[RUT]')
     .replace(/\+?\d[\d\s().-]{6,}\d/g, (numero) => (FECHA_O_RANGO.test(numero) ? numero : '[número]'));
 
+// Lo que el modelo pidió a una herramienta podría repetir un dato que la persona escribió.
+const sinDatosPersonales = (entrada) => (entrada && typeof entrada === 'object'
+    ? Object.fromEntries(Object.entries(entrada).map(([k, v]) => [k, quitarDatosPersonales(typeof v === 'string' ? v : JSON.stringify(v))]))
+    : entrada);
+
 // Con los puntos suspensivos incluidos, nunca pasa de max caracteres.
 const acortar = (texto, max) => (typeof texto === 'string' && texto.length > max ? `${texto.slice(0, max - 1)}…` : texto);
 
@@ -105,7 +110,7 @@ export const armarEntrada = ({ inicio, resultado, mensajes = [], respuesta = nul
         modelo,
         intentos: intentos.map(({ modelo: cual, ms, estado }) => ({ modelo: cual, ms, estado })),
         ...(revision.sin_respaldo ? { revision: { sin_respaldo: revision.sin_respaldo.length, sacadas: revision.sacadas?.length || 0 } } : {}),
-        consultas: consultas.map(({ herramienta, entrada, ok }) => ({ herramienta, entrada, ok })),
+        consultas: consultas.map(({ herramienta, entrada, ok }) => ({ herramienta, entrada: sinDatosPersonales(entrada), ok })),
         error: error ? { tipo: String(error.estado || error.name || 'Error'), mensaje: acortar(String(error.message || ''), MAX_ERROR) } : null
     };
 };

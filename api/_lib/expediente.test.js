@@ -118,12 +118,15 @@ describe('expediente', () => {
 
     it('población con fecha, y la repregunta "desde entonces" usa la fecha anterior', () => {
         const primera = pregunta('¿Cuánta gente vivía en Chile en 2018?');
-        expect(armarExpediente(primera, fuente, '2020-01-15').texto).toContain('18');
+        expect(armarExpediente(primera, fuente, '2020-01-15').texto).toContain('terminó en 18 personas en 2018');
         const seguir = (texto, antes = primera) => armarExpediente([...antes, { role: 'assistant', content: 'x' }, ...pregunta(texto)], fuente, '2020-01-15');
         expect(seguir('¿y cuánto ha crecido desde entonces?').consultas[0].entrada).toEqual({ clave: 'pob_total', desde: '2018-01-01', hasta: '2020-01-01' });
         expect(seguir('¿y cuánto cambió desde entonces?', pregunta('inflación en mayo de 2018')).consultas[0].entrada)
             .toEqual({ clave: 'inflacion', desde: '2018-05-01', hasta: '2019-12-01' });
         expect(armar('¿Cuál era la población ocupada en 2018?')).toBeNull();
+        expect(armar('¿Cuál es la población ocupada?')).toBeNull();
+        expect(seguir('¿Y la población ocupada en 2018?')).toBeNull();
+        expect(armar('¿Cuánto creció la población desde 2018?').consultas.map((c) => c.entrada.clave)).toEqual(['pob_total']);
     });
 
     it('entiende las preguntas por la población aunque no digan "población"', () => {
@@ -199,6 +202,11 @@ describe('revisión de cifras', () => {
     it('una frase se va con su cita, sin dejar pedazos', () => {
         expect(sacarSinRespaldo('Es 9,9% [ipom-2026-12, p. 4]. El dólar vale 1.035,9 pesos [x, p. 2].', datos)).toBe('El dólar vale 1.035,9 pesos [x, p. 2].');
         expect(sacarSinRespaldo('Es 9,9%. [ipom-2026-12, p. 4] El dólar vale 1.035,9 pesos.', datos)).toBe('El dólar vale 1.035,9 pesos.');
+    });
+
+    it('revisa lo que va entre corchetes, salvo citas y marcas de gráfico', () => {
+        expect(cifrasSinRespaldo('Fue alta [12,3%].', datos).map((c) => c.crudo)).toEqual(['12,3']);
+        expect(cifrasSinRespaldo('Subió [ipom-2019-12, p. 140]. [grafico: inflacion]', datos)).toEqual([]);
     });
 
     it('una diferencia válida no se pierde al sacar otra frase de la línea', () => {

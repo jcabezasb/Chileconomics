@@ -1,6 +1,8 @@
 // Revisión de cifras: cada número de la respuesta tiene que estar en los datos que recibió el modelo. Los modelos
 // gratuitos rápidos a veces inventan (en una prueba, uno dijo que Aysén tenía el mayor desempleo, con una cifra que no
 // existe). El código compara, no opina: si una cifra no calza con ningún dato, no se le muestra a la persona.
+import { CITA as CITA_DE_DOCUMENTO } from './biblioteca.js';
+import { MARCA } from './graficos.js';
 import { sinTildes } from './texto.js';
 
 const NUMERO = /(?<![\w.,])[-−+]?(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)(?![\w])/g;
@@ -35,7 +37,9 @@ const redondea = (dato, { valor, decimales }) => Math.abs(dato - valor) <= 0.5 *
 // Qué no se revisa: los años y los enteros chicos sin unidad ("16 regiones", "12 meses", "2 de cada 3").
 const seRevisa = ({ valor, decimales, resto }) => decimales > 0 || SIN_UNIDAD.test(resto) || (valor >= 100 && !(valor >= 1900 && valor <= 2100));
 
-const CITA = /\[[^\]]*\]/g;
+// Solo lo que después se saca o se reescribe (citas de documentos y marcas de gráfico). Otro texto entre corchetes, como
+// "[12,3%]", la persona lo ve: se revisa.
+const CITA = new RegExp(`${CITA_DE_DOCUMENTO.source}|${MARCA.source}`, 'gi');
 // Sin citas ni negritas: "**9**%" se lee igual que "**9%**".
 const limpiar = (texto) => texto.replace(CITA, ' ').replace(/\*\*/g, '');
 

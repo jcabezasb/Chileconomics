@@ -174,8 +174,11 @@ const armarUno = (clave, expediente, pregunta, fuente, hoy) => {
 const POBLACION = /poblacion|habitantes|cuant[ao]s? (gente|personas|chilenos) (viv|hay en|habia en|somos|eramos)|cuantos (somos|eramos)/;
 // La población de un grupo es otra serie: la busca el modelo.
 const POBLACION_DE_UN_GRUPO = /ocupad|activa|trabajo|migrante|extranjer|mujer|hombre|edad|mayores|ninos/;
-const TEMAS_REGION = [[/desempleo|desocupacion|cesantia/, 'desempleo'], [/per capita/, 'pib_per_capita'],
-    [/crec/, 'crecimiento_pib'], [POBLACION, 'poblacion'], [/ocupados|empleo/, 'ocupados'], [/pib|economia/, 'pib']];
+const TEMAS_REGION = [[/desempleo|desocupa|cesantia/, 'desempleo'], [/per capita/, 'pib_per_capita'], [/\bocupad[oa]s?\b|empleo/, 'ocupados'],
+    [POBLACION, 'poblacion'], [/crec/, 'crecimiento_pib'], [/pib|economia/, 'pib']];
+
+const esPoblacion = (texto) => POBLACION.test(texto) && !POBLACION_DE_UN_GRUPO.test(texto);
+const esDeUnGrupo = (texto) => POBLACION.test(texto) && POBLACION_DE_UN_GRUPO.test(texto);
 
 const nombresDeRegiones = (fuente) => fuente.catalogo().series.filter((s) => /^labor_des_reg_/.test(s.clave))
     .map((s) => sinTildes(s.nombre.split(', ').slice(1).join(', '))).filter(Boolean);
@@ -185,10 +188,11 @@ const herramientaDirecta = (texto, fuente, hoy) => {
     const conPeriodo = /\b(19|20)\d{2}\b|ultimos/.test(texto);
     if (/\bregion(es|al|ales)?\b/.test(texto) || nombraAlguna(texto, nombresDeRegiones(fuente))) {
         const tema = TEMAS_REGION.find(([patron]) => patron.test(texto))?.[1];
+        if (tema === 'poblacion' && esDeUnGrupo(texto)) return 'modelo';
         // Con un período pedido hace falta la historia de la región: la busca el modelo.
         return tema && !conPeriodo ? ['comparar_regiones', { tema }] : 'modelo';
     }
-    if (POBLACION.test(texto)) return conPeriodo ? null : ['ultimo_dato', { clave: 'pob_total' }];
+    if (esPoblacion(texto)) return conPeriodo ? null : ['ultimo_dato', { clave: 'pob_total' }];
     if (/\b(proyec\w+|pronostic\w+|expectativas?|va a crecer|crecera)\b/.test(texto)) {
         if (!/\b(crec\w+|pib|economia|actividad)\b/.test(texto)) return 'modelo';
         const anio = texto.match(/\b20\d{2}\b/)?.[0] || String(Number(hoy.slice(0, 4)) + (Number(hoy.slice(5, 7)) > 6 ? 1 : 0));
@@ -210,13 +214,15 @@ const armar = (mensajes, fuente, hoy) => {
     }
     const indicadores = Object.entries(fuente.leer('expedientes.json')?.indicadores || {});
     const nombrados = (t) => {
-        const lista = indicadores.filter(([, e]) => nombraAlguna(t, e.palabras));
-        const poblacion = POBLACION.test(t) && !POBLACION_DE_UN_GRUPO.test(t) && !/\bregion/.test(t) && !nombraAlguna(t, nombresDeRegiones(fuente));
-        return lista.length || !poblacion ? lista : [['pob_total', {}]];
+        // "¿Cuánto creció la población?": el tema es la población; "creció" no pide el Imacec.
+        const tema = POBLACION.test(t) ? t.replace(/\bcrec\w+/g, ' ') : t;
+        const lista = indicadores.filter(([, e]) => nombraAlguna(tema, e.palabras));
+        const total = esPoblacion(t) && !/\bregion/.test(t) && !nombraAlguna(t, nombresDeRegiones(fuente));
+        return total ? [['pob_total', {}], ...lista] : lista;
     };
     let elegidos = nombrados(texto);
     // "¿Y en 2021?": el indicador es el de la pregunta anterior.
-    if (!elegidos.length && mensajes.length > 1 && texto.length < 60) {
+    if (!elegidos.length && !esDeUnGrupo(texto) && mensajes.length > 1 && texto.length < 60) {
         elegidos = nombrados(sinTildes(anterior));
     }
     const armados = elegidos.slice(0, MAX_INDICADORES).map(([clave, e]) => armarUno(clave, e, pregunta, fuente, hoy)).filter(Boolean);

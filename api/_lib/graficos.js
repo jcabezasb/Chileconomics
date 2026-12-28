@@ -69,7 +69,7 @@ const leerFecha = (valor, leer) => {
 
 // El modelo puede pedir un gráfico sin gastar una consulta: escribe "[grafico: inflacion]" al final. La marca se
 // saca del texto; si la clave no existe, simplemente no hay gráfico.
-const MARCA = /[ \t]*\[gr[áa]fico:?\s*([^\]]*)\]/gi;
+export const MARCA = /[ \t]*\[gr[áa]fico:?\s*([^\]]*)\]/gi;
 export const sacarMarcas = (respuesta) => ({
     texto: respuesta.replace(MARCA, '').trim(),
     claves: [...respuesta.matchAll(MARCA)].flatMap(([, claves]) => claves.split(/[\s,;"`]+/).filter(Boolean))
