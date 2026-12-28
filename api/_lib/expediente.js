@@ -108,7 +108,7 @@ const razones = (tema, fuente, { desde, hasta }) => {
         ...documentos.flatMap((d) => [`${d.documento} (publicado el ${d.publicado}):`, ...d.ideas.map((i) => `- ${i.texto} ${i.cita}`)])] };
 };
 
-const armarUno = (clave, expediente, pregunta, fuente) => {
+const armarUno = (clave, expediente, pregunta, fuente, hoy) => {
     const serie = serieDe(fuente, clave);
     if (!serie) return null;
     const { meta, datos } = serie;
@@ -131,7 +131,7 @@ const armarUno = (clave, expediente, pregunta, fuente) => {
         `Máximo del período: ${en(maximo)}. Mínimo: ${en(minimo)}. Promedio: ${conUnidad(agrupar(puntos, 'anio').reduce((s, g) => s + g.promedio * g.observaciones, 0) / puntos.length, meta.unidad)}.`,
         ...(expediente.referencia ? [expediente.referencia] : []),
         ...(meta.frecuencia !== 'A' && anios.length > 1 && anios.length <= MAX_ANIOS
-            ? ['Cada año:', ...anios.map(([anio, a]) => `- ${anio}: cerró en ${numero(a.cierre)}, promedió ${numero(a.promedio)} y estuvo entre ${numero(a.minimo)} y ${numero(a.maximo)}`)]
+            ? ['Cada año:', ...anios.map(([anio, a]) => `- ${anio}: ${anio === hoy.slice(0, 4) ? `va en ${numero(a.cierre)} (el año no ha terminado)` : `cerró en ${numero(a.cierre)}`}, promedió ${numero(a.promedio)} y estuvo entre ${numero(a.minimo)} y ${numero(a.maximo)}`)]
             : []),
         ...lineasDePartes(expediente, fuente, rango, meta.frecuencia),
         ...lineasDeContexto(expediente.acompanan || [], fuente, rango, meta.frecuencia),
@@ -144,8 +144,9 @@ const armarUno = (clave, expediente, pregunta, fuente) => {
 };
 
 // Preguntas que se responden con una sola herramienta conocida: se corre de inmediato.
+const POBLACION = /poblacion|habitantes|cuant[ao]s? (gente|personas|chilenos) (vive|hay en|somos)|cuantos somos/;
 const TEMAS_REGION = [[/desempleo|desocupacion|cesantia/, 'desempleo'], [/per capita/, 'pib_per_capita'],
-    [/crec/, 'crecimiento_pib'], [/poblacion|habitantes/, 'poblacion'], [/ocupados|empleo/, 'ocupados'], [/pib|economia/, 'pib']];
+    [/crec/, 'crecimiento_pib'], [POBLACION, 'poblacion'], [/ocupados|empleo/, 'ocupados'], [/pib|economia/, 'pib']];
 
 const nombresDeRegiones = (fuente) => fuente.catalogo().series.filter((s) => /^labor_des_reg_/.test(s.clave))
     .map((s) => sinTildes(s.nombre.split(', ').slice(1).join(', '))).filter(Boolean);
@@ -158,7 +159,7 @@ const herramientaDirecta = (texto, fuente, hoy) => {
         // Con un período pedido hace falta la historia de la región: la busca el modelo.
         return tema && !conPeriodo ? ['comparar_regiones', { tema }] : 'modelo';
     }
-    if (/\b(poblacion|habitantes)\b/.test(texto)) return conPeriodo ? 'modelo' : ['ultimo_dato', { clave: 'pob_total' }];
+    if (POBLACION.test(texto)) return conPeriodo ? 'modelo' : ['ultimo_dato', { clave: 'pob_total' }];
     if (/\b(proyec\w+|pronostic\w+|expectativas?|va a crecer|crecera)\b/.test(texto)) {
         if (!/\b(crec\w+|pib|economia|actividad)\b/.test(texto)) return 'modelo';
         const anio = texto.match(/\b20\d{2}\b/)?.[0] || String(Number(hoy.slice(0, 4)) + (Number(hoy.slice(5, 7)) > 6 ? 1 : 0));
@@ -185,7 +186,7 @@ const armar = (mensajes, fuente, hoy) => {
         const anterior = mensajes.slice(0, -1).findLast((m) => m.role === 'user');
         elegidos = nombrados(sinTildes(anterior?.content));
     }
-    const armados = elegidos.slice(0, MAX_INDICADORES).map(([clave, e]) => armarUno(clave, e, pregunta, fuente)).filter(Boolean);
+    const armados = elegidos.slice(0, MAX_INDICADORES).map(([clave, e]) => armarUno(clave, e, pregunta, fuente, hoy)).filter(Boolean);
     if (!armados.length) return null;
     return {
         texto: armados.map((a) => a.texto).join('\n\n'),

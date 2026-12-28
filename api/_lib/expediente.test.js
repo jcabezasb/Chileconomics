@@ -13,6 +13,7 @@ const indicador = (id, nombre, unidad = '%', tipo = 'diferencia', frecuencia = '
 const GOLD = {
     'catalogo.json': {
         series: [{ clave: 'labor_des_reg_V', tipo: 'serie', nombre: 'Tasa de desempleo, Valparaíso', unidad: '%', frecuencia: 'M', tipo_variacion: 'diferencia' },
+            { clave: 'pob_total', tipo: 'serie', nombre: 'Población', unidad: 'personas', frecuencia: 'A', tipo_variacion: 'porcentual' },
             { clave: 'dolar', tipo: 'serie', nombre: 'Dólar observado', unidad: 'pesos por dólar', frecuencia: 'M', tipo_variacion: 'porcentual' }],
         indicadores: [indicador('inflacion', 'Inflación anual (IPC)'), indicador('ap_energia', 'Aporte energía', 'puntos porcentuales'),
             indicador('ap_servicios', 'Aporte servicios', 'puntos porcentuales'), indicador('balance', 'Balance fiscal', '%', 'diferencia', 'A')]
@@ -22,6 +23,7 @@ const GOLD = {
     'series/ap_servicios.json': mensual('2018-01-01', lineal(1.5, 1, 24)),
     'series/dolar.json': mensual('2018-01-01', lineal(600, 750, 24)),
     'series/labor_des_reg_V.json': mensual('2018-01-01', lineal(7, 8, 24)),
+    'series/pob_total.json': { desde: '2018-01-01', paso: '12m', valores: [18, 19] },
     'series/balance.json': { desde: '2018-01-01', paso: '12m', valores: [-1.5, -2.5] },
     'semaforo.json': { nota: '', items: [] },
     'biblioteca.json': { documentos: [{ id: 'ipom-2019-12', titulo: 'IPoM diciembre 2019', institucion: 'BC', fecha: '2019-12-05', enlace: 'x',
@@ -100,6 +102,20 @@ describe('expediente', () => {
     it('corre de inmediato la herramienta cuando la pregunta es de regiones o del semáforo', () => {
         expect(armar('¿Qué región tiene el desempleo más alto?').consultas).toEqual([{ herramienta: 'comparar_regiones', entrada: { tema: 'desempleo' }, ok: true }]);
         expect(armar('¿Cómo está el semáforo de la economía?').consultas[0].herramienta).toBe('semaforo');
+    });
+
+    it('entiende las preguntas por la población aunque no digan "población"', () => {
+        for (const texto of ['¿Cuánta gente vive en Chile?', '¿Cuántas personas hay en Chile?', '¿Cuántos habitantes tiene Chile?']) {
+            expect(armar(texto).consultas[0].entrada).toEqual({ clave: 'pob_total' });
+        }
+        expect(armar('¿Cuánta gente vive en Valparaíso?').consultas[0].entrada).toEqual({ tema: 'poblacion' });
+        expect(armar('¿Cuántas personas hay desempleadas?')).toBeNull();
+    });
+
+    it('del año en curso no dice que "cerró"', () => {
+        const { texto } = armarExpediente(pregunta('inflación entre 2018 y 2019'), fuente, '2019-12-20');
+        expect(texto).toContain('- 2018: cerró en');
+        expect(texto).toContain('- 2019: va en 3 (el año no ha terminado)');
     });
 
     it('si gold viene malo, el chat sigue sin expediente', () => {
