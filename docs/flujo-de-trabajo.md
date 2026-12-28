@@ -31,8 +31,10 @@ Después:
    **CI** (`.github/workflows/ci.yml`): lint (ESLint en el frontend, `ruff` en Python), pruebas de
    frontend y de Python, compilación y una prueba que abre cada página en un navegador. Antes del Pull
    Request se puede correr a mano: *Actions → CI → Run workflow*. En una sola página muestra el CI,
-   la vista previa y la revisión automática de **CodeRabbit** (`.coderabbit.yaml`), que comenta
-   posibles problemas: se corrige lo que sea real en la misma rama y se explica lo que no.
+   la vista previa y la revisión de **CodeRabbit** (`.coderabbit.yaml`), que comenta posibles problemas:
+   se corrige lo que sea real en la misma rama y se explica lo que no. La revisión se pide con el
+   comentario `@coderabbitai review`, y el PR tiene que llevar menos de 100 archivos (sin contar los
+   de datos): sobre ese límite no lo revisa.
 8. **Merge**, cuando el CI y CodeRabbit están en verde y la vista previa se ve bien. Lo aprueba el
    dueño del sitio, porque publica en producción: Vercel actualiza chileconomics.cl en ~1 minuto.
    Después, revisar en el sitio que el cambio funcione.
