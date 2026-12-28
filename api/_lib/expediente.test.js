@@ -67,7 +67,7 @@ describe('expediente', () => {
         expect(texto.indexOf('- energía: aportaba 0,5 puntos y terminó aportando 2 (+1,5)')).toBeGreaterThan(0);
         expect(texto.indexOf('- energía')).toBeLessThan(texto.indexOf('- servicios: aportaba 1,5 puntos y terminó aportando 1 (-0,5)'));
         expect(texto).toContain('Dólar observado: de 600 pesos por dólar a 750 pesos por dólar (+25%)');
-        expect(texto).toContain('- 2018: cerró en 2,5, promedió 2,2 y estuvo entre 2 y 2,5');
+        expect(texto).toContain('- 2018: cerró en 2,5; promedió 2,2 y estuvo entre 2 y 2,5');
         expect(texto).toContain('Subió por la energía. [ipom-2019-12, p. 4]');
         expect(texto).not.toMatch(/otra|undefined|NaN/);
         // La frase va solo cuando faltan informes: un modelo chico la copiaba después de citarlos.
@@ -115,7 +115,7 @@ describe('expediente', () => {
     it('del año en curso no dice que "cerró"', () => {
         const { texto } = armarExpediente(pregunta('inflación entre 2018 y 2019'), fuente, '2019-12-20');
         expect(texto).toContain('- 2018: cerró en');
-        expect(texto).toContain('- 2019: va en 3 (el año no ha terminado)');
+        expect(texto).toContain('- 2019: subió, va en 3 (+0,5 puntos frente al cierre de 2018), el año no ha terminado;');
     });
 
     it('si gold viene malo, el chat sigue sin expediente', () => {

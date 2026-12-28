@@ -108,6 +108,15 @@ const razones = (tema, fuente, { desde, hasta }) => {
         ...documentos.flatMap((d) => [`${d.documento} (publicado el ${d.publicado}):`, ...d.ideas.map((i) => `- ${i.texto} ${i.cita}`)])] };
 };
 
+// Un año en una línea, con la dirección ya dicha: si solo van los dos cierres, un modelo chico escribe "bajó" cuando subió.
+const lineaDeAnio = (anio, a, previo, meta, hoy) => {
+    const enCurso = anio === hoy.slice(0, 4);
+    const verbo = !previo || a.cierre === previo.cierre ? '' : a.cierre > previo.cierre ? 'subió, ' : 'bajó, ';
+    const cambio = previo ? ` (${cambioDe({ value: previo.cierre }, { value: a.cierre }, meta)} frente al cierre de ${anio - 1})` : '';
+    return `- ${anio}: ${verbo}${enCurso ? 'va en' : 'cerró en'} ${numero(a.cierre)}${cambio}${enCurso ? ', el año no ha terminado' : ''}; `
+        + `promedió ${numero(a.promedio)} y estuvo entre ${numero(a.minimo)} y ${numero(a.maximo)}`;
+};
+
 const armarUno = (clave, expediente, pregunta, fuente, hoy) => {
     const serie = serieDe(fuente, clave);
     if (!serie) return null;
@@ -127,11 +136,11 @@ const armarUno = (clave, expediente, pregunta, fuente, hoy) => {
     const contexto = razones(expediente.tema, fuente, rango);
     const lineas = [
         `## ${meta.nombre} (clave "${clave}"), de ${fechaEnPalabras(inicio.date, meta.frecuencia)} a ${fechaEnPalabras(fin.date, meta.frecuencia)}`,
-        `Empezó en ${en(inicio)} y terminó en ${en(fin)}: cambio de ${cambioDe(inicio, fin, meta)}.`,
+        `Empezó en ${en(inicio)} y ${fin === ultimo && fin.date.slice(0, 4) === hoy.slice(0, 4) ? `va en ${en(fin)}, el último dato` : `terminó en ${en(fin)}`}: cambio de ${cambioDe(inicio, fin, meta)}.`,
         `Máximo del período: ${en(maximo)}. Mínimo: ${en(minimo)}. Promedio: ${conUnidad(agrupar(puntos, 'anio').reduce((s, g) => s + g.promedio * g.observaciones, 0) / puntos.length, meta.unidad)}.`,
         ...(expediente.referencia ? [expediente.referencia] : []),
         ...(meta.frecuencia !== 'A' && anios.length > 1 && anios.length <= MAX_ANIOS
-            ? ['Cada año:', ...anios.map(([anio, a]) => `- ${anio}: ${anio === hoy.slice(0, 4) ? `va en ${numero(a.cierre)} (el año no ha terminado)` : `cerró en ${numero(a.cierre)}`}, promedió ${numero(a.promedio)} y estuvo entre ${numero(a.minimo)} y ${numero(a.maximo)}`)]
+            ? ['Cada año:', ...anios.map(([anio, a]) => lineaDeAnio(anio, a, expediente.anios[anio - 1], meta, hoy))]
             : []),
         ...lineasDePartes(expediente, fuente, rango, meta.frecuencia),
         ...lineasDeContexto(expediente.acompanan || [], fuente, rango, meta.frecuencia),
