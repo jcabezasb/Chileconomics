@@ -70,9 +70,10 @@ cálculos nuestros, no una cifra publicada por el Banco Central, y parten en 200
 
 Un modelo puede escribir un número que nadie le dio (pasó en las pruebas: inventó un desempleo de 12,3% para Aysén).
 Antes de mostrar la respuesta, `verificar.js` busca cada cifra en los datos que el modelo recibió de gold. Lo que dice la
-conversación no cuenta como dato; para las preguntas anteriores, el servidor vuelve a armar sus datos desde gold. Acepta redondeos,
+conversación no cuenta como dato; para las preguntas anteriores, el servidor vuelve a armar sus datos desde gold.
+El error de una herramienta tampoco cuenta, porque puede repetir lo que escribió el modelo. Acepta redondeos,
 miles o millones, y la diferencia o variación entre dos cifras de la misma línea. Si alguna no aparece, se le pide al modelo
-que corrija una vez; si insiste, la frase con esa cifra se saca. **No** revisa que la frase interprete bien la cifra: eso
+que corrija una vez, y ahí puede consultar el dato que le falte; si insiste, la frase con esa cifra se saca. **No** revisa que la frase interprete bien la cifra: eso
 sigue dependiendo del modelo.
 
 ### Respuesta en vivo

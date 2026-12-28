@@ -251,6 +251,25 @@ describe('conversar con expediente y revisión', () => {
         expect(datosAnteriores(pregunta('inflación'), fuente, '2020-01-15')).toEqual([]);
     });
 
+    const pide = (nombre, entrada) => ({ model: 'm', choices: [{ finish_reason: 'tool_calls', message: { content: null, tool_calls: [{ id: 'a', type: 'function', function: { name: nombre, arguments: JSON.stringify(entrada) } }] } }] });
+
+    it('el error de una herramienta no respalda la cifra que repite', async () => {
+        const llamar = vi.fn().mockResolvedValueOnce(pide('serie', { clave: '12,3' })).mockResolvedValue(texto('Subió a 3%.\n- Aysén: 12,3%'));
+        expect((await conversar({ ...base, llamar })).respuesta).toBe('Subió a 3%.');
+        expect(llamar.mock.calls[1][0].messages.find((m) => m.role === 'tool').content).toContain('12,3');
+    });
+
+    it('al corregir puede consultar el dato que falta, y la cifra correcta queda', async () => {
+        const mensajes = [...pregunta('¿Cuánta gente vivía en Chile en 2018?'), { role: 'assistant', content: 'Vivían 18,7 millones.' }, ...pregunta('¿y en qué región?')];
+        const conPoblacion = crearFuente((n) => (n === 'series/pob_total.json' ? { desde: '2018-01-01', paso: '12m', valores: [18.7, 19.1] } : GOLD[n]) ?? null);
+        const llamar = vi.fn().mockResolvedValueOnce(texto('De los 18,7 millones, no tengo el detalle.'))
+            .mockResolvedValueOnce(pide('serie', { clave: 'pob_total', desde: '2018', hasta: '2019' }))
+            .mockResolvedValueOnce(texto('De los 18,7 millones, no tengo el detalle.'));
+        const r = await conversar({ ...base, fuente: conPoblacion, expediente: null, mensajes, llamar });
+        expect(r.respuesta).toBe('De los 18,7 millones, no tengo el detalle.');
+        expect(llamar.mock.calls.map(([c]) => c.tool_choice)).toEqual(['auto', 'auto', 'none']);
+    });
+
     it('si el proveedor filtra la corrección, avisa que no puede responder', async () => {
         const filtrada = { model: 'm', choices: [{ finish_reason: 'content_filter', message: { content: 'algo' } }] };
         const llamar = vi.fn().mockResolvedValueOnce(texto('Subió a 12,3%.')).mockResolvedValueOnce(filtrada);

@@ -115,33 +115,50 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', e
     // De aquí tienen que salir las cifras de la respuesta: solo de gold. Los mensajes no cuentan: ni la pregunta ("¿la
     // inflación fue 12,3%?" no hace que 12,3% sea un dato) ni el historial, que lo manda el navegador.
     const datosLeidos = [resumen, expediente?.texto, ...datosPrevios];
-    // Revisa las cifras. Si alguna no está en los datos, se le pide una vez que corrija; lo que siga sin respaldo se saca.
+    // Corre las herramientas que pidió el modelo y le devuelve su turno y un mensaje por resultado.
+    const consultar = (mensaje) => {
+        historial.push({ role: 'assistant', content: mensaje.content || null, tool_calls: mensaje.tool_calls });
+        const resultados = mensaje.tool_calls.map((llamada) => resultadoHerramienta(llamada, fuente));
+        consultas.push(...resultados.map((r) => r.consulta));
+        resultados.flatMap((r) => r.documentos).forEach((id) => leidos.add(id));
+        resultados.forEach(({ consulta }) => avisar({ tipo: 'paso', texto: textoDePaso(consulta.herramienta, consulta.entrada, fuente) }));
+        historial.push(...resultados.map((r) => r.mensaje));
+        // Un error no es un dato: puede repetir lo que escribió el modelo ("no existe la serie 12,3").
+        datosLeidos.push(...resultados.filter((r) => r.consulta.ok).map((r) => r.mensaje.content));
+    };
+    // Revisa las cifras. Si alguna no está en los datos, se le pide una vez que corrija (y puede consultar el dato que le
+    // falte: por ejemplo, uno que leyó en una pregunta anterior); lo que siga sin respaldo se saca.
     const revisar = async (texto, datos) => {
-        const respaldo = numerosEnDatos(datosLeidos);
-        const malas = cifrasSinRespaldo(texto, respaldo);
+        const malas = cifrasSinRespaldo(texto, numerosEnDatos(datosLeidos));
         if (!malas.length) return terminar(texto, datos.model);
         revision.sin_respaldo = malas.map((m) => m.crudo);
         avisar({ tipo: 'paso', texto: 'Revisando las cifras' });
         historial.push({ role: 'assistant', content: texto }, {
             role: 'user',
             content: `Revisión automática: estas cifras no están en los datos que recibiste: ${revision.sin_respaldo.join(', ')}. `
-                + 'Escribe de nuevo la respuesta completa solo con cifras de los datos, copiadas tal cual. Si el dato no está, dilo. No menciones esta revisión.'
+                + 'Escribe de nuevo la respuesta completa solo con cifras de los datos, copiadas tal cual. Si falta el dato, pídelo con una herramienta; si no existe, dilo. No menciones esta revisión.'
         });
         let corregida = '';
         let modelo = datos.model;
-        const quedan = termina - Date.now();
         try {
-            if (quedan > 0) {
-                const otra = await pedir('none', quedan);
+            for (const eleccion of ['auto', 'none']) {
+                const quedan = termina - Date.now();
+                if (quedan <= 0) break;
+                const otra = await pedir(eleccion, quedan);
                 if (otra.choices?.[0]?.finish_reason === 'content_filter') return terminar(NO_PUEDO, otra.model);
                 corregida = textoDe(otra);
                 modelo = otra.model || modelo;
+                const mensaje = otra.choices?.[0]?.message;
+                if (eleccion === 'none' || !mensaje?.tool_calls?.length) break;
+                corregida = '';
+                consultar(mensaje);
             }
         } catch (error) {
             // Si la persona se fue, se termina; si fallaron los modelos, queda la primera respuesta sin esas cifras.
             if (cancelada?.aborted) throw error;
         }
         const base = corregida || texto;
+        const respaldo = numerosEnDatos(datosLeidos);
         revision.sacadas = cifrasSinRespaldo(base, respaldo).map((m) => m.crudo);
         return terminar(revision.sacadas.length ? sacarSinRespaldo(base, respaldo) : base, modelo);
     };
@@ -176,14 +193,7 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', e
             return segundo ? revisar(segundo, otra) : terminar(SIN_RESPUESTA, otra.model || datos.model);
         }
 
-        // Se devuelve el turno del modelo (texto y herramientas pedidas) y un mensaje por resultado.
-        historial.push({ role: 'assistant', content: mensaje.content || null, tool_calls: pedidas });
-        const resultados = pedidas.map((llamada) => resultadoHerramienta(llamada, fuente));
-        consultas.push(...resultados.map((r) => r.consulta));
-        resultados.flatMap((r) => r.documentos).forEach((id) => leidos.add(id));
-        resultados.forEach(({ consulta }) => avisar({ tipo: 'paso', texto: textoDePaso(consulta.herramienta, consulta.entrada, fuente) }));
-        historial.push(...resultados.map((r) => r.mensaje));
-        datosLeidos.push(...resultados.map((r) => r.mensaje.content));
+        consultar(mensaje);
         avisar({ tipo: 'paso', texto: vuelta + 1 === MAX_VUELTAS ? 'Escribiendo la respuesta' : 'Analizando los datos' });
     }
     return terminar(SIN_RESPUESTA);
