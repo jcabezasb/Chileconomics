@@ -52,7 +52,7 @@ const Fuentes = ({ texto, documentos = [] }) => {
 const decimalesPara = (puntos) => (Math.max(...puntos.map((p) => Math.abs(p.value))) >= 100 ? 0 : 1);
 
 // Gráfico de una serie consultada: los mismos puntos de gold que leyó el asistente.
-const Grafico = ({ grafico, theme, onVerEnSitio }) => {
+const Grafico = ({ grafico, onVerEnSitio }) => {
     const decimales = decimalesPara(grafico.puntos);
     const formato = (valor) => formatNumber(valor, decimales);
     return (
@@ -73,7 +73,6 @@ const Grafico = ({ grafico, theme, onVerEnSitio }) => {
                     color="var(--accent)"
                     height={190}
                     detailed
-                    theme={theme}
                     valueFormatter={formato}
                     averageFormatter={formato}
                     axisFormatter={formato}
@@ -102,7 +101,7 @@ const Pasos = ({ pasos }) => {
 };
 
 // Panel del asistente: aparece al centro de la pantalla, sobre el sitio, al estilo de un buscador.
-const PanelAsistente = ({ theme, onVerEnSitio }) => {
+const PanelAsistente = ({ onVerEnSitio }) => {
     const { activo, abierto, cerrar, mensajes, cargando, pasos, error, enviar, detener, reiniciar } = useAsistente();
     const [borrador, setBorrador] = useState('');
     const finRef = useRef(null);
@@ -223,7 +222,7 @@ const PanelAsistente = ({ theme, onVerEnSitio }) => {
                         <article key={i} className={`asistente-respuesta${mensaje.nuevo ? ' is-nueva' : ''}`}>
                             <div className="asistente-respuesta-texto"><Respuesta texto={mensaje.texto} documentos={mensaje.documentos} /></div>
                             {(mensaje.graficos || []).map((grafico) => (
-                                <Grafico key={grafico.clave} grafico={grafico} theme={theme} onVerEnSitio={verEnSitio} />
+                                <Grafico key={grafico.clave} grafico={grafico} onVerEnSitio={verEnSitio} />
                             ))}
                             {datosConsultados(mensaje.consultas).length ? (
                                 <p className="asistente-fuentes">Datos consultados: {datosConsultados(mensaje.consultas).join(', ')}</p>

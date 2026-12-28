@@ -20,7 +20,7 @@ const preguntaSobre = (indicator) => (
 
 // Tarjeta de un indicador en la grilla de Datos. `featured` es la tarjeta grande (IMACEC).
 // Al hacer clic abre la vista de detalle (onOpen).
-const IndicatorCard = ({ indicator, theme, onOpen, featured = false }) => {
+const IndicatorCard = ({ indicator, onOpen, featured = false }) => {
     const { displayData, timeRange, setTimeRange } = useIndicatorSeries(indicator.id);
     const edges = cardEdgeDates(displayData);
     const format = (value) => formatIndicatorValue(indicator.id, value);
@@ -87,7 +87,6 @@ const IndicatorCard = ({ indicator, theme, onOpen, featured = false }) => {
                     height={chartHeight}
                     averageFormatter={format}
                     valueFormatter={format}
-                    theme={theme}
                 />
                 {edges ? (
                     <>

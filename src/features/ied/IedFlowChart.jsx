@@ -225,6 +225,19 @@ const IedFlowChart = ({
                 : `Inversión directa de Chile en el exterior por país de destino${bySector ? ' y por sector' : ''}, ${year}`}
             >
                 <defs>
+                    {['ied-trama', 'ied-trama-activa'].map((id) => (
+                        <pattern key={id} id={id} className="ied-trama" width="5" height="5" patternUnits="userSpaceOnUse">
+                            <rect width="5" height="5" />
+                            <rect width="2" height="2" />
+                        </pattern>
+                    ))}
+                    <mask id="ied-mapa">
+                        <rect width={WIDTH} height={HEIGHT} fill="url(#ied-mapa-puntos)" />
+                    </mask>
+                    <pattern id="ied-mapa-puntos" width="4" height="4" className="ied-mapa-puntos" patternUnits="userSpaceOnUse">
+                        <rect width="4" height="4" />
+                        <rect width="2" height="2" />
+                    </pattern>
                     <pattern id="ied-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                         <rect width="6" height="6" className="ied-hatch-bg" />
                         <line x1="0" y1="0" x2="0" y2="6" className="ied-hatch-line" />
@@ -320,7 +333,6 @@ const IedFlowChart = ({
                                 y={segment.y0}
                                 width={COLUMN}
                                 height={segmentHeight(segment)}
-                                rx={1.5}
                                 tabIndex={0}
                                 role="button"
                                 aria-label={`${item.label}: ${formatNumber(countryValues[segment.id], 0)} millones de dólares`}
@@ -338,7 +350,6 @@ const IedFlowChart = ({
                             y={segment.y0}
                             width={COLUMN}
                             height={segmentHeight(segment)}
-                            rx={1.5}
                             tabIndex={0}
                             role="button"
                             aria-label={`${sectorById[segment.id].label}: ${formatNumber(countryValues[segment.id], 0)} millones de dólares`}
@@ -355,7 +366,6 @@ const IedFlowChart = ({
                                 y={segment.y0}
                                 width={COLUMN}
                                 height={segmentHeight(segment)}
-                                rx={1.5}
                                 tabIndex={0}
                                 role="button"
                                 aria-label={`${IED_ITEMS.find((item) => item.id === segment.id).label}: ${formatNumber(regionValues[segment.id], 0)} millones de dólares`}
@@ -364,17 +374,21 @@ const IedFlowChart = ({
                                 {...handlers(segment.id)}
                             />
                         ))
-                        : <rect className="ied-segment is-chile" x={otherColumnX} y={TOP} width={COLUMN} height={BOTTOM - TOP} rx={1.5} onClick={onReset} />}
+                        : <rect className="ied-segment is-chile" x={otherColumnX} y={TOP} width={COLUMN} height={BOTTOM - TOP} onClick={onReset} />}
 
                     {/* Mapa de Chile (encima de las cintas, que llegan a su costa); no va con los sectores */}
-                    {bySector ? null : chile.regions.map((region) => (
-                        <path
-                            key={region.key}
-                            className={`ied-region${inward ? state(region.groupId) : ' is-source'}`}
-                            d={region.d}
-                            {...(inward && region.groupId ? handlers(region.groupId) : { onClick: onReset })}
-                        />
-                    ))}
+                    {bySector ? null : (
+                        <g mask="url(#ied-mapa)">
+                            {chile.regions.map((region) => (
+                                <path
+                                    key={region.key}
+                                    className={`ied-region${inward ? state(region.groupId) : ' is-source'}`}
+                                    d={region.d}
+                                    {...(inward && region.groupId ? handlers(region.groupId) : { onClick: onReset })}
+                                />
+                            ))}
+                        </g>
+                    )}
 
                     {/* Etiquetas */}
                     <g className="ied-labels">

@@ -1,11 +1,8 @@
-import { buildSparklinePaths } from '../../shared/utils/sparkline';
+import Mini from '../../shared/charts/Mini';
 import { PARADAS } from '../routes';
 import Enlace from './Enlace';
 import { fechaDe, formatearCifra } from './lineaView';
 import { SERIE_DE_PAGINA, conPuntos } from './series';
-
-const ANCHO = 200;
-const ALTO = 44;
 
 // Índice de la portada: todas las páginas del sitio, con la curva y el último dato de las que tienen serie.
 const Indice = ({ datos, ir }) => (
@@ -21,9 +18,7 @@ const Indice = ({ datos, ir }) => (
                             <span className="indice-nombre">{nombre}</span>
                             {ultimo ? (
                                 <>
-                                    <svg viewBox={`-2 -2 ${ANCHO + 4} ${ALTO + 4}`} preserveAspectRatio="none" aria-hidden="true">
-                                        <path d={buildSparklinePaths(serie.puntos.map((punto) => punto.value), ANCHO, ALTO).linePath} />
-                                    </svg>
+                                    <span className="indice-curva"><Mini values={serie.puntos.map((punto) => punto.value)} color="currentColor" /></span>
                                     <span className="indice-dato">
                                         <b>{formatearCifra(serie, ultimo.value)}</b>
                                         <span>{serie.detalle}, {fechaDe(serie, ultimo)}</span>

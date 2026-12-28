@@ -23,7 +23,7 @@ const TCR_SERIES = [
 
 // Tipo de cambio: peso contra otras monedas y tipo de cambio real, en nivel o como variación en 12 meses
 // (ya calculada en gold).
-const FxBreakdown = ({ theme, prepare, range, yoyEnabled }) => {
+const FxBreakdown = ({ prepare, range, yoyEnabled }) => {
     const raw = useAsyncData(yoyEnabled ? getFxDetailVar12m : getFxDetail);
     const fileSuffix = yoyEnabled ? '-var12m' : '';
     // Monedas de valor bajo (ARS, JPY) necesitan 2 decimales.
@@ -67,7 +67,6 @@ const FxBreakdown = ({ theme, prepare, range, yoyEnabled }) => {
                             averageFormatter={fxFormat}
                             valueFormatter={fxFormat}
                             axisFormatter={fxAxis}
-                            theme={theme}
                             detailed
                         />
                     </DetailPanel>
@@ -88,7 +87,6 @@ const FxBreakdown = ({ theme, prepare, range, yoyEnabled }) => {
                         height={220}
                         valueFormatter={tcrUnits.format}
                         axisFormatter={tcrUnits.axis}
-                        theme={theme}
                         series={TCR_SERIES}
                         showAverage={false}
                         detailed

@@ -4,47 +4,47 @@
   {
    "fuente": "bcch",
    "nombre": "Banco Central: series (API)",
-   "revisada": "2026-12-27"
+   "revisada": "2026-12-28"
   },
   {
    "fuente": "ied_paises",
    "nombre": "Banco Central: IED por país (Excel)",
-   "revisada": "2026-12-27"
+   "revisada": "2026-12-28"
   },
   {
    "fuente": "proyecciones_ipom",
    "nombre": "Banco Central: proyecciones del IPoM (Excel)",
-   "revisada": "2026-12-27"
+   "revisada": "2026-12-28"
   },
   {
    "fuente": "proyecciones_fmi",
    "nombre": "FMI: proyecciones del WEO (API)",
-   "revisada": "2026-12-27"
+   "revisada": "2026-12-28"
   },
   {
    "fuente": "dipres",
    "nombre": "DIPRES: finanzas públicas (Excel)",
-   "revisada": "2026-12-27"
+   "revisada": "2026-12-28"
   },
   {
    "fuente": "banco_mundial",
    "nombre": "Banco Mundial: indicadores de todos los países (API)",
-   "revisada": "2026-12-27"
+   "revisada": "2026-12-28"
   },
   {
    "fuente": "mercados_eeuu_treasury",
    "nombre": "Tesoro de EE.UU.: bonos",
-   "revisada": "2026-12-27"
+   "revisada": "2026-12-28"
   },
   {
    "fuente": "mercados_eeuu_nyfed",
    "nombre": "Fed de Nueva York: tasa de fondos federales",
-   "revisada": "2026-12-27"
+   "revisada": "2026-12-28"
   },
   {
    "fuente": "mercados_eeuu_fred",
    "nombre": "FRED: dólar global y VIX",
-   "revisada": "2026-12-27"
+   "revisada": "2026-12-28"
   }
  ],
  "ultimo_dato": {
@@ -326,11 +326,11 @@
   "ust_10": "2026-12-24",
   "tips_5": "2026-12-24",
   "tips_10": "2026-12-24",
-  "effr": "2026-12-23",
-  "fed_low": "2026-12-23",
-  "fed_high": "2026-12-23",
+  "effr": "2026-12-24",
+  "fed_low": "2026-12-24",
+  "fed_high": "2026-12-24",
   "dolar_global": "2026-12-18",
-  "vix": "2026-12-23",
+  "vix": "2026-12-24",
   "dipres_ingresos": "2026-09-01",
   "dipres_tributarios": "2026-09-01",
   "dipres_renta": "2026-09-01",

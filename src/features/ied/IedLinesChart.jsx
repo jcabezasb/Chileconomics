@@ -1,7 +1,6 @@
 import { memo } from 'react';
-import { curveMonotoneX } from 'd3-shape';
 import Plot from '../../shared/charts/Plot';
-import { LineMark, Tip } from '../../shared/charts/marks';
+import { AreaMark, LineMark, Tip } from '../../shared/charts/marks';
 import { niceTicks } from '../../shared/charts/scales';
 import { formatNumber } from '../../shared/utils/format';
 import { iedLineStyle, iedSwatchBackground } from './iedSeries';
@@ -53,14 +52,17 @@ const IedLinesChart = ({ series, rows, year, activeId, onHover, onSelect, onChoo
             >
                 {({ x, y, height }) => {
                     const chosen = rows.findIndex((row) => row.year === year);
+                    const pointsOf = ({ id }) => rows.map((row, at) => [x(at), Number.isFinite(row[id]) ? y(row[id]) : NaN]);
+                    // La trama va bajo la línea destacada; si no hay ninguna, bajo la primera (la mayor).
+                    const main = Math.max(series.findIndex((entry) => entry.id === activeId), 0);
                     return (
                         <>
-                            {chosen >= 0 ? <line className="plot-cursor" x1={x(chosen)} x2={x(chosen)} y2={height} /> : null}
+                            {chosen >= 0 ? <line className="plot-cursor is-fixed" x1={x(chosen)} x2={x(chosen)} y2={height} /> : null}
+                            {series.length ? <AreaMark points={pointsOf(series[main])} height={height} stroke={iedLineStyle(main).color} /> : null}
                             {series.map((entry, index) => (
                                 <LineMark
                                     key={entry.id}
-                                    points={rows.map((row, at) => [x(at), Number.isFinite(row[entry.id]) ? y(row[entry.id]) : NaN])}
-                                    curve={curveMonotoneX}
+                                    points={pointsOf(entry)}
                                     stroke={iedLineStyle(index).color}
                                     strokeDasharray={iedLineStyle(index).dash}
                                     style={{ strokeWidth: activeId === entry.id ? 3 : 2 }}

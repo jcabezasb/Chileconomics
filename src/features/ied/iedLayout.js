@@ -53,19 +53,6 @@ export const spreadLabels = (ys, minGap, top, bottom) => {
     return out;
 };
 
-// Minigráfico de la evolución del stock: línea y área desde cero dentro de width × height.
-export const sparkline = (values, width, height) => {
-    const max = Math.max(0, ...values.filter(Number.isFinite));
-    const step = values.length > 1 ? width / (values.length - 1) : 0;
-    const points = values.map((value, index) => ({
-        x: round(index * step),
-        y: round(max ? height - (value / max) * height : height)
-    }));
-    const line = points.map((point, index) => `${index ? 'L' : 'M'}${point.x},${point.y}`).join(' ');
-    const area = points.length ? `${line} L${points[points.length - 1].x},${height} L${points[0].x},${height} Z` : '';
-    return { points, line, area };
-};
-
 // Tramos verticales iguales para una lista de `count` filas entre top y bottom (la lista de sectores
 // que reemplaza al mapa). Cada cinta llega al centro de su fila con el grosor de su segmento, sin
 // pasarse de `fill` (fracción de la fila) para que cintas vecinas no se toquen.

@@ -34,7 +34,7 @@ const rebaseTo100 = (series) => {
 
 // Cobre vs dólar: ambas series en el mismo gráfico y su correlación (variaciones semanales) en el tiempo.
 // Semanal porque el dólar observado de cada día se calcula con transacciones del día hábil anterior.
-const CobreBreakdown = ({ theme, cobreSeries, mainSeries, yoyEnabled, periodLabel }) => {
+const CobreBreakdown = ({ cobreSeries, mainSeries, yoyEnabled, periodLabel }) => {
     const dolar = useAsyncData(loadDolar);
 
     const rolling = useMemo(() => {
@@ -76,7 +76,6 @@ const CobreBreakdown = ({ theme, cobreSeries, mainSeries, yoyEnabled, periodLabe
                     height={240}
                     valueFormatter={pairFormat}
                     axisFormatter={yoyEnabled ? percentAxis : plainAxis}
-                    theme={theme}
                     series={PAIR}
                     showAverage={false}
                     referenceLines={yoyEnabled ? ZERO_LINE : [{ y: 100, label: 'Inicio' }]}
@@ -100,7 +99,6 @@ const CobreBreakdown = ({ theme, cobreSeries, mainSeries, yoyEnabled, periodLabe
                         height={200}
                         valueFormatter={formatCorrelation}
                         axisFormatter={(value, decimals) => formatNumber(value, Math.max(decimals, 1))}
-                        theme={theme}
                         series={CORRELATION}
                         showAverage={false}
                         referenceLines={ZERO_LINE}

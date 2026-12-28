@@ -47,12 +47,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: transparent;
-    border-radius: var(--radius-lg);
+    mask: var(--trama);
     /* Regiones en gris visible sobre la tarjeta (en ambos temas), separadas por el color de la
        tarjeta; hover y selección con el acento (--map-fill-hover / --map-fill-selected). La
        escala del PIB per cápita y el pulso de entrada parten del mismo gris. */
-    --map-fill: color-mix(in srgb, var(--text-primary) 18%, var(--bg-card));
+    --map-fill: color-mix(in srgb, var(--text-primary) 42%, var(--bg-card));
     --map-invert-fill: var(--map-fill);
     --map-invert-stroke: var(--bg-card);
 }
@@ -483,9 +482,9 @@
 .regional-map-legend-bar {
     display: block;
     height: 6px;
-    border-radius: var(--radius-sm);
+    mask: var(--trama);
     /* Mismo gris de partida que el mapa (ver .macro-map-frame en regional.css) */
-    --map-fill: color-mix(in srgb, var(--text-primary) 18%, var(--bg-card));
+    --map-fill: color-mix(in srgb, var(--text-primary) 42%, var(--bg-card));
     background: linear-gradient(
         90deg,
         color-mix(in srgb, var(--map-fill-selected) 12%, var(--map-fill)),

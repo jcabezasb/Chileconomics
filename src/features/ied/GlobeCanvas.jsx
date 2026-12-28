@@ -16,19 +16,32 @@ const themeColors = (element) => {
     };
 };
 
-// Rellena y bordea un grupo de países con una sola ruta (más rápido que uno por uno).
-const paint = (ctx, path, countries, fill, overlay) => {
+// Mosaico de la trama de puntos: un punto de 2 px cada 4, en píxeles de la pantalla.
+const dots = (ctx, color, ratio) => {
+    const tile = document.createElement('canvas');
+    tile.width = Math.round(4 * ratio);
+    tile.height = tile.width;
+    const brush = tile.getContext('2d');
+    brush.fillStyle = color;
+    brush.fillRect(0, 0, Math.round(2 * ratio), Math.round(2 * ratio));
+    return ctx.createPattern(tile, 'repeat');
+};
+
+// Pinta un grupo de países con una sola ruta (más rápido que uno por uno): el color atenuado y encima su trama.
+const paint = (ctx, path, countries, color, ratio) => {
     if (!countries.length) return;
     ctx.beginPath();
     countries.forEach((country) => path(country.geo));
-    ctx.fillStyle = fill;
+    ctx.globalAlpha = 0.3;
+    ctx.fillStyle = color;
     ctx.fill();
-    if (overlay) {
-        ctx.globalAlpha = overlay.alpha;
-        ctx.fillStyle = overlay.color;
-        ctx.fill();
-        ctx.globalAlpha = 1;
-    }
+    ctx.globalAlpha = 1;
+    // La trama no gira ni crece con el globo: se pinta en píxeles, sin la escala del dibujo.
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = dots(ctx, color, ratio);
+    ctx.fill();
+    ctx.restore();
     ctx.stroke();
 };
 
@@ -64,7 +77,7 @@ const GlobeCanvas = ({ cx, cy, radius, width, height, rotation, dataIsos, active
         ctx.fillStyle = colors.card;
         ctx.fill();
         ctx.globalAlpha = 0.06;
-        ctx.fillStyle = colors.neutral || colors.accent;
+        ctx.fillStyle = colors.neutral;
         ctx.fill();
         ctx.globalAlpha = 1;
 
@@ -76,11 +89,11 @@ const GlobeCanvas = ({ cx, cy, radius, width, height, rotation, dataIsos, active
 
         ctx.strokeStyle = colors.card;
         ctx.lineWidth = 0.5;
-        paint(ctx, path, visible.filter((country) => !dataIsos.has(country.id)), colors.land);
-        paint(ctx, path, visible.filter((country) => dataIsos.has(country.id) && country.id !== activeIso), colors.land, { color: colors.neutral || colors.accent, alpha: 0.55 });
+        paint(ctx, path, visible.filter((country) => !dataIsos.has(country.id)), colors.land, ratio);
+        paint(ctx, path, visible.filter((country) => dataIsos.has(country.id) && country.id !== activeIso), colors.neutral, ratio);
         ctx.strokeStyle = colors.text;
         ctx.lineWidth = 0.9;
-        paint(ctx, path, visible.filter((country) => country.id === activeIso), colors.accent);
+        paint(ctx, path, visible.filter((country) => country.id === activeIso), colors.accent, ratio);
 
         ctx.beginPath();
         path(SPHERE);

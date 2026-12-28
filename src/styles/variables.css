@@ -18,6 +18,10 @@
   --alto-recorrido: 58px;
   --sale: cubic-bezier(0.2, 0.8, 0.2, 1);
 
+  /* La trama de puntos (shared/charts/trama.js) como máscara, para superficies que no son líneas ni barras: mapas y
+     franjas. Deja puntos de 2 px a todo color sobre el mismo color atenuado. */
+  --trama: conic-gradient(#000 25%, rgb(0 0 0 / 0.34) 0) 0 0 / 4px 4px;
+
   /* Espaciado */
   --spacing-sm: 0.5rem;
   --spacing-md: 1rem;

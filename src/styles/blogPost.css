@@ -1,14 +1,5 @@
 /* Artículo "El precio como coordinador" (gráficos animados y quiz).
-   Demanda en el acento y oferta en la serie neutra fuerte (--serie-2). El brillo queda solo en las
-   curvas de demanda y solo en modo oscuro, como la línea principal de los gráficos del sitio. */
-
-.blog-post {
-    --blog-glow: none;
-}
-
-[data-theme="dark"] .blog-post {
-    --blog-glow: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 35%, transparent));
-}
+   Demanda en el acento y oferta en la serie neutra fuerte (--serie-2). */
 
 .blog-post {
     display: flex;
@@ -259,12 +250,13 @@
 }
 
 .equilibrium-axis {
-    stroke: var(--border);
+    stroke: var(--border-strong);
     stroke-width: 1;
 }
 
 .equilibrium-axis-label {
-    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
     fill: var(--text-secondary);
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -273,16 +265,15 @@
 .equilibrium-line {
     fill: none;
     stroke: var(--curve-color, var(--accent));
-    stroke-width: 2.4;
+    stroke-width: 2;
     stroke-linecap: round;
 }
 
 .equilibrium-line-demand {
     --curve-color: var(--accent);
-    filter: var(--blog-glow);
 }
 
-/* La oferta va en la serie neutra fuerte y sin brillo: el brillo queda solo para el acento. */
+/* La oferta va en la serie neutra fuerte. */
 .equilibrium-line-supply {
     --curve-color: var(--serie-2);
 }
@@ -339,12 +330,13 @@
 }
 
 .shift-axis {
-    stroke: var(--border);
+    stroke: var(--border-strong);
     stroke-width: 1;
 }
 
 .shift-axis-label {
-    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
     fill: var(--text-secondary);
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -353,7 +345,7 @@
 .shift-demand-line {
     fill: none;
     stroke: var(--accent);
-    stroke-width: 2.4;
+    stroke-width: 2;
     stroke-linecap: round;
     opacity: 0.55;
 }
@@ -361,7 +353,7 @@
 .shift-supply-line {
     fill: none;
     stroke: var(--serie-2);
-    stroke-width: 2.4;
+    stroke-width: 2;
     stroke-linecap: round;
     opacity: 0.55;
 }
@@ -384,13 +376,8 @@
 .shift-moving-line {
     fill: none;
     stroke: var(--move-color, var(--accent));
-    stroke-width: 2.6;
+    stroke-width: 2;
     stroke-linecap: round;
-}
-
-/* Solo la curva de demanda que se mueve lleva brillo (en oscuro); la oferta, ninguno */
-.shift-panel.demand .shift-moving-line {
-    filter: var(--blog-glow);
 }
 
 .shift-eq-line {
@@ -529,23 +516,22 @@
 }
 
 .dollar-axis {
-    stroke: var(--border);
+    stroke: var(--border-strong);
     stroke-width: 1;
 }
 
 .dollar-supply {
     fill: none;
     stroke: var(--serie-2);
-    stroke-width: 2.4;
+    stroke-width: 2;
     stroke-linecap: round;
 }
 
 .dollar-demand {
     fill: none;
     stroke: var(--accent);
-    stroke-width: 2.4;
+    stroke-width: 2;
     stroke-linecap: round;
-    filter: var(--blog-glow);
 }
 
 .dollar-demand-shift {
@@ -556,17 +542,23 @@
     animation-play-state: paused;
 }
 
+.dollar-series-trama {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-opacity: 0.85;
+}
+
 .dollar-series-line {
     fill: none;
-    stroke: color-mix(in srgb, var(--accent) 70%, transparent);
-    stroke-width: 2.2;
+    stroke: var(--accent);
+    stroke-width: 2;
     stroke-linecap: round;
 }
 
 .dollar-series-scan {
-    stroke: var(--accent);
-    stroke-width: 1.4;
-    opacity: 0.75;
+    stroke: var(--text-primary);
+    stroke-width: 1;
     transform: translateX(0);
     animation: dollarScan 12s linear infinite;
     animation-play-state: paused;
@@ -672,22 +664,21 @@
 }
 
 .quiz-axis {
-    stroke: var(--border);
+    stroke: var(--border-strong);
     stroke-width: 1;
 }
 
 .quiz-demand {
     fill: none;
     stroke: var(--accent);
-    stroke-width: 2.2;
+    stroke-width: 2;
     stroke-linecap: round;
-    filter: var(--blog-glow);
 }
 
 .quiz-supply {
     fill: none;
     stroke: var(--serie-2);
-    stroke-width: 2.2;
+    stroke-width: 2;
     stroke-linecap: round;
 }
 
@@ -772,6 +763,7 @@
 }
 
 .equilibrium-price-label {
+    font-family: var(--font-mono);
     font-size: 0.7rem;
     fill: var(--text-secondary);
     letter-spacing: 0.05em;
@@ -814,13 +806,8 @@
 .equilibrium-move-path {
     fill: none;
     stroke: var(--curve-color, var(--accent));
-    stroke-width: 2.4;
+    stroke-width: 2;
     stroke-linecap: round;
-}
-
-/* La curva de oferta que se mueve va sin brillo; la de demanda, con el brillo del modo oscuro */
-.equilibrium-move-demand .equilibrium-move-path {
-    filter: var(--blog-glow);
 }
 
 .equilibrium-card-title,
@@ -1017,8 +1004,9 @@
 .demand-animate-dot {
     width: 10px;
     height: 10px;
+    border: 2px solid var(--curve-color, var(--accent));
     border-radius: 50%;
-    background: var(--curve-color, var(--accent));
+    background: var(--bg-card);
     left: var(--merge-x);
     top: var(--merge-y);
     opacity: 0;
@@ -1226,12 +1214,13 @@
 }
 
 .demand-axis {
-    stroke: var(--border);
+    stroke: var(--border-strong);
     stroke-width: 1;
 }
 
 .demand-axis-label {
-    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
     fill: var(--text-secondary);
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1240,7 +1229,7 @@
 .demand-line {
     fill: none;
     stroke: var(--curve-color, var(--accent));
-    stroke-width: 2.4;
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-dasharray: 1000;
     stroke-dashoffset: 1000;

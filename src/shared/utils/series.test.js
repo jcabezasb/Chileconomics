@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPeriods, getTrendFromHistory, normalizeSeries } from './series';
+import { buildPeriods, normalizeSeries } from './series';
 
 const quarterly = [
     { date: '2024-01-01', value: 100 },
@@ -13,14 +13,6 @@ describe('normalizeSeries', () => {
     it('descarta nulos y convierte a número', () => {
         expect(normalizeSeries([{ date: 'a', value: '3' }, { date: 'b', value: null }, { date: 'c', value: 'x' }]))
             .toEqual([{ date: 'a', value: 3 }]);
-    });
-});
-
-describe('getTrendFromHistory', () => {
-    it('compara el último con el primero', () => {
-        expect(getTrendFromHistory([1, 2, 3])).toBe('up');
-        expect(getTrendFromHistory([3, 2, 1])).toBe('down');
-        expect(getTrendFromHistory([1], 'neutral')).toBe('neutral');
     });
 });
 

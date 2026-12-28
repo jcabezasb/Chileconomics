@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { IED_GROUPS, IED_ITEMS, iedGroupOfRegion } from './iedGroups';
 import { buildIedData, iedHistory, iedSnapshot } from './iedView';
-import { barSegments, contiguousSpans, ribbonPath, ribbonTarget, sparkline, spreadLabels } from './iedLayout';
+import { barSegments, contiguousSpans, ribbonPath, ribbonTarget, spreadLabels } from './iedLayout';
 
 // Dos años: cada ítem vale 10 en 2024 y 20 en 2025; el total es la suma.
 const point = (year, value) => ({ date: `${year}-01-01`, value });
@@ -75,12 +75,5 @@ describe('geometría', () => {
         expect(spreadLabels([10, 12, 13], 5, 0, 100)).toEqual([10, 15, 20]);
         expect(spreadLabels([95, 98], 5, 0, 100)).toEqual([95, 100]);
         expect(spreadLabels([99, 100], 5, 0, 100)).toEqual([95, 100]);
-    });
-
-    it('el minigráfico parte de cero y llega al máximo arriba', () => {
-        const { points, line, area } = sparkline([0, 5, 10], 100, 50);
-        expect(points).toEqual([{ x: 0, y: 50 }, { x: 50, y: 25 }, { x: 100, y: 0 }]);
-        expect(line).toBe('M0,50 L50,25 L100,0');
-        expect(area).toBe('M0,50 L50,25 L100,0 L100,50 L0,50 Z');
     });
 });

@@ -10,7 +10,7 @@ import '../../styles/overview.css';
 const EMPTY_CARDS = buildCards({});
 
 // Grilla principal: IMACEC destacado a la izquierda y 4 indicadores (2x2) a la derecha.
-const OverviewSection = ({ theme }) => {
+const OverviewSection = () => {
     const cards = useAsyncData(getCards);
     const [featured, ...others] = cards || EMPTY_CARDS;
     const [activeIndicator, setActiveIndicator] = useState(null);
@@ -35,16 +35,16 @@ const OverviewSection = ({ theme }) => {
             <DataReveal loading={!cards}>
                 <div className="overview-grid">
                     <div className="overview-featured">
-                        <IndicatorCard indicator={featured} theme={theme} onOpen={setActiveIndicator} featured />
+                        <IndicatorCard indicator={featured} onOpen={setActiveIndicator} featured />
                     </div>
                     {others.map((indicator) => (
-                        <IndicatorCard key={indicator.id} indicator={indicator} theme={theme} onOpen={setActiveIndicator} />
+                        <IndicatorCard key={indicator.id} indicator={indicator} onOpen={setActiveIndicator} />
                     ))}
                 </div>
             </DataReveal>
             {shown ? (
                 // key: al cambiar de indicador la ficha parte de cero, sin datos del anterior.
-                <IndicatorModal key={shown.id} indicator={shown} theme={theme} onClose={closeModal} />
+                <IndicatorModal key={shown.id} indicator={shown} onClose={closeModal} />
             ) : null}
         </section>
     );

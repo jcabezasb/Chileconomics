@@ -1,12 +1,3 @@
-export const getTrendFromHistory = (history, fallback = 'up') => {
-    if (!history || history.length < 2) return fallback;
-    const first = history[0];
-    const last = history[history.length - 1];
-    if (first === null || last === null) return fallback;
-    if (Number.isNaN(first) || Number.isNaN(last)) return fallback;
-    return last >= first ? 'up' : 'down';
-};
-
 export const normalizeSeries = (series) => (
     (series || [])
         .filter(entry => entry && entry.value !== null && entry.value !== undefined)
