@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chartRows, lastChange, lastYears, valueOn, weekly, yieldCurves } from './mercadosView';
+import { chartRows, lastChange, lastYears, valueOn, staleBonds, weekly, yieldCurves } from './mercadosView';
 
 const s = (pairs) => pairs.map(([date, value]) => ({ date, value }));
 
@@ -37,6 +37,19 @@ describe('mercadosView', () => {
         // La TPM solo tiene dato el 19 oct (después de la fecha común): queda fuera.
         expect(curves.chile.map((p) => [p.tenor, p.value])).toEqual([['2', 4.95], ['10', 5.99]]);
         expect(curves.us.map((p) => [p.tenor, p.value])).toEqual([['10', 5.1]]);
+    });
+
+    it('staleBonds lista los bonos cuya tasa es anterior a la fecha de la curva', () => {
+        const chile = {
+            policy: s([['2026-12-20', 4.75]]),
+            2: s([['2026-12-14', 5.13], ['2026-12-16', 5.25]]),
+            5: s([['2026-12-23', 5.75]])
+        };
+        const us = { 2: s([['2026-12-23', 4.86], ['2026-12-24', 4.9]]) };
+        const curves = yieldCurves(chile, us);
+        expect(curves.date).toBe('2026-12-23');
+        // La tasa de política no es un bono: no se lista.
+        expect(staleBonds(curves)).toEqual([{ country: 'Chile', tenor: '2', date: '2026-12-16' }]);
     });
 
     it('chartRows junta las series por fecha, semanal y en el rango', () => {
