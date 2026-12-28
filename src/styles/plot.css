@@ -21,16 +21,26 @@
 
 .plot-tick {
     fill: var(--text-secondary);
-    font-size: 11px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+}
+
+/* Texto sobre la trama: un borde del color del fondo lo separa de los puntos */
+.plot-tick.is-over {
+    fill: var(--text-primary);
+    paint-order: stroke;
+    stroke: var(--bg-card);
+    stroke-width: 4px;
+    stroke-linejoin: round;
 }
 
 .plot-grid {
-    stroke: var(--border);
-    stroke-dasharray: 2 4;
+    stroke: var(--border-strong);
+    stroke-dasharray: 1 7;
 }
 
 .plot-axis {
-    stroke: var(--border);
+    stroke: var(--border-strong);
 }
 
 .plot-rule {
@@ -38,10 +48,21 @@
     stroke-opacity: 0.6;
 }
 
+/* Promedio del período: neutro, para que no compita con la línea */
+.plot-rule.is-average {
+    stroke: var(--text-primary);
+    stroke-opacity: 0.55;
+    stroke-dasharray: 5 4;
+}
+
 .plot-cursor {
+    stroke: var(--text-primary);
+}
+
+/* Marca fija (el año elegido) */
+.plot-cursor.is-fixed {
     stroke: var(--text-secondary);
-    stroke-opacity: 0.5;
-    stroke-dasharray: 3 3;
+    stroke-dasharray: 2 4;
 }
 
 .plot-band {
@@ -55,8 +76,27 @@
     stroke-linejoin: round;
 }
 
+/* La trama de puntos (shared/charts/trama.js): el color lo pone cada serie */
+.plot-trama {
+    fill: none;
+    stroke-width: 1.5;
+    stroke-opacity: 0.85;
+    pointer-events: none;
+}
+
+/* Barra: cuerpo apenas visible, trama y una línea en el extremo */
+.plot-bar rect {
+    fill-opacity: 0.2;
+    stroke: none;
+}
+
+.plot-bar-cap {
+    fill: none;
+    stroke-width: 2.5;
+}
+
 .plot-dot {
-    stroke: var(--bg-card);
+    fill: var(--bg-card);
     stroke-width: 2;
 }
 
@@ -90,8 +130,7 @@
     max-width: 17rem;
     margin-left: 12px;
     padding: 0.5rem 0.65rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
     background: var(--bg-card);
     box-shadow: var(--shadow-lg);
     color: var(--text-primary);
@@ -139,13 +178,9 @@
 }
 
 .plot-average {
-    font-size: 11px;
-    font-weight: 700;
-}
-
-/* Brillo de la serie principal en tema oscuro */
-.plot-glow {
-    filter: drop-shadow(0 0 2.5px color-mix(in srgb, currentColor 45%, transparent)) drop-shadow(0 0 5px color-mix(in srgb, currentColor 18%, transparent));
+    fill: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 10px;
 }
 
 .trend-chart {

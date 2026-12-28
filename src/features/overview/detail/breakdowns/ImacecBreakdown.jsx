@@ -30,7 +30,7 @@ const toggleGoods = (selection, id) => {
 };
 
 // IMACEC: producción de bienes (con selección de componentes), comercio y servicios, y no minero.
-const ImacecBreakdown = ({ theme, prepare, range, yoyEnabled }) => {
+const ImacecBreakdown = ({ prepare, range, yoyEnabled }) => {
     // En nivel (índice) o como variación en 12 meses, ya calculada en gold.
     const raw = useAsyncData(yoyEnabled ? getImacecDetailVar12m : getImacecDetailSeries);
     const [selection, setSelection] = useState(['total']);
@@ -45,7 +45,7 @@ const ImacecBreakdown = ({ theme, prepare, range, yoyEnabled }) => {
 
     const selectedGoods = GOODS.filter((good) => selection.includes(good.id));
     const isSingle = selectedGoods.length === 1;
-    const goodsDefs = selectedGoods.map((good) => ({ key: good.key, label: good.seriesLabel, color: good.color, fill: false }));
+    const goodsDefs = selectedGoods.map((good) => ({ key: good.key, label: good.seriesLabel, color: good.color }));
     const goodsData = isSingle ? series[selectedGoods[0].key] : mergeSeriesByDate(
         Object.fromEntries(selectedGoods.map((good) => [good.key, series[good.key]]))
     );
@@ -81,7 +81,6 @@ const ImacecBreakdown = ({ theme, prepare, range, yoyEnabled }) => {
                     averageFormatter={format}
                     valueFormatter={format}
                     axisFormatter={axis}
-                    theme={theme}
                     series={isSingle ? undefined : goodsDefs}
                     showAverage={isSingle}
                     detailed
@@ -99,7 +98,6 @@ const ImacecBreakdown = ({ theme, prepare, range, yoyEnabled }) => {
                     height={190}
                     valueFormatter={format}
                     axisFormatter={axis}
-                    theme={theme}
                     series={COMMERCE}
                     showAverage={false}
                     detailed
@@ -120,7 +118,6 @@ const ImacecBreakdown = ({ theme, prepare, range, yoyEnabled }) => {
                     averageFormatter={format}
                     valueFormatter={format}
                     axisFormatter={axis}
-                    theme={theme}
                     detailed
                 />
             </DetailPanel>

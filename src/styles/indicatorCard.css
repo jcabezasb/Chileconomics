@@ -143,13 +143,11 @@
 
 .indicator-card-edge {
     position: absolute;
-    bottom: 0.35rem;
+    top: 100%;
+    margin-top: 0.45rem;
     font-family: var(--font-mono);
-    font-size: 0.6rem;
+    font-size: 0.62rem;
     color: var(--text-secondary);
-    /* Fondo de la tarjeta detrás de la fecha: la línea del gráfico puede pasar por debajo */
-    background: color-mix(in srgb, var(--bg-card) 85%, transparent);
-    border-radius: var(--radius-sm);
 }
 
 .indicator-card-edge.is-start {

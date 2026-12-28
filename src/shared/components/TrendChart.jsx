@@ -1,9 +1,7 @@
-import { memo, useId, useMemo } from 'react';
-import { area as areaPath, curveMonotoneX } from 'd3-shape';
+import { memo, useMemo } from 'react';
 import Plot from '../charts/Plot';
-import { LineMark, RuleMark, Tip } from '../charts/marks';
+import { AreaMark, LineMark, RuleMark, Tip } from '../charts/marks';
 import { niceTicks, textWidth, tickDecimals } from '../charts/scales';
-import { colorDeTexto } from '../utils/chartColors';
 import { MONTHS_SHORT } from '../utils/dates';
 import { downsampleLTTB, downsampleStride } from '../utils/downsample';
 import { formatNumber } from '../utils/format';
@@ -34,15 +32,14 @@ const paddedDomain = (values) => {
 };
 
 // Gráfico de líneas en el tiempo de todo el sitio. data: [{ date, value }] o, con `series`
-// ([{ key, label, color, fill, fillOpacity, strokeWidth }]), una fila por fecha con varias claves.
+// ([{ key, label, color, strokeWidth }]), una fila por fecha con varias claves. La trama va bajo la primera.
 // `detailed` agrega ejes; `showAverage`, el promedio de cada serie como línea cortada con su valor.
 const TrendChart = ({
-    data, series, color = 'var(--accent)', height = 60, theme = 'dark', detailed = false, showAverage = true,
+    data, series, color = 'var(--accent)', height = 60, detailed = false, showAverage = true,
     valueFormatter = oneDecimal, averageFormatter = valueFormatter, axisFormatter = formatNumber, referenceLines = NONE
 }) => {
-    const fillId = useId();
     const lines = useMemo(() => (
-        series?.length ? series.map((entry) => ({ color, ...entry })) : [{ key: 'value', color, fill: true }]
+        series?.length ? series.map((entry) => ({ color, ...entry })) : [{ key: 'value', color }]
     ), [series, color]);
     const isMulti = lines.length > 1;
     // Una pantalla no muestra más de ~1 punto por píxel: dibujar 16.000 solo hace lento el gráfico.
@@ -60,7 +57,6 @@ const TrendChart = ({
 
     if (!values.length) return null;
 
-    const isDark = theme === 'dark';
     const yTicks = detailed ? niceTicks([...values, ...referenceLines.map((line) => line.y)], { count: 3, zero: false }) : NONE;
     const averageLabels = averages.map((value) => (value === null ? '' : averageFormatter(value)));
     const labelWidth = showAverage ? Math.max(...averageLabels.map(textWidth)) + 14 : 0;
@@ -92,22 +88,10 @@ const TrendChart = ({
             >
                 {({ x, y, width, height: plotHeight }) => (
                     <>
-                        {referenceLines.map((line) => (
-                            <g key={line.y}>
-                                <RuleMark y={y(line.y)} width={width} strokeDasharray="6 4" />
-                                <text className="plot-tick" x={5} y={y(line.y) + 14}>{line.label}</text>
-                            </g>
-                        ))}
                         {showAverage ? lines.map((line, i) => (averages[i] === null ? null : (
                             <g key={line.key}>
-                                <RuleMark
-                                    y={y(averages[i])}
-                                    width={width}
-                                    style={{ stroke: line.color, strokeOpacity: isDark ? 0.8 : 0.45, strokeWidth: 1.5, strokeDasharray: '4 3' }}
-                                />
-                                <text className="plot-average" x={width + 6} y={y(averages[i])} dy="0.32em" style={{ fill: colorDeTexto(line.color) }}>
-                                    {averageLabels[i]}
-                                </text>
+                                <RuleMark className="plot-rule is-average" y={y(averages[i])} width={width} />
+                                <text className="plot-average" x={width + 6} y={y(averages[i])} dy="0.32em">{averageLabels[i]}</text>
                             </g>
                         ))) : null}
                         {/* key: al cambiar de rango la línea se vuelve a dibujar de izquierda a derecha. */}
@@ -115,24 +99,19 @@ const TrendChart = ({
                             {lines.map((line, i) => {
                                 const points = rows.map((row, at) => [x(at), Number.isFinite(row[line.key]) ? y(row[line.key]) : NaN]);
                                 return (
-                                    <g key={line.key} className={isDark && i === 0 ? 'plot-glow' : undefined} style={{ color: line.color }}>
-                                        {line.fill ? (
-                                            <>
-                                                <linearGradient id={`${fillId}${i}`} x1="0" y1="0" x2="0" y2="1">
-                                                    <stop offset="5%" stopColor="currentColor" stopOpacity={isDark ? line.fillOpacity ?? 0.22 : 0.08} />
-                                                    <stop offset="95%" stopColor="currentColor" stopOpacity={0.01} />
-                                                </linearGradient>
-                                                <path
-                                                    fill={`url(#${fillId}${i})`}
-                                                    d={areaPath().curve(curveMonotoneX).y0(plotHeight)(points.filter((point) => Number.isFinite(point[1])))}
-                                                />
-                                            </>
-                                        ) : null}
-                                        <LineMark points={points} curve={curveMonotoneX} stroke="currentColor" style={{ strokeWidth: line.strokeWidth ?? 2 }} />
+                                    <g key={line.key} stroke={line.color}>
+                                        {i === 0 ? <AreaMark points={points} height={plotHeight} /> : null}
+                                        <LineMark points={points} style={{ strokeWidth: line.strokeWidth }} />
                                     </g>
                                 );
                             })}
                         </g>
+                        {referenceLines.map((line) => (
+                            <g key={line.y}>
+                                <RuleMark y={y(line.y)} width={width} strokeDasharray="6 4" />
+                                <text className="plot-tick is-over" x={5} y={y(line.y) + 14}>{line.label}</text>
+                            </g>
+                        ))}
                     </>
                 )}
             </Plot>

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { tramaBajo } from '../../../shared/charts/trama';
 import { useSvgId, useScrollTrigger } from './hooks';
 
 const DollarExampleBlock = ({ demand, supply }) => {
@@ -71,14 +72,9 @@ const DollarExampleBlock = ({ demand, supply }) => {
             const ratio = (value - minValue) / (maxValue - minValue);
             return height - padding - ratio * (height - padding * 2);
         };
-        const path = dollarSeries
-            .map((value, index) => {
-                const x = scaleX(index);
-                const y = scaleY(value);
-                return `${index === 0 ? 'M' : 'L'} ${x} ${y}`;
-            })
-            .join(' ');
-        return { width, height, padding, path };
+        const points = dollarSeries.map((value, index) => [scaleX(index), scaleY(value)]);
+        const path = points.map(([x, y], index) => `${index === 0 ? 'M' : 'L'} ${x} ${y}`).join(' ');
+        return { width, height, padding, path, trama: tramaBajo(points, height - padding, height - padding * 2) };
     }, [dollarSeries]);
 
     const sectionClassName = `blog-post-section dollar-example reveal${
@@ -192,6 +188,7 @@ const DollarExampleBlock = ({ demand, supply }) => {
                             className="dollar-axis"
                         />
                         <g clipPath={`url(#${seriesClipId})`}>
+                            <path d={seriesLayout.trama} className="dollar-series-trama" />
                             <path d={seriesLayout.path} className="dollar-series-line" />
                             <line
                                 x1={seriesLayout.padding}

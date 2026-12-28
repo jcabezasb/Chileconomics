@@ -1,33 +1,28 @@
+import Mini from '../../shared/charts/Mini';
+import { Tip } from '../../shared/charts/marks';
 import { formatNumber } from '../../shared/utils/format';
-import { sparkline } from './iedLayout';
 
-const WIDTH = 240;
-const HEIGHT = 56;
-
-// Minigráfico del stock año a año. El año elegido va marcado; tocar un punto cambia de año.
+// Minigráfico del stock año a año. El año elegido va marcado; tocar el gráfico cambia de año.
 const IedHistory = ({ history, year, onChooseYear }) => {
-    const { points, line, area } = sparkline(history.map((point) => point.value), WIDTH, HEIGHT);
-    if (points.length < 2) return null;
-    const first = history[0].year;
-    const last = history[history.length - 1].year;
+    if (history.length < 2) return null;
+    const values = history.map((point) => point.value);
+    const [first, last] = [history[0].year, history.at(-1).year];
+    const chosen = history.findIndex((point) => point.year === year);
 
     return (
         <div className="ied-history">
-            <svg viewBox={`-4 -4 ${WIDTH + 8} ${HEIGHT + 8}`} role="img" aria-label={`Evolución del stock entre ${first} y ${last}`}>
-                <path className="ied-history-area" d={area} />
-                <path className="ied-history-line" d={line} />
-                {points.map((point, index) => {
-                    const entry = history[index];
-                    const isCurrent = entry.year === year;
-                    return (
-                        <g key={entry.year} className="ied-history-point" onClick={() => onChooseYear(entry.year)}>
-                            <title>{`${entry.year}: US$ ${formatNumber(entry.value, 0)} millones`}</title>
-                            <circle className="ied-history-hit" cx={point.x} cy={point.y} r={8} />
-                            <circle className={`ied-history-dot${isCurrent ? ' is-current' : ''}`} cx={point.x} cy={point.y} r={isCurrent ? 4 : 2} />
-                        </g>
-                    );
-                })}
-            </svg>
+            <div className="ied-history-plot">
+                <Mini
+                    cero
+                    values={values}
+                    label={`Evolución del stock entre ${first} y ${last}. Usa las flechas izquierda y derecha para recorrerla.`}
+                    targets={history.map((_, x) => ({ x }))}
+                    dots={(index) => [{ y: values[index], color: 'var(--accent)' }]}
+                    tooltip={(index) => <Tip title={history[index].year} rows={[{ value: `US$ ${formatNumber(values[index], 0)} millones` }]} />}
+                    onPick={(index) => onChooseYear(history[index].year)}
+                    marcado={chosen}
+                />
+            </div>
             <div className="ied-history-axis">
                 <span>{first}</span>
                 <span>{last}</span>

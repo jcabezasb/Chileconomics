@@ -134,7 +134,9 @@ python -m pytest python/tests
   `api/_lib/` (detalle en `docs/chatbot.md`). Usa OpenRouter (modelos gratuitos); la clave `OPENROUTER_API_KEY` va solo en Vercel. Las
   herramientas leen gold y no calculan nada que el sitio muestre: eso va en gold.
 - `src/shared/charts/`: base propia de todos los gráficos, en SVG. `Plot.jsx` mide el espacio y pone ejes, cursor,
-  tooltip y teclado; `marks.jsx`, líneas, barras y rangos; `scales.js`, las marcas de los ejes.
+  tooltip y teclado; `marks.jsx`, líneas, barras, puntos y rangos; `scales.js`, las marcas de los ejes; `Mini.jsx`, el minigráfico
+  sin ejes; `trama.js`, la trama de puntos del sitio (también la usa la curva del encabezado). Estilo de todo gráfico: línea fina
+  y recta entre datos, trama bajo la serie principal, sin degradados ni brillos; en mapas y franjas, la variable `--trama`.
 - `src/shared/components/TrendChart.jsx`: gráfico de líneas en el tiempo (`detailed` agrega ejes).
 - `src/shared/components/DataReveal.jsx`: efecto de carga de todas las secciones de Datos (`ascii-reveal`,
   estilo dither, instalado desde GitHub fijado a un commit). Recibe `loading` y `replayOn` (lo que,

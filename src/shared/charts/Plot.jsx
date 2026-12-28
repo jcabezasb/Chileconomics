@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { DotMark } from './marks';
 import { fitTicks, nearestTarget, textWidth } from './scales';
 import '../../styles/plot.css';
 
@@ -79,6 +80,9 @@ const Plot = ({
     const target = active && area ? targets[active.index] : null;
     const at = target ? area.x(target.x) : 0;
     const content = target && tooltip ? tooltip(active.index) : null;
+    const marked = target && dots ? dots(active.index).filter((dot) => Number.isFinite(dot.y)) : [];
+    // La línea del cursor baja desde el punto más alto, como en la curva del encabezado.
+    const cursorTop = marked.length ? Math.min(...marked.map((dot) => area.y(dot.y))) : 0;
 
     return (
         <div
@@ -103,16 +107,14 @@ const Plot = ({
                                 <text className="plot-tick" x={-8} dy="0.32em" textAnchor="end">{formatY(value)}</text>
                             </g>
                         ))}
-                        {target && cursor === 'line' ? <line className="plot-cursor" x1={at} x2={at} y2={area.height} /> : null}
                         {target && cursor === 'band' ? <rect className="plot-band" x={at - area.unit / 2} width={area.unit} height={area.height} /> : null}
                         {drawing}
                         {xTicks.length && yTicks.length ? <line className="plot-axis" y1={area.height} y2={area.height} x2={area.width} /> : null}
                         {fitTicks(xTicks, area.x).map((tick) => (
                             <text key={tick.at} className="plot-tick" x={area.x(tick.at)} y={area.height + 17} textAnchor="middle">{tick.label}</text>
                         ))}
-                        {target && dots ? dots(active.index).filter((dot) => Number.isFinite(dot.y)).map((dot) => (
-                            <circle key={dot.color} className="plot-dot" cx={at} cy={area.y(dot.y)} r={4} fill={dot.color} />
-                        )) : null}
+                        {target && cursor === 'line' ? <line className="plot-cursor" x1={at} x2={at} y1={cursorTop} y2={area.height} /> : null}
+                        {marked.map((dot) => <DotMark key={dot.color} x={at} y={area.y(dot.y)} color={dot.color} r={5} />)}
                     </g>
                 </svg>
             ) : null}

@@ -17,7 +17,7 @@ const IPC_SERIES = [
 const INFLATION_TARGET = [{ y: 3, label: 'Meta 3%' }];
 
 // IPC general vs subyacente (sin volátiles) vs volátiles, con la meta del Banco Central.
-const IpcBreakdown = ({ theme, mainSeries, prepare }) => {
+const IpcBreakdown = ({ mainSeries, prepare }) => {
     const detail = useAsyncData(getIpcDetailSeries);
     const data = useMemo(() => (
         detail
@@ -42,7 +42,6 @@ const IpcBreakdown = ({ theme, mainSeries, prepare }) => {
                     height={260}
                     valueFormatter={percentFormatter}
                     axisFormatter={percentAxis}
-                    theme={theme}
                     series={IPC_SERIES}
                     showAverage={false}
                     referenceLines={INFLATION_TARGET}

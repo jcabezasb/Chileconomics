@@ -230,8 +230,7 @@
     display: block;
     width: 100%;
     max-width: 160px;
-    height: 3px;
-    border-radius: 1px;
+    height: 2px;
     background: var(--border);
     overflow: hidden;
 }
@@ -239,9 +238,7 @@
 .fiscal-share > span {
     display: block;
     height: 100%;
-    border-radius: inherit;
     background: var(--accent);
-    opacity: 0.7;
 }
 
 .fiscal-cell {

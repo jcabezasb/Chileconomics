@@ -568,18 +568,11 @@ body {
     letter-spacing: -0.045em;
 }
 
-.indice svg {
-    width: 100%;
-    height: 44px;
-    overflow: visible;
-}
-
-.indice path {
-    fill: none;
-    stroke: var(--text-secondary);
-    stroke-width: 1.5;
-    vector-effect: non-scaling-stroke;
-    transition: stroke 0.2s ease;
+.indice-curva {
+    display: block;
+    height: 52px;
+    color: var(--text-secondary);
+    transition: color 0.2s ease;
 }
 
 .indice-dato b {
@@ -601,8 +594,8 @@ body {
         color: var(--accent-text);
     }
 
-    .indice a:hover path {
-        stroke: var(--accent);
+    .indice a:hover .indice-curva {
+        color: var(--accent);
     }
 }
 
@@ -643,6 +636,12 @@ body {
 
     .es-cifras .cielo-curva {
         height: calc(100% - 63px);
+    }
+
+    /* La curva parte más abajo: su punto más alto queda bajo la nota y no detrás del texto */
+    .es-pagina .cielo-curva {
+        top: 116px;
+        height: calc(100% - 116px);
     }
 
     :is(.es-portada, .es-cifras) .cielo-cifra {
@@ -687,8 +686,8 @@ body {
         min-height: 76px;
     }
 
-    .indice svg {
-        height: 32px;
+    .indice-curva {
+        height: 36px;
     }
 
     .indice-dato {

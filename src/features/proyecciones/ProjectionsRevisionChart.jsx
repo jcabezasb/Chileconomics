@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import Plot from '../../shared/charts/Plot';
-import { LineMark, RangeMark, RuleMark, Tip } from '../../shared/charts/marks';
+import { AreaMark, DotMark, LineMark, RangeMark, RuleMark, Tip } from '../../shared/charts/marks';
 import { niceTicks } from '../../shared/charts/scales';
 import { MONTHS_SHORT } from '../../shared/utils/dates';
 import { axisPercent, formatGrowth, productColor } from './projectionsView';
@@ -59,16 +59,20 @@ const ProjectionsRevisionChart = ({ series, target, actual, hoveredId }) => {
                         ) : null}
                         {series.map((entry) => {
                             const color = productColor(entry.id);
+                            const place = (point) => [x(point.time), y(point.mid)];
                             return (
                                 <g key={entry.id} opacity={hoveredId && hoveredId !== entry.id ? 0.25 : 1}>
                                     {entry.id === 'eee' ? (
-                                        <LineMark points={entry.points.map((point) => [x(point.time), y(point.mid)])} stroke={color} />
+                                        <>
+                                            <AreaMark points={entry.points.map(place)} height={height} stroke={color} />
+                                            <LineMark points={entry.points.map(place)} stroke={color} />
+                                        </>
                                     ) : entry.points.map((point) => (
                                         <g key={point.time} transform={`translate(${x(point.time)},0)`}>
                                             {entry.id === 'ipom' ? <RangeMark x={0} low={y(point.low)} high={y(point.high)} stroke={color} /> : null}
                                             {entry.id === 'ipom'
-                                                ? <circle className="plot-dot" cy={y(point.mid)} r={5} fill={color} />
-                                                : <path className="plot-dot" d={`M0,${y(point.mid) - 6}l6,6l-6,6l-6,-6Z`} fill={color} />}
+                                                ? <DotMark y={y(point.mid)} color={color} />
+                                                : <path className="plot-dot" d={`M0,${y(point.mid) - 6}l6,6l-6,6l-6,-6Z`} stroke={color} />}
                                         </g>
                                     ))}
                                 </g>

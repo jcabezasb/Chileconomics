@@ -6,6 +6,6 @@ export const PIB_COMPONENT_COLORS = {
     consumo: 'var(--serie-1)',
     inversion: 'var(--serie-2)',
     gasto: 'var(--serie-3)',
-    export: 'var(--serie-4)',
+    export: 'color-mix(in srgb, var(--serie-3) 40%, var(--serie-4))',
     import: 'color-mix(in srgb, var(--serie-2) 50%, var(--serie-3))'
 };

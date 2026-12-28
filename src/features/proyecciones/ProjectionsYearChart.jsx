@@ -45,7 +45,7 @@ const ProjectionsYearChart = ({ rows, products, editions, hoveredId }) => {
                                 const left = start + i * (barWidth + GAP);
                                 return (
                                     <g key={`${rows[at].year}-${id}`} opacity={hoveredId && hoveredId !== id ? 0.3 : 1}>
-                                        <BarMark x={left} width={barWidth} from={y(0)} to={y(value)} fill={color} />
+                                        <BarMark x={left} width={barWidth} from={y(0)} to={y(value)} color={color} />
                                         {id === 'ipom' ? (
                                             <RangeMark x={left + barWidth / 2} low={y(range.low)} high={y(range.high)} cap={8} stroke="var(--text-primary)" />
                                         ) : null}
