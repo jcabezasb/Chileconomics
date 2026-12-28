@@ -1,0 +1,77 @@
+# Expedientes del asistente: para cada indicador que más se pregunta, qué datos explican su movimiento. El chat
+# reconoce el indicador y el período en la pregunta, junta estos datos (todos ya calculados en gold) y se los entrega
+# al modelo de una vez, en lugar de que el modelo los vaya pidiendo de a uno. python/construir_gold.py los publica en
+# public/data/gold/expedientes.json, con un resumen de cada año (cierre, promedio, mínimo y máximo).
+#
+#   palabras   cómo se nombra el indicador en una pregunta (sin tildes, en minúsculas)
+#   tema       tema de la biblioteca con las razones (config/biblioteca.yaml)
+#   referencia  opcional: con qué comparar el dato
+#   partes     de qué está hecho: sus series, con un nombre corto
+#   suman      true si las partes suman el indicador (entonces se puede decir cuánto aportó cada una)
+#   acompanan  otros datos que suelen moverse con él: sirven de contexto, no prueban una causa
+
+# Meses en que empieza cada canasta del IPC del INE (el mes base). Los pesos de cada parte se calculan por canasta.
+canastas_ipc: ["2008-12", "2013-12", "2018-12", "2023-12"]
+
+indicadores:
+  inflacion:
+    palabras: [inflacion, ipc, precios, costo de la vida]
+    tema: inflacion
+    referencia: La meta del Banco Central es una inflación de 3% en un horizonte de dos años.
+    suman: true
+    partes:
+      inflacion_aporte_alimentos: alimentos volátiles (de precio muy variable, como frutas y verduras)
+      inflacion_aporte_energia: energía (combustibles y electricidad)
+      inflacion_aporte_otros_volatiles: otros volátiles (bienes y servicios de precio muy variable que no son alimentos ni energía)
+      inflacion_aporte_bienes: bienes sin volátiles (los de precio más estable)
+      inflacion_aporte_servicios: servicios sin volátiles (los de precio más estable)
+    acompanan: [inflacion_subyacente, dolar, petroleo_wti, tpm]
+  imacec_var12m:
+    palabras: [imacec, actividad, economia, crecimiento, crecio]
+    tema: actividad
+    partes:
+      imacec_mineria_var12m: minería
+      imacec_industria_var12m: industria
+      imacec_resto_bienes_var12m: resto de bienes (construcción, agro, electricidad)
+      imacec_comercio_var12m: comercio
+      imacec_servicios_var12m: servicios
+    acompanan: [desempleo, tpm, cobre]
+  pib_crecimiento:
+    palabras: [pib, producto interno bruto]
+    tema: actividad
+    partes:
+      imacec_mineria_var12m: minería
+      imacec_industria_var12m: industria
+      imacec_comercio_var12m: comercio
+      imacec_servicios_var12m: servicios
+    acompanan: [desempleo, tpm, cobre]
+  desempleo:
+    palabras: [desempleo, desocupacion, cesantia, empleo]
+    tema: empleo
+    partes:
+      ocupados_regiones: personas con empleo
+      fuerza_de_trabajo_regiones: personas que trabajan o buscan trabajo
+    acompanan: [imacec_var12m, imacec_comercio_var12m, imacec_servicios_var12m]
+  dolar:
+    palabras: [dolar, tipo de cambio, peso chileno]
+    tema: sector_externo
+    acompanan: [dolar_global, cobre, diferencial_tasas_2, tpm]
+  cobre:
+    palabras: [cobre]
+    tema: sector_externo
+    acompanan: [dolar_global, vix, petroleo_wti]
+  petroleo_wti:
+    palabras: [petroleo, wti]
+    tema: sector_externo
+    acompanan: [dolar_global, vix, cobre]
+  tpm:
+    palabras: [tpm, tasa de politica, tasa de interes, tasa del banco central, politica monetaria]
+    tema: politica_monetaria
+    acompanan: [inflacion, inflacion_subyacente, imacec_var12m, effr]
+  balance_fiscal_pib:
+    palabras: [balance fiscal, deficit fiscal, deficit, superavit, cuentas fiscales]
+    tema: finanzas_publicas
+    partes:
+      ingresos_fiscales_pib: ingresos del gobierno
+      gasto_fiscal_pib: gasto del gobierno
+    acompanan: [pib_crecimiento, cobre]

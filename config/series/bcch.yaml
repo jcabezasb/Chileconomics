@@ -141,6 +141,58 @@ nacionales:
     tipo_variacion: porcentual
     fuente: bcch_ine
     sinonimos: [inflación volátil, alimentos y energía]
+  # Las cinco partes del IPC (no se repiten y juntas son el total): con ellas gold calcula cuánto aporta cada una a la
+  # inflación (inflacion_aporte_*). Las tres primeras forman el IPC volátil; las otras dos, el subyacente.
+  ipc_alimentos_volatiles:
+    codigo: G073.IPCAV.IND.2023.M
+    frecuencia: M
+    categoria: precios
+    nombre: IPC alimentos volátiles
+    descripcion: 'Precios de los alimentos que más cambian de un mes a otro, como frutas y verduras.'
+    unidad: índice (base 2023 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch_ine
+    sinonimos: [precio de los alimentos, comida, frutas y verduras]
+  ipc_energia:
+    codigo: G073.IPCEN.IND.2023.M
+    frecuencia: M
+    categoria: precios
+    nombre: IPC energía
+    descripcion: 'Precios de la energía que pagan los hogares, como los combustibles y la electricidad.'
+    unidad: índice (base 2023 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch_ine
+    sinonimos: [bencina, combustibles, electricidad, luz, gas]
+  ipc_resto_volatiles:
+    codigo: G073.IPCRV.IND.2023.M
+    frecuencia: M
+    categoria: precios
+    nombre: IPC resto de volátiles
+    descripcion: 'Precios de los otros bienes y servicios que cambian mucho de un mes a otro y no son alimentos ni energía.'
+    unidad: índice (base 2023 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch_ine
+    sinonimos: [otros volátiles, resto volátil]
+  ipc_bienes:
+    codigo: G073.IPCBSV.IND.2023.M
+    frecuencia: M
+    categoria: precios
+    nombre: IPC bienes sin volátiles
+    descripcion: 'Precios de los bienes que cambian poco de un mes a otro (parte del IPC subyacente).'
+    unidad: índice (base 2023 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch_ine
+    sinonimos: [inflación de bienes, bienes subyacentes]
+  ipc_servicios:
+    codigo: G073.IPCSSV.IND.2023.M
+    frecuencia: M
+    categoria: precios
+    nombre: IPC servicios sin volátiles
+    descripcion: 'Precios de los servicios que cambian poco de un mes a otro (parte del IPC subyacente).'
+    unidad: índice (base 2023 = 100)
+    tipo_variacion: porcentual
+    fuente: bcch_ine
+    sinonimos: [inflación de servicios, servicios subyacentes]
 
   # Tipo de cambio y materias primas
   dolar:

@@ -132,7 +132,9 @@ python -m pytest python/tests
   pasos en vivo y gráficos, cuadro en la portada, preguntas desde la curva, "¿Por qué se mueve así?" en las tarjetas y atajo Ctrl+K.
 - `api/chat.js`: función de Vercel del chatbot; herramientas, instrucciones y ciclo con el modelo en
   `api/_lib/` (detalle en `docs/chatbot.md`). Usa OpenRouter (modelos gratuitos); la clave `OPENROUTER_API_KEY` va solo en Vercel. Las
-  herramientas leen gold y no calculan nada que el sitio muestre: eso va en gold.
+  herramientas leen gold y no calculan nada que el sitio muestre: eso va en gold. `expediente.js` reúne los datos de la pregunta
+  antes de llamar al modelo (indicadores, partes y contexto en `config/expedientes.yaml`, gold `expedientes.json`);
+  `verificar.js` revisa que cada cifra de la respuesta esté en los datos.
 - `src/shared/charts/`: base propia de todos los gráficos, en SVG. `Plot.jsx` mide el espacio y pone ejes, cursor,
   tooltip y teclado; `marks.jsx`, líneas, barras y rangos; `scales.js`, las marcas de los ejes.
 - `src/shared/components/TrendChart.jsx`: gráfico de líneas en el tiempo (`detailed` agrega ejes).

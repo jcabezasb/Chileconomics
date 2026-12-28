@@ -1,0 +1,59 @@
+// Revisión de cifras: cada número de la respuesta tiene que estar en los datos que recibió el modelo. Los modelos
+// gratuitos rápidos a veces inventan (en una prueba, uno dijo que Aysén tenía el mayor desempleo, con una cifra que no
+// existe). El código compara, no opina: si una cifra no calza con ningún dato, no se le muestra a la persona.
+import { sinTildes } from './texto.js';
+
+const NUMERO = /(?<![\w.,])[-−+]?(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)(?![\w])/g;
+const SIN_UNIDAD = /^\s*(?:%|puntos?\b|pp\b|pesos\b|dolares\b|millones\b|mil\b)/;
+
+// "1.035,9" -> { valor: 1035.9, decimales: 1 }
+const leer = (crudo) => {
+    const miles = /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(crudo);
+    const limpio = (miles ? crudo.replace(/\./g, '') : crudo).replace(',', '.');
+    return { valor: Number(limpio), decimales: (limpio.split('.')[1] || '').length };
+};
+
+const numerosDe = (texto) => [...texto.matchAll(NUMERO)].map((m) => ({
+    crudo: m[1], ...leer(m[1]), resto: sinTildes(texto.slice(m.index + m[0].length, m.index + m[0].length + 12))
+}));
+
+// Los números de los datos. En JSON van con punto decimal ("1035.123"), que en chileno podrían ser miles: valen ambos.
+export const numerosEnDatos = (textos) => {
+    const valores = new Set();
+    textos.forEach((texto) => {
+        [...String(texto || '').replace(/\d{4}-\d{2}(-\d{2})?/g, ' ').matchAll(/\d+(?:[.,]\d+)*/g)].forEach(([crudo]) => {
+            valores.add(leer(crudo).valor);
+            if (/^\d+\.\d+$/.test(crudo)) valores.add(Number(crudo));
+        });
+    });
+    valores.delete(NaN);
+    return [...valores];
+};
+
+const redondea = (dato, { valor, decimales }) => Math.abs(dato - valor) <= 0.5 * 10 ** -decimales + 1e-9;
+
+// Qué no se revisa: los años y los enteros chicos sin unidad ("16 regiones", "12 meses", "2 de cada 3").
+const seRevisa = ({ valor, decimales, resto }) => decimales > 0 || SIN_UNIDAD.test(resto) || (valor >= 100 && !(valor >= 1900 && valor <= 2100));
+
+const sinCitas = (texto) => texto.replace(/\[[^\]]*\]/g, ' ');
+
+/** Cifras de `respuesta` que no salen de `datos` (numerosEnDatos): [{ crudo, linea }]. */
+export const cifrasSinRespaldo = (respuesta, datos) => respuesta.split('\n').flatMap((linea, i) => {
+    const numeros = numerosDe(sinCitas(linea));
+    const estan = (n) => datos.some((d) => redondea(d, n) || (d >= 1000 && (redondea(d / 1000, n) || redondea(d / 1e6, n))));
+    const conRespaldo = numeros.filter(estan);
+    // También vale la diferencia o la variación entre dos cifras con respaldo de la misma línea ("de 4% a 4,5%: 0,5 puntos").
+    const derivada = (n) => conRespaldo.some((a) => conRespaldo.some((b) => a !== b && (
+        redondea(Math.abs(a.valor - b.valor), n) || (a.valor - b.valor >= 1000 && redondea((a.valor - b.valor) / 1000, n)) || (b.valor !== 0 && redondea(Math.abs(a.valor / b.valor - 1) * 100, n)))));
+    return numeros.filter((n) => seRevisa(n) && !estan(n) && !derivada(n)).map(({ crudo }) => ({ crudo, linea: i }));
+});
+
+/** Saca las frases que tienen una cifra sin respaldo. */
+export const sacarSinRespaldo = (respuesta, datos) => respuesta.split('\n').flatMap((linea) => {
+    if (!cifrasSinRespaldo(linea, datos).length) return [linea];
+    const vineta = linea.match(/^\s*[-*•]\s/);
+    if (vineta) return [];
+    // Corta por frases (un punto seguido de espacio), sin romper "1.035,9".
+    const quedan = linea.split(/(?<=[.!?])\s+/).filter((frase) => !cifrasSinRespaldo(frase, datos).length);
+    return quedan.length ? [quedan.join(' ')] : [];
+}).join('\n').trim();

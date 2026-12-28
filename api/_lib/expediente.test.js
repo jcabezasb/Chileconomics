@@ -1,0 +1,164 @@
+import { describe, expect, it, vi } from 'vitest';
+import { conversar } from './conversar';
+import { crearFuente } from './datos';
+import { armarExpediente } from './expediente';
+import { periodoDe } from './periodo';
+import { cifrasSinRespaldo, numerosEnDatos, sacarSinRespaldo } from './verificar';
+
+const mensual = (desde, valores) => ({ desde, paso: '1m', valores });
+const lineal = (desde, hasta, n) => Array.from({ length: n }, (_, i) => Number((desde + ((hasta - desde) * i) / (n - 1)).toFixed(4)));
+const indicador = (id, nombre, unidad = '%', tipo = 'diferencia', frecuencia = 'M') => ({ id, nombre, unidad, frecuencia, tipo_variacion: tipo });
+// De enero de 2018 a diciembre de 2019: la inflación va de 2 a 3 y la energía explica el alza.
+const GOLD = {
+    'catalogo.json': {
+        series: [{ clave: 'labor_des_reg_V', tipo: 'serie', nombre: 'Tasa de desempleo, Valparaíso', unidad: '%', frecuencia: 'M', tipo_variacion: 'diferencia' },
+            { clave: 'dolar', tipo: 'serie', nombre: 'Dólar observado', unidad: 'pesos por dólar', frecuencia: 'M', tipo_variacion: 'porcentual' }],
+        indicadores: [indicador('inflacion', 'Inflación anual (IPC)'), indicador('ap_energia', 'Aporte energía', 'puntos porcentuales'),
+            indicador('ap_servicios', 'Aporte servicios', 'puntos porcentuales'), indicador('balance', 'Balance fiscal', '%', 'diferencia', 'A')]
+    },
+    'series/inflacion.json': mensual('2018-01-01', lineal(2, 3, 24)),
+    'series/ap_energia.json': mensual('2018-01-01', lineal(0.5, 2, 24)),
+    'series/ap_servicios.json': mensual('2018-01-01', lineal(1.5, 1, 24)),
+    'series/dolar.json': mensual('2018-01-01', lineal(600, 750, 24)),
+    'series/labor_des_reg_V.json': mensual('2018-01-01', lineal(7, 8, 24)),
+    'series/balance.json': { desde: '2018-01-01', paso: '12m', valores: [-1.5, -2.5] },
+    'semaforo.json': { nota: '', items: [] },
+    'biblioteca.json': { documentos: [{ id: 'ipom-2019-12', titulo: 'IPoM diciembre 2019', institucion: 'BC', fecha: '2019-12-05', enlace: 'x',
+        temas: { inflacion: [{ texto: 'Subió por la energía.', paginas: [4] }] } }] },
+    'expedientes.json': { indicadores: {
+        inflacion: { palabras: ['inflacion', 'ipc'], tema: 'inflacion', suman: true, referencia: 'La meta es 3%.',
+            partes: { ap_servicios: 'servicios', ap_energia: 'energía', no_existe: 'otra' }, acompanan: ['dolar'],
+            anios: { 2018: { cierre: 2.5, promedio: 2.2, minimo: 2, maximo: 2.5 }, 2019: { cierre: 3, promedio: 2.8, minimo: 2.5, maximo: 3 } } },
+        balance: { palabras: ['balance fiscal'], tema: 'finanzas_publicas', acompanan: ['dolar'] }
+    } }
+};
+const fuente = crearFuente((nombre) => GOLD[nombre] ?? null);
+const pregunta = (content) => [{ role: 'user', content }];
+const armar = (texto) => armarExpediente(pregunta(texto), fuente, '2020-01-15');
+
+describe('período de una pregunta', () => {
+    it.each([
+        ['¿Qué pasó con la inflación entre may 2020 y ago 2022?', '2020-05-01', '2022-08-31'],
+        ['entre marzo y agosto de 2022', '2022-03-01', '2022-08-31'],
+        ['entre 2018 y 2019', '2018-01-01', '2019-12-31'],
+        ['entre T3 2020 y T2 2022', '2020-07-01', '2022-06-31'],
+        ['la inflación en 2021', '2020-12-31', '2021-12-31'],
+        ['en agosto de 2022', '2021-08-01', '2022-08-31'],
+        ['desde 2023', '2023-01-01', '2026-11-01'],
+        ['los últimos 5 años', '2021-11-01', '2026-11-01'],
+        ['en los últimos seis meses', '2026-05-01', '2026-11-01'],
+        ['este año', '2025-12-31', '2026-11-01']
+    ])('%s', (texto, desde, hasta) => {
+        expect(periodoDe(texto, '2026-11-01')).toEqual({ desde, hasta, explicito: true });
+    });
+
+    it('sin período, mira los últimos 12 meses', () => {
+        expect(periodoDe('¿Por qué sube la inflación?', '2026-11-01')).toEqual({ desde: '2025-11-01', hasta: '2026-11-01', explicito: false });
+    });
+});
+
+describe('expediente', () => {
+    it('trae el cambio, la parte que más lo movió primero, el contexto y las razones con su cita', () => {
+        const { texto, consultas, documentos } = armar('¿Qué pasó con la inflación entre ene 2018 y dic 2019?');
+        expect(texto).toContain('Empezó en 2% en enero de 2018 y terminó en 3% en diciembre de 2019: cambio de +1 puntos.');
+        expect(texto.indexOf('- energía: aportaba 0,5 puntos y terminó aportando 2 (+1,5)')).toBeGreaterThan(0);
+        expect(texto.indexOf('- energía')).toBeLessThan(texto.indexOf('- servicios: aportaba 1,5 puntos y terminó aportando 1 (-0,5)'));
+        expect(texto).toContain('Dólar observado: de 600 pesos por dólar a 750 pesos por dólar (+25%)');
+        expect(texto).toContain('- 2018: cerró en 2,5, promedió 2,2 y estuvo entre 2 y 2,5');
+        expect(texto).toContain('Subió por la energía. [ipom-2019-12, p. 4]');
+        expect(texto).not.toMatch(/otra|undefined|NaN/);
+        expect(consultas).toEqual([{ herramienta: 'expediente', entrada: { clave: 'inflacion', desde: '2018-01-01', hasta: '2019-12-01' }, ok: true }]);
+        expect(documentos).toEqual(['ipom-2019-12']);
+    });
+
+    it('sin informes de esas fechas, pide no inventar causas', () => {
+        const { texto, documentos } = armar('inflación entre feb 2018 y ago 2018');
+        expect(texto).toContain('no inventes causas');
+        expect(documentos).toEqual([]);
+    });
+
+    it('un indicador anual se compara con el promedio de cada año del resto', () => {
+        const { texto } = armar('balance fiscal entre 2018 y 2019');
+        expect(texto).toContain('de 2018 a 2019');
+        expect(texto).toMatch(/en promedio de cada año[\s\S]*Dólar observado: de 635,87/);
+    });
+
+    it('en una pregunta que sigue, usa el indicador de la anterior', () => {
+        const mensajes = [...pregunta('¿Cómo va la inflación?'), { role: 'assistant', content: 'Subió.' }, ...pregunta('¿y en 2019?')];
+        expect(armarExpediente(mensajes, fuente, '2020-01-15').consultas[0].entrada).toEqual({ clave: 'inflacion', desde: '2018-12-01', hasta: '2019-12-01' });
+    });
+
+    it('no arma uno si la pregunta es del futuro, de una región en el tiempo o de otra cosa', () => {
+        expect(armar('inflación en 2030')).toBeNull();
+        expect(armar('desempleo en Valparaíso desde 2018')).toBeNull();
+        expect(armar('¿Quién ganó el partido?')).toBeNull();
+    });
+
+    it('corre de inmediato la herramienta cuando la pregunta es de regiones o del semáforo', () => {
+        expect(armar('¿Qué región tiene el desempleo más alto?').consultas).toEqual([{ herramienta: 'comparar_regiones', entrada: { tema: 'desempleo' }, ok: true }]);
+        expect(armar('¿Cómo está el semáforo de la economía?').consultas[0].herramienta).toBe('semaforo');
+    });
+
+    it('si gold viene malo, el chat sigue sin expediente', () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        const rota = crearFuente((nombre) => (nombre === 'expedientes.json' ? { indicadores: { inflacion: {} } } : GOLD[nombre] ?? null));
+        expect(armarExpediente(pregunta('inflación'), rota, '2020-01-15')).toBeNull();
+        vi.restoreAllMocks();
+    });
+});
+
+describe('revisión de cifras', () => {
+    const datos = numerosEnDatos(['{"valor":11.6011,"fecha":"2026-10-01"}', 'de 615,22 a 1.035,9 pesos', 'monto 36520123', 'de 4% a 4,5%']);
+    const malas = (texto) => cifrasSinRespaldo(texto, datos).map((c) => c.crudo);
+
+    it('acepta las cifras de los datos, redondeadas o en millones, los años y las diferencias entre dos de ellas', () => {
+        expect(malas('Ñuble tiene **11,6%** (dato de octubre de 2026) [ipom-2026-12, p. 48].')).toEqual([]);
+        expect(malas('Fue 12% y el dólar llegó a 1.036 pesos; son $36,5 millones.')).toEqual([]);
+        expect(malas('Pasó de 4% a 4,5%: 0,5 puntos más, un alza de 12,5%.')).toEqual([]);
+        expect(malas('Entre las 16 regiones, en 12 meses, desde 2018-2019.')).toEqual([]);
+    });
+
+    it('detecta una cifra que no está en los datos', () => {
+        expect(malas('La región con más desempleo es Aysén, con **12,3 %**.')).toEqual(['12,3']);
+        expect(malas('Chile tiene 19.537.000 habitantes.')).toEqual(['19.537.000']);
+        expect(malas('El mes 10%')).toEqual(['10']); // el 10 de una fecha no cuenta como dato
+    });
+
+    it('saca el punto o la frase con la cifra, sin tocar el resto', () => {
+        expect(sacarSinRespaldo('Es 4,5%. Antes fue 9,9%. Subió.\n- Energía: 77,7%\n- Dólar: 1.035,9 pesos', datos))
+            .toBe('Es 4,5%. Subió.\n- Dólar: 1.035,9 pesos');
+    });
+});
+
+describe('conversar con expediente y revisión', () => {
+    const texto = (content) => ({ model: 'm', choices: [{ finish_reason: 'stop', message: { content } }] });
+    const expediente = armar('¿Qué pasó con la inflación entre ene 2018 y dic 2019?');
+    const base = { fuente, mensajes: pregunta('¿Qué pasó con la inflación?'), hoy: '2020-01-15', expediente };
+
+    it('responde en una sola llamada, con el gráfico del período y los documentos leídos', async () => {
+        const llamar = vi.fn().mockResolvedValue(texto('Subió a **3%**: la energía aportó 1,5 puntos [ipom-2019-12, p. 4].'));
+        const avisos = [];
+        const r = await conversar({ ...base, llamar, avisar: (e) => avisos.push(e.texto) });
+        expect(llamar).toHaveBeenCalledTimes(1);
+        expect(llamar.mock.calls[0][0].messages[0].content).toContain('# Expediente de esta pregunta');
+        expect(r.graficos[0]).toMatchObject({ clave: 'inflacion' });
+        expect(r.graficos[0].puntos).toHaveLength(24);
+        expect(r.documentos.map((d) => d.id)).toEqual(['ipom-2019-12']);
+        expect(avisos).toEqual(['Leyendo tu pregunta', 'Reuniendo los datos: Inflación anual (IPC)', 'Escribiendo la respuesta']);
+    });
+
+    it('si hay una cifra inventada pide corregirla, y si insiste la saca', async () => {
+        const revision = {};
+        const llamar = vi.fn().mockResolvedValueOnce(texto('Subió a 3%.\n- Aysén: 12,3%')).mockResolvedValueOnce(texto('Subió a 3%.'));
+        expect((await conversar({ ...base, llamar, revision })).respuesta).toBe('Subió a 3%.');
+        expect(llamar.mock.calls[1][0].messages.at(-1).content).toContain('12,3');
+        expect(revision).toEqual({ sin_respaldo: ['12,3'], sacadas: [] });
+
+        const terco = vi.fn().mockResolvedValue(texto('Subió a 3%.\n- Aysén: 12,3%'));
+        expect((await conversar({ ...base, llamar: terco })).respuesta).toBe('Subió a 3%.');
+        expect(terco).toHaveBeenCalledTimes(2);
+
+        const caido = vi.fn().mockResolvedValueOnce(texto('Subió a 3%.\n- Aysén: 12,3%')).mockRejectedValueOnce(new Error('caído'));
+        expect((await conversar({ ...base, llamar: caido })).respuesta).toBe('Subió a 3%.');
+    });
+});

@@ -102,6 +102,22 @@ def test_site_files_keep_their_format(lago):
     assert fuentes["mercados_eeuu_treasury"] is None
 
 
+def test_expedientes_usan_solo_claves_y_temas_que_existen(lago):
+    """Cada serie de config/expedientes.yaml es una serie del catálogo o un indicador, y su tema está en la biblioteca."""
+    indicadores = gold.cargar("expedientes")["indicadores"]
+    conocidas = {d[0] for d in gold._definiciones()} | set(gold.SERIES_CATALOGO) | {
+        "petroleo_wti", "dolar_global", "vix", "effr"}
+    for clave, expediente in indicadores.items():
+        usadas = {clave, *expediente.get("partes", {}), *expediente["acompanan"]}
+        assert usadas <= conocidas, clave
+        assert expediente["tema"] in gold.cargar("biblioteca")["temas"]
+    assert set(indicadores["inflacion"]["partes"]) == set(gold.PARTES_IPC)
+    _sembrar_bcch({"ipc_general": MENSUAL})
+    gold.construir_gold()
+    publicado = _leer(lago, "expedientes.json")["indicadores"]
+    assert list(publicado) == ["inflacion"] and publicado["inflacion"]["anios"]["2021"]["cierre"] == 11.5385
+
+
 def test_una_serie_retirada_se_borra_y_un_indicador_sin_silver_se_conserva(lago):
     _sembrar_bcch({"dolar": [{"date": "2026-01-02", "value": 900.0}]})
     vieja = {"desde": "2026-01-01", "paso": "1m", "valores": [1]}

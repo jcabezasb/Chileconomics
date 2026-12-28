@@ -19,6 +19,7 @@ import { createClient } from 'redis';
 import { conversar } from './_lib/conversar.js';
 import { contadorDesdeEntorno, quedaCupo, topeDesde } from './_lib/cupoDiario.js';
 import { crearFuente, leerDelDisco } from './_lib/datos.js';
+import { armarExpediente } from './_lib/expediente.js';
 import { limitar } from './_lib/limites.js';
 import { validarMensajes } from './_lib/mensajes.js';
 import { crearLlamada, ErrorDelModelo, modelosDesde } from './_lib/openrouter.js';
@@ -109,20 +110,26 @@ export default async function handler(req, res) {
         res.setHeader('X-Accel-Buffering', 'no');
     }
     const consultas = []; // conversar la va llenando: sirve para el registro aunque la pregunta falle
+    // Para saber en qué se fue el tiempo: cada llamada a un modelo y lo que encontró la revisión de cifras.
+    const intentos = [];
+    const revision = {};
     try {
         const { respuesta, graficos, documentos, modelo } = await conversar({
-            llamar: crearLlamada({ clave, modelos: modelosDesde(process.env.CHAT_MODELOS) }),
+            llamar: crearLlamada({ clave, modelos: modelosDesde(process.env.CHAT_MODELOS), intentos }),
             fuente,
             mensajes,
             hoy,
             resumen: armarResumen(fuente),
+            expediente: armarExpediente(mensajes, fuente, hoy),
             avisar: enVivo ? enviar : undefined,
             cancelada: persona.signal,
-            consultas
+            consultas,
+            revision
         });
         // Queda en los registros de Vercel qué modelo respondió (útil si la calidad cambia).
-        console.log('Chat: respondió', modelo || '(sin modelo)', 'con', consultas.length, 'consultas', `(${Date.now() - inicio} ms)`);
-        const anotada = { inicio: recibida, resultado: resultadoDeRespuesta(respuesta), mensajes, respuesta, consultas, modelo };
+        console.log('Chat: respondió', modelo || '(sin modelo)', 'con', consultas.length, 'consultas', `(${Date.now() - inicio} ms)`,
+            intentos.map((i) => `${i.modelo} ${i.estado} ${i.ms ?? '-'} ms`).join('; '), revision.sin_respaldo ? `cifras corregidas: ${revision.sin_respaldo.length}` : '');
+        const anotada = { inicio: recibida, resultado: resultadoDeRespuesta(respuesta), mensajes, respuesta, consultas, modelo, intentos, revision };
         if (!enVivo) {
             await registrar(anotada);
             return responder(res, 200, { respuesta, consultas, graficos, documentos });
@@ -135,11 +142,11 @@ export default async function handler(req, res) {
     } catch (err) {
         if (persona.signal.aborted) {
             console.log('Chat: la persona detuvo la pregunta', `(${Date.now() - inicio} ms)`);
-            await registrar({ inicio: recibida, resultado: 'detenida', mensajes, consultas, error: err });
+            await registrar({ inicio: recibida, resultado: 'detenida', mensajes, consultas, error: err, intentos, revision });
             return res.end();
         }
         console.error('Chat: error', err?.estado || err?.name, err?.message, `(${Date.now() - inicio} ms)`);
-        const anotada = { inicio: recibida, resultado: resultadoDeError(err), mensajes, consultas, error: err };
+        const anotada = { inicio: recibida, resultado: resultadoDeError(err), mensajes, consultas, error: err, intentos, revision };
         const [estado, texto] = mensajeDeError(err);
         if (!enVivo) {
             await registrar(anotada);

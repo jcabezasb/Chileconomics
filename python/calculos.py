@@ -8,6 +8,8 @@ Cada función tiene pruebas en python/tests/test_calculos.py.
 import math
 from datetime import date, timedelta
 
+import numpy as np
+
 DECIMALES = 6
 
 
@@ -94,6 +96,68 @@ def diferencia_por_fecha(a, b):
     otra = {p["date"]: p["value"] for p in validos(b)}
     return _redondear([{"date": p["date"], "value": p["value"] - otra[p["date"]]}
                        for p in validos(a) if p["date"] in otra])
+
+
+# --- Aportes a la inflación ------------------------------------------------------------------------
+
+def pesos_canasta(general, partes, desde, hasta):
+    """Peso de cada parte del IPC en una canasta (de `desde`, el mes base, a `hasta`; meses AAAA-MM).
+
+    Mientras dura una canasta, el IPC es el promedio ponderado de sus partes, así que los pesos se despejan de los
+    propios índices (mínimos cuadrados), sin escribirlos a mano. `general` y cada parte son {mes: índice}.
+    """
+    meses = [mes for mes in sorted(general) if desde <= mes <= hasta and all(mes in parte for parte in partes)]
+    x = np.array([[parte[mes] / parte[meses[0]] for parte in partes] for mes in meses])
+    y = np.array([general[mes] / general[meses[0]] for mes in meses])
+    return [float(peso) for peso in np.linalg.lstsq(x, y, rcond=None)[0]]
+
+
+def aportes_inflacion(general, partes, canastas):
+    """Cuántos puntos de la inflación en 12 meses aporta cada parte del IPC: {clave: serie}.
+
+    Cada mes, lo que sube una parte se pasa a puntos del IPC general con su peso en la canasta vigente. El aporte es
+    la suma de esos puntos en 12 meses sobre el IPC de hace 12 meses: los aportes suman la inflación (salvo décimas
+    de redondeo). `partes` es {clave: serie}; `canastas`, los meses base (AAAA-MM), del más antiguo al más nuevo.
+    """
+    total = {p["date"][:7]: p["value"] for p in validos(general)}
+    indices = {clave: {p["date"][:7]: p["value"] for p in validos(serie)} for clave, serie in partes.items()}
+    meses = [mes for mes in sorted(total) if all(mes in indice for indice in indices.values())]
+    puntos = {clave: {} for clave in partes}
+    for desde, hasta in zip(canastas, [*canastas[1:], "9999-12"], strict=True):
+        tramo = [mes for mes in meses if desde <= mes <= hasta]
+        # Con pocos meses la canasta nueva todavía no permite despejar los pesos: esos meses quedan sin aporte.
+        if len(tramo) <= len(partes) + 1:
+            continue
+        pesos = pesos_canasta(total, list(indices.values()), desde, hasta)
+        for (clave, indice), peso in zip(indices.items(), pesos, strict=True):
+            escala = peso * total[tramo[0]] / indice[tramo[0]]
+            for antes, mes in zip(tramo, tramo[1:], strict=False):
+                puntos[clave][mes] = escala * (indice[mes] - indice[antes])
+    out = {}
+    for clave, por_mes in puntos.items():
+        out[clave] = _redondear([
+            {"date": f"{mes}-01", "value": sum(por_mes[m] for m in meses[i - 11:i + 1]) / total[meses[i - 12]] * 100}
+            for i, mes in enumerate(meses) if i >= 12 and all(m in por_mes for m in meses[i - 11:i + 1])])
+    return out
+
+
+# --- Resumen por año -------------------------------------------------------------------------------
+
+def resumen_por_anio(datos):
+    """{año: {cierre, promedio, minimo, maximo y sus fechas}}: lo que más se pregunta de cada año, ya calculado."""
+    por_anio = {}
+    for punto in validos(datos):
+        por_anio.setdefault(punto["date"][:4], []).append(punto)
+    out = {}
+    for anio, puntos in por_anio.items():
+        menor, mayor = min(puntos, key=lambda p: p["value"]), max(puntos, key=lambda p: p["value"])
+        out[anio] = {
+            "cierre": round(puntos[-1]["value"], 4), "fecha_cierre": puntos[-1]["date"],
+            "promedio": round(sum(p["value"] for p in puntos) / len(puntos), 4),
+            "minimo": round(menor["value"], 4), "fecha_minimo": menor["date"],
+            "maximo": round(mayor["value"], 4), "fecha_maximo": mayor["date"],
+        }
+    return out
 
 
 # --- Per cápita ------------------------------------------------------------------------------------

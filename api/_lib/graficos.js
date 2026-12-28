@@ -1,9 +1,9 @@
 // Gráficos que acompañan una respuesta: por cada serie que el modelo consultó (con serie, variacion,
-// estadisticas o ultimo_dato), los puntos de gold en el mismo rango de fechas. No pasan por el
+// estadisticas o ultimo_dato, o en el expediente), los puntos de gold en el mismo rango de fechas. No pasan por el
 // modelo: van directo al navegador, así que no gastan llamadas ni pueden ser inventados.
-import { agrupar, entreFechas, fechaOpcional, hastaOpcional } from './herramientas.js';
+import { agrupar, entreFechas, fechaOpcional, hastaHoy, hastaOpcional } from './herramientas.js';
 
-const CON_GRAFICO = new Set(['serie', 'variacion', 'estadisticas', 'ultimo_dato']);
+const CON_GRAFICO = new Set(['expediente', 'serie', 'variacion', 'estadisticas', 'ultimo_dato']);
 const MAX_GRAFICOS = 2;
 const MAX_PUNTOS = 260;
 const ANIOS_POR_DEFECTO = 5;
@@ -94,7 +94,7 @@ export const armarGraficos = (consultas, fuente) => {
         const meta = fuente.meta(clave);
         const datos = meta && meta.tipo !== 'tabla' ? fuente.datos(clave) : null;
         if (!datos?.length) continue;
-        const hasta = leerFecha(entrada.hasta, hastaOpcional) || datos[datos.length - 1].date;
+        const hasta = leerFecha(entrada.hasta, hastaOpcional) || hastaHoy(datos).at(-1).date;
         const desde = leerFecha(entrada.desde, (v) => fechaOpcional(v, 'desde'))
             || (DESDE_EL_INICIO.has(herramienta) ? null : restarAnios(hasta, ANIOS_POR_DEFECTO));
         const { puntos, agrupacion } = aligerar(entreFechas(datos, desde, hasta));

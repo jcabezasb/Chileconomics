@@ -1,0 +1,211 @@
+// Expediente: lo que el asistente necesita para responder, reunido ANTES de llamar al modelo.
+//
+// Antes, el modelo pedía los datos de a uno y cada pedido era otra llamada (lenta). Ahora este código lee la pregunta,
+// reconoce el indicador y el período, y junta de gold: cuánto cambió, su máximo y mínimo, qué parte lo movió, qué más
+// pasó en esas fechas y las razones de los informes. El modelo recibe todo de una vez y casi siempre responde en una
+// sola llamada. Si la pregunta es de otra cosa, no hay expediente y el modelo usa las herramientas como siempre.
+//
+// Qué datos explican cada indicador se define en config/expedientes.yaml (gold expedientes.json).
+import { agrupar, datoEn, ejecutarHerramienta, entreFechas } from './herramientas.js';
+import { periodoDe, sumarMeses } from './periodo.js';
+import { conSigno, numero, sinTildes } from './texto.js';
+
+const MAX_INDICADORES = 2;
+const MAX_ANIOS = 16;
+const MAX_DOCUMENTOS = 3;
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+const nombraAlguna = (texto, palabras) => palabras.some((p) => new RegExp(`\\b${p}\\b`).test(texto));
+
+const fechaEnPalabras = (fecha, frecuencia) => {
+    const [anio, mes, dia] = fecha.split('-').map(Number);
+    if (frecuencia === 'A') return String(anio);
+    if (frecuencia === 'T') return `trimestre ${Math.ceil(mes / 3)} de ${anio}`;
+    return `${frecuencia === 'D' ? `${dia} de ` : ''}${MESES[mes - 1]} de ${anio}`;
+};
+
+// Los cambios se calculan con las cifras ya redondeadas: así calzan con las que se muestran ("de 0 a 0,54: +0,54").
+const redondeado = (valor) => Number(valor.toFixed(2));
+
+// Último día del período de un dato: el contexto (dólar, tasa) se mira al cierre de ese mes o trimestre.
+const cierreDe = (fecha, frecuencia) => {
+    if (frecuencia === 'D') return fecha;
+    return `${(frecuencia === 'T' ? sumarMeses(fecha, 2) : fecha).slice(0, 7)}-31`;
+};
+
+// "4,8%" / "0,5 puntos" / "985,3 pesos por dólar".
+const conUnidad = (valor, unidad) => (/^%/.test(unidad || '') ? `${numero(valor)}%` : `${numero(valor)} ${unidad || ''}`.trim());
+const cambioDe = (inicio, fin, meta) => (meta.tipo_variacion === 'diferencia' || !inicio.value
+    ? `${conSigno(redondeado(fin.value) - redondeado(inicio.value))} puntos`
+    : `${conSigno(((fin.value - inicio.value) / Math.abs(inicio.value)) * 100, 1)}%`);
+
+// Los extremos de una serie en un período: { inicio, fin } o null si no lo cubre.
+const extremos = (datos, desde, hasta) => {
+    const [inicio, fin] = [datoEn(datos, desde) || datos.find((p) => p.date >= desde), datoEn(datos, hasta)];
+    return inicio && fin && fin.date > inicio.date ? { inicio, fin } : null;
+};
+
+const serieDe = (fuente, clave) => {
+    const meta = fuente.meta(clave);
+    const datos = meta ? fuente.datos(clave) : null;
+    return datos?.length ? { meta, datos } : null;
+};
+
+const lineasDePartes = (expediente, fuente, { desde, hasta, maximo }, frecuencia) => {
+    const partes = Object.entries(expediente.partes || {}).flatMap(([clave, nombre]) => {
+        const serie = serieDe(fuente, clave);
+        const tramo = serie && extremos(serie.datos, desde, hasta);
+        if (!tramo) return [];
+        const enMaximo = datoEn(serie.datos, maximo.date);
+        return [{ nombre, meta: serie.meta, ...tramo, enMaximo, cambio: redondeado(tramo.fin.value) - redondeado(tramo.inicio.value) }];
+    });
+    if (!partes.length) return [];
+    partes.sort((a, b) => Math.abs(b.cambio) - Math.abs(a.cambio));
+    if (!expediente.suman) {
+        return ['Partes (de la que más cambió a la que menos):',
+            ...partes.map((p) => `- ${p.nombre}: de ${conUnidad(p.inicio.value, p.meta.unidad)} a ${conUnidad(p.fin.value, p.meta.unidad)} (${cambioDe(p.inicio, p.fin, p.meta)})`)];
+    }
+    const alFinal = [...partes].sort((a, b) => b.fin.value - a.fin.value)[0];
+    const lineas = [
+        'Puntos que aporta cada parte (suman el total), de la que más movió el cambio a la que menos:',
+        ...partes.map((p) => `- ${p.nombre}: aportaba ${numero(p.inicio.value)} puntos y terminó aportando ${numero(p.fin.value)} (${conSigno(p.cambio)})`),
+        `La que más aporta al final: ${alFinal.nombre}, ${numero(alFinal.fin.value)} puntos.`
+    ];
+    if (maximo.date !== partes[0].fin.date && maximo.date !== partes[0].inicio.date && partes.every((p) => p.enMaximo)) {
+        const orden = [...partes].sort((a, b) => b.enMaximo.value - a.enMaximo.value);
+        lineas.push(`En el máximo (${fechaEnPalabras(maximo.date, frecuencia)}), aportaban: ${orden.map((p) => `${p.nombre} ${numero(p.enMaximo.value)}`).join('; ')}.`);
+    }
+    return lineas;
+};
+
+// Si el indicador es anual, el resto se compara por su promedio de cada año; si no, por el dato al cierre del período.
+const tramoDeContexto = (datos, desde, hasta, frecuencia) => {
+    if (frecuencia !== 'A') return extremos(datos, cierreDe(desde, frecuencia), cierreDe(hasta, frecuencia));
+    const anios = agrupar(datos, 'anio').map((g) => ({ date: g.periodo, value: g.promedio }));
+    const [inicio, fin] = [desde, hasta].map((fecha) => anios.find((a) => a.date === fecha.slice(0, 4)));
+    return inicio && fin && inicio !== fin ? { inicio, fin } : null;
+};
+
+const lineasDeContexto = (claves, fuente, { desde, hasta }, frecuencia) => {
+    const lineas = claves.flatMap((clave) => {
+        const serie = serieDe(fuente, clave);
+        const tramo = serie && tramoDeContexto(serie.datos, desde, hasta, frecuencia);
+        if (!tramo) return [];
+        const { meta } = serie;
+        return [`- ${meta.nombre}: de ${conUnidad(tramo.inicio.value, meta.unidad)} a ${conUnidad(tramo.fin.value, meta.unidad)} (${cambioDe(tramo.inicio, tramo.fin, meta)})`];
+    });
+    return lineas.length ? [`Qué más pasó entre esas fechas${frecuencia === 'A' ? ', en promedio de cada año' : ''} (coincide en el tiempo; por sí solo no prueba una causa):`, ...lineas] : [];
+};
+
+// Las razones de los informes publicados en esas fechas (o hasta 4 meses después, que es cuando las explican).
+const razones = (tema, fuente, { desde, hasta }) => {
+    const { ok, resultado } = ejecutarHerramienta('buscar_contexto', { tema, desde: desde.slice(0, 7), hasta: sumarMeses(hasta, 4).slice(0, 7) }, fuente);
+    const documentos = ok ? resultado.documentos.slice(0, MAX_DOCUMENTOS) : [];
+    if (!documentos.length) {
+        return { ids: [], lineas: ['Razones: la biblioteca no tiene informes de esas fechas. Explica el movimiento con las partes y el contexto de arriba, y no inventes causas ni sucesos.'] };
+    }
+    return { ids: documentos.map((d) => d.id), lineas: ['Razones según los informes (copia la cita al final de la frase):',
+        ...documentos.flatMap((d) => [`${d.documento} (publicado el ${d.publicado}):`, ...d.ideas.map((i) => `- ${i.texto} ${i.cita}`)])] };
+};
+
+const armarUno = (clave, expediente, pregunta, fuente) => {
+    const serie = serieDe(fuente, clave);
+    if (!serie) return null;
+    const { meta, datos } = serie;
+    const ultimo = datos.at(-1);
+    const periodo = periodoDe(pregunta, ultimo.date);
+    if (periodo.desde > ultimo.date) return null; // pregunta por el futuro: para eso están las proyecciones
+    const tramo = extremos(datos, periodo.desde, periodo.hasta);
+    if (!tramo) return null;
+    const { inicio, fin } = tramo;
+    const puntos = entreFechas(datos, inicio.date, fin.date);
+    const maximo = puntos.reduce((a, b) => (b.value > a.value ? b : a));
+    const minimo = puntos.reduce((a, b) => (b.value < a.value ? b : a));
+    const en = (punto) => `${conUnidad(punto.value, meta.unidad)} en ${fechaEnPalabras(punto.date, meta.frecuencia)}`;
+    const anios = Object.entries(expediente.anios || {}).filter(([anio]) => anio >= inicio.date.slice(0, 4) && anio <= fin.date.slice(0, 4));
+    const rango = { desde: inicio.date, hasta: fin.date, maximo };
+    const contexto = razones(expediente.tema, fuente, rango);
+    const lineas = [
+        `## ${meta.nombre} (clave "${clave}"), de ${fechaEnPalabras(inicio.date, meta.frecuencia)} a ${fechaEnPalabras(fin.date, meta.frecuencia)}`,
+        `Empezó en ${en(inicio)} y terminó en ${en(fin)}: cambio de ${cambioDe(inicio, fin, meta)}.`,
+        `Máximo del período: ${en(maximo)}. Mínimo: ${en(minimo)}. Promedio: ${conUnidad(agrupar(puntos, 'anio').reduce((s, g) => s + g.promedio * g.observaciones, 0) / puntos.length, meta.unidad)}.`,
+        ...(expediente.referencia ? [expediente.referencia] : []),
+        ...(meta.frecuencia !== 'A' && anios.length > 1 && anios.length <= MAX_ANIOS
+            ? ['Cada año:', ...anios.map(([anio, a]) => `- ${anio}: cerró en ${numero(a.cierre)}, promedió ${numero(a.promedio)} y estuvo entre ${numero(a.minimo)} y ${numero(a.maximo)}`)]
+            : []),
+        ...lineasDePartes(expediente, fuente, rango, meta.frecuencia),
+        ...lineasDeContexto(expediente.acompanan || [], fuente, rango, meta.frecuencia),
+        ...contexto.lineas
+    ];
+    return {
+        texto: lineas.join('\n'), documentos: contexto.ids,
+        consulta: { herramienta: 'expediente', entrada: { clave, ...(periodo.explicito ? { desde: inicio.date, hasta: fin.date } : {}) }, ok: true }
+    };
+};
+
+// Preguntas que se responden con una sola herramienta conocida: se corre de inmediato.
+const TEMAS_REGION = [[/desempleo|desocupacion|cesantia/, 'desempleo'], [/per capita/, 'pib_per_capita'],
+    [/crec/, 'crecimiento_pib'], [/poblacion|habitantes/, 'poblacion'], [/ocupados|empleo/, 'ocupados'], [/pib|economia/, 'pib']];
+
+const nombresDeRegiones = (fuente) => fuente.catalogo().series.filter((s) => /^labor_des_reg_/.test(s.clave))
+    .map((s) => sinTildes(s.nombre.split(', ').slice(1).join(', '))).filter(Boolean);
+
+const herramientaDirecta = (texto, fuente, hoy) => {
+    if (/\bsemaforo\b/.test(texto)) return ['semaforo', {}];
+    const conPeriodo = /\b(19|20)\d{2}\b|ultimos/.test(texto);
+    if (/\bregion(es|al|ales)?\b/.test(texto) || nombraAlguna(texto, nombresDeRegiones(fuente))) {
+        const tema = TEMAS_REGION.find(([patron]) => patron.test(texto))?.[1];
+        // Con un período pedido hace falta la historia de la región: la busca el modelo.
+        return tema && !conPeriodo ? ['comparar_regiones', { tema }] : 'modelo';
+    }
+    if (/\b(poblacion|habitantes)\b/.test(texto)) return conPeriodo ? 'modelo' : ['ultimo_dato', { clave: 'pob_total' }];
+    if (/\b(proyec\w+|pronostic\w+|expectativas?|va a crecer|crecera)\b/.test(texto)) {
+        if (!/\b(crec\w+|pib|economia|actividad)\b/.test(texto)) return 'modelo';
+        const anio = texto.match(/\b20\d{2}\b/)?.[0] || String(Number(hoy.slice(0, 4)) + (Number(hoy.slice(5, 7)) > 6 ? 1 : 0));
+        return ['proyecciones_crecimiento', { anio }];
+    }
+    return null;
+};
+
+const armar = (mensajes, fuente, hoy) => {
+    const pregunta = mensajes.at(-1)?.content || '';
+    const texto = sinTildes(pregunta);
+    const directa = herramientaDirecta(texto, fuente, hoy);
+    if (directa === 'modelo') return null;
+    if (directa) {
+        const [herramienta, entrada] = directa;
+        const { ok, resultado } = ejecutarHerramienta(herramienta, entrada, fuente);
+        return ok ? { texto: `Resultado de ${herramienta} ${JSON.stringify(entrada)}: ${JSON.stringify(resultado)}`, consultas: [{ herramienta, entrada, ok }], documentos: [] } : null;
+    }
+    const indicadores = Object.entries(fuente.leer('expedientes.json')?.indicadores || {});
+    const nombrados = (t) => indicadores.filter(([, e]) => nombraAlguna(t, e.palabras));
+    let elegidos = nombrados(texto);
+    // "¿Y en 2021?": el indicador es el de la pregunta anterior.
+    if (!elegidos.length && mensajes.length > 1 && texto.length < 60) {
+        const anterior = mensajes.slice(0, -1).findLast((m) => m.role === 'user');
+        elegidos = nombrados(sinTildes(anterior?.content));
+    }
+    const armados = elegidos.slice(0, MAX_INDICADORES).map(([clave, e]) => armarUno(clave, e, pregunta, fuente)).filter(Boolean);
+    if (!armados.length) return null;
+    return {
+        texto: armados.map((a) => a.texto).join('\n\n'),
+        consultas: armados.map((a) => a.consulta),
+        documentos: [...new Set(armados.flatMap((a) => a.documentos))]
+    };
+};
+
+/**
+ * @param {Array}  mensajes conversación ([{ role, content }]); la última es la pregunta
+ * @param {object} fuente   acceso a gold (crearFuente)
+ * @param {string} hoy      AAAA-MM-DD
+ * @returns {{ texto: string, consultas: Array, documentos: string[] } | null}
+ */
+export const armarExpediente = (mensajes, fuente, hoy = new Date().toISOString().slice(0, 10)) => {
+    try {
+        return armar(mensajes, fuente, hoy);
+    } catch (error) {
+        // El expediente es una ayuda: si algo falla, el modelo sigue con las herramientas.
+        console.error('Chat: no se pudo armar el expediente', error?.message);
+        return null;
+    }
+};

@@ -7,7 +7,7 @@ const ERROR_GENERICO = 'El chat no pudo responder. Intenta de nuevo.';
 
 // Estado del chat: si está disponible (la función responde y tiene clave), los mensajes, el envío y
 // los pasos que el servidor va contando mientras trabaja ("Buscando datos: Dólar observado").
-// Una respuesta puede tardar minutos (los modelos gratuitos son lentos), así que se puede detener:
+// Una respuesta tarda unos segundos, pero si los modelos gratuitos están saturados puede ser más: se puede detener.
 // `detener` corta la petición y saca la pregunta sin responder; `reiniciar` además borra todo.
 const useChat = () => {
     const [activo, setActivo] = useState(false);

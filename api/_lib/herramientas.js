@@ -74,13 +74,20 @@ const describir = (meta) => ({
 export const entreFechas = (datos, desde, hasta) => datos.filter((p) => (!desde || p.date >= desde) && (!hasta || p.date <= hasta));
 
 // Último dato en o antes de una fecha.
-const datoEn = (datos, fecha) => {
+export const datoEn = (datos, fecha) => {
     let encontrado = null;
     for (const p of datos) {
         if (p.date > fecha) break;
         encontrado = p;
     }
     return encontrado;
+};
+
+// Los datos hasta hoy: la población trae además proyecciones (hasta 2070), y "el último dato" no puede ser una de ellas.
+export const hastaHoy = (datos, hoy = new Date().toISOString().slice(0, 10)) => {
+    if (!datos?.length || datos[datos.length - 1].date <= hoy) return datos;
+    const vigentes = datos.filter((p) => p.date <= hoy);
+    return vigentes.length ? vigentes : datos;
 };
 
 const comparar = (inicio, fin, tipoVariacion) => (tipoVariacion === 'diferencia'
@@ -170,14 +177,16 @@ const ultimoDato = {
         }
     },
     ejecutar: (entrada, fuente) => {
-        const { meta, datos } = serieDe(fuente, texto(entrada.clave, 'clave'));
+        const { meta, datos: todos } = serieDe(fuente, texto(entrada.clave, 'clave'));
+        const datos = hastaHoy(todos);
         const ultimo = datos[datos.length - 1];
         const anterior = datos[datos.length - 2];
         return {
             ...describir(meta),
             fecha: ultimo.date,
             valor: redondear(ultimo.value),
-            ...(anterior ? { dato_anterior: { fecha: anterior.date, valor: redondear(anterior.value) } } : {})
+            ...(anterior ? { dato_anterior: { fecha: anterior.date, valor: redondear(anterior.value) } } : {}),
+            ...(todos.length > datos.length ? { nota: `La serie trae además proyecciones hasta ${todos.at(-1).date.slice(0, 4)}.` } : {})
         };
     }
 };
@@ -240,7 +249,7 @@ const variacion = {
     ejecutar: (entrada, fuente) => {
         const { meta, datos } = serieDe(fuente, texto(entrada.clave, 'clave'));
         const desde = fechaOpcional(texto(entrada.desde, 'desde'), 'desde');
-        const hasta = hastaOpcional(entrada.hasta) || datos[datos.length - 1].date;
+        const hasta = hastaOpcional(entrada.hasta) || hastaHoy(datos).at(-1).date;
         const inicio = datoEn(datos, desde);
         const fin = datoEn(datos, hasta);
         if (!inicio) throw new Error(`"${meta.clave}" empieza el ${datos[0].date}: elige una fecha inicial posterior.`);
@@ -373,7 +382,7 @@ const compararRegiones = {
         const filas = claves
             .map((clave) => {
                 const meta = fuente.meta(clave);
-                const datos = fuente.datos(clave);
+                const datos = hastaHoy(fuente.datos(clave));
                 if (!datos?.length) return null;
                 unidad = meta.unidad;
                 const ultimo = datos[datos.length - 1];

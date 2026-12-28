@@ -99,6 +99,17 @@ describe('herramientas', () => {
         expect(correr('ultimo_dato', { clave: 'ied_paises' }).error).toMatch(/tabla/);
     });
 
+    it('el último dato nunca es una proyección a futuro', () => {
+        const poblacion = { 'catalogo.json': { indicadores: [], series: [{ clave: 'pob_total', tipo: 'serie', nombre: 'Población', frecuencia: 'A', tipo_variacion: 'porcentual' }] },
+            'series/pob_total.json': { desde: '2020-01-01', paso: '12m', valores: Array.from({ length: 51 }, (_, i) => 100 + i) } };
+        const conFuturo = crearFuente((nombre) => poblacion[nombre] ?? null);
+        const { resultado } = ejecutarHerramienta('ultimo_dato', { clave: 'pob_total' }, conFuturo);
+        expect(resultado.fecha).toBe(`${new Date().getFullYear()}-01-01`);
+        expect(resultado.nota).toMatch(/2070/);
+        const [grafico] = armarGraficos([{ herramienta: 'ultimo_dato', entrada: { clave: 'pob_total' }, ok: true }], conFuturo);
+        expect(grafico.puntos.at(-1).date).toBe(resultado.fecha);
+    });
+
     it('variacion: % para niveles y diferencia en puntos para tasas', () => {
         expect(correr('variacion', { clave: 'dolar', desde: '2025-01-02', hasta: '2025-01-12' }).resultado)
             .toMatchObject({ tipo: 'porcentual', variacion_porcentual: 1.11, inicio: { valor: 900 }, fin: { valor: 910 } });
@@ -205,8 +216,8 @@ describe('gráfico sin consultar la serie', () => {
 
     it('la marca no llega a la persona', async () => {
         const { respuesta, graficos } = await conversar({ fuente, mensajes: PREGUNTA, hoy: '2026-12-23',
-            llamar: llamadaFalsa([respuestaDe({ role: 'assistant', content: 'Es 9%.\n[grafico: desempleo]' })]) });
-        expect(respuesta).toBe('Es 9%.');
+            llamar: llamadaFalsa([respuestaDe({ role: 'assistant', content: 'Subió.\n[grafico: desempleo]' })]) });
+        expect(respuesta).toBe('Subió.');
         expect(claves(graficos)).toEqual(['desempleo']);
     });
 });
@@ -324,24 +335,16 @@ describe('conversar', () => {
             pedir,
             { ...respuestaDe({ role: 'assistant', content: '' }, 'length'),
                 usage: { completion_tokens: 1500, completion_tokens_details: { reasoning_tokens: 1500 } } },
-            respuestaDe({ role: 'assistant', content: 'El cobre está en **4,5 dólares** por libra.' })
+            respuestaDe({ role: 'assistant', content: 'La inflación está en **4,5%**.' })
         ]);
         const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
         const { respuesta } = await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06' });
-        expect(respuesta).toBe('El cobre está en **4,5 dólares** por libra.');
+        expect(respuesta).toBe('La inflación está en **4,5%**.');
         expect(llamar).toHaveBeenCalledTimes(MAX_VUELTAS + 1);
         expect(llamar.mock.calls[MAX_VUELTAS][0].tool_choice).toBe('none');
         // Queda en los registros por qué vino vacía (sin el contenido de la conversación).
         expect(aviso.mock.calls[0].join(' ')).toMatch(/length/);
         expect(aviso.mock.calls[0].join(' ')).toMatch(/1500/);
-    });
-
-    it('acota el razonamiento del modelo para que deje espacio a la respuesta', async () => {
-        const llamar = llamadaFalsa([respuestaDe({ role: 'assistant', content: 'Listo' })]);
-        await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06' });
-        const cuerpo = llamar.mock.calls[0][0];
-        expect(cuerpo.reasoning).toEqual({ effort: 'low', exclude: true });
-        expect(cuerpo.max_tokens).toBeGreaterThanOrEqual(3000);
     });
 
     it('en la última vuelta ya no ofrece herramientas', async () => {
@@ -399,22 +402,70 @@ describe('conversar', () => {
         const maximoMs = vercel.functions['api/chat.js'].maxDuration * 1000;
         // Al menos 10 segundos de margen para alcanzar a responder el error.
         expect(PLAZO_MS).toBeLessThanOrEqual(maximoMs - 10000);
-        // Los modelos gratuitos pueden tardar más de 30 segundos por llamada: con menos de 2 minutos
-        // las preguntas de 3 vueltas se cortan.
-        expect(PLAZO_MS).toBeGreaterThanOrEqual(120000);
+        // Y alcanza para que varios modelos fallen seguido.
+        expect(PLAZO_MS).toBeGreaterThanOrEqual(45000);
     });
 });
 
 describe('openrouter', () => {
     const fetchFalso = (estado, cuerpo) => vi.fn().mockResolvedValue({ ok: estado < 400, status: estado, text: async () => (typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo)) });
 
-    it('envía la clave y la lista de modelos de respaldo', async () => {
-        const fetch = fetchFalso(200, { choices: [] });
+    const buena = { choices: [{ message: { content: 'Listo' } }] };
+    const respuesta = (estado, cuerpo) => ({ ok: estado < 400, status: estado, text: async () => JSON.stringify(cuerpo) });
+    const modeloDe = (llamado) => JSON.parse(llamado[1].body).model;
+
+    it('envía la clave y le pide a cada modelo que piense poco o nada', async () => {
+        const fetch = fetchFalso(200, buena);
         await crearLlamada({ clave: 'abc', modelos: ['a:free', 'b:free'], fetch })({ messages: [] });
         const [url, opciones] = fetch.mock.calls[0];
         expect(url).toBe('https://openrouter.ai/api/v1/chat/completions');
         expect(opciones.headers.Authorization).toBe('Bearer abc');
-        expect(JSON.parse(opciones.body)).toMatchObject({ model: 'a:free', models: ['a:free', 'b:free'], messages: [] });
+        expect(JSON.parse(opciones.body)).toEqual({ model: 'a:free', reasoning: { effort: 'low', exclude: true }, messages: [] });
+        expect(fetch).toHaveBeenCalledTimes(1);
+        await crearLlamada({ clave: 'abc', modelos: ['nvidia/nemotron-x:free'], fetch })({});
+        expect(JSON.parse(fetch.mock.calls[1][1].body).reasoning).toEqual({ enabled: false });
+    });
+
+    it('si un modelo falla o viene vacío, sigue con el próximo y anota cada intento', async () => {
+        const fetch = vi.fn()
+            .mockResolvedValueOnce(respuesta(429, { error: { code: 429, message: 'sin cupo' } }))
+            .mockResolvedValueOnce(respuesta(200, { choices: [{ message: { content: '' } }] }))
+            .mockResolvedValue(respuesta(200, buena));
+        const intentos = [];
+        const llamar = crearLlamada({ clave: 'x', modelos: ['lleno', 'vacio', 'bueno'], intentos, fetch });
+        expect(await llamar({})).toEqual(buena);
+        expect(intentos.map((i) => [i.modelo, i.estado])).toEqual([['lleno', '429'], ['vacio', 'vacia'], ['bueno', 'ok']]);
+        // El que no tiene cupo descansa: la llamada siguiente parte por otro.
+        await llamar({});
+        expect(modeloDe(fetch.mock.calls[3])).toBe('vacio');
+    });
+
+    it('si el primero se demora, pregunta al segundo, gana el que contesta antes y el otro se corta', async () => {
+        const senales = [];
+        const fetch = vi.fn((_, { body, signal }) => {
+            senales.push(signal);
+            return JSON.parse(body).model === 'lento'
+                ? new Promise((_r, rechazar) => { signal.addEventListener('abort', () => rechazar(signal.reason)); })
+                : Promise.resolve(respuesta(200, buena));
+        });
+        const intentos = [];
+        expect(await crearLlamada({ clave: 'x', modelos: ['lento', 'rapido', 'otro'], intentos, esperaMs: 5, fetch })({})).toEqual(buena);
+        expect(intentos.map((i) => [i.modelo, i.estado])).toEqual([['lento', 'cortado'], ['rapido', 'ok']]);
+        expect(senales[0].aborted).toBe(true);
+    });
+
+    it('si todos fallan, el error es el que mejor lo explica; si la persona se va, no sigue probando', async () => {
+        const fetch = vi.fn()
+            .mockResolvedValueOnce(respuesta(429, { error: { code: 429, message: 'sin cupo' } }))
+            .mockResolvedValueOnce(respuesta(500, { error: { code: 500, message: 'caído' } }));
+        await expect(crearLlamada({ clave: 'x', modelos: ['p', 'q'], fetch })({})).rejects.toMatchObject({ estado: 429 });
+        const persona = new AbortController();
+        const colgado = vi.fn((_, { signal }) => new Promise((_r, rechazar) => { signal.addEventListener('abort', () => rechazar(signal.reason)); }));
+        const pendiente = crearLlamada({ clave: 'x', modelos: ['r', 's'], esperaMs: 20, fetch: colgado })({}, persona.signal);
+        persona.abort();
+        await expect(pendiente).rejects.toMatchObject({ name: 'AbortError' });
+        await new Promise((listo) => setTimeout(listo, 40));
+        expect(colgado).toHaveBeenCalledTimes(1);
     });
 
     it('convierte los errores en ErrorDelModelo con su código', async () => {

@@ -83,10 +83,12 @@ const acortar = (texto, max) => (typeof texto === 'string' && texto.length > max
  * @param {Array}  [datos.consultas] herramientas pedidas ([{ herramienta, entrada, ok }])
  * @param {string} [datos.modelo]
  * @param {Error}  [datos.error]
+ * @param {Array}  [datos.intentos] cada llamada a un modelo ([{ modelo, ms, estado }]): dice en qué se fue el tiempo
+ * @param {object} [datos.revision] cifras sin respaldo que encontró la revisión ({ sin_respaldo, sacadas })
  * @param {string} [datos.entorno]  production, preview o development (VERCEL_ENV)
  * @param {number} [datos.ahora]
  */
-export const armarEntrada = ({ inicio, resultado, mensajes = [], respuesta = null, consultas = [], modelo = null, error = null, entorno = null, ahora = Date.now() }) => {
+export const armarEntrada = ({ inicio, resultado, mensajes = [], respuesta = null, consultas = [], modelo = null, error = null, entorno = null, intentos = [], revision = {}, ahora = Date.now() }) => {
     const ultimo = mensajes[mensajes.length - 1];
     return {
         id: randomUUID(),
@@ -100,6 +102,8 @@ export const armarEntrada = ({ inicio, resultado, mensajes = [], respuesta = nul
         respuesta: acortar(respuesta, MAX_RESPUESTA),
         duracion_ms: Math.max(0, ahora - inicio),
         modelo,
+        intentos: intentos.map(({ modelo: cual, ms, estado }) => ({ modelo: cual, ms, estado })),
+        ...(revision.sin_respaldo ? { revision: { sin_respaldo: revision.sin_respaldo, sacadas: revision.sacadas || [] } } : {}),
         consultas: consultas.map(({ herramienta, entrada, ok }) => ({ herramienta, entrada, ok })),
         error: error ? { tipo: String(error.estado || error.name || 'Error'), mensaje: acortar(String(error.message || ''), MAX_ERROR) } : null
     };

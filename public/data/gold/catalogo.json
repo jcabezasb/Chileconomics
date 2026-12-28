@@ -229,6 +229,110 @@
    "hasta": "2026-11-01"
   },
   {
+   "clave": "ipc_alimentos_volatiles",
+   "fuente": "Banco Central de Chile (Base de Datos Estadísticos), con datos del INE",
+   "tipo": "serie",
+   "nombre": "IPC alimentos volátiles",
+   "descripcion": "Precios de los alimentos que más cambian de un mes a otro, como frutas y verduras.",
+   "categoria": "precios",
+   "unidad": "índice (base 2023 = 100)",
+   "frecuencia": "M",
+   "tipo_variacion": "porcentual",
+   "sinonimos": [
+    "precio de los alimentos",
+    "comida",
+    "frutas y verduras"
+   ],
+   "region": null,
+   "codigo_fuente": "G073.IPCAV.IND.2023.M",
+   "archivo": "bcch/ipc_alimentos_volatiles.json",
+   "desde": null,
+   "hasta": null
+  },
+  {
+   "clave": "ipc_energia",
+   "fuente": "Banco Central de Chile (Base de Datos Estadísticos), con datos del INE",
+   "tipo": "serie",
+   "nombre": "IPC energía",
+   "descripcion": "Precios de la energía que pagan los hogares, como los combustibles y la electricidad.",
+   "categoria": "precios",
+   "unidad": "índice (base 2023 = 100)",
+   "frecuencia": "M",
+   "tipo_variacion": "porcentual",
+   "sinonimos": [
+    "bencina",
+    "combustibles",
+    "electricidad",
+    "luz",
+    "gas"
+   ],
+   "region": null,
+   "codigo_fuente": "G073.IPCEN.IND.2023.M",
+   "archivo": "bcch/ipc_energia.json",
+   "desde": null,
+   "hasta": null
+  },
+  {
+   "clave": "ipc_resto_volatiles",
+   "fuente": "Banco Central de Chile (Base de Datos Estadísticos), con datos del INE",
+   "tipo": "serie",
+   "nombre": "IPC resto de volátiles",
+   "descripcion": "Precios de los otros bienes y servicios que cambian mucho de un mes a otro y no son alimentos ni energía.",
+   "categoria": "precios",
+   "unidad": "índice (base 2023 = 100)",
+   "frecuencia": "M",
+   "tipo_variacion": "porcentual",
+   "sinonimos": [
+    "otros volátiles",
+    "resto volátil"
+   ],
+   "region": null,
+   "codigo_fuente": "G073.IPCRV.IND.2023.M",
+   "archivo": "bcch/ipc_resto_volatiles.json",
+   "desde": null,
+   "hasta": null
+  },
+  {
+   "clave": "ipc_bienes",
+   "fuente": "Banco Central de Chile (Base de Datos Estadísticos), con datos del INE",
+   "tipo": "serie",
+   "nombre": "IPC bienes sin volátiles",
+   "descripcion": "Precios de los bienes que cambian poco de un mes a otro (parte del IPC subyacente).",
+   "categoria": "precios",
+   "unidad": "índice (base 2023 = 100)",
+   "frecuencia": "M",
+   "tipo_variacion": "porcentual",
+   "sinonimos": [
+    "inflación de bienes",
+    "bienes subyacentes"
+   ],
+   "region": null,
+   "codigo_fuente": "G073.IPCBSV.IND.2023.M",
+   "archivo": "bcch/ipc_bienes.json",
+   "desde": null,
+   "hasta": null
+  },
+  {
+   "clave": "ipc_servicios",
+   "fuente": "Banco Central de Chile (Base de Datos Estadísticos), con datos del INE",
+   "tipo": "serie",
+   "nombre": "IPC servicios sin volátiles",
+   "descripcion": "Precios de los servicios que cambian poco de un mes a otro (parte del IPC subyacente).",
+   "categoria": "precios",
+   "unidad": "índice (base 2023 = 100)",
+   "frecuencia": "M",
+   "tipo_variacion": "porcentual",
+   "sinonimos": [
+    "inflación de servicios",
+    "servicios subyacentes"
+   ],
+   "region": null,
+   "codigo_fuente": "G073.IPCSSV.IND.2023.M",
+   "archivo": "bcch/ipc_servicios.json",
+   "desde": null,
+   "hasta": null
+  },
+  {
    "clave": "dolar",
    "fuente": "Banco Central de Chile (Base de Datos Estadísticos)",
    "tipo": "serie",

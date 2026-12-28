@@ -6,15 +6,27 @@
 
 const URL_OPENROUTER = 'https://openrouter.ai/api/v1/chat/completions';
 
-// Modelos gratuitos que aceptan herramientas, en orden de preferencia. Si el primero falla (sin cupo,
-// caído, saturado), OpenRouter prueba el siguiente dentro de la misma llamada. "openrouter/free" elige
-// al azar algún modelo gratuito que acepte herramientas. Para cambiarlos sin tocar código, usar la
-// variable CHAT_MODELOS en Vercel (separados por coma).
+// Modelos gratuitos que aceptan herramientas, en orden de preferencia (medidos el 27 de diciembre de 2026 con preguntas
+// reales; ver docs/chatbot.md, "Modelos y cupo"). Los primeros responden en 1 a 3 segundos. Los gratuitos se saturan
+// seguido, por eso hay varios y de distintos proveedores. "openrouter/free" elige al azar cualquier modelo gratuito: puede
+// tocar uno muy lento, así que queda como último recurso. Para cambiarlos sin tocar código, usar la variable CHAT_MODELOS
+// en Vercel (separados por coma).
 export const MODELOS_POR_DEFECTO = [
+    'prime-intellect/intellect-4:free',
+    'z-ai/glm-5.3:free',
+    'nvidia/nemotron-3.5-super-vl:free',
     'google/gemma-4-31b-it:free',
-    'nvidia/nemotron-3-ultra-550b-a55b:free',
+    'nvidia/nemotron-3.5-lightning:free',
     'openrouter/free'
 ];
+
+// Varios modelos "piensan" antes de escribir, y eso es lo que más demora. A los que lo permiten se les apaga; al resto se
+// le pide pensar poco. En los dos casos sin devolver ese razonamiento.
+const SIN_PENSAR = /^(nvidia\/nemotron|google\/gemma)/;
+const razonamientoDe = (modelo) => (SIN_PENSAR.test(modelo) ? { enabled: false } : { effort: 'low', exclude: true });
+
+// Si un modelo no ha respondido en este tiempo, se le pregunta también al siguiente y gana el primero que conteste.
+export const ESPERA_MS = 4000;
 
 // Lee la lista de modelos de la variable CHAT_MODELOS ("a, b, c"); si está vacía, la de arriba.
 export const modelosDesde = (texto) => {
@@ -31,14 +43,17 @@ export class ErrorDelModelo extends Error {
     }
 }
 
-/**
- * @param {object} opciones
- * @param {string}   opciones.clave    OPENROUTER_API_KEY
- * @param {string[]} opciones.modelos  modelos en orden de preferencia
- * @param {Function} [opciones.fetch]  para pruebas
- * @returns {(cuerpo: object, signal?: AbortSignal) => Promise<object>}
- */
-export const crearLlamada = ({ clave, modelos, fetch: pedir = globalThis.fetch }) => async (cuerpo, signal) => {
+// Un modelo sin cupo (429) descansa un rato: mientras tanto se parte por los demás, sin perder tiempo en él. Vive en la
+// memoria de cada copia de la función, igual que limites.js.
+export const DESCANSO_MS = 30000;
+const descansos = new Map();
+const enOrden = (modelos) => {
+    const ahora = Date.now();
+    const descansa = (m) => (descansos.get(m) || 0) > ahora;
+    return [...modelos.filter((m) => !descansa(m)), ...modelos.filter(descansa)];
+};
+
+const pedirUno = async ({ clave, modelo, cuerpo, signal, pedir }) => {
     const respuesta = await pedir(URL_OPENROUTER, {
         method: 'POST',
         headers: {
@@ -48,7 +63,7 @@ export const crearLlamada = ({ clave, modelos, fetch: pedir = globalThis.fetch }
             'HTTP-Referer': 'https://chileconomics.cl',
             'X-Title': 'Chileconomics'
         },
-        body: JSON.stringify({ model: modelos[0], models: modelos, ...cuerpo }),
+        body: JSON.stringify({ model: modelo, reasoning: razonamientoDe(modelo), ...cuerpo }),
         signal
     });
     // Se lee como texto primero: si no es JSON válido (respuesta cortada o vacía), el error muestra
@@ -71,3 +86,84 @@ export const crearLlamada = ({ clave, modelos, fetch: pedir = globalThis.fetch }
     }
     return datos;
 };
+
+// Sirve si trae texto o pide herramientas (o si el proveedor filtró la pregunta: otro modelo haría lo mismo).
+const sirve = (datos) => {
+    const eleccion = datos.choices?.[0];
+    const contenido = eleccion?.message?.content;
+    return eleccion?.finish_reason === 'content_filter' || Boolean(eleccion?.message?.tool_calls?.length)
+        || (typeof contenido === 'string' && contenido.trim() !== '');
+};
+
+// El error que mejor explica por qué fallaron todos: sin cupo (429 o 402) antes que otro.
+const errorPrincipal = (errores) => errores.find((e) => e.estado === 429 || e.estado === 402) || errores.at(-1);
+
+/**
+ * Devuelve una función que envía una petición y entrega la primera respuesta que sirva. Pregunta al primer modelo; si
+ * falla, o si no contesta en `esperaMs`, parte el siguiente sin cortar el anterior. Al ganar uno, los demás se cortan.
+ * @param {object} opciones
+ * @param {string}   opciones.clave     OPENROUTER_API_KEY
+ * @param {string[]} opciones.modelos   modelos en orden de preferencia
+ * @param {Array}    [opciones.intentos] lista donde se anota cada llamada ({ modelo, ms, estado }), para el registro
+ * @param {number}   [opciones.esperaMs]
+ * @param {Function} [opciones.fetch]   para pruebas
+ * @returns {(cuerpo: object, signal?: AbortSignal) => Promise<object>}
+ */
+export const crearLlamada = ({ clave, modelos, intentos = [], esperaMs = ESPERA_MS, fetch: pedir = globalThis.fetch }) => (cuerpo, signal) => (
+    new Promise((resolver, rechazar) => {
+        const carrera = new AbortController();
+        const corte = signal ? AbortSignal.any([signal, carrera.signal]) : carrera.signal;
+        const errores = [];
+        const fila = enOrden(modelos);
+        let siguiente = 0;
+        let enCurso = 0;
+        let terminado = false;
+        let vacia = null;
+        let reloj;
+        const terminar = (accion, valor) => {
+            if (terminado) return;
+            terminado = true;
+            clearTimeout(reloj);
+            signal?.removeEventListener('abort', alCortar);
+            accion(valor);
+            carrera.abort();
+        };
+        function alCortar() { terminar(rechazar, signal.reason); }
+        const lanzar = () => {
+            clearTimeout(reloj);
+            if (terminado || siguiente >= fila.length) return;
+            const modelo = fila[siguiente];
+            siguiente += 1;
+            enCurso += 1;
+            const inicio = Date.now();
+            const intento = { modelo, ms: null, estado: 'cortado' };
+            intentos.push(intento);
+            const anotar = (estado) => { if (!terminado) Object.assign(intento, { ms: Date.now() - inicio, estado }); };
+            pedirUno({ clave, modelo, cuerpo, signal: corte, pedir }).then((datos) => {
+                if (sirve(datos)) {
+                    anotar('ok');
+                    terminar(resolver, datos);
+                    return;
+                }
+                anotar('vacia');
+                vacia = datos;
+            }, (error) => {
+                anotar(String(error?.estado || error?.name || 'error'));
+                errores.push(error);
+                if (error?.estado === 429) descansos.set(modelo, Date.now() + DESCANSO_MS);
+            }).finally(() => {
+                enCurso -= 1;
+                if (terminado) return;
+                if (siguiente < fila.length) lanzar();
+                else if (!enCurso) {
+                    if (vacia) terminar(resolver, vacia);
+                    else terminar(rechazar, errorPrincipal(errores));
+                }
+            });
+            reloj = setTimeout(lanzar, esperaMs);
+        };
+        if (signal?.aborted) { alCortar(); return; }
+        signal?.addEventListener('abort', alCortar);
+        lanzar();
+    })
+);

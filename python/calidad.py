@@ -41,7 +41,8 @@ NIVELES = ("error", "alerta", "revisar")
 FECHA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # Lo que construir_gold.py siempre debe dejar en gold.
 ARCHIVOS_GOLD = ("finanzas_publicas.json", "ied_paises.json", "proyecciones.json", "pib_per_capita.json",
-                 "semaforo.json", "catalogo.json", "fuentes.json", "biblioteca.json")
+                 "semaforo.json", "catalogo.json", "fuentes.json", "biblioteca.json",
+                 "expedientes.json")
 PASO = re.compile(r"^(1d|\d+m)$")
 
 

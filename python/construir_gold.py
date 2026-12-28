@@ -32,6 +32,9 @@ el sitio las lee de comercio_exterior.json.
   biblioteca.json
       documentos que explican el porqué de los datos (IPoM): enlace y resumen por tema con sus páginas, desde las
       fichas de biblioteca/ (biblioteca.py). Lo lee el chat
+  expedientes.json
+      por cada indicador que más se pregunta, los datos que explican su movimiento (config/expedientes.yaml) y un
+      resumen de cada año (cierre, promedio, mínimo y máximo). Lo lee el chat, para responder sin ir a buscarlos de a uno
   semaforo.json
       verde, amarillo o rojo para inflación, actividad, desempleo, dólar y balance fiscal, con la regla y
       su fundamento (criterios en semaforo.py)
@@ -47,11 +50,11 @@ from pathlib import Path
 
 import biblioteca
 import catalogo
-from calculos import (diferencia_12_meses, diferencia_por_fecha, estadisticas_fiscales, gasto_de_gobierno,
+from calculos import (aportes_inflacion, diferencia_12_meses, diferencia_por_fecha, estadisticas_fiscales, gasto_de_gobierno,
                       ipc_mensual, per_capita_anual, periodos_fiscales, pib_trimestral_millones, porcentaje_de,
                       porcentaje_del_pib_anual, posicion_en_ranking, ranking_per_capita, reduccion_por_subsidios,
-                      suma_movil, suma_por_fecha, tasa_desocupacion, ultimo_per_capita_movil, validos, var_12_meses,
-                      var_por_rezago)
+                      resumen_por_anio, suma_movil, suma_por_fecha, tasa_desocupacion, ultimo_per_capita_movil, validos,
+                      var_12_meses, var_por_rezago)
 import import_dipres
 import import_ied_paises
 import import_proyecciones
@@ -92,6 +95,7 @@ def _definiciones():
          "Cuánto subieron los precios respecto del mes anterior (el dato que publica el INE cada mes).",
          "Variación % del IPC general respecto del mes anterior", "%", "M", ["ipc_general"],
          lambda s: var_por_rezago(s["ipc_general"], 1)),
+        *_aportes_inflacion(),
         ("desempleo_dif12m", "Desempleo: cambio en 12 meses",
          "Cuántos puntos subió o bajó la tasa de desempleo respecto del mismo mes del año anterior "
          "(así no se confunde con los cambios propios de cada época del año).",
@@ -178,6 +182,28 @@ def _definiciones():
                      "pesos por habitante", "A", [f"pib_reg_{rid}", f"pob_reg_{rid}"],
                      lambda s, rid=rid: per_capita_anual(s[f"pib_reg_{rid}"], s[f"pob_reg_{rid}"])))
     return defs
+
+
+# Partes del IPC: id del indicador -> (nombre, serie de origen).
+PARTES_IPC = {
+    "inflacion_aporte_alimentos": ("alimentos volátiles", "ipc_alimentos_volatiles"),
+    "inflacion_aporte_energia": ("energía", "ipc_energia"),
+    "inflacion_aporte_otros_volatiles": ("otros volátiles", "ipc_resto_volatiles"),
+    "inflacion_aporte_bienes": ("bienes sin volátiles", "ipc_bienes"),
+    "inflacion_aporte_servicios": ("servicios sin volátiles", "ipc_servicios"),
+}
+
+
+def _aportes_inflacion():
+    """Cuántos puntos de la inflación anual aporta cada una de las cinco partes del IPC."""
+    partes = [serie for _, serie in PARTES_IPC.values()]
+    canastas = cargar("expedientes")["canastas_ipc"]
+    return [(ident, f"Aporte a la inflación: {nombre}",
+             f"Cuántos puntos de la inflación en 12 meses se deben a {nombre}. Los cinco aportes suman la inflación.",
+             f"Suma de 12 meses de lo que {serie} movió el IPC (con su peso en la canasta vigente, despejado de los "
+             "índices) / IPC de 12 meses atrás × 100", "puntos porcentuales", "M", ["ipc_general", *partes],
+             lambda s, serie=serie: aportes_inflacion(s["ipc_general"], {p: s[p] for p in partes}, canastas)[serie])
+            for ident, (nombre, serie) in PARTES_IPC.items()]
 
 
 MILLONES_USD = "millones de dólares"
@@ -367,6 +393,13 @@ def escribir_paquetes():
                 paquete[clave] = compactar(datos)
         escribir_json(_gold(f"paquetes/{nombre}.json"), paquete)
     return len(paquetes)
+
+
+def gold_expedientes():
+    """Los expedientes del asistente (config/expedientes.yaml) con el resumen de cada año de su indicador."""
+    return {"indicadores": {
+        clave: {**expediente, "anios": resumen_por_anio(leer_serie(clave)["datos"])}
+        for clave, expediente in cargar("expedientes")["indicadores"].items() if gold.ruta(clave).exists()}}
 
 
 def borrar_retiradas(vigentes):
@@ -628,6 +661,7 @@ def construir_gold():
     print(f"Indicadores: {len(indicadores)}")
     borrar_retiradas({serie["clave"] for serie in series} | {definicion[0] for definicion in _definiciones()})
     print(f"Paquetes: {escribir_paquetes()}")
+    escribir_json(_gold("expedientes.json"), gold_expedientes())
     luces = semaforo.construir(leer_serie)
     escribir_json(_gold("semaforo.json"), luces, compacto=False)
     print("Semáforo: " + ", ".join(f"{item['nombre']} {item['color']}" for item in luces["items"]))

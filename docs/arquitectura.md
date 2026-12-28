@@ -120,6 +120,8 @@ Todas las fuentes pasan por las mismas tres capas. El diseño completo está en
     se sacó de `config/modelos.yaml` (por ejemplo, porque se renombró) se borra en la corrida siguiente.
   - `biblioteca.json`: documentos que explican el porqué de los datos (IPoM, Informe de Finanzas Públicas, informes del Consejo Fiscal Autónomo y boletines del INE), desde las fichas de
     `biblioteca/`: enlace y resumen por tema, con la página de cada idea. Lo usa el chat.
+  - `expedientes.json`: por indicador principal, sus partes, su contexto y el resumen de cada año, para que el chat
+    responda con los cálculos hechos (`config/expedientes.yaml`).
   - `lago.json` y `lago_versiones.json` (`python/publicar_lago.py`): el índice de la sección Lago de datos. El
     primero describe cada tabla de las tres capas (nombre, fuente, archivo, período, de qué tablas sale; lo que no
     está en el catálogo de series va en `config/lago.yaml`). El segundo dice qué días cambió cada archivo y
@@ -314,8 +316,8 @@ un archivo propio para que el navegador lo guarde en caché. Las fuentes tipogr�
 ## Chatbot
 
 `api/chat.js` es una función de Vercel que responde preguntas con un modelo de OpenRouter y un menú de
-herramientas que leen gold (`api/_lib/`). El modelo elige la herramienta; los números los calcula el
-código. Cómo activarlo, costos y protecciones en `docs/chatbot.md`.
+herramientas que leen gold (`api/_lib/`). El código reúne los datos de cada pregunta y calcula; el modelo los explica, y
+luego se revisa que sus cifras estén en esos datos. Cómo activarlo, costos y protecciones en `docs/chatbot.md`.
 
 ## Estilos
 
