@@ -157,7 +157,7 @@ compraron al menos US$10 de créditos. Para que el chat no se coma el cupo que s
 - **Máximo 3 vueltas por pregunta** (`MAX_VUELTAS`): se usan cuando falta un dato que no
   venía en el expediente. Si el modelo devuelve la respuesta sin texto,
   se le pide una vez más (una llamada extra, solo en ese caso). La revisión de cifras puede sumar otra.
-- **Modelos saturados o lentos**: si uno falla o tarda más de 4 segundos se le pregunta al siguiente, y ese intento
+- **Modelos saturados o lentos**: si uno falla o tarda más de 2,5 segundos se le pregunta al siguiente, y ese intento
   también puede contar para el cupo de OpenRouter. Un modelo sin cupo se deja para el final por 30 segundos.
 - **Razonamiento acotado**: varios modelos gratuitos "piensan" antes de escribir y eso cuenta dentro
   del límite de tokens de la respuesta. Se pide no pensar, o pensar poco si el modelo no permite apagarlo, y se deja
@@ -197,7 +197,7 @@ Sin la clave, el sitio funciona igual y el botón no aparece.
 ## Modelos y cupo
 
 La lista está en `MODELOS_POR_DEFECTO` (`api/_lib/openrouter.js`): son todos gratuitos y de distintos proveedores, porque
-los gratuitos se saturan seguido. Se parte por el primero; si falla, o si no contesta en 4 segundos, se le pregunta
+los gratuitos se saturan seguido. Se parte por el primero; si falla, o si no contesta en 2,5 segundos, se le pregunta
 también al siguiente y gana el primero que responda. Medidos el 27 y 28 de diciembre de 2026 (pocas llamadas a cada uno: sirve
 para ordenarlos, no como promedio):
 

@@ -26,7 +26,7 @@ const SIN_PENSAR = /^(nvidia\/nemotron|google\/gemma)/;
 const razonamientoDe = (modelo) => (SIN_PENSAR.test(modelo) ? { enabled: false } : { effort: 'low', exclude: true });
 
 // Si un modelo no ha respondido en este tiempo, se le pregunta también al siguiente y gana el primero que conteste.
-export const ESPERA_MS = 4000;
+export const ESPERA_MS = 2500;
 
 // Lee la lista de modelos de la variable CHAT_MODELOS ("a, b, c"); si está vacía, la de arriba.
 export const modelosDesde = (texto) => {

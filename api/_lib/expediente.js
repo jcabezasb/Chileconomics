@@ -102,7 +102,7 @@ const razones = (tema, fuente, { desde, hasta }) => {
     const { ok, resultado } = ejecutarHerramienta('buscar_contexto', { tema, desde: desde.slice(0, 7), hasta: sumarMeses(hasta, 4).slice(0, 7) }, fuente);
     const documentos = ok ? resultado.documentos.slice(0, MAX_DOCUMENTOS) : [];
     if (!documentos.length) {
-        return { ids: [], lineas: ['Razones: la biblioteca no tiene informes de esas fechas. Explica el movimiento con las partes y el contexto de arriba, y no inventes causas ni sucesos.'] };
+        return { ids: [], lineas: ['Razones: la biblioteca no tiene informes de esas fechas. Explica el movimiento con las partes y el contexto de arriba, y no inventes causas ni sucesos. Cierra con esta frase: "No tengo informes de esa fecha que expliquen la causa".'] };
     }
     return { ids: documentos.map((d) => d.id), lineas: ['Razones según los informes (copia la cita al final de la frase):',
         ...documentos.flatMap((d) => [`${d.documento} (publicado el ${d.publicado}):`, ...d.ideas.map((i) => `- ${i.texto} ${i.cita}`)])] };

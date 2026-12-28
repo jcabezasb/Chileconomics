@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { conversar } from './conversar';
 import { crearFuente } from './datos';
 import { armarExpediente } from './expediente';
+import { INSTRUCCIONES } from './instrucciones';
 import { periodoDe } from './periodo';
 import { cifrasSinRespaldo, numerosEnDatos, sacarSinRespaldo } from './verificar';
 
@@ -67,13 +68,15 @@ describe('expediente', () => {
         expect(texto).toContain('- 2018: cerró en 2,5, promedió 2,2 y estuvo entre 2 y 2,5');
         expect(texto).toContain('Subió por la energía. [ipom-2019-12, p. 4]');
         expect(texto).not.toMatch(/otra|undefined|NaN/);
+        // La frase va solo cuando faltan informes: un modelo chico la copiaba después de citarlos.
+        expect(`${INSTRUCCIONES}${texto}`).not.toContain('No tengo informes');
         expect(consultas).toEqual([{ herramienta: 'expediente', entrada: { clave: 'inflacion', desde: '2018-01-01', hasta: '2019-12-01' }, ok: true }]);
         expect(documentos).toEqual(['ipom-2019-12']);
     });
 
     it('sin informes de esas fechas, pide no inventar causas', () => {
         const { texto, documentos } = armar('inflación entre feb 2018 y ago 2018');
-        expect(texto).toContain('no inventes causas');
+        expect(texto).toContain('No tengo informes de esa fecha');
         expect(documentos).toEqual([]);
     });
 
