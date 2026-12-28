@@ -324,4 +324,15 @@ describe('conversar con expediente y revisión', () => {
         const llamar = vi.fn().mockResolvedValueOnce(texto('Subió a 12,3%.')).mockResolvedValueOnce(filtrada);
         expect((await conversar({ ...base, llamar })).respuesta).toBe(NO_PUEDO);
     });
+
+    it('en un período largo reparte los informes entre el primero y el último; en uno corto usa los más nuevos', () => {
+        const informe = (fecha) => ({ id: `ipom-${fecha.slice(0, 7)}`, titulo: `IPoM ${fecha}`, institucion: 'BC', fecha, enlace: 'x',
+            temas: { inflacion: [{ texto: `Razón de ${fecha}.`, paginas: [4] }] } });
+        const documentos = ['2014-06', '2015-06', '2016-06', '2017-06', '2018-03', '2018-06', '2018-09', '2019-03', '2019-12'].map((mes) => informe(`${mes}-05`));
+        const cambios = { 'biblioteca.json': { documentos }, 'series/inflacion.json': mensual('2014-01-01', lineal(2, 5, 72)) };
+        expect(con(cambios, '¿Por qué subió la inflación entre 2014 y 2019?').documentos)
+            .toEqual(['ipom-2019-12', 'ipom-2018-06', 'ipom-2017-06', 'ipom-2015-06', 'ipom-2014-06']);
+        expect(con(cambios, '¿Por qué subió la inflación entre 2018 y 2019?').documentos)
+            .toEqual(['ipom-2019-12', 'ipom-2019-03', 'ipom-2018-09']);
+    });
 });

@@ -16,6 +16,25 @@ export const documentosDe = (fuente) => fuente.leer('biblioteca.json')?.document
 
 export const escribirCita = (id, paginas) => `[${id}${paginas.length ? `, p. ${paginas.join(', ')}` : ''}]`;
 
+// Más de dos años y medio entre el primer informe y el último: ahí los más nuevos no alcanzan a contar la historia.
+const DIAS_PERIODO_LARGO = 900;
+const dia = (documento) => Date.parse(documento.fecha) / 86400000;
+export const esPeriodoLargo = (documentos) => documentos.length > 1 && dia(documentos[0]) - dia(documentos.at(-1)) > DIAS_PERIODO_LARGO;
+
+// De una lista del más nuevo al más antiguo, elige `cuantos`. En un período largo los reparte: el primero, el último y
+// los más cercanos a fechas intermedias a la misma distancia. En uno corto, los más nuevos.
+export const repartirEnElTiempo = (documentos, cuantos) => {
+    if (documentos.length <= cuantos || !esPeriodoLargo(documentos)) return documentos.slice(0, cuantos);
+    const [fin, inicio] = [dia(documentos[0]), dia(documentos.at(-1))];
+    const elegidos = new Set([documentos[0], documentos.at(-1)]);
+    for (let i = 1; i < cuantos - 1; i += 1) {
+        const buscada = inicio + ((fin - inicio) * i) / (cuantos - 1);
+        const libres = documentos.filter((d) => !elegidos.has(d));
+        elegidos.add(libres.reduce((a, b) => (Math.abs(dia(b) - buscada) < Math.abs(dia(a) - buscada) ? b : a)));
+    }
+    return documentos.filter((d) => elegidos.has(d));
+};
+
 const paginasDe = (documento) => new Set(Object.values(documento.temas).flat().flatMap((idea) => idea.paginas));
 
 // ", págs. 4, 31-32" -> [4, 31, 32]. Si dice otra cosa que páginas (", recuadro 4"), ninguna.
