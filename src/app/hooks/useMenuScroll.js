@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 // Menú que se desplaza de lado (en celular no caben todas las secciones).
-// - Centra el botón activo cada vez que cambia `activeKey`.
+// - Centra el botón activo cada vez que cambia `activeKey`; si ninguno lo está, vuelve al principio.
 // - Indica si quedan botones ocultos a cada lado, para mostrar un degradado como pista.
 const useMenuScroll = (activeKey) => {
     const trackRef = useRef(null);
@@ -20,8 +20,8 @@ const useMenuScroll = (activeKey) => {
         const track = trackRef.current;
         if (!track) return undefined;
         const active = track.querySelector('[aria-current="page"]');
-        if (active && track.scrollWidth > track.clientWidth) {
-            const target = active.offsetLeft - (track.clientWidth - active.offsetWidth) / 2;
+        if (track.scrollWidth > track.clientWidth) {
+            const target = active ? active.offsetLeft - (track.clientWidth - active.offsetWidth) / 2 : 0;
             track.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
         }
         updateEdges();

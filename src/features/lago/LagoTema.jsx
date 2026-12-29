@@ -90,10 +90,12 @@ const LagoTema = ({ tema, lago, onIr }) => {
 
     return (
         <article className="lago-tabla aparece">
-            <button type="button" className="lago-volver" onClick={() => onIr()}>
-                <ArrowLeft size={15} strokeWidth={2} aria-hidden="true" />
-                Lago de datos
-            </button>
+            <div className="lago-regreso">
+                <button type="button" className="lago-volver" onClick={() => onIr()}>
+                    <ArrowLeft size={15} strokeWidth={2} aria-hidden="true" />
+                    Lago de datos
+                </button>
+            </div>
             <header>
                 <p className="lago-capa-nombre">Tema</p>
                 <h2 className="lago-titulo">{tema.nombre}</h2>

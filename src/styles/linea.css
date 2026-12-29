@@ -422,8 +422,27 @@ body {
     background: var(--bg-primary);
 }
 
-.recorrido-paradas {
+.recorrido nav {
     --entre: clamp(4px, 1vw, 18px);
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    height: var(--alto-recorrido);
+}
+
+/* Volver al inicio: fuera de lo que se desliza, separado por una línea */
+.recorrido nav .recorrido-inicio {
+    gap: 0.4rem;
+    padding: 0 0.9rem 0 var(--margen);
+    border-right: 1px solid var(--border);
+    color: var(--text-primary);
+}
+
+.recorrido nav .recorrido-inicio::before {
+    right: 0;
+}
+
+.recorrido-paradas {
     --fade-left: 0px;
     --fade-right: 0px;
     position: relative;
@@ -432,8 +451,8 @@ body {
     justify-content: space-between;
     gap: var(--entre);
     min-width: 0;
-    height: var(--alto-recorrido);
-    padding: 0 var(--margen);
+    height: 100%;
+    padding: 0 var(--margen) 0 0.9rem;
     overflow-x: auto;
     scrollbar-width: none;
     mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent 100%);
@@ -452,7 +471,7 @@ body {
     --fade-right: 36px;
 }
 
-.recorrido-paradas a {
+.recorrido nav a {
     position: relative;
     display: flex;
     flex: none;
@@ -465,11 +484,11 @@ body {
     transition: color 0.2s ease;
 }
 
-.recorrido-paradas a:hover {
+.recorrido nav a:hover {
     color: var(--text-primary);
 }
 
-.recorrido-paradas a::before {
+.recorrido nav a::before {
     content: '';
     position: absolute;
     top: 0;
@@ -482,22 +501,27 @@ body {
     transition: transform 0.5s var(--sale);
 }
 
-.recorrido-paradas a.es-pasada::before {
+/* La línea verde sigue de corrido desde "Inicio" */
+.recorrido-paradas a:first-child::before {
+    left: -0.9rem;
+}
+
+.recorrido nav a.es-pasada::before {
     transform: none;
     opacity: 0.45;
 }
 
-.recorrido-paradas a[aria-current]::before {
+.recorrido nav a[aria-current]::before {
     right: 0;
     height: 4px;
     transform: none;
 }
 
-.recorrido-paradas a[aria-current] {
+.recorrido nav a[aria-current] {
     color: var(--accent-text);
 }
 
-.recorrido-paradas a:focus-visible {
+.recorrido nav a:focus-visible {
     outline-offset: -4px;
 }
 

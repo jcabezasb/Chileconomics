@@ -235,12 +235,20 @@
 }
 
 /* --- Una tabla --- */
+/* Sigue a la vista al bajar: las tablas y los temas son largos. */
+.lago-regreso {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    margin-bottom: 0.5rem;
+    background: var(--bg-primary);
+}
+
 .lago-volver {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    margin-bottom: 0.9rem;
-    padding: 0.2rem 0;
+    padding: 0.75rem 0.75rem 0.75rem 0;
     border: 0;
     background: none;
     font: inherit;
