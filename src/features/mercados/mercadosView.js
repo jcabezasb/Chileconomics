@@ -17,14 +17,15 @@ export const TENOR_YEARS = { policy: 0, 1: 1, 2: 2, 3: 3, 5: 5, 10: 10 };
 
 export const lastPoint = (series) => (series?.length ? series[series.length - 1] : null);
 
-// Último valor con fecha <= date (o null si no hay).
-export const valueOn = (series, date) => {
+// Último dato con fecha <= date (o null si no hay).
+const pointOn = (series, date) => {
     if (!series?.length || !date) return null;
     for (let i = series.length - 1; i >= 0; i -= 1) {
-        if (series[i].date <= date) return series[i].value;
+        if (series[i].date <= date) return series[i];
     }
     return null;
 };
+export const valueOn = (series, date) => pointOn(series, date)?.value ?? null;
 
 const shiftYears = (date, years) => `${Number(date.slice(0, 4)) - years}${date.slice(4)}`;
 
@@ -57,7 +58,8 @@ export const lastChange = (series, var12m) => {
 };
 
 // Curvas del día: la fecha es la más reciente que tienen ambos países en sus bonos, y cada punto
-// toma su valor a esa fecha. points: { [plazo]: serie }. Plazos sin dato quedan fuera.
+// toma su último valor hasta esa fecha, con el día al que corresponde. points: { [plazo]: serie }. Plazos sin
+// dato quedan fuera.
 export const yieldCurves = (chile, us) => {
     const lastOf = (points) => Object.entries(points)
         .filter(([tenor]) => tenor !== 'policy')
@@ -67,11 +69,18 @@ export const yieldCurves = (chile, us) => {
         .pop();
     const date = [lastOf(chile), lastOf(us)].filter(Boolean).sort()[0] || null;
     const curve = (points) => Object.entries(points)
-        .map(([tenor, series]) => ({ tenor, years: TENOR_YEARS[tenor], value: valueOn(series, date) }))
+        .map(([tenor, series]) => ({ tenor, years: TENOR_YEARS[tenor], ...pointOn(series, date) }))
         .filter((point) => Number.isFinite(point.value))
         .sort((p, q) => p.years - q.years);
     return { date, chile: date ? curve(chile) : [], us: date ? curve(us) : [] };
 };
+
+// Bonos de la curva sin tasa el día de la curva: muestran la última que tuvieron, y hay que decir de cuándo es.
+export const staleBonds = (curves) => (
+    [['Chile', curves.chile], ['EE.UU.', curves.us]].flatMap(([country, points]) => points
+        .filter((point) => point.tenor !== 'policy' && point.date < curves.date)
+        .map(({ tenor, date }) => ({ country, tenor, date })))
+);
 
 // Filas para un gráfico de varias líneas: { clave: serie } -> [{ date, clave1, clave2 }], semanal y
 // dentro del rango. Se juntan por semana, no por día: un feriado en un solo país no parte la fila en dos.

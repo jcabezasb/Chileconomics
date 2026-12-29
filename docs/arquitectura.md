@@ -186,8 +186,8 @@ Piezas:
   - *error*: gold mal formado (falta un archivo, un NaN, fechas desordenadas o repetidas). El paso falla
     y no hay commit: el sitio sigue con los datos anteriores.
   - *alerta*: una serie cuyo último dato es más antiguo de lo normal para su frecuencia (diaria, mensual,
-    trimestral o anual, con excepciones como la DIPRES), una serie que perdió hoy más datos de los
-    permitidos (`recortes.maximo_eliminados`, 3; cuenta fechas borradas y valores que pasaron a vacío,
+    trimestral o anual, con excepciones como la DIPRES o los bonos que no tienen tasa todos los días), una
+    serie que perdió hoy más datos de los permitidos (`recortes.maximo_eliminados`, 3; cuenta fechas borradas y valores que pasaron a vacío,
     desde el registro de revisiones) o una fuente que no se pudo consultar en días.
   - *revisar*: la fuente cambió hoy gran parte de la historia de una serie, o el último dato es muy
     anormal comparado con la historia de esa misma serie (`python/saltos.py`): su cambio está a más de 5

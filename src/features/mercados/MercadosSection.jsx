@@ -3,7 +3,7 @@ import { Segmented } from '../../shared/components/controls';
 import { formatNumber } from '../../shared/utils/format';
 import { CurveChart, Sparkline, TimeChart } from './MercadosCharts';
 import { COUNTRY_COLOR, formatDay, formatPoints, formatRate } from './mercadosFormat';
-import { RANGES, REAL_TENORS, SPREAD_TENORS, lastPoint } from './mercadosView';
+import { RANGES, REAL_TENORS, SPREAD_TENORS, lastPoint, staleBonds } from './mercadosView';
 import useMercadosView from './useMercadosView';
 import '../../styles/mercados.css';
 
@@ -37,6 +37,7 @@ const PairTile = ({ title, chile, us, detail }) => (
 const RatesView = ({ view }) => {
     const { rates, charts, spreadTenor, setSpreadTenor } = view;
     const { tpm, effr, fedLow, fedHigh, curves } = rates;
+    const stale = staleBonds(curves);
     const tenYears = { chile: curves.chile.find((p) => p.tenor === '10'), us: curves.us.find((p) => p.tenor === '10') };
     return (
         <>
@@ -60,7 +61,7 @@ const RatesView = ({ view }) => {
                     title="Bono a 10 años"
                     chile={tenYears.chile?.value}
                     us={tenYears.us?.value}
-                    detail={tenYears.chile && tenYears.us ? `Diferencial ${formatPoints(tenYears.chile.value - tenYears.us.value)} · ${formatDay(curves.date)}` : ''}
+                    detail={tenYears.chile && tenYears.us ? `Diferencial ${formatPoints(tenYears.chile.value - tenYears.us.value)} · ${formatDay([tenYears.chile.date, tenYears.us.date].sort()[0])}` : ''}
                 />
             </div>
             <div className="mk-grid">
@@ -68,6 +69,12 @@ const RatesView = ({ view }) => {
                     <div className="mk-panel-head"><h3>Curvas de rendimiento</h3><Legend /></div>
                     <p className="mk-panel-sub">Porcentaje anual al {formatDay(curves.date)}</p>
                     {curves.date ? <CurveChart curves={curves} /> : <p className="mk-empty">Sin datos de bonos.</p>}
+                    {stale.length ? (
+                        <p className="mk-note">
+                            Sin tasa ese día, se muestra la última:{' '}
+                            {stale.map(({ country, tenor, date }) => `${country} a ${tenor} ${tenor === '1' ? 'año' : 'años'}, del ${formatDay(date)}`).join('; ')}.
+                        </p>
+                    ) : null}
                     <p className="mk-note">
                         Cada curva une solo los plazos que publica cada país. Chile: bonos del Banco Central en pesos (BCP);
                         no hay a 1 ni 3 años. EE.UU.: bonos del Tesoro.

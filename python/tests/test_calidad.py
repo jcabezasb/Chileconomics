@@ -63,6 +63,17 @@ def test_weekly_batch_of_broad_dollar_index_is_not_an_alert_with_the_real_config
     assert [a["clave"] for a in avisos] == ["dolar_global"]
 
 
+def test_bonds_with_few_trades_are_not_an_alert_with_the_real_config():
+    # Los bonos a 2 y 10 años pasan días sin una tasa en el mercado secundario (issue #120): 12 días sin un
+    # dato nuevo es normal; pasado su plazo de 15, sí avisa. El de 5 años sale casi a diario y conserva 7.
+    umbrales = cargar("calidad")["frescura"]
+    claves = ["bcp_2", "bcp_5", "bcp_10", "bcu_5", "bcu_10"]
+    avisos, _ = calidad.revisar_frescura([entrada(c, hasta="2026-12-03") for c in claves], HOY, umbrales)
+    assert [a["clave"] for a in avisos] == ["bcp_5", "bcu_5"]
+    avisos, _ = calidad.revisar_frescura([entrada("bcp_2", hasta="2026-11-29")], HOY, umbrales)
+    assert [a["clave"] for a in avisos] == ["bcp_2"]
+
+
 def test_series_without_data_are_listed_but_not_alerted():
     avisos, sin_datos = calidad.revisar_frescura([entrada("pib_reg_IX_mineria", "T", None)], HOY,
                                                  {**UMBRALES_FRESCURA, "maximo_dias": {"T": 300}})
