@@ -1495,7 +1495,7 @@
     ],
     "actividad": [
      {
-      "texto": "El PIB sin minería creció 0,4% en el tercer trimestre. El total cayó 0,1% por la minería.",
+      "texto": "En el tercer trimestre el PIB sin minería creció 0,4% respecto del trimestre anterior (2,6% anual). El total cayó 0,1% por la minería (en doce meses creció 1,6%).",
       "paginas": [
        4
       ]
@@ -1557,7 +1557,7 @@
     ],
     "riesgos": [
      {
-      "texto": "El principal: una caída brusca de los mercados financieros globales, en particular de las acciones tecnológicas.",
+      "texto": "Un riesgo importante: una caída brusca de los mercados financieros globales, en particular de las acciones tecnológicas.",
       "paginas": [
        6
       ]
@@ -1609,7 +1609,7 @@
     ],
     "actividad": [
      {
-      "texto": "La economía creció 0,4% en el segundo trimestre.",
+      "texto": "La economía creció 0,4% en el segundo trimestre respecto del anterior, sin el efecto de la época del año.",
       "paginas": [
        4
       ]
@@ -1741,7 +1741,7 @@
     ],
     "actividad": [
      {
-      "texto": "El PIB sin minería creció 1,2% en el primer trimestre, con impulso de la fruta, la industria y la pesca.",
+      "texto": "El PIB sin minería creció 1,2% en el primer trimestre respecto del anterior, sin el efecto de la época del año, con impulso de la fruta, la industria y la pesca.",
       "paginas": [
        5
       ]
@@ -1874,9 +1874,10 @@
     ],
     "actividad": [
      {
-      "texto": "La economía cayó 0,6% en el segundo trimestre.",
+      "texto": "La economía cayó 0,6% en el segundo trimestre respecto del anterior (en doce meses creció 1,6%).",
       "paginas": [
-       3
+       3,
+       15
       ]
      },
      {
@@ -2269,7 +2270,7 @@
       ]
      },
      {
-      "texto": "Por cada punto que sube el dólar, los precios suben en promedio entre 0,1 y 0,2 puntos al cabo de un año. Cuando el dólar baja, los precios tardan más en responder.",
+      "texto": "Si el dólar sube 1%, la inflación aumenta en promedio entre 0,1 y 0,2 puntos porcentuales al cabo de un año. Cuando el dólar baja, los precios tardan más en responder.",
       "paginas": [
        31
       ]
@@ -2408,7 +2409,7 @@
     ],
     "actividad": [
      {
-      "texto": "La economía se ajustaba tras el fuerte exceso de gasto de 2021: el PIB sin minería cayó 0,5% en el segundo trimestre.",
+      "texto": "La economía se ajustaba tras el fuerte exceso de gasto de 2021: el PIB sin minería cayó 0,5% en el segundo trimestre respecto del anterior.",
       "paginas": [
        3
       ]
@@ -2436,7 +2437,7 @@
     ],
     "consumo": [
      {
-      "texto": "El consumo privado cayó 2,4% en el segundo trimestre, sobre todo en bienes durables.",
+      "texto": "El consumo privado cayó 2,4% en el segundo trimestre respecto del anterior, sobre todo en bienes durables.",
       "paginas": [
        3
       ]
@@ -2450,7 +2451,7 @@
     ],
     "inversion": [
      {
-      "texto": "La inversión cayó 1% en el segundo trimestre. Pesaban la baja confianza, el crédito más caro y el alza del dólar.",
+      "texto": "La inversión cayó 1% en el segundo trimestre respecto del anterior. Pesaban la baja confianza, el crédito más caro y el alza del dólar.",
       "paginas": [
        3,
        4
@@ -2832,7 +2833,7 @@
       ]
      },
      {
-      "texto": "Proyección: caída de 2,5% en el cuarto trimestre, crecimiento cercano a 1% en 2019 y de 0,5-1,5% en 2020.",
+      "texto": "Proyección: caída de 2,5% anual en el cuarto trimestre, crecimiento cercano a 1% en 2019 y de 0,5-1,5% en 2020.",
       "paginas": [
        7,
        8
@@ -2877,7 +2878,7 @@
     ],
     "finanzas_publicas": [
      {
-      "texto": "El gasto público crecería 9,8% real en 2020.",
+      "texto": "El gasto público de 2020 crecería 9,8% real frente al presupuesto de 2019.",
       "paginas": [
        10
       ]
@@ -3039,7 +3040,7 @@
       ]
      },
      {
-      "texto": "Las exportaciones cayeron 2,5% y 4,4% en los dos primeros trimestres, sobre todo por problemas de producción en la minería.",
+      "texto": "Las exportaciones cayeron 2,5% y 4,4% anual en los dos primeros trimestres, sobre todo por problemas de producción en la minería.",
       "paginas": [
        33
       ]
@@ -3107,7 +3108,7 @@
     ],
     "actividad": [
      {
-      "texto": "La economía casi no creció en el primer trimestre por la huelga en la mina Escondida: la minería cayó cerca de 14%.",
+      "texto": "La economía casi no creció en el primer trimestre por la huelga en la mina Escondida: la minería cayó cerca de 14% anual.",
       "paginas": [
        7
       ]
@@ -3582,7 +3583,7 @@
       ]
      },
      {
-      "texto": "Supuestos: cobre a US$2,8 la libra en 2015 y 2016.",
+      "texto": "Supuestos: cobre a US$2,75 la libra en 2015 y US$2,85 en 2016.",
       "paginas": [
        9
       ]
