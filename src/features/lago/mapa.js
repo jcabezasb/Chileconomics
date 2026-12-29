@@ -57,6 +57,38 @@ export const temasDe = ({ id, capa }, { temas = [], tablas }) => {
     return temas.filter((tema) => ids.some((uno) => coincide(uno, tema.tablas)));
 };
 
+// Los temas con sus tablas y con qué otros temas las comparten: [{ tema, tablas, vecinos: [{ tema, cantidad }] }].
+// Un tema que comparte con más de la mitad (los resúmenes del sitio salen de casi todo el lago) no tiene vecinos ni lo es de otros.
+export const mapaDeTemas = ({ temas = [], tablas }) => {
+    const mapa = temas.map((tema) => {
+        const suyas = tablasDeTema(tema, tablas);
+        return { tema, tablas: suyas, ids: new Set(suyas.map(({ id }) => id)) };
+    });
+    const vecinosDe = ({ tema, tablas: suyas }) => mapa
+        .filter((otro) => otro.tema !== tema)
+        .map((otro) => ({ tema: otro.tema, cantidad: suyas.filter(({ id }) => otro.ids.has(id)).length }))
+        .filter(({ cantidad }) => cantidad)
+        .sort((x, y) => y.cantidad - x.cantidad);
+    const vecinos = new Map(mapa.map((uno) => [uno.tema, vecinosDe(uno)]));
+    const deTodo = (tema) => vecinos.get(tema).length > temas.length / 2;
+    return mapa.map(({ tema, tablas: suyas }) => ({
+        tema, tablas: suyas, vecinos: deTodo(tema) ? [] : vecinos.get(tema).filter((otro) => !deTodo(otro.tema))
+    }));
+};
+
+const FILAS_CUADRITOS = 12;
+const LADO = 5; // px de cada cuadrito
+const PASO = 7; // un cuadrito y el espacio que lo sigue
+
+// Dibujo de `cantidad` cuadritos (uno por tabla), de arriba abajo y en columnas: { ancho, alto, trazo } para un <path>.
+export const cuadritos = (cantidad) => ({
+    ancho: Math.ceil(cantidad / FILAS_CUADRITOS) * PASO,
+    alto: FILAS_CUADRITOS * PASO,
+    trazo: Array.from({ length: cantidad }, (_, i) => (
+        `M${Math.floor(i / FILAS_CUADRITOS) * PASO},${(i % FILAS_CUADRITOS) * PASO}h${LADO}v${LADO}h-${LADO}z`
+    )).join('')
+});
+
 export const COLUMNAS_MAPA = [
     { capa: 'bronze', titulo: 'Bronze', texto: 'Copia exacta de la fuente' },
     { capa: 'silver', titulo: 'Silver', texto: 'Datos limpios' },

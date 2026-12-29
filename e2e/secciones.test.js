@@ -230,7 +230,18 @@ for (const pantalla of Object.keys(PANTALLAS)) {
                 headers: { 'access-control-allow-origin': '*' }, body: readFileSync(new URL(`../${archivo}`, import.meta.url))
             });
         });
-        await pagina.getByRole('button', { name: /^Inflación Índice/ }).click();
+        // En el mapa, el tema se abre en su lugar: sus tablas por capa y los temas con que las comparte.
+        const temas = pagina.getByRole('region', { name: 'Mapa de temas' });
+        const inflacion = temas.getByRole('button', { name: /^Inflación \d+ tablas/ });
+        await inflacion.click();
+        await temas.getByRole('region', { name: 'Gold' }).getByRole('button', { name: 'Inflación anual (IPC)' }).waitFor();
+        await temas.getByRole('button', { name: /^Tasas de interés \(/ }).click();
+        await temas.getByRole('button', { name: /^Inflación \(/ }).click();
+        await temas.getByRole('button', { name: 'Volver al mapa' }).click();
+        await temas.getByRole('region', { name: 'Gold' }).waitFor({ state: 'detached' });
+        assert.equal(await inflacion.evaluate((boton) => boton === document.activeElement), true, 'el foco no vuelve al tema');
+        await inflacion.click();
+        await temas.getByRole('button', { name: 'Ver todos los datos' }).click();
         const mapa = pagina.getByRole('region', { name: 'Mapa de relaciones' });
         const encabezados = pagina.locator('.lago-filas thead');
         await encabezados.getByText('inflacion', { exact: true }).waitFor();

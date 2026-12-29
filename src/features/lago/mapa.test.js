@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { coincide, temaDe } from './lagoView';
-import { armarMapa, grafoDe, linajeDe, MAXIMO_SIN_AGRUPAR, relacionesEnTexto, tablasDeTema, temasDe, unidosA } from './mapa';
+import {
+    armarMapa, cuadritos, grafoDe, linajeDe, mapaDeTemas, MAXIMO_SIN_AGRUPAR, relacionesEnTexto, tablasDeTema, temasDe, unidosA
+} from './mapa';
 
 const lago = JSON.parse(fs.readFileSync(new URL('../../../public/data/gold/lago.json', import.meta.url), 'utf8'));
 const buscar = (id) => lago.tablas.find((tabla) => tabla.id === id);
@@ -24,6 +26,33 @@ describe('relaciones entre tablas', () => {
         expect(camino).toEqual(expect.arrayContaining(['bronze/bcch/ipc_general', 'silver/bcch/ipc_general', 'gold/series/inflacion', 'gold/semaforo']));
         expect(camino).not.toContain('silver/bcch/dolar');
         expect(new Set(camino).size).toBe(camino.length);
+    });
+});
+
+describe('mapa de temas', () => {
+    const mapa = mapaDeTemas(lago);
+    const vecinosDe = (id) => mapa.find((uno) => uno.tema.id === id).vecinos;
+
+    it('lleva todos los temas, con todas sus tablas', () => {
+        expect(mapa.map((uno) => uno.tema.id)).toEqual(lago.temas.map(({ id }) => id));
+        expect(mapa[0].tablas.map(({ id }) => id)).toEqual(idsDeTema(lago.temas[0].id));
+    });
+
+    it('dos temas comparten las mismas tablas mirados desde cualquiera de los dos', () => {
+        expect(vecinosDe('inflacion').map(({ tema: { id } }) => id)).toContain('tasas');
+        mapa.forEach(({ tema: uno, vecinos }) => vecinos.forEach(({ tema: otro, cantidad }) => {
+            expect(vecinosDe(otro.id).find((vuelta) => vuelta.tema === uno)?.cantidad).toBe(cantidad);
+        }));
+    });
+
+    it('los resúmenes del sitio, que salen de casi todo, no cuentan como vecinos', () => {
+        expect(vecinosDe('sitio')).toEqual([]);
+        expect(mapa.flatMap(({ vecinos }) => vecinos).some(({ tema: { id } }) => id === 'sitio')).toBe(false);
+    });
+
+    it('dibuja un cuadrito por tabla', () => {
+        expect(cuadritos(30).trazo.match(/M/g)).toHaveLength(30);
+        expect(cuadritos(12).ancho).toBeLessThan(cuadritos(13).ancho);
     });
 });
 

@@ -5,6 +5,28 @@
     scroll-margin-top: 4rem; /* deja lugar a la barra de arriba */
 }
 
+/* Color de cada capa: lo toma lo que esté dentro de .capa-bronze, .capa-silver o .capa-gold */
+.capa-bronze {
+    --capa: var(--capa-bronze);
+}
+
+.capa-silver {
+    --capa: var(--capa-silver);
+}
+
+.capa-gold {
+    --capa: var(--capa-gold);
+}
+
+.lago-marca::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 0.45rem;
+    background: var(--capa);
+}
+
 /* --- Las tres capas --- */
 .lago-capas {
     display: grid;
@@ -361,58 +383,175 @@
     margin-top: 2.2rem;
 }
 
-/* --- Temas --- */
+/* --- Mapa de temas (LagoTemas): un bloque por tema; el elegido ocupa todo el ancho --- */
+.lago-leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    margin-bottom: 0.8rem;
+}
+
+.lago-leyenda p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.2rem;
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
 .lago-temas {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
-    gap: 0 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.lago-temas button {
+.lago-temas > li {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
-    gap: 0.25rem;
+    min-width: 164px;
+    max-width: 100%;
+    scroll-margin-top: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    transition: border-color 0.15s ease;
+}
+
+.lago-temas > li:hover {
+    border-color: var(--border-strong);
+}
+
+.lago-temas > li.is-abierto {
+    flex-basis: 100%;
+    border-color: var(--border-strong);
+}
+
+.lago-tema {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.15rem;
     width: 100%;
-    height: 100%;
-    padding: 0.85rem 0 1rem;
+    padding: 0.85rem;
     border: 0;
-    border-top: 1px solid var(--border-strong);
     background: none;
     font: inherit;
     text-align: left;
     color: var(--text-primary);
     cursor: pointer;
-    transition: border-color 0.15s ease;
 }
 
-.lago-temas button:hover {
-    border-color: var(--accent-text);
-}
-
-.lago-temas b {
-    font-size: 1.05rem;
+.lago-tema b {
+    font-size: 1rem;
     font-weight: 500;
+    line-height: 1.3;
 }
 
-.lago-temas button:hover b {
+.lago-tema:hover b {
     color: var(--accent-text);
 }
 
-.lago-temas span {
-    flex: 1;
-    font-size: 0.8rem;
-    line-height: 1.45;
+.lago-tema small {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
     color: var(--text-secondary);
 }
 
-.lago-temas small {
-    margin-top: 0.25rem;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
+.is-abierto .lago-tema {
+    flex: none;
+}
+
+.is-abierto .lago-tema b {
+    font-size: 1.5rem;
+}
+
+.lago-cuadritos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 0.6rem;
+}
+
+.lago-cuadritos svg {
+    max-width: 100%;
+    height: auto;
+    fill: var(--capa);
+}
+
+.lago-tema-detalle {
+    padding: 0 0.85rem 1rem;
+}
+
+.lago-tema-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin: 0.2rem 0 0.8rem;
+}
+
+.lago-tema-capas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0.6rem;
+    margin: 1rem 0;
+}
+
+.lago-tema-flecha {
+    margin-top: 0.8rem;
     color: var(--text-secondary);
+}
+
+.lago-tema-capa {
+    border-top: 3px solid var(--capa);
+}
+
+.lago-tema-capa h4 {
+    margin: 0;
+    padding: 0.55rem 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.lago-tema-capa h4 small {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+}
+
+.lago-tema-capa ul {
+    max-height: 340px;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    list-style: none;
+}
+
+.lago-tema-capa li button {
+    width: 100%;
+    padding: 0.42rem 0.6rem;
+    border: 0;
+    border-top: 1px solid var(--border);
+    background: none;
+    box-shadow: inset 2px 0 var(--capa);
+    font: inherit;
+    font-size: 0.85rem;
+    text-align: left;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.lago-tema-capa li button:hover {
+    background: var(--bg-hover);
+    color: var(--accent-text);
 }
 
 /* --- Mapa de relaciones (LagoMapa): las columnas y el dibujo de las líneas usan las mismas proporciones --- */
@@ -500,6 +639,7 @@
     height: 100%;
     padding: 0 0.6rem;
     border: 1px solid var(--border-strong);
+    border-left: 3px solid var(--capa);
     border-radius: var(--radius-sm);
     background: var(--bg-card);
     font: inherit;
@@ -533,17 +673,19 @@
 
 /* Un grupo se ve como una pila de tablas */
 .lago-nodo.es-grupo {
-    border-left-width: 4px;
+    border-left-width: 6px;
     border-left-style: double;
 }
 
 .lago-nodo.is-active,
 .lago-nodo:hover {
-    border-color: var(--accent-text);
+    border-block-color: var(--accent-text);
+    border-right-color: var(--accent-text);
 }
 
 .lago-nodo.is-foco {
-    border-color: var(--accent-text);
+    border-block-color: var(--accent-text);
+    border-right-color: var(--accent-text);
     background: var(--bg-chip);
     cursor: default;
 }
@@ -673,6 +815,32 @@
 
     .lago-capa-flecha {
         display: none;
+    }
+
+    .lago-temas > li {
+        flex-basis: calc(50% - 5px);
+        min-width: 0;
+    }
+
+    .lago-temas > li:is(.es-ancho, .is-abierto) {
+        flex-basis: 100%;
+    }
+
+    .lago-tema-capas {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lago-tema-flecha {
+        margin: 0 auto;
+        rotate: 90deg;
+    }
+
+    .lago-tema-capa ul {
+        max-height: 260px;
+    }
+
+    .lago-tema-capa li button {
+        min-height: 40px;
     }
 
     .lago-buscar {

@@ -44,8 +44,8 @@ const LagoMapa = ({ ids, foco, lago, onIr }) => {
         <div className="lago-mapa" ref={mapa} role="region" aria-label="Mapa de relaciones" tabIndex={0}>
             <div className="lago-mapa-lienzo" style={{ '--columnas': columnas.length }} onPointerLeave={() => setMarcado(null)}>
                 <div className="lago-mapa-columnas">
-                    {columnas.map(({ indice, titulo, texto, total }) => (
-                        <p key={indice} className="lago-mapa-titulo"><b>{titulo}</b> {formatNumber(total, 0)}<small>{texto}</small></p>
+                    {columnas.map(({ indice, capa, titulo, texto, total }) => (
+                        <p key={indice} className={`lago-mapa-titulo capa-${capa}`}><b className="lago-marca">{titulo}</b> {formatNumber(total, 0)}<small>{texto}</small></p>
                     ))}
                 </div>
                 <div className="lago-mapa-dibujo" style={{ height: alto }}>
@@ -59,8 +59,8 @@ const LagoMapa = ({ ids, foco, lago, onIr }) => {
                         ))}
                     </svg>
                     <div className="lago-mapa-columnas">
-                        {columnas.map(({ indice, titulo, nodos }) => (
-                            <ul key={indice} aria-label={titulo}>
+                        {columnas.map(({ indice, capa, titulo, nodos }) => (
+                            <ul key={indice} className={`capa-${capa}`} aria-label={titulo}>
                                 {nodos.map((nodo) => {
                                     const { clave, nombre, tablas, esGrupo, abierto, y } = nodo;
                                     const estado = [

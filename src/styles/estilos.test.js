@@ -36,6 +36,7 @@ const TOKENS_POR_TEMA = [
     '--text-primary', '--text-secondary', '--accent', '--accent-text', '--text-on-accent',
     '--trend-up', '--trend-down', '--semaforo-verde', '--semaforo-amarillo', '--semaforo-rojo',
     '--serie-1', '--serie-2', '--serie-3', '--serie-4', '--serie-5', '--sombra-trama',
+    '--capa-bronze', '--capa-silver', '--capa-gold',
 ];
 
 const oscuro = bloque(variables, '[data-theme="dark"]');
