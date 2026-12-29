@@ -32,6 +32,9 @@ export const PARADAS = [
     { id: 'desarrollo', nombre: 'En desarrollo', corto: 'Próximo', href: SECTION_PATHS.desarrollo }
 ];
 
+// Las del índice de la portada: todas menos la propia portada y el lago, que se abre desde la barra.
+export const PARADAS_DE_PORTADA = PARADAS.filter(({ id }) => !['inicio', 'lago'].includes(id));
+
 export const paradaDe = (id) => PARADAS.find((parada) => parada.id === id);
 
 // '/datos#pib' -> { section: 'datos', parada: 'pib' }; '/blog/<slug>' -> { section: 'blogPost', parada: 'blog', slug };

@@ -96,7 +96,7 @@ python -m pytest python/tests
 - `src/app/linea/`: el marco del sitio. `Cielo.jsx` es el encabezado de todas las páginas (título, última cifra y la
   curva de su serie) y queda montado al navegar, para que la curva se transforme de una página a otra; `Linea.jsx` la dibuja
   en canvas; cálculos en `lineaView.js`; qué serie lleva cada página, en `series.js` (paquete `linea` de gold);
-  `Recorrido.jsx`, la barra de abajo; `Indice.jsx`, el índice de la portada; `Enlace.jsx`, todo enlace interno.
+  `Recorrido.jsx`, la barra de abajo; `Indice.jsx`, el índice de la portada (`PARADAS_DE_PORTADA`: sin el lago); `Enlace.jsx`, todo enlace interno.
 - `src/data/gold/loadGold.js`: único cargador de `public/data/gold` (cada archivo una vez, en caché;
   null si falla): `loadPaquete` (las series de una sección en un solo archivo), `loadSeries` (una serie por
   archivo) y `loadGoldJson` (lo demás). Las series viajan compactas y las abre `compacto.js`, que también usa el chat.
