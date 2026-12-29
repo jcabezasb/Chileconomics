@@ -13,7 +13,6 @@
 
 .indicator-modal-backdrop.se-cierra {
     animation: irse 0.26s ease-out forwards;
-    pointer-events: none;
 }
 
 .indicator-modal-backdrop.se-cierra .indicator-modal {

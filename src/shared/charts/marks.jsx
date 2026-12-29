@@ -13,11 +13,12 @@ export const AreaMark = ({ points, height, escalon, ...props }) => (
     <path className="plot-trama" d={tramaBajo(points.filter((point) => Number.isFinite(point[1])), height, height, escalon)} {...props} />
 );
 
-// Barra desde `from` (la base) hasta `to`: una línea en el extremo y la trama hacia la base.
-export const BarMark = ({ x, width, from, to, color, ...props }) => {
+// Barra desde `from` (la base) hasta `to`: una línea en el extremo y la trama hacia la base. Al aparecer crece desde
+// `cero`: en una barra apilada es el mismo para todos los tramos, que así crecen unidos.
+export const BarMark = ({ x, width, from, to, cero = from, color, ...props }) => {
     if (!Number.isFinite(to) || !Number.isFinite(from)) return null;
     return (
-        <g className="plot-bar" style={{ transformOrigin: to <= from ? 'bottom' : 'top' }} stroke={color} fill={color} {...props}>
+        <g className="plot-bar" style={{ transformOrigin: `0 ${cero - Math.min(from, to)}px` }} stroke={color} fill={color} {...props}>
             <rect x={x} y={Math.min(from, to)} width={width} height={Math.abs(from - to)} />
             <path className="plot-trama" d={tramaBarra(x, width, from, to)} />
             <path className="plot-bar-cap" d={`M${x},${to}h${width}`} />

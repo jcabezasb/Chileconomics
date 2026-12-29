@@ -3,7 +3,21 @@ import { createPortal } from 'react-dom';
 import { useCierre } from '../hooks/useSalida';
 import '../../styles/indicatorModal.css';
 
-// Toda ventana del sitio: se abre y se cierra con el mismo movimiento, con Escape o con un clic afuera.
+// La página no se desplaza mientras haya una ventana, aunque una se abra cuando otra todavía está saliendo.
+let abiertas = 0;
+let overflowOriginal = '';
+const bloquearPagina = () => {
+    if (!abiertas) overflowOriginal = document.body.style.overflow;
+    abiertas += 1;
+    document.body.style.overflow = 'hidden';
+    return () => {
+        abiertas -= 1;
+        if (!abiertas) document.body.style.overflow = overflowOriginal;
+    };
+};
+
+// Toda ventana del sitio: se abre y se cierra con el mismo movimiento, con Escape o con un clic afuera,
+// y al cerrarse devuelve el foco a lo que la abrió, para seguir desde ahí con el teclado.
 // `children` es una función que recibe `cerrar`, para los botones de adentro.
 const Ventana = ({ etiqueta, className = '', fondo = '', onClose, children }) => {
     const ventana = useRef(null);
@@ -13,13 +27,14 @@ const Ventana = ({ etiqueta, className = '', fondo = '', onClose, children }) =>
         const teclas = (event) => {
             if (event.key === 'Escape') cerrar();
         };
-        const overflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
+        const quienAbrio = document.activeElement;
+        const desbloquear = bloquearPagina();
         document.addEventListener('keydown', teclas);
         ventana.current?.focus({ preventScroll: true });
         return () => {
-            document.body.style.overflow = overflow;
+            desbloquear();
             document.removeEventListener('keydown', teclas);
+            if (quienAbrio?.isConnected) quienAbrio.focus({ preventScroll: true });
         };
     }, [cerrar]);
 

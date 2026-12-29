@@ -56,7 +56,7 @@ const TreeRow = ({ node, expanded, onToggle, selectedId, onSelect }) => {
                 </span>
             </div>
             {ramas.visible ? (
-                <div className={`desplegable${ramas.seCierra ? ' se-cierra' : tocada ? ' se-abre' : ''}`} role="presentation">
+                <div className={`desplegable${ramas.seCierra ? ' se-cierra' : tocada ? ' se-abre' : ''}`} role="presentation" inert={ramas.seCierra}>
                     <div role="presentation">
                         {node.children.map((child) => (
                             <TreeRow

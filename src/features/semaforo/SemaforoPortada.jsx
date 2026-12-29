@@ -69,7 +69,7 @@ const Detalle = ({ item, seCierra, onIrADatos }) => {
     };
 
     return (
-        <li id={idDetalle(item)} className={`desplegable ${seCierra ? 'se-cierra' : 'se-abre'}`} aria-label={`${item.nombre}: regla y fundamento`}>
+        <li id={idDetalle(item)} className={`desplegable ${seCierra ? 'se-cierra' : 'se-abre'}`} inert={seCierra} aria-label={`${item.nombre}: regla y fundamento`}>
             <div>
                 <div key={item.id} className={`semaforo-detalle aparece is-${item.color}`}>
                 <dl>

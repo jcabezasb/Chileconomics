@@ -418,9 +418,9 @@
     position: relative;
 }
 
-/* Al abrir un grupo, las tablas corren a su nuevo lugar y las líneas se vuelven a dibujar. */
+/* Al abrir un grupo, las tablas corren a su nuevo lugar y después aparecen las líneas que las unen. */
 .lago-mapa-dibujo > svg {
-    animation: aparecer 0.6s ease-out;
+    animation: aparecer 0.35s 0.35s ease-out backwards;
     position: absolute;
     inset: 0;
     width: 100%;

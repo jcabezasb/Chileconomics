@@ -3,8 +3,7 @@
 
 /* --- Estanterías: muebles vistos de frente, todos parados en el mismo piso --- */
 .biblioteca-muebles {
-    --puntos: conic-gradient(var(--sombra) 25%, transparent 0) 0 0 / 4px 4px; /* la sombra es la trama del sitio */
-    --sombra: color-mix(in srgb, black 22%, transparent);
+    --puntos: conic-gradient(var(--sombra-trama) 25%, transparent 0) 0 0 / 4px 4px; /* la sombra es la trama del sitio */
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;

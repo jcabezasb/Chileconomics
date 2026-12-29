@@ -99,13 +99,14 @@ const DateRangePicker = ({ series, value, onChange }) => {
                             onClick={(event) => {
                                 event.stopPropagation();
                                 setOpenField(openField === field ? null : field);
-                                setStep((prev) => ({ ...prev, [field]: 'year' }));
+                                // Solo al abrir: al cerrar, la lista sale tal como estaba.
+                                if (openField !== field) setStep((prev) => ({ ...prev, [field]: 'year' }));
                             }}
                         >
                             {display(value[field])}
                         </button>
                         {lista.visible === field ? (
-                            <div className={`date-range-dropdown cuadro-flotante${lista.seCierra ? ' se-cierra' : ''}`}>
+                            <div className={`date-range-dropdown cuadro-flotante${lista.seCierra ? ' se-cierra' : ''}`} inert={lista.seCierra}>
                                 {step[field] === 'year' ? (
                                     <>
                                         <div className="date-range-step">Año</div>
