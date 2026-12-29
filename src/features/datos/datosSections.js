@@ -9,6 +9,7 @@ export const DATOS_SECTIONS = [
     { id: 'pib', label: 'PIB', corto: 'PIB' },
     { id: 'fiscal', label: 'Finanzas públicas', corto: 'Fiscal' },
     { id: 'fuentes', label: 'Fuentes', corto: 'Fuentes' },
+    { id: 'biblioteca', label: 'Biblioteca', corto: 'Biblioteca' },
     { id: 'lago', label: 'Lago de datos', corto: 'Lago' }
 ];
 

@@ -12,6 +12,8 @@ from urllib.parse import urlsplit
 import yaml
 
 from config import cargar
+from lago import rutas
+from lago.archivos import leer_json
 
 CARPETA = Path(__file__).resolve().parents[1] / "biblioteca"
 OBLIGATORIOS = {"titulo": str, "nombre_corto": str, "institucion": str, "fecha": date, "enlace": str,
@@ -115,8 +117,13 @@ def leer_fichas(carpeta=CARPETA):
 
 
 def formato_sitio():
-    """Contenido de gold biblioteca.json: los temas y los documentos, con las fechas como texto."""
+    """Contenido de gold biblioteca.json: los temas, los documentos (con las fechas como texto) y el nombre de cada
+    serie que explican."""
     documentos = [{campo: valor.isoformat() if isinstance(valor, date) else valor for campo, valor in ficha.items()}
                   for ficha in leer_fichas()]
     config = cargar("biblioteca")
-    return {"temas": config["temas"], "grafico_por_tema": config["grafico_por_tema"], "documentos": documentos}
+    citadas = {clave for ficha in documentos for clave in ficha["series"]}
+    catalogo = leer_json(Path(rutas.SILVER) / "catalogo.json", {"series": []})["series"]
+    nombres = {serie["clave"]: serie["nombre"] for serie in catalogo if serie["clave"] in citadas}
+    return {"temas": config["temas"], "grafico_por_tema": config["grafico_por_tema"], "series": nombres,
+            "documentos": documentos}

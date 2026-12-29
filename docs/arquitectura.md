@@ -119,7 +119,7 @@ Todas las fuentes pasan por las mismas tres capas. El diseño completo está en
     segundo vuelve a intentarlo sobre el `main` nuevo (hasta 3 veces). El archivo de una variable que
     se sacó de `config/modelos.yaml` (por ejemplo, porque se renombró) se borra en la corrida siguiente.
   - `biblioteca.json`: documentos que explican el porqué de los datos (IPoM, Informe de Finanzas Públicas, informes del Consejo Fiscal Autónomo y boletines del INE), desde las fichas de
-    `biblioteca/`: enlace y resumen por tema, con la página de cada idea. Lo usa el chat.
+    `biblioteca/`: enlace y resumen por tema, con la página de cada idea. Lo usan el chat y la sección Biblioteca.
   - `expedientes.json`: por indicador principal, sus partes, su contexto y el resumen de cada año, para que el chat
     responda con los cálculos hechos (`config/expedientes.yaml`).
   - `lago.json` y `lago_versiones.json` (`python/publicar_lago.py`): el índice de la sección Lago de datos. El
@@ -229,6 +229,7 @@ trimestrales van con día `01`.
 | `features/pib/` | Composición del PIB por el lado del gasto (`usePibComposition`) |
 | `features/fiscal/` | Finanzas públicas: `useFiscalView` carga `finanzas_publicas.json` de gold, que ya trae el monto, el % del PIB y la variación real de cada partida por período; `fiscalView.js` arma el árbol, la historia y los textos; `FiscalTree` es la tabla desplegable |
 | `features/fuentes/` | Fuentes: un botón por institución y una tabla con cada dato, la sección donde se usa, su frecuencia, el último dato y la fecha de revisión. `sourcesCatalog.js` es la lista fija; `sourcesView.js` (funciones puras) lee las fechas de `fuentes.json` |
+| `features/biblioteca/` | Biblioteca: los documentos de `biblioteca.json` como libros en estanterías, una por institución. El grosor del lomo sale de las páginas del documento; si todos los de una estantería tratan primero el mismo tema, la trama del lomo sube con el dato de ese momento (`estanterias`, en `bibliotecaView.js`). `Libro.jsx` lo abre en un `<dialog>` (la animación es solo CSS) y guarda cuál en la URL |
 | `features/lago/` | Lago de datos: catálogo de las tablas de las tres capas y ficha de cada una (fuente, de qué tablas sale y en cuáles se usa, filas, descarga del original y en CSV, versión de cada día y "Revisar cambios"). La tabla y la versión van en la URL (`useDestino`). `tablas.js` convierte JSON, CSV y XML en `{ columnas, filas, claves }` y compara dos versiones por sus claves; `excel.js` lee los `.xlsx` con `fflate` y se descarga solo al abrir uno. Los datos se muestran como están en el archivo: aquí no se calcula nada |
 | `shared/charts/` | Base propia de los gráficos, en SVG: `Plot` (tamaño, ejes, cursor, tooltip y teclado), `marks` (líneas, barras, puntos, rangos), `scales` (marcas de los ejes), `Mini` (minigráfico sin ejes) y `trama` (la trama de puntos bajo las líneas y dentro de las barras) |
 | `features/blog*`, `contact/`, `development/` | Secciones de contenido |

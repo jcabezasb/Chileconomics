@@ -189,3 +189,26 @@ test('lago de datos: del catálogo a una tabla, y el botón atrás vuelve', asyn
     assert.deepEqual(errores, []);
     await pagina.close();
 });
+
+for (const pantalla of Object.keys(PANTALLAS)) {
+    test(`biblioteca en ${pantalla}: buscar, abrir un libro, pasar al siguiente y cerrarlo`, async () => {
+        const { pagina, errores } = await abrir('/datos#biblioteca', pantalla);
+        assert.ok(await pagina.locator('.estanteria').count() >= 4, 'faltan estanterías');
+        await pagina.getByPlaceholder(/^Buscar/).fill('desempleo');
+        await pagina.getByRole('button', { name: 'Abrir IPoM septiembre 2026' }).click();
+        const libro = pagina.getByRole('dialog', { name: 'IPoM septiembre 2026' });
+        await libro.getByRole('heading', { name: 'Ideas con «desempleo»' }).waitFor();
+        assert.match(pagina.url(), /#biblioteca\/ipom-2026-09$/);
+        await libro.getByRole('button', { name: 'Inflación', exact: true }).click(); // espera a que termine la animación
+        await libro.getByRole('heading', { name: 'Inflación', exact: true }).waitFor();
+        assert.match(await libro.getByRole('link', { name: 'Ir al documento' }).getAttribute('href'), /^https:\/\/www\.bcentral\.cl\//);
+
+        await libro.getByRole('button', { name: /^Siguiente/ }).click();
+        await pagina.getByRole('dialog', { name: 'IPoM diciembre 2026' }).waitFor();
+        await pagina.keyboard.press('Escape');
+        await pagina.getByRole('dialog').waitFor({ state: 'detached' });
+        assert.match(pagina.url(), /#biblioteca$/);
+        assert.deepEqual(errores, []);
+        await pagina.close();
+    });
+}

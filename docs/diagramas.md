@@ -139,6 +139,7 @@ la sincronización.
  pib             usePibComposition.js        paquetes/pib
  fiscal          fiscalView.js               finanzas_publicas.json
  fuentes         sourcesView.js              fuentes.json
+ biblioteca      bibliotecaView.js           biblioteca.json, paquetes/linea
  lago            lagoView.js, tablas.js      lago.json, lago_versiones.json + cada tabla, desde GitHub al abrirla
 
  loadGold.js     un pedido por archivo, compartido entre secciones

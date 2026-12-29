@@ -17,5 +17,6 @@ export const SECTION_COMPONENTS = {
     pib: section(() => import('../pib/PibCompositionSection'), () => loadPaquete('pib')),
     fiscal: section(() => import('../fiscal/FiscalSection'), () => loadGoldJson('finanzas_publicas.json')),
     fuentes: section(() => import('../fuentes/SourcesSection'), () => loadGoldJson('fuentes.json')),
+    biblioteca: section(() => import('../biblioteca/BibliotecaSection'), () => loadGoldJson('biblioteca.json')),
     lago: section(() => import('../lago/LagoSection'), () => loadGoldJson('lago.json'), () => loadGoldJson('lago_versiones.json'))
 };
