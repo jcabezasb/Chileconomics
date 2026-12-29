@@ -1,10 +1,34 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { formatNumber } from '../../shared/utils/format';
-import { fechaLarga, filtrarTablas, formatoDe, resumenCapas, tamano, versionesDe } from './lagoView';
+import { CAPAS, fechaLarga, filtrarTablas, formatoDe, resumenCapas, tamano, versionesDe } from './lagoView';
+import { tablasDeTema } from './mapa';
 
 const POR_PAGINA = 50;
 const EMPTY = '—';
+
+// Los temas del lago, con cuántas tablas tiene cada uno en cada capa.
+const Temas = ({ temas, tablas, onAbrir }) => (
+    <section className="lago-bloque" aria-label="Temas">
+        <h3>Por tema</h3>
+        <ul className="lago-temas">
+            {temas.map((tema) => {
+                const suyas = tablasDeTema(tema, tablas);
+                return (
+                    <li key={tema.id}>
+                        <button type="button" onClick={() => onAbrir(`tema/${tema.id}`)}>
+                            <b>{tema.nombre}</b>
+                            <span>{tema.descripcion}</span>
+                            <small>
+                                {CAPAS.map(({ id, label }) => `${label} ${formatNumber(suyas.filter(({ capa }) => capa === id).length, 0)}`).join(' → ')}
+                            </small>
+                        </button>
+                    </li>
+                );
+            })}
+        </ul>
+    </section>
+);
 
 // Catálogo: las tres capas arriba (se elige una), buscador y filtro por fuente, y la lista de tablas.
 const LagoCatalogo = ({ lago, versiones, filtros, onFiltrar, onAbrir }) => {
@@ -20,6 +44,8 @@ const LagoCatalogo = ({ lago, versiones, filtros, onFiltrar, onAbrir }) => {
 
     return (
         <>
+            <Temas temas={lago.temas || []} tablas={tablas} onAbrir={onAbrir} />
+            <h3 className="lago-subtitulo">Todas las tablas</h3>
             <div className="lago-capas" role="group" aria-label="Capa del lago">
                 {capas.map(({ id, label, titulo, texto, cantidad: total, bytes }, indice) => (
                     <div key={id} className="lago-capa-paso">

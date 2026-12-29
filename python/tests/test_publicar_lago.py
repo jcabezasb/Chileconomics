@@ -17,6 +17,9 @@ def test_coincide_con_comodines_y_exclusiones():
     assert not lago_indice.coincide("silver/bcch/expo_total", patrones)
     assert not lago_indice.coincide("silver/dipres/partidas", patrones)
     assert not lago_indice.coincide("silver/bcch/dolar", [])
+    # El único comodín es *, igual que en el sitio (lagoView.js): los demás signos son texto.
+    assert not lago_indice.coincide("silver/bcch/dolar", ["silver/bcch/dola?"])
+    assert not lago_indice.coincide("silver/bcch/dolar", ["silver/bcch/dola[r]"])
 
 
 def test_huella_igual_a_la_de_git():
@@ -136,6 +139,19 @@ def test_cada_silver_sale_de_bronze_y_los_origenes_existen(catalogo):
 def test_los_textos_de_la_configuracion_se_usan(catalogo):
     sobrantes = [ident for ident in cargar("lago")["tablas"] if ident not in catalogo]
     assert sobrantes == []
+
+
+def test_cada_tabla_de_silver_y_gold_esta_en_un_tema(catalogo):
+    temas = cargar("lago")["temas"].values()
+    sueltas = [ident for ident, tabla in catalogo.items() if tabla["capa"] != "bronze"
+               and not any(lago_indice.coincide(ident, tema["tablas"]) for tema in temas)]
+    assert sueltas == [], "agregarlas a un tema en config/lago.yaml"
+
+
+def test_los_patrones_de_los_temas_calzan_con_alguna_tabla(catalogo):
+    for clave, tema in cargar("lago")["temas"].items():
+        for patron in tema["tablas"]:
+            assert any(lago_indice.coincide(ident, [patron.removeprefix("!")]) for ident in catalogo), f"{clave}: {patron}"
 
 
 def test_vercel_permite_bajar_los_archivos():

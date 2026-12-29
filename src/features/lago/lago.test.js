@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { strToU8, zipSync } from 'fflate';
 import { abrirExcel, letraDeColumna, numeroDeColumna, tablaDeCeldas, tablaDeHoja } from './excel';
 import {
-    coincide, destinoDesdeHash, filtrarFilas, filtrarTablas, formatoDe, hashDe, nombreDescarga, posicionEn, relaciones, urlVigente, versionesDe
+    destinoDesdeHash, filtrarFilas, filtrarTablas, formatoDe, hashDe, nombreDescarga, posicionEn, urlVigente, versionesDe
 } from './lagoView';
 import { aCsv, compararTablas, decodificar, tablaDeCambios, tablaDesdeCsv, tablaDesdeJson, tablaDesdeTexto, tablaDesdeXml } from './tablas';
 
@@ -160,14 +160,6 @@ describe('catálogo', () => {
     it('filtra por capa, fuente y palabras sin importar tildes', () => {
         const ids = filtrarTablas(lago.tablas, { capa: 'silver', fuente: 'bcch', busqueda: 'dolar observado' }).map(({ id }) => id);
         expect(ids).toEqual(['silver/bcch/dolar']);
-    });
-
-    it('sigue un dato desde la fuente hasta el sitio', () => {
-        expect(relaciones(buscar('silver/bcch/dolar'), lago.tablas).origen.map(({ id }) => id)).toEqual(['bronze/bcch/dolar']);
-        const destino = relaciones(buscar('silver/bcch/dolar'), lago.tablas).destino.map(({ id }) => id);
-        expect(destino).toEqual(expect.arrayContaining(['gold/series/dolar', 'gold/series/dolar_var12m']));
-        expect(relaciones(buscar('gold/series/dolar'), lago.tablas).destino.map(({ id }) => id)).toContain('gold/paquetes/mercados');
-        expect(coincide('silver/bcch/dolar', undefined)).toBe(false);
     });
 });
 

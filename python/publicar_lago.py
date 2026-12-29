@@ -4,7 +4,9 @@ Escribe dos archivos en public/data/gold/:
 
   lago.json
       el catálogo de tablas de las tres capas (bronze, silver y gold): qué es cada una, de qué fuente viene,
-      en qué archivo está, cuánto pesa, qué período cubre y de qué otras tablas sale.
+      en qué archivo está, cuánto pesa, qué período cubre y de qué otras tablas sale. También trae los temas que juntan
+      tablas ("temas"), el nombre de cada familia de archivos en el mapa ("familias") y qué es cada columna
+      ("columnas"), desde config/lago.yaml.
   lago_versiones.json
       los días en que cambió cada tabla. Las versiones pasadas no se copian: ya están en el historial de git.
       Para cada día se anota el último commit de main que tocó los datos ("dias": [[fecha, commit], ...]) y,
@@ -27,10 +29,10 @@ Uso: npm run lago:publicar   (historial de origin/main; la sincronización usa -
 import argparse
 import hashlib
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime
-from fnmatch import fnmatchcase
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -53,12 +55,17 @@ CARPETAS = {"bronze": "data/bronze", "silver": "data/silver", "gold": "public/da
 SIN_INDICE = [f":(exclude){CARPETAS['gold']}/{nombre}" for nombre in ("lago.json", "lago_versiones.json")]
 
 
+def _calza(ident, patron):
+    """Un patrón con * como único comodín, igual que en el sitio (src/features/lago/lagoView.js)."""
+    return re.fullmatch(".*".join(re.escape(parte) for parte in patron.split("*")), ident) is not None
+
+
 def coincide(ident, patrones):
     """True si la tabla calza con algún patrón y con ninguno de los que empiezan con "!"."""
     patrones = patrones or []
-    if any(p.startswith("!") and fnmatchcase(ident, p[1:]) for p in patrones):
+    if any(p.startswith("!") and _calza(ident, p[1:]) for p in patrones):
         return False
-    return any(fnmatchcase(ident, p) for p in patrones if not p.startswith("!"))
+    return any(_calza(ident, p) for p in patrones if not p.startswith("!"))
 
 
 # --- Tablas de cada capa ----------------------------------------------------------------------------
@@ -187,7 +194,7 @@ def construir_catalogo():
         contenido, serie = leer_json(ruta), series.get(ident, {})
         propio = ident.replace("silver/", "bronze/", 1)
         origen = [propio] if propio in ids_bronze else next(
-            (origenes for patron, origenes in config["origen_silver"].items() if fnmatchcase(ident, patron)), [])
+            (origenes for patron, origenes in config["origen_silver"].items() if _calza(ident, patron)), [])
         tablas[ident] = entrada("silver", ident, ruta, filas=_filas(contenido), origen=origen,
                                 codigo=serie.get("codigo_fuente"),
                                 **{c: serie.get(c) for c in ("nombre", "descripcion", "unidad", "frecuencia", "desde",
@@ -320,11 +327,14 @@ def main(argumentos=None):
     fuentes = [{"id": ident, "revisada": revisadas.get(f["revision"]),
                 **{campo: f[campo] for campo in ("nombre", "detalle", "enlace")}}
                for ident, f in config["fuentes"].items()]
+    temas = [{"id": ident, **tema} for ident, tema in config["temas"].items()]
     hoy = datetime.now(ZoneInfo(ZONA)).date().isoformat()
     versiones = construir_versiones([t["archivo"] for t in tablas if "copias" not in t],
                                     rama or f"origin/{repositorio['rama']}", hoy)
     destino = Path(rutas.GOLD)
-    escribir_json(destino / "lago.json", {"repositorio": repositorio, "fuentes": fuentes, "tablas": tablas})
+    escribir_json(destino / "lago.json", {"repositorio": repositorio, "fuentes": fuentes, "temas": temas,
+                                       "familias": config["familias"],
+                                       "columnas": config["columnas"], "tablas": tablas})
     escribir_json(destino / "lago_versiones.json", versiones)
     cuenta = ", ".join(f"{sum(t['capa'] == capa for t in tablas)} {capa}" for capa in CAPAS)
     print(f"Lago: {len(tablas)} tablas ({cuenta}) y {len(versiones['dias'])} días con versiones")

@@ -200,3 +200,186 @@ tablas:
     descripcion: Pronósticos y evaluación de cada modelo de series de tiempo. Es un ejercicio académico, no un
       pronóstico oficial.
     origen: [gold/series/inflacion]
+
+# Temas: juntan todas las tablas de una materia (/datos#lago/tema/inflacion), con el mapa de cómo se arma cada una y los datos
+# completos. Basta nombrar las de silver y gold: las de bronze de que salen se agregan solas. Cada tabla de silver y de gold tiene que
+# estar en algún tema (lo revisa test_publicar_lago.py).
+temas:
+  inflacion:
+    nombre: Inflación
+    descripcion: Índice de precios al consumidor (IPC), sus componentes, cuánto aporta cada uno y la inflación que espera el
+      mercado.
+    tablas: [gold/series/inflacion, gold/series/inflacion_mensual, "gold/series/inflacion*", silver/bcch/ipc_general, "silver/bcch/ipc_*",
+             gold/series/ipc_general, "gold/series/ipc_*", "gold/series/compensacion_inflacion_chile_*",
+             gold/modelos/inflacion]
+  actividad:
+    nombre: Actividad
+    descripcion: PIB e IMACEC del país, por sector, y sus variaciones.
+    tablas: ["silver/bcch/imacec*", "gold/series/imacec*", silver/bcch/pib_real, silver/bcch/pib_total, gold/series/pib_real,
+             "gold/series/pib_total*", gold/series/pib_crecimiento, gold/series/pib_per_capita]
+  gasto:
+    nombre: Consumo, inversión y gasto
+    descripcion: En qué se gasta el PIB (consumo privado, inversión, gobierno, exportaciones e importaciones) y cuánto pesa cada
+      parte.
+    tablas: [silver/bcch/consumo_privado, silver/bcch/inversion, silver/bcch/existencias, silver/bcch/exportaciones,
+             silver/bcch/importaciones, silver/bcch/gasto_gob_nominal, "gold/series/consumo_privado*", "gold/series/inversion*",
+             gold/series/existencias, gold/series/exportaciones, gold/series/exportaciones_var12m, gold/series/importaciones,
+             gold/series/importaciones_var12m, "gold/series/gasto_gob*", "gold/series/peso_pib_*", gold/paquetes/pib]
+  empleo:
+    nombre: Empleo
+    descripcion: Tasa de desempleo nacional y, por región, ocupados, desocupados y fuerza de trabajo.
+    tablas: [silver/bcch/desempleo, "silver/bcch/labor_*", "gold/series/desempleo*", "gold/series/labor_*",
+             gold/series/ocupados_regiones, gold/series/fuerza_de_trabajo_regiones]
+  dolar:
+    nombre: Dólar y otras monedas
+    descripcion: Dólar observado, euro, yuan, yen y peso argentino, el tipo de cambio real y el dólar en el mundo.
+    tablas: [silver/bcch/dolar, "silver/bcch/tc_*", "silver/bcch/tcr*", silver/mercados_eeuu/dolar_global, "gold/series/dolar*",
+             "gold/series/tc_*", "gold/series/tcr*"]
+  tasas:
+    nombre: Tasas de interés
+    descripcion: Tasa de política monetaria y bonos de Chile, tasas de Estados Unidos, la diferencia entre ambos países y la
+      volatilidad de la bolsa (VIX).
+    tablas: [silver/bcch/tpm, "silver/bcch/bcp_*", "silver/bcch/bcu_*", "silver/mercados_eeuu/*",
+             "!silver/mercados_eeuu/dolar_global", gold/series/tpm, "gold/series/bcp_*", "gold/series/bcu_*", gold/series/effr,
+             "gold/series/fed_*", "gold/series/ust_*", "gold/series/tips_*", "gold/series/vix*", "gold/series/diferencial_tasas_*",
+             "gold/series/compensacion_inflacion_*", gold/paquetes/mercados]
+  materias_primas:
+    nombre: Cobre y petróleo
+    descripcion: Precio internacional del cobre y del petróleo, y su variación en 12 meses.
+    tablas: [silver/bcch/cobre, silver/bcch/petroleo_wti, "gold/series/cobre*", "gold/series/petroleo_wti*"]
+  comercio_exterior:
+    nombre: Comercio exterior
+    descripcion: Exportaciones e importaciones de bienes, por producto, y la balanza comercial.
+    tablas: ["silver/bcch/expo_*", "silver/bcch/impo_*", "gold/series/balanza_comercial*", "gold/series/exportaciones_bienes_*",
+             "gold/series/importaciones_bienes_*", gold/comercio_exterior]
+  finanzas_publicas:
+    nombre: Finanzas públicas
+    descripcion: Ingresos, gastos y balance del Gobierno Central, partida por partida.
+    tablas: ["silver/dipres/*", "gold/series/dipres_*", gold/series/balance_fiscal_pib, gold/series/gasto_fiscal_pib,
+             gold/series/ingresos_fiscales_pib, gold/finanzas_publicas]
+  inversion_extranjera:
+    nombre: Inversión extranjera
+    descripcion: Inversión extranjera directa por país, sector y región.
+    tablas: [silver/bcch/ied_total, "silver/bcch/ied_reg_*", silver/ied_paises/ied, gold/series/ied_total, "gold/series/ied_reg_*",
+             gold/ied_paises, gold/paquetes/ied]
+  regiones:
+    nombre: Regiones y población
+    descripcion: PIB por región y actividad, PIB per cápita, población y empleo de cada región.
+    tablas: ["silver/bcch/pib_reg_*", "silver/bcch/pob_*", "silver/bcch/labor_*", "gold/series/pib_reg_*", "gold/series/pob_*",
+             "gold/series/labor_*", "gold/series/pib_per_capita*", gold/pib_per_capita, gold/paquetes/regiones,
+             "gold/paquetes/region_*"]
+  proyecciones:
+    nombre: Proyecciones
+    descripcion: Crecimiento que proyectaban la encuesta de expectativas, el Banco Central (IPoM) y el FMI, edición por edición.
+    tablas: ["silver/bcch/eee_pib_*", "silver/proyecciones/*", "gold/series/eee_pib_*", gold/proyecciones, gold/paquetes/proyecciones]
+  desigualdad:
+    nombre: Desigualdad
+    descripcion: Gini y reparto del ingreso por decil, calculados desde los microdatos de la encuesta CASEN.
+    tablas: ["silver/casen/*", gold/desigualdad]
+  mundo:
+    nombre: Otros países
+    descripcion: Indicadores del Banco Mundial para todos los países, para comparar a Chile.
+    tablas: ["silver/banco_mundial/*", "gold/mundo/*"]
+  sitio:
+    nombre: Resúmenes y control
+    descripcion: Archivos que arma el sitio con todo lo anterior, como el semáforo, el catálogo, los avisos de calidad y los datos que
+      lee el asistente.
+    tablas: [gold/semaforo, gold/catalogo, gold/calidad, gold/fuentes, gold/biblioteca, gold/expedientes, gold/paquetes/linea,
+             gold/paquetes/indicadores]
+
+# Cómo se llama en el mapa un grupo de tablas cuyos archivos parten igual (labor_des_reg_RM, labor_ocu_reg_XV...), cuando sus nombres
+# no tienen un comienzo en común que lo diga.
+familias:
+  consumo: Consumo privado
+  desempleo: Desempleo
+  dipres: Partidas de ingresos y gastos
+  dolar: Dólar
+  exportaciones: Exportaciones
+  fred: Dólar global y VIX
+  gasto: Gasto de gobierno
+  ied: Inversión extranjera
+  imacec: IMACEC
+  importaciones: Importaciones
+  inflacion: Inflación y aportes
+  labor: Empleo por región
+  peso: Peso de cada parte del PIB
+  pib: PIB
+  pob: Población
+  tc: Otras monedas
+
+# Qué es cada columna de las tablas, para el esquema de cada una (con * como comodín). Los nombres son los del archivo: los de
+# bronze los puso la fuente. Una columna sin descripción la avisa la prueba src/features/lago/esquema.test.js.
+columnas:
+  # Series de silver y gold
+  date: Fecha del dato (año-mes-día). En las series mensuales, trimestrales y anuales es el primer día del período.
+  value: El dato, en la unidad de la tabla. Vacío si no hay dato en esa fecha.
+  serie: Clave de la serie, la misma del nombre de su archivo.
+  tabla: Archivo de donde sale la fila.
+  # Archivos con varios niveles
+  ruta: Camino hasta el dato dentro del archivo, que guarda la información en varios niveles.
+  valor: El dato de esa fila.
+  # Banco Central
+  indexDateString: Fecha del dato como la entrega el Banco Central (día-mes-año).
+  statusCode: Estado del dato según el Banco Central. OK si hay dato, ND si no está disponible.
+  # Banco Mundial
+  indicator.id: Código del indicador en el Banco Mundial.
+  indicator.value: Nombre del indicador, en inglés.
+  country.id: Código del país o grupo de países, de dos letras.
+  country.value: Nombre del país o grupo, en inglés.
+  countryiso3code: Código del país o grupo, de tres letras.
+  unit: Unidad que informa la fuente (casi siempre vacía).
+  obs_status: Nota de la fuente sobre el dato (casi siempre vacía).
+  decimal: Decimales con que la fuente sugiere mostrar el dato.
+  iso2Code: Código del país, de dos letras.
+  name: Nombre del país o grupo.
+  region.*: Región del mundo a la que pertenece (código y nombre).
+  adminregion.*: Región según la clasificación administrativa del Banco Mundial.
+  incomeLevel.*: Nivel de ingreso del país según el Banco Mundial.
+  lendingType.*: Tipo de préstamo al que puede acceder el país en el Banco Mundial.
+  capitalCity: Capital del país.
+  longitude: Longitud de la capital.
+  latitude: Latitud de la capital.
+  pais: Código del país o grupo, de tres letras.
+  anio: Año del dato.
+  region: Región del mundo.
+  nivel_ingreso: Nivel de ingreso según el Banco Mundial.
+  agregado: Indica si es un grupo de países (sí) o un país (no).
+  # Estados Unidos
+  observation_date: Fecha del dato (año-mes-día).
+  DTWEXBGS: Índice del dólar frente a las monedas de sus socios comerciales.
+  VIXCLS: Índice de volatilidad VIX al cierre del día.
+  effectiveDate: Día en que rigió la tasa.
+  type: Tipo de tasa. EFFR es la tasa efectiva de fondos federales.
+  percentRate: Tasa efectiva del día, en %.
+  percentPercentile*: Percentil de las tasas de las operaciones de ese día, en %.
+  targetRateFrom: Piso del rango meta de la Fed, en %.
+  targetRateTo: Techo del rango meta de la Fed, en %.
+  volumeInBillions: Monto de las operaciones del día, en miles de millones de dólares.
+  revisionIndicator: Marca de la fuente si el dato fue revisado.
+  footnoteId: Número de la nota al pie de la fuente, si tiene.
+  intraDayLow: Tasa más baja del día, en % (la fuente la dejó de informar en 2016).
+  intraDayHigh: Tasa más alta del día, en % (la fuente la dejó de informar en 2016).
+  stdDeviation: Desviación estándar de las tasas del día (la fuente la dejó de informar en 2016).
+  Date: Fecha del dato como la entrega el Tesoro (mes/día/año).
+  "* Mo": Tasa del bono a ese plazo en meses, en % anual.
+  "* Month": Tasa del bono a ese plazo en meses, en % anual.
+  "* Yr": Tasa del bono a ese plazo en años, en % anual.
+  "* YR": Tasa real del bono indexado a ese plazo en años, en % anual.
+  # Proyecciones, inversión extranjera, CASEN y DIPRES
+  TIME_PERIOD: Año del dato.
+  OBS_VALUE: Crecimiento del PIB en ese año, en %. Desde el año de la edición en adelante es una proyección.
+  edicion: Informe que hizo la proyección.
+  fecha_edicion: Mes de publicación del informe.
+  minimo: Piso del rango proyectado, en %.
+  maximo: Techo del rango proyectado, en %.
+  direccion: Sentido de la inversión, hacia Chile o desde Chile.
+  medida: Flujo (lo invertido en el año) o stock (lo acumulado).
+  desglose: Cómo se reparte el total, por país o por sector.
+  nivel: Nivel de la fila dentro del desglose (total, continente, país o sector).
+  grupo: Grupo al que pertenece la fila, por ejemplo el continente de un país.
+  nombre: Nombre del país, sector o partida.
+  ingreso: Tipo de ingreso (del trabajo, autónomo, monetario o subsidios del Estado).
+  indicador: Qué mide la fila (Gini, un índice entre deciles o la participación de un decil).
+  decil: Décima parte de la población, del 1 (menores ingresos) al 10 (mayores). Vacío si el indicador es de toda la población.
+  id: Código que identifica la fila.
+  padre: Partida que la contiene. Vacío en las partidas principales.

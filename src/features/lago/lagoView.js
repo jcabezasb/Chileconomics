@@ -35,12 +35,6 @@ export const coincide = (id, patrones = []) => (
     && patrones.some((patron) => !patron.startsWith('!') && calza(id, patron))
 );
 
-// De qué tablas sale una tabla y cuáles se arman con ella.
-export const relaciones = (tabla, tablas) => ({
-    origen: tabla.origen ? tablas.filter((otra) => otra.id !== tabla.id && coincide(otra.id, tabla.origen)) : [],
-    destino: tablas.filter((otra) => otra.id !== tabla.id && coincide(tabla.id, otra.origen))
-});
-
 const sinTildes = (texto) => String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 // Tablas de una capa que cumplen los filtros, por fuente y nombre. Cada palabra buscada debe aparecer en el
@@ -131,6 +125,9 @@ export const destinoDesdeHash = (hash) => {
     const [, id = '', fecha = ''] = texto.match(/^(.*?)(?:@(\d{4}-\d{2}-\d{2}))?$/) || [];
     return { id: hash && /^#lago\//i.test(hash) ? id : '', fecha };
 };
+
+// El tema abierto en '#lago/tema/inflacion' ('inflacion'); null si es una tabla.
+export const temaDe = (id) => id.match(/^tema\/(.+)$/)?.[1] ?? null;
 
 export const hashDe = (id = '', fecha = '') => `#lago${id ? `/${id}` : ''}${id && fecha ? `@${fecha}` : ''}`;
 
