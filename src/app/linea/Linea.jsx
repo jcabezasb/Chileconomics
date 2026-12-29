@@ -77,10 +77,13 @@ const pintar = (canvas, d, { curva, cursor, rango, techo, onForma }) => {
 
 // La curva y su trama de puntos en un canvas (son miles de marcas: en SVG sería lento). Cuando cambia `curva` o `techo`,
 // pasa de la forma anterior a la nueva. `cursor` y `rango` van de 0 a 1; `techo` es la altura del máximo en la pantalla.
+// `espera` son los ms que la primera curva con datos aguarda, plana, antes de moverse.
 // `onForma` recibe en cada cuadro la zona bajo la línea, como un polígono de CSS.
-const Linea = ({ curva, cursor, rango, techo, onForma, theme }) => {
+const Linea = ({ curva, conDatos, espera = 0, cursor, rango, techo, onForma, theme }) => {
     const canvas = useRef(null);
-    const dibujo = useRef({ actual: Array(MUESTRAS).fill(0), techo, desde: null, techoDesde: techo, inicio: 0, cuadro: 0 });
+    const dibujo = useRef({
+        actual: espera ? curva : Array(MUESTRAS).fill(0), techo, desde: null, techoDesde: techo, inicio: 0, cuadro: 0, estrenada: false
+    });
     const entrada = useRef(null);
 
     const pedir = useCallback(() => {
@@ -99,8 +102,9 @@ const Linea = ({ curva, cursor, rango, techo, onForma, theme }) => {
         const d = dibujo.current;
         d.desde = d.actual;
         d.techoDesde = d.techo;
-        d.inicio = performance.now();
-    }, [curva, techo]);
+        d.inicio = performance.now() + (conDatos && !d.estrenada ? espera : 0);
+        d.estrenada ||= conDatos;
+    }, [curva, techo, conDatos, espera]);
 
     useEffect(() => {
         entrada.current = { curva, cursor, rango, techo, onForma };
