@@ -8,6 +8,16 @@
     padding: 1.5rem;
     overflow: auto;
     z-index: 60;
+    animation: aparecer 0.25s ease-out;
+}
+
+.indicator-modal-backdrop.se-cierra {
+    animation: irse 0.26s ease-out forwards;
+}
+
+.indicator-modal-backdrop.se-cierra .indicator-modal {
+    scale: 0.98;
+    transition: scale 0.26s ease-out;
 }
 
 .data-modal-backdrop {
@@ -28,6 +38,25 @@
     padding: 2.6rem 1.2rem 1.2rem;
     box-shadow: var(--shadow-lg);
     overflow: auto;
+    outline: none;
+    animation: ventana-abre 0.45s var(--sale);
+}
+
+@keyframes ventana-abre {
+    from {
+        opacity: 0;
+        translate: 0 22px;
+        scale: 0.97;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .indicator-modal-backdrop,
+    .indicator-modal {
+        animation: none !important;
+        transition: none !important;
+        scale: none !important;
+    }
 }
 
 .indicator-modal-close {
@@ -73,7 +102,6 @@
 .indicator-modal--detail {
     width: min(1040px, calc(100vw - 3rem));
     padding: 0;
-    outline: none;
 }
 
 .detail {

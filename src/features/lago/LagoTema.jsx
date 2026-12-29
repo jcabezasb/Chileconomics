@@ -89,7 +89,7 @@ const LagoTema = ({ tema, lago, onIr }) => {
     const listo = suyas.length <= ARCHIVOS_SIN_PREGUNTAR || pedidas.has(capa);
 
     return (
-        <article className="lago-tabla">
+        <article className="lago-tabla aparece">
             <button type="button" className="lago-volver" onClick={() => onIr()}>
                 <ArrowLeft size={15} strokeWidth={2} aria-hidden="true" />
                 Lago de datos

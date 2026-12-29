@@ -39,6 +39,8 @@
   /* Sin sombras en tarjetas y controles: solo los elementos flotantes (modales, panel del asistente) */
   --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.14);
 
+  /* --sombra-trama (en cada tema): los puntos de la sombra dentro de los muebles de la Biblioteca */
+
   /* Tema claro por defecto */
   --bg-primary: #fafafa;
   --bg-card: #ffffff;
@@ -60,6 +62,7 @@
   --serie-3: #8c8c8c;
   --serie-4: #bdbdbd;
   --serie-5: #e0e0e0;
+  --sombra-trama: rgb(0 0 0 / 0.22);
 }
 
 /* Visitante sin tema guardado y con el sistema en oscuro: mismo oscuro que [data-theme="dark"] */
@@ -85,6 +88,7 @@
     --serie-3: #7d8286;
     --serie-4: #4d5357;
     --serie-5: #2a2e31;
+  --sombra-trama: rgb(0 0 0 / 0.5);
     --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.5);
   }
 }
@@ -110,6 +114,7 @@
   --serie-3: #7d8286;
   --serie-4: #4d5357;
   --serie-5: #2a2e31;
+  --sombra-trama: rgb(0 0 0 / 0.5);
   --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.5);
 }
 
@@ -134,4 +139,5 @@
   --serie-3: #8c8c8c;
   --serie-4: #bdbdbd;
   --serie-5: #e0e0e0;
+  --sombra-trama: rgb(0 0 0 / 0.22);
 }

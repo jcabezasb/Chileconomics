@@ -2,11 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, FileText, X } from 'lucide-react';
 import Mini from '../../shared/charts/Mini';
 import { IconButton } from '../../shared/components/controls';
+import { useCierre } from '../../shared/hooks/useSalida';
 import { fechaLarga } from '../lago/lagoView';
 import { enlaceAPagina, ideasCon, lomoDe, resumenDe, textoDelDato, tramosDePaginas } from './bibliotecaView';
-
-const CIERRE = 260; // ms: lo que dura .libro.se-cierra en biblioteca.css
-const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const Afuera = ({ href, icon: Icon = ExternalLink, children, ...resto }) => (
     <a className="libro-enlace" href={href} target="_blank" rel="noreferrer" {...resto}>
@@ -136,7 +134,7 @@ const Resumen = ({ documento, temas, filtros }) => {
 const Libro = ({ libro, anterior, siguiente, biblioteca, filtros, onAbrir, onCerrar }) => {
     const { documento, curva } = libro;
     const dialogo = useRef(null);
-    const [seCierra, setSeCierra] = useState(false);
+    const [seCierra, cerrar] = useCierre(onCerrar);
 
     // Desde dónde sale el libro: la posición de su lomo respecto del centro de la pantalla.
     useLayoutEffect(() => {
@@ -157,13 +155,6 @@ const Libro = ({ libro, anterior, siguiente, biblioteca, filtros, onAbrir, onCer
     }, [documento.id]);
     useEffect(() => () => document.getElementById(`lomo-${ultimo.current}`)?.focus({ preventScroll: true }), []);
 
-    useEffect(() => {
-        if (!seCierra) return undefined;
-        const espera = setTimeout(onCerrar, sinMovimiento() ? 0 : CIERRE);
-        return () => clearTimeout(espera);
-    }, [seCierra, onCerrar]);
-
-    const cerrar = () => setSeCierra(true);
     const teclas = (event) => {
         const otro = { ArrowLeft: anterior, ArrowRight: siguiente }[event.key];
         if (otro && !event.target.closest('.plot')) onAbrir(otro.id);

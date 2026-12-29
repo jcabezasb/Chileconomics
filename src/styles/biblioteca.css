@@ -1,76 +1,184 @@
 /* Biblioteca (features/biblioteca): estanterías con un libro por documento, y el libro que se abre. El buscador usa los
    controles de lago.css. */
 
-/* --- Estanterías --- */
+/* --- Estanterías: muebles vistos de frente, todos parados en el mismo piso --- */
 .biblioteca-muebles {
+    --puntos: conic-gradient(var(--sombra-trama) 25%, transparent 0) 0 0 / 4px 4px; /* la sombra es la trama del sitio */
     display: flex;
     flex-wrap: wrap;
-    gap: 2rem 1.75rem;
+    align-items: flex-end;
+    gap: 2.4rem 1.5rem;
     margin-top: 1.4rem;
 }
 
-/* El ancho crece con los libros: una fuente con muchos ocupa toda la fila; las chicas comparten una. */
+/* El ancho crece con los libros: en pantallas anchas una fuente con muchos usa dos repisas y las chicas van al lado. */
 .estanteria {
-    --repisa: 236px; /* alto de una repisa: el libro, el aire de arriba y la tabla */
-    --tabla: 11px;
+    --repisa: 238px; /* alto de una repisa: el libro, el aire de arriba y la tabla */
+    --tabla: 16px;
+    --canto: 10px; /* lo que se ve de frente de la tabla; el resto es su cara de arriba, donde se paran los libros */
+    --pie: 13px; /* del borde de abajo de la repisa a la base del libro */
+    --madera: var(--bg-chip);
+    --fondo: color-mix(in srgb, var(--bg-chip) 42%, var(--bg-primary));
     display: flex;
     flex-direction: column;
-    flex: 1 1 clamp(17rem, calc(var(--libros) * 5rem), 100%);
+    flex: 1 1 clamp(13rem, calc(var(--libros) * 1.75rem), 100%);
     min-width: 0;
 }
 
-.estanteria-placa {
-    display: flex;
-    flex-wrap: wrap;
-    flex: 1;
-    align-items: baseline;
-    align-content: center;
-    justify-content: space-between;
-    gap: 0.2rem 1rem;
-    padding: 0.6rem 0.8rem;
-    border: 1px solid var(--border-strong);
-    border-bottom: 0;
-    border-radius: var(--radius) var(--radius) 0 0;
-    background: var(--bg-chip);
+/* Cornisa: una moldura arriba y otra abajo, más anchas que el friso donde va el nombre. */
+.estanteria-cornisa {
+    position: relative;
+    margin: 0 5px;
+    padding: 1.05rem 0.9rem 0.95rem;
+    border-inline: 1px solid var(--border-strong);
+    background: var(--madera);
 }
 
-.estanteria-placa h2 {
+.estanteria-cornisa::before,
+.estanteria-cornisa::after {
+    content: '';
+    position: absolute;
+    inset: 0 -6px auto;
+    height: 7px;
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    background: var(--madera);
+}
+
+.estanteria-cornisa::after {
+    inset: auto -3px 0;
+    height: 5px;
+}
+
+.estanteria-cornisa h2 {
     margin: 0;
     font-size: 0.95rem;
     font-weight: 500;
+    line-height: 1.3;
+    text-wrap: balance;
 }
 
-.estanteria-placa p,
-.estanteria-nota {
-    margin: 0;
+.estanteria-cornisa p,
+.biblioteca-nota {
+    margin: 0.2rem 0 0;
     font-family: var(--font-mono);
     font-size: 0.7rem;
+    line-height: 1.5;
     color: var(--text-secondary);
 }
 
-.estanteria-nota {
-    margin-top: 0.6rem;
-    line-height: 1.5;
+.biblioteca-nota {
+    margin-top: 1.4rem;
+}
+
+/* Los dos costados son el borde ancho del cuerpo. */
+.estanteria-cuerpo {
+    margin: 0 5px;
+    padding: 0 11px;
+    border-inline: 1px solid var(--border-strong);
+    background: var(--madera);
 }
 
 /* La tabla de cada repisa se repite cada --repisa: con más filas de libros aparecen más repisas. */
 .estanteria-repisas {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     gap: 0 3px;
     margin: 0;
-    padding: 0 0.7rem;
-    border: 1px solid var(--border-strong);
-    border-top: 0;
-    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 0 0.6rem;
+    border-inline: 1px solid var(--border-strong);
     background: repeating-linear-gradient(
         to bottom,
         transparent 0 calc(var(--repisa) - var(--tabla)),
-        var(--border-strong) calc(var(--repisa) - var(--tabla)) calc(var(--repisa) - var(--tabla) + 1px),
-        var(--bg-chip) calc(var(--repisa) - var(--tabla) + 1px) calc(var(--repisa) - 1px),
-        var(--border-strong) calc(var(--repisa) - 1px) var(--repisa)
-    );
+        var(--border-strong) 0 calc(var(--repisa) - var(--tabla) + 1px),
+        color-mix(in srgb, var(--border-strong) 45%, var(--madera)) 0 calc(var(--repisa) - var(--canto)),
+        var(--border-strong) 0 calc(var(--repisa) - var(--canto) + 1px),
+        var(--madera) 0 calc(var(--repisa) - 1px),
+        var(--border-strong) 0 var(--repisa)
+    ), var(--fondo);
     list-style: none;
+}
+
+/* La sombra que cada tabla deja sobre el fondo, y la de los costados */
+.estanteria-repisas::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--puntos);
+    mask-image:
+        repeating-linear-gradient(to bottom, black 0, transparent 46px var(--repisa)),
+        linear-gradient(to right, black, transparent 18px calc(100% - 18px), black),
+        repeating-linear-gradient(to bottom, black 0 calc(var(--repisa) - var(--tabla)), transparent 0 var(--repisa));
+    mask-composite: add, intersect; /* la de los costados no pasa por encima de las tablas */
+    pointer-events: none;
+}
+
+.estanteria-puertas {
+    display: flex;
+    gap: 5px;
+    padding: 7px 0 9px;
+}
+
+.estanteria-puertas span {
+    position: relative;
+    flex: 1;
+    height: 84px;
+    border: 1px solid var(--border-strong);
+}
+
+/* El panel hundido de la puerta y su tirador, del lado en que se juntan */
+.estanteria-puertas span::before {
+    content: '';
+    position: absolute;
+    inset: 9px;
+    border: 1px solid var(--border-strong);
+    background: var(--fondo);
+}
+
+.estanteria-puertas span::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 7px);
+    right: 3px;
+    width: 3px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--text-secondary);
+}
+
+.estanteria-puertas span:nth-child(even)::after {
+    right: auto;
+    left: 3px;
+}
+
+/* Zócalo, las dos patas y la sombra en el piso */
+.estanteria-patas {
+    position: relative;
+    height: 24px;
+    margin: 0 2px;
+    background:
+        linear-gradient(var(--border-strong), var(--border-strong)) 10px 7px / 20px 11px no-repeat,
+        linear-gradient(var(--border-strong), var(--border-strong)) calc(100% - 10px) 7px / 20px 11px no-repeat;
+}
+
+.estanteria-patas::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 0 0 2px 2px;
+    background: var(--madera);
+}
+
+.estanteria-patas::after {
+    content: '';
+    position: absolute;
+    inset: 17px -6px 0;
+    border-top: 1px solid var(--border-strong);
+    background: var(--puntos);
+    mask-image: linear-gradient(to right, transparent, black 12% 88%, transparent);
 }
 
 .lomo-lugar {
@@ -79,7 +187,7 @@
     align-items: flex-end;
     width: var(--grosor);
     height: var(--repisa);
-    padding-bottom: var(--tabla);
+    padding-bottom: var(--pie);
 }
 
 .lomo {
@@ -184,7 +292,7 @@
 .lomo-lugar.esta-afuera::before {
     content: '';
     position: absolute;
-    inset: auto 0 var(--tabla);
+    inset: auto 0 var(--pie);
     height: 200px;
     border: 1px dashed var(--border-strong);
     border-bottom: 0;
@@ -541,17 +649,22 @@
     transform: scale(0.94);
 }
 
-@media (max-width: 820px) {
-    .biblioteca-muebles {
-        gap: 1.6rem;
+/* Sin espacio para todos en una fila: el mueble grande ocupa la suya y los chicos comparten otra. */
+@media (max-width: 1380px) {
+    .estanteria {
+        flex-basis: clamp(13rem, calc(var(--libros) * 5rem), 100%);
     }
+}
 
+@media (max-width: 560px) {
     .estanteria {
         flex-basis: 100%;
     }
+}
 
+@media (max-width: 820px) {
     .estanteria-repisas {
-        padding: 0 0.5rem;
+        padding: 0 0.35rem;
     }
 
     .libro-mesa {

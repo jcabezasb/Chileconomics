@@ -35,7 +35,7 @@ const TOKENS_POR_TEMA = [
     '--bg-primary', '--bg-card', '--bg-chip', '--border', '--border-strong',
     '--text-primary', '--text-secondary', '--accent', '--accent-text', '--text-on-accent',
     '--trend-up', '--trend-down', '--semaforo-verde', '--semaforo-amarillo', '--semaforo-rojo',
-    '--serie-1', '--serie-2', '--serie-3', '--serie-4', '--serie-5',
+    '--serie-1', '--serie-2', '--serie-3', '--serie-4', '--serie-5', '--sombra-trama',
 ];
 
 const oscuro = bloque(variables, '[data-theme="dark"]');

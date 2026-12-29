@@ -55,6 +55,7 @@ const PibComparisonChart = ({ data }) => {
                                     width={barWidth}
                                     from={y(from)}
                                     to={y(to)}
+                                    cero={y(0)}
                                     color={PIB_COMPONENT_COLORS[COMPONENTS[i].key]}
                                 />
                             )))}

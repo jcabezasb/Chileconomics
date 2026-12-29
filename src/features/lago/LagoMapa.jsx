@@ -49,7 +49,7 @@ const LagoMapa = ({ ids, foco, lago, onIr }) => {
                     ))}
                 </div>
                 <div className="lago-mapa-dibujo" style={{ height: alto }}>
-                    <svg viewBox={`0 0 ${ANCHO} ${alto}`} preserveAspectRatio="none" aria-hidden="true">
+                    <svg key={[...abiertos].join()} viewBox={`0 0 ${ANCHO} ${alto}`} preserveAspectRatio="none" aria-hidden="true">
                         {lineas.map((linea) => (
                             <path
                                 key={linea.clave}

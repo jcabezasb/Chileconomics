@@ -418,7 +418,9 @@
     position: relative;
 }
 
+/* Al abrir un grupo, las tablas corren a su nuevo lugar y después aparecen las líneas que las unen. */
 .lago-mapa-dibujo > svg {
+    animation: aparecer 0.35s 0.35s ease-out backwards;
     position: absolute;
     inset: 0;
     width: 100%;
@@ -455,6 +457,8 @@
     position: absolute;
     left: 0;
     right: 0;
+    animation: aparecer 0.45s ease-out;
+    transition: top 0.45s var(--sale);
 }
 
 .lago-mapa-titulo {
@@ -681,5 +685,13 @@
 
     .lago-filas-marco {
         max-height: 70vh;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lago-mapa-dibujo > svg,
+    .lago-mapa-columnas li {
+        animation: none;
+        transition: none;
     }
 }

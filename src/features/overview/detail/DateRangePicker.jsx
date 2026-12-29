@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatShortDate } from '../../../shared/utils/format';
 import { MONTHS_SHORT, getSeriesFrequency, toDayKey, toMonthKey } from '../../../shared/utils/dates';
+import { useSalida } from '../../../shared/hooks/useSalida';
 
 // Fechas disponibles agrupadas: años -> meses -> días.
 const buildDateTree = (dates) => {
@@ -45,6 +46,7 @@ const OptionGrid = ({ options, selected, onSelect, format = (option) => option }
 // el resto, mes. Solo ofrece fechas con datos.
 const DateRangePicker = ({ series, value, onChange }) => {
     const [openField, setOpenField] = useState(null);
+    const lista = useSalida(openField);
     const [step, setStep] = useState({ start: 'year', end: 'year' });
     const containerRef = useRef(null);
 
@@ -97,13 +99,14 @@ const DateRangePicker = ({ series, value, onChange }) => {
                             onClick={(event) => {
                                 event.stopPropagation();
                                 setOpenField(openField === field ? null : field);
-                                setStep((prev) => ({ ...prev, [field]: 'year' }));
+                                // Solo al abrir: al cerrar, la lista sale tal como estaba.
+                                if (openField !== field) setStep((prev) => ({ ...prev, [field]: 'year' }));
                             }}
                         >
                             {display(value[field])}
                         </button>
-                        {openField === field ? (
-                            <div className="date-range-dropdown">
+                        {lista.visible === field ? (
+                            <div className={`date-range-dropdown cuadro-flotante${lista.seCierra ? ' se-cierra' : ''}`} inert={lista.seCierra}>
                                 {step[field] === 'year' ? (
                                     <>
                                         <div className="date-range-step">Año</div>

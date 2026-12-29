@@ -155,8 +155,11 @@
   color: var(--semaforo-amarillo);
 }
 
-.semaforo-detalle {
+.semaforo-lista > .desplegable {
   grid-column: 1 / -1;
+}
+
+.semaforo-detalle {
   padding: 1.1rem 0 2rem;
   border-top: 1px solid var(--border-strong);
 }

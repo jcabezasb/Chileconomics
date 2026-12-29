@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import DataReveal from '../../shared/components/DataReveal';
+import { useSalida } from '../../shared/hooks/useSalida';
 import PibComparisonChart from './PibComparisonChart';
 import { PIB_COMPONENT_COLORS } from './pibColors';
 import PibModal from './PibModal';
@@ -15,6 +16,7 @@ const sparklineTrend = (history) => {
 
 const PibCompositionSection = () => {
     const [showPibInfo, setShowPibInfo] = useState(false);
+    const info = useSalida(showPibInfo);
     const [showPibModal, setShowPibModal] = useState(false);
     const {
         periodYears,
@@ -53,8 +55,8 @@ const PibCompositionSection = () => {
                         >
                             ?
                         </button>
-                        {showPibInfo ? (
-                            <div className="overview-pib-info-box">
+                        {info.visible ? (
+                            <div className={`overview-pib-info-box cuadro-flotante${info.seCierra ? ' se-cierra' : ''}`}>
                                 El PIB mide el valor total de los bienes y servicios finales producidos en el país.
                                 &ldquo;Corriente&rdquo; significa que está expresado a precios del período, sin ajuste por inflación.
                             </div>
