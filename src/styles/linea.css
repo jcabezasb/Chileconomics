@@ -423,7 +423,7 @@ body {
     }
 }
 
-/* --- Recorrido: todas las páginas en una línea --------------------------------------------------- */
+/* --- Recorrido: la barra de abajo, con las páginas en grupos ------------------------------------- */
 
 .recorrido {
     position: fixed;
@@ -436,106 +436,110 @@ body {
 }
 
 .recorrido nav {
-    --entre: clamp(4px, 1vw, 18px);
     display: flex;
     flex: 1;
     min-width: 0;
     height: var(--alto-recorrido);
 }
 
-/* Volver al inicio: fuera de lo que se desliza, separado por una línea */
-.recorrido nav .recorrido-inicio {
-    gap: 0.4rem;
-    padding: 0 0.9rem 0 var(--margen);
-    border-right: 1px solid var(--border);
-    color: var(--text-primary);
-}
-
-.recorrido nav .recorrido-inicio::before {
-    right: 0;
-}
-
-.recorrido-paradas {
-    --fade-left: 0px;
-    --fade-right: 0px;
-    position: relative;
-    display: flex;
-    flex: 1;
-    justify-content: space-between;
-    gap: var(--entre);
-    min-width: 0;
-    height: 100%;
-    padding: 0 var(--margen) 0 0.9rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-    mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent 100%);
-}
-
-.recorrido-paradas::-webkit-scrollbar {
-    display: none;
-}
-
-/* Degradado donde quedan páginas ocultas: indica que la barra se desliza */
-.recorrido-paradas.has-more-left {
-    --fade-left: 28px;
-}
-
-.recorrido-paradas.has-more-right {
-    --fade-right: 36px;
-}
-
-.recorrido nav a {
+.recorrido nav > :is(a, button) {
     position: relative;
     display: flex;
     flex: none;
     align-items: center;
+    gap: 0.45rem;
     min-width: 44px;
-    padding: 0 8px;
+    padding: 0 clamp(9px, 2vw, 28px);
+    border: 0;
+    background: none;
     color: var(--text-secondary);
     font: 500 0.8rem var(--font-mono);
     text-decoration: none;
+    cursor: pointer;
     transition: color 0.2s ease;
 }
 
-.recorrido nav a:hover {
+.recorrido nav > .recorrido-inicio {
+    padding: 0 0.9rem 0 var(--margen);
+    border-right: 1px solid var(--border);
+}
+
+.recorrido nav > :is(a, button):hover,
+.recorrido nav > :is(.recorrido-inicio, [aria-expanded="true"]) {
     color: var(--text-primary);
 }
 
-.recorrido nav a::before {
+/* Dónde está uno: la línea verde sobre la portada o sobre el grupo de la página */
+.recorrido nav > :is(a, button)::before {
     content: '';
     position: absolute;
-    top: 0;
-    left: 0;
-    right: calc(-1 * var(--entre));
-    height: 2px;
+    inset: 0 0 auto;
+    height: 4px;
     background: var(--accent);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.5s var(--sale);
 }
 
-/* La línea verde sigue de corrido desde "Inicio" */
-.recorrido-paradas a:first-child::before {
-    left: -0.9rem;
-}
-
-.recorrido nav a.es-pasada::before {
-    transform: none;
-    opacity: 0.45;
-}
-
-.recorrido nav a[aria-current]::before {
-    right: 0;
-    height: 4px;
+.recorrido nav > [aria-current]::before {
     transform: none;
 }
 
-.recorrido nav a[aria-current] {
+.recorrido nav > [aria-current] {
     color: var(--accent-text);
 }
 
-.recorrido nav a:focus-visible {
+.recorrido nav > :is(a, button):focus-visible {
     outline-offset: -4px;
+}
+
+.recorrido nav > button svg {
+    transition: rotate 0.28s var(--sale);
+}
+
+.recorrido nav > button[aria-expanded="true"] svg {
+    rotate: 180deg;
+}
+
+/* Las páginas del grupo abierto, justo sobre la barra */
+.recorrido-paginas {
+    position: absolute;
+    inset: auto 0 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: clamp(1rem, 3vw, 2.5rem);
+    max-height: calc(100svh - var(--alto-recorrido) - env(safe-area-inset-bottom));
+    padding: 1.2rem var(--margen) 1.4rem;
+    overflow-y: auto;
+    border-top: 1px solid var(--border);
+    background: var(--bg-primary);
+    box-shadow: var(--shadow-lg);
+    clip-path: inset(-40px 0 0); /* la sombra va solo hacia arriba, no sobre la barra */
+    list-style: none;
+}
+
+.recorrido-paginas a {
+    display: block;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--border);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.recorrido-paginas a:is(:hover, [aria-current]) {
+    color: var(--accent-text);
+}
+
+.recorrido-paginas a:focus-visible {
+    outline-offset: -2px;
+}
+
+.recorrido-paginas small {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
 }
 
 .recorrido-preguntar {
@@ -713,8 +717,33 @@ body {
         transform: none;
     }
 
+    .recorrido nav > button svg {
+        display: none;
+    }
+
     .recorrido-preguntar {
         padding-left: 1rem;
+    }
+
+    .recorrido-paginas {
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: 0.4rem 0.6rem;
+    }
+
+    .recorrido-paginas li:first-child a {
+        border-top: 0;
+    }
+
+    .recorrido-paginas a {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .recorrido-paginas small {
+        margin-top: 0;
+        text-align: right;
     }
 
     .indice a {
@@ -735,6 +764,26 @@ body {
         display: inline;
         margin-right: 0.5rem;
         font-size: 1rem;
+    }
+}
+
+/* Teléfonos angostos: la barra se aprieta para caber entera */
+@media (max-width: 384px) {
+    .recorrido nav > :is(a, button) {
+        padding-inline: 5px;
+        font-size: 0.74rem;
+    }
+
+    .recorrido nav > .recorrido-inicio {
+        padding: 0 10px 0 var(--margen);
+    }
+
+    .recorrido-inicio svg {
+        display: none;
+    }
+
+    .recorrido-preguntar {
+        padding-inline: 10px;
     }
 }
 

@@ -1,50 +1,84 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ChevronUp } from 'lucide-react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { ATAJO, useAsistente } from '../../features/chat/asistenteContexto';
-import useMenuScroll from '../hooks/useMenuScroll';
-import { PARADAS } from '../routes';
+import { useSalida } from '../../shared/hooks/useSalida';
+import { GRUPOS, paradaDe } from '../routes';
 import Enlace from './Enlace';
 
-const [INICIO, ...PAGINAS] = PARADAS;
+const INICIO = paradaDe('inicio');
 
-// Navegación del sitio: una barra fija abajo con todas las páginas al mismo nivel. La línea verde muestra hasta dónde
-// va el recorrido. En pantallas angostas se desliza hacia los lados, menos "Inicio", que queda siempre a la vista.
+// Navegación del sitio: una barra fija abajo con "Inicio" y las páginas en grupos. Cada grupo abre, hacia arriba, la lista
+// de sus páginas con lo que trae cada una. La línea verde marca el grupo de la página en que uno está.
 const Recorrido = ({ parada, ir }) => {
     const { activo, abrir } = useAsistente();
-    const { trackRef, edges, onScroll } = useMenuScroll(parada);
-    const actual = PAGINAS.findIndex(({ id }) => id === parada);
+    const [abierto, setAbierto] = useState(null);
+    const { visible, seCierra } = useSalida(abierto);
+    const navRef = useRef(null);
     const enInicio = parada === INICIO.id;
+
+    // Se cierra al tocar fuera, al salir con el teclado y con Escape, que devuelve el foco al botón.
+    useEffect(() => {
+        if (!abierto) return undefined;
+        const fuera = ({ target }) => {
+            if (!navRef.current.contains(target)) setAbierto(null);
+        };
+        const tecla = ({ key }) => {
+            if (key !== 'Escape') return;
+            navRef.current.querySelector('[aria-expanded="true"]').focus();
+            setAbierto(null);
+        };
+        document.addEventListener('pointerdown', fuera);
+        document.addEventListener('focusin', fuera);
+        document.addEventListener('keydown', tecla);
+        return () => {
+            document.removeEventListener('pointerdown', fuera);
+            document.removeEventListener('focusin', fuera);
+            document.removeEventListener('keydown', tecla);
+        };
+    }, [abierto]);
+
+    const irA = (href) => {
+        setAbierto(null);
+        ir(href);
+    };
 
     return (
         <div className="recorrido">
-            <nav aria-label="Páginas del sitio">
+            <nav ref={navRef} aria-label="Páginas del sitio">
                 <Enlace
                     href={INICIO.href}
-                    ir={ir}
-                    className={`recorrido-inicio${enInicio ? '' : ' es-pasada'}`}
+                    ir={irA}
+                    className="recorrido-inicio"
                     aria-current={enInicio ? 'page' : undefined}
                     title={enInicio ? undefined : 'Volver al inicio'}
                 >
                     {enInicio ? null : <ArrowLeft size={14} strokeWidth={2} aria-hidden="true" />}
-                    {INICIO.corto}
+                    {INICIO.nombre}
                 </Enlace>
-                <div
-                    ref={trackRef}
-                    className={`recorrido-paradas${edges.left ? ' has-more-left' : ''}${edges.right ? ' has-more-right' : ''}`}
-                    onScroll={onScroll}
-                >
-                    {PAGINAS.map(({ id, corto, nombre, href }, i) => (
-                        <Enlace
-                            key={id}
-                            href={href}
-                            ir={ir}
-                            className={i < actual ? 'es-pasada' : undefined}
-                            aria-current={i === actual ? 'page' : undefined}
-                            title={nombre === corto ? undefined : nombre}
+                {GRUPOS.map(({ id, nombre, paradas }) => (
+                    <Fragment key={id}>
+                        <button
+                            type="button"
+                            aria-expanded={abierto === id}
+                            aria-current={paradas.some((una) => una.id === parada) ? 'true' : undefined}
+                            onClick={() => setAbierto(abierto === id ? null : id)}
                         >
-                            {corto}
-                        </Enlace>
-                    ))}
-                </div>
+                            {nombre}
+                            <ChevronUp size={14} strokeWidth={2} aria-hidden="true" />
+                        </button>
+                        {visible === id ? (
+                            <ul className={`recorrido-paginas cuadro-flotante hacia-arriba${seCierra ? ' se-cierra' : ''}`} aria-label={nombre} inert={seCierra}>
+                                {paradas.map((una) => (
+                                    <li key={una.id}>
+                                        <Enlace href={una.href} ir={irA} aria-current={una.id === parada ? 'page' : undefined}>
+                                            {una.nombre} <small>{una.detalle}</small>
+                                        </Enlace>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : null}
+                    </Fragment>
+                ))}
             </nav>
             {activo ? (
                 <button type="button" className="recorrido-preguntar" onClick={() => abrir()}>
