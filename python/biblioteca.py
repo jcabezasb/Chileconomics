@@ -65,6 +65,8 @@ def _revisar_datos(datos, nombre):
         _exigir(campo not in OPCIONALES or type(valor) is OPCIONALES[campo], nombre, f"{campo} no es válido")
         if campo in ("enlace", "enlace_pdf", "copia_leida"):
             _exigir(_es_https(valor), nombre, f"{campo} no es un enlace https")
+        if campo == "enlace_pdf":  # el sitio y el chat le agregan "#page=N"
+            _exigir("#" not in valor, nombre, "enlace_pdf no lleva # (la página se agrega sola)")
     _exigir(datos["tipo"] in cargar("biblioteca")["tipos"], nombre, f"el tipo {datos['tipo']!r} no existe")
     _exigir(datos["paginas"] > datos["desfase_pdf"] >= 0, nombre, "paginas o desfase_pdf no son válidos")
 

@@ -71,6 +71,7 @@ def test_reads_ideas_with_their_pages():
     ("enlace: https://www.bcentral.cl/informe\n", "", "falta enlace"),
     ("https://www", "http://www", "no es un enlace https"),
     ("https://www", "https://[www", "informe-2026-06.md: enlace no es un enlace https"),
+    ("desfase_pdf: 1", "desfase_pdf: 1\nenlace_pdf: https://www.bcentral.cl/a.pdf#page=1", "enlace_pdf no lleva #"),
     ("fecha: 2026-06-17", "fecha: junio", "fecha no es válido"),
     ("fecha: 2026-06-17", "fecha: 2026-13-45", "informe-2026-06.md: los datos del documento no son"),
     ("series: [ipc_general]", "series: []", "series no es válido"),

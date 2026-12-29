@@ -29,7 +29,7 @@ minúsculas sin tilde, números y guiones: es el código con que lo cita el chat
 | `fecha` | Día de publicación (`AAAA-MM-DD`) |
 | `cierre` | Opcional: hasta qué día llegan los datos que usó el documento. Si tiene varios cierres, no se pone |
 | `enlace` | Página oficial del documento |
-| `enlace_pdf` | Opcional: PDF oficial, solo si se abre en el navegador. Si el sitio obliga a descargarlo (como el del CFA), no se pone y las citas llevan a `enlace` |
+| `enlace_pdf` | Opcional: PDF oficial, sin `#` (el sitio y el chat le agregan la página), solo si se abre en el navegador. Si el sitio obliga a descargarlo (como el del CFA), no se pone y las citas llevan a `enlace` |
 | `copia_leida` | Opcional: si no se pudo leer el PDF oficial, de dónde salió la copia con que se hizo la ficha |
 | `tipo` | Uno de los de `config/biblioteca.yaml` |
 | `paginas` | Cuántas páginas tiene el PDF |
