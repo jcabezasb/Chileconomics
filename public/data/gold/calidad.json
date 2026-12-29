@@ -7,6 +7,13 @@
    "clave": "bcp_2",
    "nombre": "Tasa bonos en pesos a 2 años (BCP)",
    "detalle": "último dato del 2026-12-16 (13 días; lo normal es hasta 7)"
+  },
+  {
+   "nivel": "revisar",
+   "tipo": "salto",
+   "clave": "bcp_5",
+   "nombre": "Tasa bonos en pesos a 5 años (BCP)",
+   "detalle": "el dato del 2026-12-28 es muy anormal: cambió +0,27 respecto del dato anterior: 6,2 veces su variación habitual (límite 6)"
   }
  ],
  "sin_datos": [

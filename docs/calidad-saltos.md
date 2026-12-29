@@ -38,9 +38,9 @@ Cada dato desde 2016 medido con la historia que había hasta el dato anterior, c
 corrido ese día. Los avisos de una serie aparecen en su fila, con las desviaciones entre paréntesis (signo:
 subió o bajó).
 
-**Avisos por año:** 2016: 8, 2017: 5, 2018: 9, 2019: 29, 2020: 124, 2021: 35, 2022: 23, 2023: 18, 2024: 6, 2025: 5, 2026: 14.
+**Avisos por año:** 2016: 8, 2017: 5, 2018: 9, 2019: 29, 2020: 124, 2021: 35, 2022: 23, 2023: 18, 2024: 6, 2025: 5, 2026: 15.
 
-**Por frecuencia:** diaria 94, mensual 159, trimestral 23.
+**Por frecuencia:** diaria 95, mensual 159, trimestral 23.
 
 **Métodos:** % (log), estacional: 209; % (log): 126; diferencia: 41; % (log), con piso: 10; % (log), con piso, estacional: 9; diferencia, estacional: 7; escalonada (límite fijo): 7.
 
@@ -495,12 +495,12 @@ subió o bajó).
 | `pib_reg_X_industria` | PIB de industria manufacturera, Los Lagos | trimestral | % (log), estacional (83%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 83% de sus cambios) | 0 | — |
 | `pib_reg_X_resto` | PIB de resto de bienes, Los Lagos | trimestral | % (log), estacional (65%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 65% de sus cambios) | 0 | — |
 
-## Tasas de interes (6 series, 38 avisos)
+## Tasas de interes (6 series, 39 avisos)
 
 | Clave | Serie | Frecuencia | Método | Por qué | Avisos | Cuándo |
 |---|---|---|---|---|---|---|
 | `bcp_2` | Tasa bonos en pesos a 2 años (BCP) | diaria | diferencia | es una tasa o un saldo: se mide la diferencia en su unidad | 12 | 2016-11-14 (+7,4), 2017-07-31 (+7,0), 2019-06-10 (-7,4), 2019-09-26 (+6,5), 2019-11-14 (+9,5), 2019-12-04 (+6,5), 2021-09-01 (+7,9), 2021-10-13 (+6,3) y 4 más |
-| `bcp_5` | Tasa bonos en pesos a 5 años (BCP) | diaria | diferencia | es una tasa o un saldo: se mide la diferencia en su unidad | 10 | 2016-11-10 (+7,8), 2016-11-14 (+7,5), 2019-06-10 (-7,2), 2019-11-15 (-10,2), 2020-03-18 (+8,1), 2021-09-01 (+7,6), 2021-09-08 (+6,3), 2021-10-07 (+6,2) y 2 más |
+| `bcp_5` | Tasa bonos en pesos a 5 años (BCP) | diaria | diferencia | es una tasa o un saldo: se mide la diferencia en su unidad | 11 | 2016-11-10 (+7,8), 2016-11-14 (+7,5), 2019-06-10 (-7,2), 2019-11-15 (-10,2), 2020-03-18 (+8,1), 2021-09-01 (+7,6), 2021-09-08 (+6,3), 2021-10-07 (+6,2) y 3 más |
 | `bcp_10` | Tasa bonos en pesos a 10 años (BCP) | diaria | diferencia | es una tasa o un saldo: se mide la diferencia en su unidad | 7 | 2016-11-10 (+7,7), 2016-11-14 (+7,2), 2019-01-02 (+11,8), 2019-06-10 (-8,9), 2019-11-15 (-11,1), 2020-03-18 (+9,0), 2026-09-11 (+8,5) |
 | `bcu_10` | Tasa bonos en UF a 10 años (BCU) | diaria | diferencia | es una tasa o un saldo: se mide la diferencia en su unidad | 6 | 2016-11-10 (+6,0), 2016-11-14 (+9,2), 2019-06-10 (-6,0), 2019-11-14 (+14,6), 2019-11-15 (-11,3), 2023-10-30 (+7,1) |
 | `bcu_5` | Tasa bonos en UF a 5 años (BCU) | diaria | diferencia | es una tasa o un saldo: se mide la diferencia en su unidad | 3 | 2016-11-14 (+8,0), 2019-11-14 (+14,6), 2019-11-15 (-12,3) |
