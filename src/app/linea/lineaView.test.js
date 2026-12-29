@@ -38,6 +38,7 @@ describe('la curva', () => {
         const desde = [0, 0, 0];
         const hasta = [1, 1, 1];
         expect(transicion(desde, hasta, 0)).toEqual({ curva: desde, lista: false });
+        expect(transicion(desde, hasta, -500)).toEqual({ curva: desde, lista: false }); // en espera: todavía no se mueve
         const [primero, , ultimo] = transicion(desde, hasta, 100).curva;
         expect(primero).toBeGreaterThan(ultimo);
         expect(transicion(desde, hasta, Infinity)).toEqual({ curva: hasta, lista: true });

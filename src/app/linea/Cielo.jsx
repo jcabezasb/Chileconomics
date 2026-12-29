@@ -10,6 +10,7 @@ const SALTOS = { ArrowLeft: -1, ArrowRight: 1, Home: -Infinity, End: Infinity };
 
 // En la portada, la curva llega más arriba para cruzar el nombre del sitio.
 const TECHO = { portada: 0.2, cifras: 0.5, pagina: 0.3 };
+const ESPERA_PORTADA = 500; // ms: al entrar al sitio, la curva parte cuando la página ya se ve
 const BAJADA = 0.35; // fracción de la pantalla que hay que bajar para pasar de la portada a las cifras
 
 // true cuando ya se bajó lo suficiente para cambiar el nombre del sitio por las cifras.
@@ -118,6 +119,8 @@ const Cielo = ({ titulo, serie, portada, theme, children }) => {
             <div className={`cielo-curva${conSerie ? ' se-recorre' : ''}`} {...eventos}>
                 <Linea
                     curva={curva}
+                    conDatos={conSerie}
+                    espera={portada ? ESPERA_PORTADA : 0}
                     cursor={punto === null ? null : fraccion(punto)}
                     rango={extremos}
                     techo={TECHO[vista]}
