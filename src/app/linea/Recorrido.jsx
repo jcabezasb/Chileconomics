@@ -16,38 +16,37 @@ const Recorrido = ({ parada, ir }) => {
     const navRef = useRef(null);
     const enInicio = parada === INICIO.id;
 
-    // Se cierra al tocar fuera, al salir con el teclado y con Escape, que devuelve el foco al botón.
+    // Se cierra al cambiar de página (también con "atrás"), al tocar fuera o en el espacio libre de la barra, al salir con
+    // el teclado y con Escape, que devuelve el foco al botón.
     useEffect(() => {
         if (!abierto) return undefined;
+        const cerrar = () => setAbierto(null);
         const fuera = ({ target }) => {
-            if (!navRef.current.contains(target)) setAbierto(null);
+            if (target === navRef.current || !navRef.current.contains(target)) cerrar();
         };
         const tecla = ({ key }) => {
             if (key !== 'Escape') return;
             navRef.current.querySelector('[aria-expanded="true"]').focus();
-            setAbierto(null);
+            cerrar();
         };
+        window.addEventListener('popstate', cerrar); // lo avisa toda navegación (useRoute)
         document.addEventListener('pointerdown', fuera);
         document.addEventListener('focusin', fuera);
         document.addEventListener('keydown', tecla);
         return () => {
+            window.removeEventListener('popstate', cerrar);
             document.removeEventListener('pointerdown', fuera);
             document.removeEventListener('focusin', fuera);
             document.removeEventListener('keydown', tecla);
         };
     }, [abierto]);
 
-    const irA = (href) => {
-        setAbierto(null);
-        ir(href);
-    };
-
     return (
         <div className="recorrido">
             <nav ref={navRef} aria-label="Páginas del sitio">
                 <Enlace
                     href={INICIO.href}
-                    ir={irA}
+                    ir={ir}
                     className="recorrido-inicio"
                     aria-current={enInicio ? 'page' : undefined}
                     title={enInicio ? undefined : 'Volver al inicio'}
@@ -70,7 +69,7 @@ const Recorrido = ({ parada, ir }) => {
                             <ul className={`recorrido-paginas cuadro-flotante hacia-arriba${seCierra ? ' se-cierra' : ''}`} aria-label={nombre} inert={seCierra}>
                                 {paradas.map((una) => (
                                     <li key={una.id}>
-                                        <Enlace href={una.href} ir={irA} aria-current={una.id === parada ? 'page' : undefined}>
+                                        <Enlace href={una.href} ir={ir} aria-current={una.id === parada ? 'page' : undefined}>
                                             {una.nombre} <small>{una.detalle}</small>
                                         </Enlace>
                                     </li>

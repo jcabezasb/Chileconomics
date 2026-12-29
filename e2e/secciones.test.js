@@ -143,14 +143,19 @@ test('teléfono: la barra cabe entera, y cada grupo abre sus páginas y se cierr
     const { pagina, errores } = await abrir('/datos#biblioteca', 'telefono', { activo: true, disponible: true });
     const barra = pagina.locator('.recorrido');
     await barra.getByRole('button', { name: 'Preguntar' }).waitFor();
-    const botones = await barra.locator('nav > *, .recorrido-preguntar').evaluateAll((todos) => todos.map((uno) => {
-        const { left, right } = uno.getBoundingClientRect();
-        return [Math.round(left), Math.round(right)];
-    }));
-    assert.equal(botones.length, 5);
-    botones.forEach(([izquierda, derecha], i) => {
-        assert.ok(izquierda >= (botones[i - 1]?.[1] ?? 0) - 1 && derecha <= 390, 'la barra no cabe o se superpone');
-    });
+    // 360 px: los teléfonos más angostos usan una barra más apretada (linea.css).
+    for (const ancho of [390, 360]) {
+        await pagina.setViewportSize({ width: ancho, height: 844 });
+        const botones = await barra.locator('nav > *, .recorrido-preguntar').evaluateAll((todos) => todos.map((uno) => {
+            const { left, right } = uno.getBoundingClientRect();
+            return [Math.round(left), Math.round(right)];
+        }));
+        assert.equal(botones.length, 5);
+        botones.forEach(([izquierda, derecha], i) => {
+            assert.ok(izquierda >= (botones[i - 1]?.[1] ?? 0) - 1 && derecha <= ancho, `a ${ancho} px la barra no cabe o se superpone`);
+        });
+    }
+    await pagina.setViewportSize({ width: 390, height: 844 });
 
     const respaldo = barra.getByRole('button', { name: 'Respaldo' });
     const paginas = barra.locator('.recorrido-paginas');
@@ -170,6 +175,28 @@ test('teléfono: la barra cabe entera, y cada grupo abre sus páginas y se cierr
 
     await barra.getByRole('link', { name: 'Inicio' }).click();
     assert.equal(new URL(pagina.url()).pathname, '/');
+    assert.deepEqual(errores, []);
+    await pagina.close();
+});
+
+test('barra: un grupo abierto se cierra con "atrás" y al tocar el espacio libre de la barra', async () => {
+    const { pagina, errores } = await abrir('/datos#pib', 'escritorio');
+    const barra = pagina.locator('.recorrido');
+    const paginas = barra.locator('.recorrido-paginas');
+    await barra.getByRole('button', { name: 'Datos' }).click();
+    await paginas.getByRole('link', { name: /^Regiones/ }).click();
+    await paginas.waitFor({ state: 'detached' });
+
+    await barra.getByRole('button', { name: 'Respaldo' }).click();
+    await paginas.waitFor();
+    await pagina.goBack();
+    await paginas.waitFor({ state: 'detached', timeout: 5000 });
+
+    await barra.getByRole('button', { name: 'Respaldo' }).click();
+    await paginas.waitFor();
+    const { x, y, width, height } = await barra.locator('nav').boundingBox();
+    await pagina.mouse.click(x + width - 5, y + height / 2);
+    await paginas.waitFor({ state: 'detached', timeout: 5000 });
     assert.deepEqual(errores, []);
     await pagina.close();
 });
