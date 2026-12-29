@@ -5,7 +5,7 @@ import DataReveal from '../../shared/components/DataReveal';
 import useAsyncData from '../../shared/hooks/useAsyncData';
 import Estanteria from './Estanteria';
 import Libro from './Libro';
-import { estanterias, hashDeLibro, libroDesdeHash, pasaFiltro } from './bibliotecaView';
+import { estanterias, hashDeLibro, libroDesdeHash, pasaFiltro, textoDelDato } from './bibliotecaView';
 import '../../styles/sources.css';
 import '../../styles/lago.css';
 import '../../styles/biblioteca.css';
@@ -83,6 +83,12 @@ const BibliotecaSection = () => {
                         <Estanteria key={uno.institucion} estante={uno} pasan={pasan} abierto={id} onAbrir={abrir} />
                     ))}
                 </div>
+                {estantes.filter(({ maximo }) => maximo).map(({ institucion, maximo: { curva } }) => (
+                    <p key={institucion} className="biblioteca-nota">
+                        {institucion}: el verde de cada lomo sube con {curva.frase} del mes anterior al informe. El más
+                        alto: {textoDelDato(curva).valor}, en {textoDelDato(curva).cuando}.
+                    </p>
+                ))}
                 <p className="sources-footnote">
                     Aquí no se guardan los documentos: cada libro enlaza al original. Los resúmenes son de Chileconomics, hechos con
                     ayuda de inteligencia artificial, y cada idea dice en qué página está. Las cifras son las que daba el documento

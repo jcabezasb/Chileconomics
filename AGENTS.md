@@ -154,6 +154,9 @@ python -m pytest python/tests
   estilo dither, instalado desde GitHub fijado a un commit). Recibe `loading` y `replayOn` (lo que,
   al cambiar, vuelve a decodificar el contenido); `data-ascii="skip"` deja quietas las barras de botones.
 - `e2e/`: prueba de humo con Chrome sobre el build, en escritorio y teléfono (una página nueva entra sola desde `routes.js`).
+- `src/styles/movimiento.css` y `src/shared/hooks/useSalida.js`: cómo se abre y se cierra todo (clases `aparece`, `desplegable`,
+  `cuadro-flotante`; `useSalida` y `useCierre` dejan ver la salida antes de quitar algo). Toda ventana usa
+  `src/shared/components/Ventana.jsx`. Algo nuevo que se abra usa esto, no una animación propia.
 - `src/shared/utils/`: funciones puras con pruebas (`*.test.js`).
 - `src/styles/`: `global.css` importa lo que usan todas las páginas; cada sección y cada artículo del blog importa su hoja en
   su componente, con sus ajustes para celular al final. Variables de tema en `variables.css`.

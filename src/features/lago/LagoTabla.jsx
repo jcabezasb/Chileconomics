@@ -151,7 +151,7 @@ const LagoTabla = ({ tabla, fecha, lago, versiones, onIr }) => {
     ].filter(([, valor]) => valor);
 
     return (
-        <article className="lago-tabla">
+        <article className="lago-tabla aparece">
             <button type="button" className="lago-volver" onClick={() => onIr()}>
                 <ArrowLeft size={15} strokeWidth={2} aria-hidden="true" />
                 Lago de datos

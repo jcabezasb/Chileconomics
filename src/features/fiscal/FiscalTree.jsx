@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
+import { useSalida } from '../../shared/hooks/useSalida';
 import { formatPct, formatSignedPct, formatThousandMillions } from './fiscalFormat';
 
 const changeClass = (value) => {
@@ -11,6 +12,9 @@ const TreeRow = ({ node, expanded, onToggle, selectedId, onSelect }) => {
     const hasChildren = node.children.length > 0;
     const isOpen = expanded.has(node.id);
     const isRoot = node.depth === 0;
+    const ramas = useSalida(hasChildren && isOpen);
+    // Lo que ya viene abierto no se anima al cargar: solo lo que la persona abre.
+    const [tocada, setTocada] = useState(false);
     const showShare = !isRoot && Number.isFinite(node.share) && node.share > 0;
 
     return (
@@ -26,7 +30,10 @@ const TreeRow = ({ node, expanded, onToggle, selectedId, onSelect }) => {
                             className={`fiscal-toggle${isOpen ? ' is-open' : ''}`}
                             aria-expanded={isOpen}
                             aria-label={`${isOpen ? 'Cerrar' : 'Abrir'} ${node.label}`}
-                            onClick={() => onToggle(node.id)}
+                            onClick={() => {
+                                setTocada(true);
+                                onToggle(node.id);
+                            }}
                         >
                             <ChevronRight size={14} strokeWidth={2.4} aria-hidden="true" />
                         </button>
@@ -48,18 +55,22 @@ const TreeRow = ({ node, expanded, onToggle, selectedId, onSelect }) => {
                     {formatSignedPct(node.realChange)}
                 </span>
             </div>
-            {hasChildren && isOpen
-                ? node.children.map((child) => (
-                    <TreeRow
-                        key={child.id}
-                        node={child}
-                        expanded={expanded}
-                        onToggle={onToggle}
-                        selectedId={selectedId}
-                        onSelect={onSelect}
-                    />
-                ))
-                : null}
+            {ramas.visible ? (
+                <div className={`desplegable${ramas.seCierra ? ' se-cierra' : tocada ? ' se-abre' : ''}`} role="presentation">
+                    <div role="presentation">
+                        {node.children.map((child) => (
+                            <TreeRow
+                                key={child.id}
+                                node={child}
+                                expanded={expanded}
+                                onToggle={onToggle}
+                                selectedId={selectedId}
+                                onSelect={onSelect}
+                            />
+                        ))}
+                    </div>
+                </div>
+            ) : null}
         </>
     );
 };

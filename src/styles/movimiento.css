@@ -1,0 +1,126 @@
+/* Cómo aparece y se va todo lo que se abre: ventanas, desplegables, menús, tablas y barras. Movimientos cortos, con la
+   misma curva (--sale) del resto del sitio. La salida dura CIERRE (shared/hooks/useSalida.js). */
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes irse {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes subir {
+    from {
+        opacity: 0;
+        translate: 0 14px;
+    }
+}
+
+@keyframes bajar {
+    from {
+        opacity: 0;
+        translate: 0 -8px;
+    }
+}
+
+@keyframes guardar {
+    to {
+        opacity: 0;
+        translate: 0 -8px;
+    }
+}
+
+/* El recorte va en los dos extremos: tapa lo que sobresale mientras se mueve y desaparece al terminar. */
+@keyframes desplegar {
+    from {
+        grid-template-rows: 0fr;
+        clip-path: inset(0);
+        opacity: 0;
+    }
+
+    to {
+        grid-template-rows: 1fr;
+        clip-path: inset(0);
+    }
+}
+
+@keyframes plegar {
+    from {
+        clip-path: inset(0);
+    }
+
+    to {
+        grid-template-rows: 0fr;
+        clip-path: inset(0);
+        opacity: 0;
+    }
+}
+
+/* Contenido que reemplaza a otro en el mismo lugar (gráfico por tabla, una vista por otra) */
+.aparece {
+    animation: subir 0.4s var(--sale);
+}
+
+/* Algo que se abre empujando lo de abajo. Lleva un solo hijo. */
+.desplegable {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+}
+
+.desplegable > * {
+    min-height: 0;
+}
+
+.desplegable.se-abre {
+    animation: desplegar 0.45s var(--sale);
+}
+
+.desplegable.se-cierra {
+    animation: plegar 0.26s ease-out forwards;
+}
+
+/* Cuadros que flotan bajo un botón */
+.cuadro-flotante {
+    animation: bajar 0.28s var(--sale);
+}
+
+.cuadro-flotante.se-cierra {
+    animation: guardar 0.26s ease-out forwards;
+    pointer-events: none;
+}
+
+/* <details>: donde el navegador no sabe animar hasta el alto del contenido, se abre de una vez. */
+@supports (interpolate-size: allow-keywords) {
+    details {
+        interpolate-size: allow-keywords;
+    }
+
+    details::details-content {
+        block-size: 0;
+        overflow: clip;
+        opacity: 0;
+        transition: block-size 0.45s var(--sale), opacity 0.3s ease, content-visibility 0.45s allow-discrete;
+    }
+
+    details[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aparece,
+    .desplegable,
+    .cuadro-flotante {
+        animation: none !important;
+    }
+
+    details::details-content {
+        transition: none;
+    }
+}

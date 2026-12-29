@@ -28,7 +28,7 @@ const LagoFilas = ({ tabla, recientesPrimero = false }) => {
 
     if (!filas.length) return <p className="lago-vacio">Este archivo no tiene filas.</p>;
     return (
-        <div className="lago-filas">
+        <div className="lago-filas aparece">
             <div className="lago-filas-barra">
                 <label className="lago-buscar">
                     <Search size={14} strokeWidth={2} aria-hidden="true" />

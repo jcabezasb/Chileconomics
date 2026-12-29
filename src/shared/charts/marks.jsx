@@ -17,7 +17,7 @@ export const AreaMark = ({ points, height, escalon, ...props }) => (
 export const BarMark = ({ x, width, from, to, color, ...props }) => {
     if (!Number.isFinite(to) || !Number.isFinite(from)) return null;
     return (
-        <g className="plot-bar" stroke={color} fill={color} {...props}>
+        <g className="plot-bar" style={{ transformOrigin: to <= from ? 'bottom' : 'top' }} stroke={color} fill={color} {...props}>
             <rect x={x} y={Math.min(from, to)} width={width} height={Math.abs(from - to)} />
             <path className="plot-trama" d={tramaBarra(x, width, from, to)} />
             <path className="plot-bar-cap" d={`M${x},${to}h${width}`} />

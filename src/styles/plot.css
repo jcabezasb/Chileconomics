@@ -84,7 +84,18 @@
     pointer-events: none;
 }
 
-/* Barra: cuerpo apenas visible, trama y una línea en el extremo */
+/* Barra: cuerpo apenas visible, trama y una línea en el extremo. Al aparecer crece desde su base. */
+.plot-bar {
+    transform-box: fill-box;
+    animation: plot-crece 600ms var(--sale);
+}
+
+@keyframes plot-crece {
+    from {
+        scale: 1 0;
+    }
+}
+
 .plot-bar rect {
     fill-opacity: 0.2;
     stroke: none;
@@ -116,7 +127,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .plot-draw {
+    .plot-draw,
+    .plot-bar {
         animation: none;
     }
 }

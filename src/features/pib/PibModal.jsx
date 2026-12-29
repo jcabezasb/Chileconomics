@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useMemo, useState } from 'react';
+import Ventana from '../../shared/components/Ventana';
 import PibComparisonChart from './PibComparisonChart';
 import { downloadCsv } from '../../shared/utils/download';
 import { formatNumber, formatQuarterLabel } from '../../shared/utils/format';
-import '../../styles/indicatorModal.css';
 import '../../styles/pibModal.css';
 
 const buildCsv = (rows) => {
@@ -24,24 +23,6 @@ const PibModal = ({
     // Rango elegido por la persona ('' mientras no elija: se usan los últimos 4 trimestres).
     const [chosenStart, setRangeStart] = useState('');
     const [chosenEnd, setRangeEnd] = useState('');
-    useEffect(() => {
-        if (!data) return undefined;
-
-        const handleKeyDown = (event) => {
-            if (event.key === 'Escape') {
-                onClose();
-            }
-        };
-
-        const previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-        document.addEventListener('keydown', handleKeyDown);
-
-        return () => {
-            document.body.style.overflow = previousOverflow;
-            document.removeEventListener('keydown', handleKeyDown);
-        };
-    }, [data, onClose]);
 
     const periodOptions = useMemo(() => (
         (availablePeriods || [])
@@ -96,112 +77,107 @@ const PibModal = ({
 
     if (!data) return null;
 
-    return createPortal(
-        <div className="indicator-modal-backdrop" onClick={onClose}>
-            <div
-                className="indicator-modal pib-modal"
-                role="dialog"
-                aria-modal="true"
-                aria-label="PIB corriente - detalle"
-                onClick={(event) => event.stopPropagation()}
-            >
-                <button
-                    type="button"
-                    className="indicator-modal-close"
-                    onClick={onClose}
-                >
-                    Cerrar
-                </button>
-                <div className="pib-modal-header">
-                    <div>
-                        <h3 className="pib-modal-title">PIB corriente</h3>
-                        <p className="pib-modal-subtitle">Composición del PIB a precios del período (referencia 2018).</p>
-                    </div>
+    return (
+        <Ventana etiqueta="PIB corriente - detalle" className="pib-modal" onClose={onClose}>
+            {(cerrar) => (
+                <>
                     <button
                         type="button"
-                        className="pib-modal-download"
-                        onClick={handleDownload}
-                        disabled={!chartData.length}
+                        className="indicator-modal-close"
+                        onClick={cerrar}
                     >
-                        Descargar datos
+                        Cerrar
                     </button>
-                </div>
-                <div className="pib-modal-controls">
-                    <div className="pib-modal-control">
-                        <span className="pib-modal-label">Desde</span>
-                        <select
-                            className="period-select"
-                            value={rangeStart || ''}
-                            onChange={(event) => {
-                                const value = event.target.value;
-                                setRangeStart(value);
-                                if (rangeEnd && value > rangeEnd) setRangeEnd(value);
-                            }}
-                            disabled={!periodOptions.length}
-                        >
-                            {periodOptions.map((period) => (
-                                <option key={period.date} value={period.date}>{period.label}</option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="pib-modal-control">
-                        <span className="pib-modal-label">Hasta</span>
-                        <select
-                            className="period-select"
-                            value={rangeEnd || ''}
-                            onChange={(event) => {
-                                const value = event.target.value;
-                                setRangeEnd(value);
-                                if (rangeStart && value < rangeStart) setRangeStart(value);
-                            }}
-                            disabled={!periodOptions.length}
-                        >
-                            {periodOptions.map((period) => (
-                                <option key={period.date} value={period.date}>{period.label}</option>
-                            ))}
-                        </select>
-                    </div>
-                </div>
-                <div className="pib-modal-chart">
-                    {chartData.length ? (
-                        <div
-                            className="pib-modal-chart-inner"
-                            style={{ minWidth: `${chartData.length * 72}px` }}
-                        >
-                            <PibComparisonChart data={chartData} />
+                    <div className="pib-modal-header">
+                        <div>
+                            <h3 className="pib-modal-title">PIB corriente</h3>
+                            <p className="pib-modal-subtitle">Composición del PIB a precios del período (referencia 2018).</p>
                         </div>
-                    ) : (
-                        <p className="pib-empty">No hay trimestres con todos los componentes en este rango.</p>
-                    )}
-                </div>
-                <div className="pib-modal-scroll">
-                    <section className="pib-modal-section">
-                        <h4>Qué es el PIB corriente</h4>
-                        <p>
-                            El PIB corriente mide el valor de los bienes y servicios finales producidos en el país
-                            usando los precios del período observado. Esto significa que recoge cambios en cantidades
-                            y también cambios en precios.
-                        </p>
-                        <p>
-                            Es útil para conocer el tamaño nominal de la economía y para comparar la composición del
-                            gasto dentro de un mismo período.
-                        </p>
-                    </section>
-                    <section className="pib-modal-section">
-                        <h4>Qué es el PIB real</h4>
-                        <p>
-                            El PIB real ajusta los valores a precios constantes, eliminando el efecto de la inflación.
-                            Así se puede observar el crecimiento económico en términos de volumen.
-                        </p>
-                        <p>
-                            Al comparar distintos períodos, el PIB real permite ver si la economía produce más o menos
-                            bienes y servicios, sin que el resultado se distorsione por variaciones de precios.
-                        </p>
-                    </section>
-                </div>
-            </div>
-        </div>,
-        document.body
+                        <button
+                            type="button"
+                            className="pib-modal-download"
+                            onClick={handleDownload}
+                            disabled={!chartData.length}
+                        >
+                            Descargar datos
+                        </button>
+                    </div>
+                    <div className="pib-modal-controls">
+                        <div className="pib-modal-control">
+                            <span className="pib-modal-label">Desde</span>
+                            <select
+                                className="period-select"
+                                value={rangeStart || ''}
+                                onChange={(event) => {
+                                    const value = event.target.value;
+                                    setRangeStart(value);
+                                    if (rangeEnd && value > rangeEnd) setRangeEnd(value);
+                                }}
+                                disabled={!periodOptions.length}
+                            >
+                                {periodOptions.map((period) => (
+                                    <option key={period.date} value={period.date}>{period.label}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="pib-modal-control">
+                            <span className="pib-modal-label">Hasta</span>
+                            <select
+                                className="period-select"
+                                value={rangeEnd || ''}
+                                onChange={(event) => {
+                                    const value = event.target.value;
+                                    setRangeEnd(value);
+                                    if (rangeStart && value < rangeStart) setRangeStart(value);
+                                }}
+                                disabled={!periodOptions.length}
+                            >
+                                {periodOptions.map((period) => (
+                                    <option key={period.date} value={period.date}>{period.label}</option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+                    <div className="pib-modal-chart">
+                        {chartData.length ? (
+                            <div
+                                className="pib-modal-chart-inner"
+                                style={{ minWidth: `${chartData.length * 72}px` }}
+                            >
+                                <PibComparisonChart data={chartData} />
+                            </div>
+                        ) : (
+                            <p className="pib-empty">No hay trimestres con todos los componentes en este rango.</p>
+                        )}
+                    </div>
+                    <div className="pib-modal-scroll">
+                        <section className="pib-modal-section">
+                            <h4>Qué es el PIB corriente</h4>
+                            <p>
+                                El PIB corriente mide el valor de los bienes y servicios finales producidos en el país
+                                usando los precios del período observado. Esto significa que recoge cambios en cantidades
+                                y también cambios en precios.
+                            </p>
+                            <p>
+                                Es útil para conocer el tamaño nominal de la economía y para comparar la composición del
+                                gasto dentro de un mismo período.
+                            </p>
+                        </section>
+                        <section className="pib-modal-section">
+                            <h4>Qué es el PIB real</h4>
+                            <p>
+                                El PIB real ajusta los valores a precios constantes, eliminando el efecto de la inflación.
+                                Así se puede observar el crecimiento económico en términos de volumen.
+                            </p>
+                            <p>
+                                Al comparar distintos períodos, el PIB real permite ver si la economía produce más o menos
+                                bienes y servicios, sin que el resultado se distorsione por variaciones de precios.
+                            </p>
+                        </section>
+                    </div>
+                </>
+            )}
+        </Ventana>
     );
 };
 

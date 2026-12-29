@@ -95,7 +95,7 @@ export const DetailPanel = ({
                 </div>
             ) : null}
             {legend}
-            <div className="detail-panel-body">
+            <div key={String(showTable)} className="detail-panel-body aparece">
                 {tableData ? (
                     <SeriesTable {...tableData} maxHeight={260} />
                 ) : children}

@@ -4,6 +4,7 @@
 @import '@fontsource-variable/geist-mono/wght.css';
 @import './variables.css';
 @import './base.css';
+@import './movimiento.css';
 @import './linea.css';
 @import './placeholder.css';
 @import './blog.css';

@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import { ArrowRight, ChevronDown, Clock } from 'lucide-react';
+import { useSalida } from '../../shared/hooks/useSalida';
 import HistoriaFranja from './HistoriaFranja';
 import useColumnas from './useColumnas';
 import useSemaforo from './useSemaforo';
@@ -57,8 +58,9 @@ const Rangos = ({ item }) => (item.rangos ? (
     </ul>
 ) : item.regla);
 
-// La regla, qué dato se mira, el fundamento y el enlace a su ficha en Datos.
-const Detalle = ({ item, onIrADatos }) => {
+// La regla, qué dato se mira, el fundamento y el enlace a su ficha en Datos. Se despliega bajo su fila; al pasar a otro
+// criterio de la misma fila cambia solo el contenido.
+const Detalle = ({ item, seCierra, onIrADatos }) => {
     const irADatos = (event) => {
         // Clic normal: se navega dentro del sitio. Con Ctrl, Cmd o rueda, el navegador abre otra pestaña.
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -67,29 +69,33 @@ const Detalle = ({ item, onIrADatos }) => {
     };
 
     return (
-        <li id={idDetalle(item)} className={`semaforo-detalle is-${item.color}`} aria-label={`${item.nombre}: regla y fundamento`}>
-            <dl>
-                <div>
-                    <dt>Regla</dt>
-                    <dd><Rangos item={item} /></dd>
-                </div>
-                {item.resumen ? (
+        <li id={idDetalle(item)} className={`desplegable ${seCierra ? 'se-cierra' : 'se-abre'}`} aria-label={`${item.nombre}: regla y fundamento`}>
+            <div>
+                <div key={item.id} className={`semaforo-detalle aparece is-${item.color}`}>
+                <dl>
                     <div>
-                        <dt>Qué se mira</dt>
-                        <dd>{item.medida ? `${item.medida}, ${item.resumen}` : item.resumen}.</dd>
+                        <dt>Regla</dt>
+                        <dd><Rangos item={item} /></dd>
                     </div>
+                    {item.resumen ? (
+                        <div>
+                            <dt>Qué se mira</dt>
+                            <dd>{item.medida ? `${item.medida}, ${item.resumen}` : item.resumen}.</dd>
+                        </div>
+                    ) : null}
+                    <div className="semaforo-detalle-ancho">
+                        <dt>Por qué</dt>
+                        <dd>{item.fundamento}</dd>
+                    </div>
+                </dl>
+                {item.historia ? <HistoriaFranja key={item.id} nombre={item.nombre} historia={item.historia} /> : null}
+                {item.enlace ? (
+                    <a className="semaforo-enlace" href={item.enlace} onClick={irADatos}>
+                        Ver {item.nombre.toLowerCase()} en Datos <ArrowRight size={14} aria-hidden="true" />
+                    </a>
                 ) : null}
-                <div className="semaforo-detalle-ancho">
-                    <dt>Por qué</dt>
-                    <dd>{item.fundamento}</dd>
                 </div>
-            </dl>
-            {item.historia ? <HistoriaFranja key={item.id} nombre={item.nombre} historia={item.historia} /> : null}
-            {item.enlace ? (
-                <a className="semaforo-enlace" href={item.enlace} onClick={irADatos}>
-                    Ver {item.nombre.toLowerCase()} en Datos <ArrowRight size={14} aria-hidden="true" />
-                </a>
-            ) : null}
+            </div>
         </li>
     );
 };
@@ -144,10 +150,11 @@ const TablaCriterios = ({ items }) => {
 const SemaforoPortada = ({ onIrADatos }) => {
     const { cargando, semaforo } = useSemaforo();
     const [abierto, setAbierto] = useState(null);
+    const detalle = useSalida(abierto);
     const columnas = useColumnas(COLUMNAS, COLUMNAS_ESCRITORIO);
 
     const items = semaforo?.items || [];
-    const posicionAbierto = items.findIndex((item) => item.id === abierto);
+    const posicionAbierto = items.findIndex((item) => item.id === detalle.visible);
     // Último criterio de la fila del que está abierto: el detalle va justo después.
     const finDeFila = posicionAbierto < 0 ? -1
         : Math.min(items.length, (Math.floor(posicionAbierto / columnas) + 1) * columnas) - 1;
@@ -168,7 +175,7 @@ const SemaforoPortada = ({ onIrADatos }) => {
                                     abierto={abierto === item.id}
                                     onAlternar={() => setAbierto((actual) => (actual === item.id ? null : item.id))}
                                 />
-                                {posicion === finDeFila ? <Detalle item={items[posicionAbierto]} onIrADatos={onIrADatos} /> : null}
+                                {posicion === finDeFila ? <Detalle item={items[posicionAbierto]} seCierra={detalle.seCierra} onIrADatos={onIrADatos} /> : null}
                             </Fragment>
                         ))}
                     </ul>
