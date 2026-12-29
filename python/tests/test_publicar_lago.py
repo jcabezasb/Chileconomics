@@ -17,6 +17,9 @@ def test_coincide_con_comodines_y_exclusiones():
     assert not lago_indice.coincide("silver/bcch/expo_total", patrones)
     assert not lago_indice.coincide("silver/dipres/partidas", patrones)
     assert not lago_indice.coincide("silver/bcch/dolar", [])
+    # El único comodín es *, igual que en el sitio (lagoView.js): los demás signos son texto.
+    assert not lago_indice.coincide("silver/bcch/dolar", ["silver/bcch/dola?"])
+    assert not lago_indice.coincide("silver/bcch/dolar", ["silver/bcch/dola[r]"])
 
 
 def test_huella_igual_a_la_de_git():

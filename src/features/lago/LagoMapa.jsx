@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { formatNumber } from '../../shared/utils/format';
-import { ALTO_NODO, armarMapa, unidosA } from './mapa';
+import { ALTO_NODO, armarMapa, relacionesEnTexto, unidosA } from './mapa';
 
 const ANCHO = 1000; // ancho del dibujo de las líneas; se estira al del mapa
 const HUECO = 90; // espacio entre columnas, en las mismas unidades (lo repite .lago-mapa-columnas en lago.css)
@@ -12,6 +12,8 @@ const LagoMapa = ({ ids, foco, lago, onIr }) => {
     const [abiertos, setAbiertos] = useState(() => new Set());
     const [marcado, setMarcado] = useState(null);
     const { columnas, lineas, alto } = useMemo(() => armarMapa(ids, lago, { abiertos, foco }), [ids, lago, abiertos, foco]);
+    const relaciones = useMemo(() => relacionesEnTexto(lineas), [lineas]);
+    const idMapa = useId();
     const destacados = useMemo(() => (marcado ? unidosA(marcado, lineas) : null), [marcado, lineas]);
 
     // En el celular el mapa no cabe entero: parte mostrando la tabla abierta.
@@ -72,6 +74,7 @@ const LagoMapa = ({ ids, foco, lago, onIr }) => {
                                                 className={estado}
                                                 aria-expanded={esGrupo ? abierto : undefined}
                                                 aria-current={clave === foco ? 'true' : undefined}
+                                                aria-describedby={relaciones.has(clave) ? `${idMapa}${clave}` : undefined}
                                                 title={esGrupo ? `${nombre}: ${tablas.length} tablas` : `${nombre}\n${clave}`}
                                                 onPointerEnter={() => setMarcado(clave)}
                                                 onFocus={() => setMarcado(clave)}
@@ -83,6 +86,7 @@ const LagoMapa = ({ ids, foco, lago, onIr }) => {
                                                     ? <small>{abierto ? <Minus size={11} aria-hidden="true" /> : <Plus size={11} aria-hidden="true" />}{formatNumber(tablas.length, 0)} tablas</small>
                                                     : <small>{clave.split('/').slice(1).join('/')}</small>}
                                             </button>
+                                            {relaciones.has(clave) ? <span id={`${idMapa}${clave}`} className="sources-sr">{relaciones.get(clave)}</span> : null}
                                         </li>
                                     );
                                 })}

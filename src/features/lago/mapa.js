@@ -107,8 +107,9 @@ const nodosDe = (tablas, abiertos, foco, nombresFuentes, familias) => {
     }
     return [
         ...sueltas.map(solo),
-        ...grupos.flatMap(([clave, suyas, nombre]) => {
+        ...grupos.flatMap(([familia, suyas, nombre]) => {
             if (suyas.length === 1) return suyas.map(solo);
+            const clave = `grupo:${familia}`; // una tabla puede llamarse igual que su familia (gold/series/inflacion)
             const abierto = abiertos.has(clave);
             const grupo = { clave, nombre, tablas: suyas, esGrupo: true, abierto };
             return abierto ? [grupo, ...suyas.map(solo)] : [grupo];
@@ -157,6 +158,15 @@ export const armarMapa = (ids, { tablas, fuentes, familias }, { abiertos = new S
         clave: `${padre.clave}>${nodo.clave}`, desde: padre, hasta: nodo
     })));
     return { columnas, lineas, alto };
+};
+
+// Las líneas en palabras, para quien no ve el dibujo: Map(clave del nodo -> 'Sale de: … Se usa en: …').
+export const relacionesEnTexto = (lineas) => {
+    const frases = (titulo, lado, otro) => new Map(agrupar(lineas, (linea) => linea[lado].clave)
+        .map(([clave, suyas]) => [clave, `${titulo}: ${suyas.map((linea) => linea[otro].nombre).join(', ')}.`]));
+    const [origenes, destinos] = [frases('Sale de', 'hasta', 'desde'), frases('Se usa en', 'desde', 'hasta')];
+    return new Map(unicos([...origenes.keys(), ...destinos.keys()])
+        .map((clave) => [clave, [origenes.get(clave), destinos.get(clave)].filter(Boolean).join(' ')]));
 };
 
 // Nodos unidos a uno, hacia atrás y hacia adelante: lo que se destaca al pasar el cursor.

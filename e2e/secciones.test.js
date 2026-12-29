@@ -204,6 +204,10 @@ for (const pantalla of Object.keys(PANTALLAS)) {
         const encabezados = pagina.locator('.lago-filas thead');
         await encabezados.getByText('inflacion', { exact: true }).waitFor();
         assert.ok(await mapa.locator('path').count() > 10, 'faltan líneas en el mapa');
+        // Un lector de pantalla recibe con cada tabla sus relaciones.
+        const relacion = await mapa.getByRole('button', { name: /^IPC general bcch/ }).first().evaluate((boton) => (
+            document.getElementById(boton.getAttribute('aria-describedby')).textContent));
+        assert.match(relacion, /^Se usa en: IPC general/);
         await pagina.getByRole('button', { name: 'Copia de la fuente' }).click();
         await encabezados.getByText('indexDateString').waitFor();
 

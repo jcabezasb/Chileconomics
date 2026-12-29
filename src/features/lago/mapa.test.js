@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { coincide, temaDe } from './lagoView';
-import { armarMapa, grafoDe, linajeDe, MAXIMO_SIN_AGRUPAR, tablasDeTema, temasDe, unidosA } from './mapa';
+import { armarMapa, grafoDe, linajeDe, MAXIMO_SIN_AGRUPAR, relacionesEnTexto, tablasDeTema, temasDe, unidosA } from './mapa';
 
 const lago = JSON.parse(fs.readFileSync(new URL('../../../public/data/gold/lago.json', import.meta.url), 'utf8'));
 const buscar = (id) => lago.tablas.find((tabla) => tabla.id === id);
@@ -72,6 +72,26 @@ describe('mapa', () => {
         cerrado.columnas.forEach(({ total, nodos }) => {
             if (total <= MAXIMO_SIN_AGRUPAR) expect(nodos).toHaveLength(total);
         });
+    });
+
+    it('un grupo abierto no se confunde con una de sus tablas', () => {
+        lago.temas.forEach(({ id }) => {
+            const ids = idsDeTema(id);
+            const grupos = nodosDe(armarMapa(ids, lago)).filter(({ esGrupo }) => esGrupo).map(({ clave }) => clave);
+            const { columnas, lineas } = armarMapa(ids, lago, { abiertos: new Set(grupos) });
+            const claves = nodosDe({ columnas }).map(({ clave }) => clave);
+            expect(claves.filter((clave, i) => claves.indexOf(clave) !== i), id).toEqual([]);
+            expect(lineas.filter(({ desde, hasta }) => desde.abierto || hasta.abierto), id).toEqual([]);
+        });
+    });
+
+    it('dice en palabras lo que muestran las líneas', () => {
+        const { lineas } = armarMapa(['bronze/bcch/dolar', 'silver/bcch/dolar', 'gold/series/dolar'], lago);
+        const textos = relacionesEnTexto(lineas);
+        const { nombre } = buscar('silver/bcch/dolar');
+        expect(textos.get('bronze/bcch/dolar')).toBe(`Se usa en: ${nombre}.`);
+        expect(textos.get('silver/bcch/dolar')).toBe(`Sale de: ${buscar('bronze/bcch/dolar').nombre}. Se usa en: ${buscar('gold/series/dolar').nombre}.`);
+        expect(textos.get('gold/series/dolar')).toBe(`Sale de: ${nombre}.`);
     });
 
     it('al marcar una tabla se destaca su camino completo', () => {

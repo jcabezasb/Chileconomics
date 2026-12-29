@@ -36,6 +36,7 @@ Todo lo que se puede querer cambiar **sin tocar el código** vive en esta carpet
 ```bash
 python -m pytest python/tests     # test_config.py revisa que cada archivo esté completo y sea coherente
 npm run construir-gold            # rehace public/data/gold con la configuración nueva
+npm run lago:publicar             # si cambió lago.yaml: rehace el índice de la sección Lago de datos
 npm run modelos                   # si cambió modelos.yaml: estima las variables afectadas (pip install -r requirements-modelos.txt)
 ```
 
