@@ -150,6 +150,13 @@ const Libro = ({ libro, anterior, siguiente, biblioteca, filtros, onAbrir, onCer
         nodo.scrollTop = 0;
     }, [documento.id]);
 
+    // Al cerrarlo, el foco vuelve al lomo del último libro visto: quien navega con teclado sigue desde ahí.
+    const ultimo = useRef(documento.id);
+    useEffect(() => {
+        ultimo.current = documento.id;
+    }, [documento.id]);
+    useEffect(() => () => document.getElementById(`lomo-${ultimo.current}`)?.focus({ preventScroll: true }), []);
+
     useEffect(() => {
         if (!seCierra) return undefined;
         const espera = setTimeout(onCerrar, sinMovimiento() ? 0 : CIERRE);

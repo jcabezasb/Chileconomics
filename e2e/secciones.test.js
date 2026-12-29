@@ -208,6 +208,8 @@ for (const pantalla of Object.keys(PANTALLAS)) {
         await pagina.keyboard.press('Escape');
         await pagina.getByRole('dialog').waitFor({ state: 'detached' });
         assert.match(pagina.url(), /#biblioteca$/);
+        // Con teclado se sigue desde el libro que se estaba leyendo.
+        await pagina.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Abrir IPoM diciembre 2026', null, { timeout: 3000 });
         assert.deepEqual(errores, []);
         await pagina.close();
     });
