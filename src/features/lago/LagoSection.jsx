@@ -15,8 +15,9 @@ const FILTROS_INICIALES = { capa: 'silver', fuente: '', busqueda: '' };
 const LagoSection = () => {
     const { loading, error, lago, versiones } = useCatalogo();
     const { id, fecha, ir } = useDestino();
-    // Los filtros viven aquí para que sigan puestos al volver de una tabla.
+    // Los filtros y el tema abierto en el mapa viven aquí para que sigan puestos al volver de una tabla.
     const [filtros, setFiltros] = useState(FILTROS_INICIALES);
+    const [temaAbierto, setTemaAbierto] = useState(null);
     const seccion = useRef(null);
     const tabla = lago?.tablas.find((una) => una.id === id);
     const tema = lago?.temas?.find((uno) => uno.id === temaDe(id));
@@ -44,7 +45,7 @@ const LagoSection = () => {
     } else if (tabla) {
         contenido = <LagoTabla key={tabla.id} tabla={tabla} fecha={fecha} lago={lago} versiones={versiones} onIr={ir} />;
     } else if (lago) {
-        contenido = <LagoCatalogo lago={lago} versiones={versiones} filtros={filtros} onFiltrar={setFiltros} onAbrir={ir} />;
+        contenido = <LagoCatalogo lago={lago} versiones={versiones} filtros={filtros} onFiltrar={setFiltros} tema={temaAbierto} onTema={setTemaAbierto} onAbrir={ir} />;
     }
 
     return (
@@ -52,7 +53,7 @@ const LagoSection = () => {
             {id ? null : (
                 <p className="regional-subtitle">
                     Todos los datos que hay detrás del sitio, desde el archivo original de cada fuente hasta el número del
-                    gráfico. Elige un tema para ver cómo se arma y revisar todos sus datos, o busca una tabla.
+                    gráfico. Elige un tema para ver todo lo relacionado, o busca una tabla más abajo.
                 </p>
             )}
             <DataReveal loading={loading}>{contenido}</DataReveal>

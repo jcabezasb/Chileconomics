@@ -1,37 +1,14 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { formatNumber } from '../../shared/utils/format';
-import { CAPAS, fechaLarga, filtrarTablas, formatoDe, resumenCapas, tamano, versionesDe } from './lagoView';
-import { tablasDeTema } from './mapa';
+import { fechaLarga, filtrarTablas, formatoDe, resumenCapas, tamano, versionesDe } from './lagoView';
+import LagoTemas from './LagoTemas';
 
 const POR_PAGINA = 50;
 const EMPTY = '—';
 
-// Los temas del lago, con cuántas tablas tiene cada uno en cada capa.
-const Temas = ({ temas, tablas, onAbrir }) => (
-    <section className="lago-bloque" aria-label="Temas">
-        <h3>Por tema</h3>
-        <ul className="lago-temas">
-            {temas.map((tema) => {
-                const suyas = tablasDeTema(tema, tablas);
-                return (
-                    <li key={tema.id}>
-                        <button type="button" onClick={() => onAbrir(`tema/${tema.id}`)}>
-                            <b>{tema.nombre}</b>
-                            <span>{tema.descripcion}</span>
-                            <small>
-                                {CAPAS.map(({ id, label }) => `${label} ${formatNumber(suyas.filter(({ capa }) => capa === id).length, 0)}`).join(' → ')}
-                            </small>
-                        </button>
-                    </li>
-                );
-            })}
-        </ul>
-    </section>
-);
-
-// Catálogo: las tres capas arriba (se elige una), buscador y filtro por fuente, y la lista de tablas.
-const LagoCatalogo = ({ lago, versiones, filtros, onFiltrar, onAbrir }) => {
+// Catálogo: el mapa de temas, las tres capas (se elige una), buscador y filtro por fuente, y la lista de tablas.
+const LagoCatalogo = ({ lago, versiones, filtros, onFiltrar, tema, onTema, onAbrir }) => {
     const { tablas, fuentes, repositorio } = lago;
     const capas = useMemo(() => resumenCapas(tablas), [tablas]);
     const encontradas = useMemo(() => filtrarTablas(tablas, filtros), [tablas, filtros]);
@@ -44,7 +21,7 @@ const LagoCatalogo = ({ lago, versiones, filtros, onFiltrar, onAbrir }) => {
 
     return (
         <>
-            <Temas temas={lago.temas || []} tablas={tablas} onAbrir={onAbrir} />
+            <LagoTemas lago={lago} elegido={tema} onElegir={onTema} onAbrir={onAbrir} />
             <h3 className="lago-subtitulo">Todas las tablas</h3>
             <div className="lago-capas" role="group" aria-label="Capa del lago">
                 {capas.map(({ id, label, titulo, texto, cantidad: total, bytes }, indice) => (
@@ -52,11 +29,11 @@ const LagoCatalogo = ({ lago, versiones, filtros, onFiltrar, onAbrir }) => {
                         {indice ? <ArrowRight className="lago-capa-flecha" size={16} aria-hidden="true" /> : null}
                         <button
                             type="button"
-                            className={`lago-capa${filtros.capa === id ? ' is-active' : ''}`}
+                            className={`lago-capa capa-${id}${filtros.capa === id ? ' is-active' : ''}`}
                             aria-pressed={filtros.capa === id}
                             onClick={() => cambiar({ capa: id })}
                         >
-                            <span className="lago-capa-nombre">{label}</span>
+                            <span className="lago-capa-nombre lago-marca">{label}</span>
                             <b>{titulo}</b>
                             <span className="lago-capa-texto">{texto}</span>
                             <span className="lago-capa-cuenta">{formatNumber(total, 0)} tablas · {tamano(bytes)}</span>

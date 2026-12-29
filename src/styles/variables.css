@@ -39,7 +39,8 @@
   /* Sin sombras en tarjetas y controles: solo los elementos flotantes (modales, panel del asistente) */
   --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.14);
 
-  /* --sombra-trama (en cada tema): los puntos de la sombra dentro de los muebles de la Biblioteca */
+  /* --sombra-trama (en cada tema): los puntos de la sombra dentro de los muebles de la Biblioteca.
+     --capa-* (en cada tema): las capas del lago de datos. Se distinguen también con daltonismo; siempre van junto al nombre */
 
   /* Tema claro por defecto */
   --bg-primary: #fafafa;
@@ -63,6 +64,9 @@
   --serie-4: #bdbdbd;
   --serie-5: #e0e0e0;
   --sombra-trama: rgb(0 0 0 / 0.22);
+  --capa-bronze: #a03c22;
+  --capa-silver: #3f78b8;
+  --capa-gold: #b88a00;
 }
 
 /* Visitante sin tema guardado y con el sistema en oscuro: mismo oscuro que [data-theme="dark"] */
@@ -88,7 +92,10 @@
     --serie-3: #7d8286;
     --serie-4: #4d5357;
     --serie-5: #2a2e31;
-  --sombra-trama: rgb(0 0 0 / 0.5);
+    --sombra-trama: rgb(0 0 0 / 0.5);
+    --capa-bronze: #b0452c;
+    --capa-silver: #5088d0;
+    --capa-gold: #c29600;
     --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.5);
   }
 }
@@ -115,6 +122,9 @@
   --serie-4: #4d5357;
   --serie-5: #2a2e31;
   --sombra-trama: rgb(0 0 0 / 0.5);
+  --capa-bronze: #b0452c;
+  --capa-silver: #5088d0;
+  --capa-gold: #c29600;
   --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.5);
 }
 
@@ -140,4 +150,7 @@
   --serie-4: #bdbdbd;
   --serie-5: #e0e0e0;
   --sombra-trama: rgb(0 0 0 / 0.22);
+  --capa-bronze: #a03c22;
+  --capa-silver: #3f78b8;
+  --capa-gold: #b88a00;
 }

@@ -65,6 +65,17 @@
     animation: subir 0.4s var(--sale);
 }
 
+/* Bloques que cambian de lugar y de tamaño (document.startViewTransition): cada uno viaja a su nuevo sitio. La barra de abajo
+   queda por encima. */
+::view-transition-group(*) {
+    animation-duration: 0.45s;
+    animation-timing-function: var(--sale);
+}
+
+.recorrido {
+    view-transition-name: recorrido;
+}
+
 /* Algo que se abre empujando lo de abajo. Lleva un solo hijo. */
 .desplegable {
     display: grid;

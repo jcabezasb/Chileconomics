@@ -131,6 +131,8 @@ python -m pytest python/tests
   fuente, descarga, versión de cada día y comparación entre versiones. Cada tabla y versión tiene su enlace
   (`#lago/silver/bcch/dolar@2026-12-15`). Lee `lago.json` y `lago_versiones.json` de gold (`python/publicar_lago.py`,
   textos en `config/lago.yaml`); los archivos de bronze y silver y las versiones pasadas se piden a GitHub.
+  Al entrar, el mapa de temas (`LagoTemas`): un bloque por tema y un cuadrito por tabla; el elegido se abre en su lugar. El color dice la capa
+  (`.capa-bronze`, `.capa-silver` y `.capa-gold` definen `--capa`; tonos en `variables.css`).
   Por tema (`#lago/tema/inflacion`, `LagoTema`): mapa de cómo se arma, todos los datos de cada capa juntos y qué es cada tabla.
   Temas, nombres de los grupos y descripción de cada columna en `config/lago.yaml`; relaciones y mapa en `mapa.js`; esquema en `esquema.js`.
   `tablas.js` convierte cada formato en tabla y compara; `excel.js` lee los Excel; `lagoView.js`, catálogo y enlaces.
