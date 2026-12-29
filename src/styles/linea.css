@@ -42,10 +42,22 @@ body {
     pointer-events: auto;
 }
 
-/* Con la marca a la izquierda, lo demás va junto a la derecha; en la portada no hay marca y el lema toma su lugar */
-.marca,
-.barra-lema:first-child {
+/* Con la marca a la izquierda, lo demás va junto a la derecha. En la portada va solo el símbolo: el nombre ya se ve en grande */
+.marca {
+    display: inline-flex;
+    align-items: center;
     margin-right: auto;
+}
+
+.logo {
+    flex: none;
+    width: auto;
+    height: 20px;
+    color: var(--text-primary);
+}
+
+.logo-acento {
+    fill: var(--accent);
 }
 
 .barra button:hover {
@@ -53,6 +65,7 @@ body {
 }
 
 .barra .marca {
+    gap: 0.9rem;
     color: var(--text-primary);
     font-weight: 500;
     font-size: 0.88rem;

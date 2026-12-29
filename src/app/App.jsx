@@ -15,6 +15,7 @@ import useTheme from './hooks/useTheme';
 import Portada from './Portada';
 import Cielo from './linea/Cielo';
 import Enlace from './linea/Enlace';
+import Logo from './linea/Logo';
 import Recorrido from './linea/Recorrido';
 import { formatearCifra } from './linea/lineaView';
 import { INDICADORES_PORTADA, SERIE_DE_PAGINA, cargarSeries, conPuntos } from './linea/series';
@@ -74,7 +75,9 @@ function App() {
     return (
         <ChatProvider onVerEnSitio={verEnSitio}>
             <header className="barra">
-                {portada ? null : <Enlace href="/" ir={ir} className="marca">Chileconomics</Enlace>}
+                {portada
+                    ? <span className="marca"><Logo /></span>
+                    : <Enlace href="/" ir={ir} className="marca"><Logo />Chileconomics</Enlace>}
                 <span className="barra-lema">Economía. Datos.</span>
                 <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}>
                     {theme === 'dark' ? 'Claro' : 'Oscuro'}
