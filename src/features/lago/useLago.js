@@ -50,6 +50,16 @@ const bajar = (url) => {
     return bajados.get(url);
 };
 
+// Un tema puede tener cientos de archivos: se bajan por tandas, para no pedírselos a GitHub todos juntos.
+const POR_TANDA = 16;
+const bajarTodos = async (urls) => {
+    const archivos = [];
+    for (let i = 0; i < urls.length; i += POR_TANDA) {
+        archivos.push(...await Promise.all(urls.slice(i, i + POR_TANDA).map(bajar)));
+    }
+    return archivos;
+};
+
 // Baja una o más direcciones y convierte su contenido con `leer(bytes[])` (puede ser asíncrona).
 // Devuelve { loading, error, datos, reintentar }. `clave` identifica qué se pide: al cambiar, se vuelve a cargar.
 export const useArchivos = (urls, leer, clave) => {
@@ -58,7 +68,7 @@ export const useArchivos = (urls, leer, clave) => {
     const pedido = `${clave}|${intento}`;
     useEffect(() => {
         let vigente = true;
-        Promise.all(urls.map(bajar)).then(leer).then(
+        bajarTodos(urls).then(leer).then(
             (datos) => vigente && setResultado({ pedido, datos }),
             (error) => {
                 console.error('No se pudo abrir la tabla:', error);

@@ -4,7 +4,9 @@ Escribe dos archivos en public/data/gold/:
 
   lago.json
       el catálogo de tablas de las tres capas (bronze, silver y gold): qué es cada una, de qué fuente viene,
-      en qué archivo está, cuánto pesa, qué período cubre y de qué otras tablas sale.
+      en qué archivo está, cuánto pesa, qué período cubre y de qué otras tablas sale. También trae los temas que juntan
+      tablas ("temas") el nombre de
+      cada familia de archivos en el mapa ("familias") y qué es cada columna ("columnas"), desde config/lago.yaml.
   lago_versiones.json
       los días en que cambió cada tabla. Las versiones pasadas no se copian: ya están en el historial de git.
       Para cada día se anota el último commit de main que tocó los datos ("dias": [[fecha, commit], ...]) y,
@@ -320,11 +322,14 @@ def main(argumentos=None):
     fuentes = [{"id": ident, "revisada": revisadas.get(f["revision"]),
                 **{campo: f[campo] for campo in ("nombre", "detalle", "enlace")}}
                for ident, f in config["fuentes"].items()]
+    temas = [{"id": ident, **tema} for ident, tema in config["temas"].items()]
     hoy = datetime.now(ZoneInfo(ZONA)).date().isoformat()
     versiones = construir_versiones([t["archivo"] for t in tablas if "copias" not in t],
                                     rama or f"origin/{repositorio['rama']}", hoy)
     destino = Path(rutas.GOLD)
-    escribir_json(destino / "lago.json", {"repositorio": repositorio, "fuentes": fuentes, "tablas": tablas})
+    escribir_json(destino / "lago.json", {"repositorio": repositorio, "fuentes": fuentes, "temas": temas,
+                                       "familias": config["familias"],
+                                       "columnas": config["columnas"], "tablas": tablas})
     escribir_json(destino / "lago_versiones.json", versiones)
     cuenta = ", ".join(f"{sum(t['capa'] == capa for t in tablas)} {capa}" for capa in CAPAS)
     print(f"Lago: {len(tablas)} tablas ({cuenta}) y {len(versiones['dias'])} días con versiones")

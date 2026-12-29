@@ -104,7 +104,7 @@ estaba, y el aviso llega por un canal aparte.
  ├─ series/tablas.yaml       ►  catalogo.py                            textos de las tablas (IED, proyecciones)
  ├─ dipres.yaml              ►  import_dipres.py                       filas y árbol del Excel fiscal
  ├─ paquetes.yaml            ►  construir_gold.py                      qué descarga cada sección
- ├─ lago.yaml                ►  publicar_lago.py                       fuente, origen y textos de cada tabla
+ ├─ lago.yaml                ►  publicar_lago.py                       fuente, origen, tema y textos de cada tabla
  ├─ semaforo.yaml            ►  semaforo.py                            umbrales de cada color
  ├─ calidad.yaml             ►  calidad.py, semaforo.py                atraso, recortes y saltos tolerados
  ├─ modelos.yaml             ►  modelos/                               modelos que compiten y su muestra
@@ -140,7 +140,7 @@ la sincronización.
  fiscal          fiscalView.js               finanzas_publicas.json
  fuentes         sourcesView.js              fuentes.json
  biblioteca      bibliotecaView.js           biblioteca.json, paquetes/linea
- lago            lagoView.js, tablas.js      lago.json, lago_versiones.json + cada tabla, desde GitHub al abrirla
+ lago            lagoView.js, mapa.js        lago.json, lago_versiones.json + cada tabla, desde GitHub al abrirla
 
  loadGold.js     un pedido por archivo, compartido entre secciones
                  falla ► null ► estado vacío (nunca un dato de relleno) ► se reintenta al volver

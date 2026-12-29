@@ -131,8 +131,10 @@ python -m pytest python/tests
   fuente, descarga, versión de cada día y comparación entre versiones. Cada tabla y versión tiene su enlace
   (`#lago/silver/bcch/dolar@2026-12-15`). Lee `lago.json` y `lago_versiones.json` de gold (`python/publicar_lago.py`,
   textos en `config/lago.yaml`); los archivos de bronze y silver y las versiones pasadas se piden a GitHub.
+  Por tema (`#lago/tema/inflacion`, `LagoTema`): mapa de cómo se arma, todos los datos de cada capa juntos y qué es cada tabla.
+  Temas, nombres de los grupos y descripción de cada columna en `config/lago.yaml`; relaciones y mapa en `mapa.js`; esquema en `esquema.js`.
   `tablas.js` convierte cada formato en tabla y compara; `excel.js` lee los Excel; `lagoView.js`, catálogo y enlaces.
-  Una tabla nueva necesita fuente, nombre y descripción (`test_publicar_lago.py` lo exige).
+  Una tabla nueva necesita fuente, nombre, descripción y tema (`test_publicar_lago.py` lo exige), y sus columnas, descripción (`esquema.test.js`).
 - `src/features/semaforo/`: bloque "¿Cómo está la economía?" de la portada. Lee `semaforo.json` de gold
   (color, valor, regla, fundamento, plazo de atraso e historia) y le da formato en `semaforoView.js`;
   la franja de colores de la historia en `HistoriaFranja.jsx`.

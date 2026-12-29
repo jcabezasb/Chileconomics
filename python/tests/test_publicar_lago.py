@@ -138,6 +138,19 @@ def test_los_textos_de_la_configuracion_se_usan(catalogo):
     assert sobrantes == []
 
 
+def test_cada_tabla_de_silver_y_gold_esta_en_un_tema(catalogo):
+    temas = cargar("lago")["temas"].values()
+    sueltas = [ident for ident, tabla in catalogo.items() if tabla["capa"] != "bronze"
+               and not any(lago_indice.coincide(ident, tema["tablas"]) for tema in temas)]
+    assert sueltas == [], "agregarlas a un tema en config/lago.yaml"
+
+
+def test_los_patrones_de_los_temas_calzan_con_alguna_tabla(catalogo):
+    for clave, tema in cargar("lago")["temas"].items():
+        for patron in tema["tablas"]:
+            assert any(lago_indice.coincide(ident, [patron.removeprefix("!")]) for ident in catalogo), f"{clave}: {patron}"
+
+
 def test_vercel_permite_bajar_los_archivos():
     """La política de seguridad del sitio debe permitir la dirección de donde se bajan bronze y silver."""
     politica = json.dumps(json.loads((Path(CARPETA).parent / "vercel.json").read_text(encoding="utf-8")))

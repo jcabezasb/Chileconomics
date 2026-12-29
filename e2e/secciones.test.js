@@ -191,6 +191,32 @@ test('lago de datos: del catálogo a una tabla, y el botón atrás vuelve', asyn
 });
 
 for (const pantalla of Object.keys(PANTALLAS)) {
+    test(`tema del lago en ${pantalla}: mapa, datos de cada capa y esquema de una tabla`, async () => {
+        const { pagina, errores } = await abrir('/datos#lago', pantalla);
+        await pagina.route('https://raw.githubusercontent.com/**', (pedido) => {
+            const archivo = new URL(pedido.request().url()).pathname.split('/').slice(4).join('/');
+            return pedido.fulfill({
+                headers: { 'access-control-allow-origin': '*' }, body: readFileSync(new URL(`../${archivo}`, import.meta.url))
+            });
+        });
+        await pagina.getByRole('button', { name: /^Inflación Índice/ }).click();
+        const mapa = pagina.getByRole('region', { name: 'Mapa de relaciones' });
+        const encabezados = pagina.locator('.lago-filas thead');
+        await encabezados.getByText('inflacion', { exact: true }).waitFor();
+        assert.ok(await mapa.locator('path').count() > 10, 'faltan líneas en el mapa');
+        await pagina.getByRole('button', { name: 'Copia de la fuente' }).click();
+        await encabezados.getByText('indexDateString').waitFor();
+
+        await mapa.getByRole('button', { name: /^IPC general bcch/ }).first().click();
+        assert.match(pagina.url(), /#lago\/bronze\/bcch\/ipc_general$/);
+        await pagina.getByRole('button', { name: 'Esquema' }).click();
+        await pagina.getByText('Fecha del dato como la entrega el Banco Central').waitFor();
+        const desborde = await pagina.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        assert.ok(desborde <= 0, `la página se desborda ${desborde} px`);
+        assert.deepEqual(errores, []);
+        await pagina.close();
+    });
+
     test(`biblioteca en ${pantalla}: buscar, abrir un libro, pasar al siguiente y cerrarlo`, async () => {
         const { pagina, errores } = await abrir('/datos#biblioteca', pantalla);
         assert.ok(await pagina.locator('.estanteria').count() >= 4, 'faltan estanterías');

@@ -1,19 +1,21 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Download, ExternalLink, GitCompare, Table2 } from 'lucide-react';
+import { ArrowLeft, Columns3, Download, ExternalLink, GitCompare, Table2 } from 'lucide-react';
 import { Segmented } from '../../shared/components/controls';
 import { downloadCsv, downloadFile } from '../../shared/utils/download';
 import { formatNumber } from '../../shared/utils/format';
+import LagoEsquema from './LagoEsquema';
 import LagoFilas from './LagoFilas';
-import { CAPAS, FRECUENCIAS, fechaLarga, formatoDe, nombreDescarga, posicionEn, relaciones, tamano, versionesDe } from './lagoView';
+import LagoMapa from './LagoMapa';
+import { CAPAS, FRECUENCIAS, fechaLarga, formatoDe, nombreDescarga, posicionEn, tamano, versionesDe } from './lagoView';
+import { grafoDe, linajeDe, temasDe } from './mapa';
 import { aCsv, compararTablas, decodificar, tablaDeCambios, tablaDesdeTexto } from './tablas';
 import { useArchivos } from './useLago';
 
 const VISTAS = [
     { id: 'datos', label: 'Ver los datos', icon: Table2 },
+    { id: 'esquema', label: 'Esquema', icon: Columns3 },
     { id: 'cambios', label: 'Revisar cambios', icon: GitCompare }
 ];
-
-const MAXIMO_RELACIONES = 6;
 
 const Aviso = ({ children }) => <p className="lago-vacio" role="status">{children}</p>;
 
@@ -25,26 +27,6 @@ const ErrorDeCarga = ({ url, onReintentar }) => (
     </div>
 );
 
-// Tablas relacionadas: de dónde sale esta o cuáles se arman con ella.
-const Relacionadas = ({ titulo, tablas, onIr }) => {
-    const [todas, setTodas] = useState(false);
-    if (!tablas.length) return null;
-    const visibles = todas ? tablas : tablas.slice(0, MAXIMO_RELACIONES);
-    return (
-        <div className="lago-relacion">
-            <span>{titulo}</span>
-            <ul>
-                {visibles.map(({ id, nombre }) => (
-                    <li key={id}><button type="button" title={nombre} onClick={() => onIr(id)}>{id}</button></li>
-                ))}
-                {tablas.length > visibles.length ? (
-                    <li><button type="button" className="is-mas" onClick={() => setTodas(true)}>y {formatNumber(tablas.length - visibles.length, 0)} más</button></li>
-                ) : null}
-            </ul>
-        </div>
-    );
-};
-
 const DescargarCsv = ({ tabla, nombre, children }) => (
     <button type="button" className="lago-boton" onClick={() => downloadCsv(aCsv(tabla), `${nombre}.csv`)}>
         <Download size={14} strokeWidth={2} aria-hidden="true" />
@@ -52,8 +34,8 @@ const DescargarCsv = ({ tabla, nombre, children }) => (
     </button>
 );
 
-// Los datos de una versión, con su descarga (el archivo original y como CSV).
-const VistaDatos = ({ version, nombre }) => {
+// Los datos de una versión, con su descarga (el archivo original y como CSV), o su esquema: qué es cada columna.
+const VistaDatos = ({ version, nombre, esquema, columnas, unidad }) => {
     const formato = formatoDe(version.archivo);
     const [hojaElegida, setHoja] = useState('');
     const { loading, error, datos, reintentar } = useArchivos([version.url], async ([bytes]) => {
@@ -87,7 +69,15 @@ const VistaDatos = ({ version, nombre }) => {
                     {hoja ? 'Descargar la hoja en CSV' : 'Descargar CSV para Excel'}
                 </DescargarCsv>
             </div>
-            <LagoFilas key={`${version.url}|${hoja}`} tabla={tabla} recientesPrimero />
+            {!esquema ? <LagoFilas key={`${version.url}|${hoja}`} tabla={tabla} recientesPrimero /> : null}
+            {esquema && !hoja ? <LagoEsquema tabla={tabla} columnas={columnas} unidad={unidad} /> : null}
+            {esquema && hoja ? (
+                <Aviso>
+                    Es un Excel tal como lo publica la fuente: la hoja «{hoja}» usa {formatNumber(tabla.columnas.length, 0)} columnas y{' '}
+                    {formatNumber(tabla.filas.length, 0)} filas, con títulos y notas entre medio. Sus columnas quedan definidas en las tablas de
+                    silver que salen de él.
+                </Aviso>
+            ) : null}
         </>
     );
 };
@@ -136,7 +126,8 @@ const LagoTabla = ({ tabla, fecha, lago, versiones, onIr }) => {
     const [vista, setVista] = useState('datos');
     const { repositorio } = lago;
     const suyas = useMemo(() => versionesDe(tabla, versiones, repositorio), [tabla, versiones, repositorio]);
-    const { origen, destino } = useMemo(() => relaciones(tabla, lago.tablas), [tabla, lago.tablas]);
+    const linaje = useMemo(() => linajeDe(tabla.id, grafoDe(lago.tablas)), [tabla.id, lago.tablas]);
+    const temas = useMemo(() => temasDe(tabla, lago), [tabla, lago]);
     const fuentes = lago.fuentes.filter(({ id }) => tabla.fuentes?.includes(id));
     const capa = CAPAS.find(({ id }) => id === tabla.capa);
 
@@ -169,6 +160,12 @@ const LagoTabla = ({ tabla, fecha, lago, versiones, onIr }) => {
                 <p className="lago-capa-nombre">{capa.label} · {capa.titulo}</p>
                 <h2 className="lago-titulo">{tabla.nombre}</h2>
                 {tabla.descripcion ? <p className="lago-descripcion">{tabla.descripcion}</p> : null}
+                {temas.length ? (
+                    <p className="lago-otras">
+                        Todos los datos del tema:{' '}
+                        {temas.map(({ id, nombre: tema }) => <button key={id} type="button" onClick={() => onIr(`tema/${id}`)}>{tema}</button>)}
+                    </p>
+                ) : null}
             </header>
 
             <dl className="lago-ficha">
@@ -203,8 +200,12 @@ const LagoTabla = ({ tabla, fecha, lago, versiones, onIr }) => {
                 </div>
             </dl>
 
-            <Relacionadas titulo="Sale de" tablas={origen} onIr={onIr} />
-            <Relacionadas titulo="Se usa en" tablas={destino} onIr={onIr} />
+            {linaje.length > 1 ? (
+                <section className="lago-bloque">
+                    <h3>De dónde sale y dónde se usa</h3>
+                    <LagoMapa ids={linaje} foco={tabla.id} lago={lago} onIr={onIr} />
+                </section>
+            ) : null}
 
             <div className="lago-barra">
                 <Segmented ariaLabel="Qué ver" options={VISTAS} value={vista} onChange={setVista} />
@@ -240,7 +241,9 @@ const LagoTabla = ({ tabla, fecha, lago, versiones, onIr }) => {
                         : 'No se pudo cargar la lista de versiones. Recarga la página para intentarlo de nuevo.'}
                 </Aviso>
             ) : null}
-            {version && vista === 'datos' ? <VistaDatos version={version} nombre={nombre} /> : null}
+            {version && vista !== 'cambios' ? (
+                <VistaDatos version={version} nombre={nombre} esquema={vista === 'esquema'} columnas={lago.columnas} unidad={tabla.unidad} />
+            ) : null}
             {version && vista === 'cambios' && anterior ? <VistaCambios version={version} anterior={anterior} nombre={nombre} /> : null}
             {version && vista === 'cambios' && !anterior ? (
                 <Aviso>
