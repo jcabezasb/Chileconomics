@@ -4,7 +4,7 @@
 // Cada herramienta tiene `definicion` (lo que ve el modelo: nombre, para qué sirve y qué recibe) y
 // `ejecutar(entrada, fuente)` (lo que corre aquí). Si la entrada no sirve, `ejecutar` lanza un Error
 // con un mensaje que el modelo puede leer para corregir la pregunta.
-import { documentosDe, escribirCita } from './biblioteca.js';
+import { documentosDe, escribirCita, repartirEnElTiempo } from './biblioteca.js';
 
 const FRECUENCIAS = { D: 'diaria', M: 'mensual', T: 'trimestral', A: 'anual' };
 const MAX_PUNTOS = 150;
@@ -509,7 +509,7 @@ const buscarContexto = {
         name: 'buscar_contexto',
         description: 'Razones y proyecciones según informes oficiales (Banco Central, DIPRES del Ministerio de Hacienda, '
             + 'Consejo Fiscal Autónomo e INE): por qué sube o baja algo, qué se espera y qué riesgos hay. Entrega, para un tema, las ideas de los últimos '
-            + `${MAX_DOCUMENTOS} documentos, del más nuevo al más antiguo, cada una con su cita. No sirve para el dato `
+            + `${MAX_DOCUMENTOS} documentos, del más nuevo al más antiguo, cada una con su cita. Con "desde" y un período de varios años, los reparte en ese período. No sirve para el dato `
             + 'vigente: ese sale de las otras herramientas.',
         input_schema: {
             type: 'object',
@@ -528,10 +528,10 @@ const buscarContexto = {
         if (!todos.length) throw new Error('La biblioteca de documentos no está disponible.');
         const desde = fechaOpcional(entrada.desde, 'desde');
         const hasta = hastaOpcional(entrada.hasta);
-        const elegidos = todos
+        const delTema = todos
             .filter((d) => d.temas[tema]?.length && (!desde || d.fecha >= desde) && (!hasta || d.fecha <= hasta))
-            .sort((a, b) => b.fecha.localeCompare(a.fecha))
-            .slice(0, MAX_DOCUMENTOS);
+            .sort((a, b) => b.fecha.localeCompare(a.fecha));
+        const elegidos = desde ? repartirEnElTiempo(delTema, MAX_DOCUMENTOS) : delTema.slice(0, MAX_DOCUMENTOS);
         const fechas = todos.map((d) => d.fecha).sort();
         return {
             tema,

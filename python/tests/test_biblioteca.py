@@ -32,7 +32,11 @@ def test_published_records_are_complete():
     fichas = biblioteca.leer_fichas()
     assert [ficha["id"] for ficha in fichas] == [
         "ipom-2026-12", "ipc-ine-2026-12", "empleo-ine-2026-11", "cfa-bases-fiscales-2026-11",
-        "cfa-congreso-2026-10", "finanzas-publicas-2026-10", "ipom-2026-09", "ipom-2026-06"]
+        "cfa-congreso-2026-10", "finanzas-publicas-2026-10", "ipom-2026-09", "ipom-2026-06",
+        "ipom-2026-03", "ipom-2025-12", "ipom-2025-09", "ipom-2025-06", "ipom-2024-09", "ipom-2024-03",
+        "ipom-2023-09", "ipom-2023-03", "ipom-2022-09", "ipom-2020-06", "ipom-2020-03", "ipom-2019-12",
+        "ipom-2019-09", "ipom-2017-06", "ipom-2016-09", "ipom-2015-12", "ipom-2015-03", "ipom-2014-12",
+        "ipom-2014-06"]
 
 
 def test_published_records_use_series_of_the_catalog():

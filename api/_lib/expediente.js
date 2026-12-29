@@ -7,6 +7,7 @@
 //
 // Qué datos explican cada indicador se define en config/expedientes.yaml (gold expedientes.json).
 import { agrupar, datoEn, ejecutarHerramienta, entreFechas } from './herramientas.js';
+import { esPeriodoLargo } from './biblioteca.js';
 import { conFechaAnterior, periodoDe, sumarMeses } from './periodo.js';
 import { conSigno, numero, sinTildes } from './texto.js';
 
@@ -109,7 +110,9 @@ const lineasDeContexto = (claves, fuente, { desde, hasta }, frecuencia) => {
 // Las razones de los informes publicados en esas fechas (o hasta 4 meses después, que es cuando las explican).
 const razones = (tema, fuente, { desde, hasta }) => {
     const { ok, resultado } = ejecutarHerramienta('buscar_contexto', { tema, desde: desde.slice(0, 7), hasta: sumarMeses(hasta, 4).slice(0, 7) }, fuente);
-    const documentos = ok ? resultado.documentos.slice(0, MAX_DOCUMENTOS) : [];
+    // En un período largo van todos los que entrega la herramienta (ya repartidos en el tiempo), no solo los últimos.
+    const entregados = ok ? resultado.documentos : [];
+    const documentos = esPeriodoLargo(entregados.map((d) => ({ fecha: d.publicado }))) ? entregados : entregados.slice(0, MAX_DOCUMENTOS);
     if (!documentos.length) {
         return { ids: [], lineas: ['Razones: la biblioteca no tiene informes de esas fechas. Explica el movimiento con las partes y el contexto de arriba, y no inventes causas ni sucesos. Cierra con esta frase: "No tengo informes de esa fecha que expliquen la causa".'] };
     }
