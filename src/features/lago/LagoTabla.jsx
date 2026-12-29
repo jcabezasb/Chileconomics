@@ -152,10 +152,12 @@ const LagoTabla = ({ tabla, fecha, lago, versiones, onIr }) => {
 
     return (
         <article className="lago-tabla aparece">
-            <button type="button" className="lago-volver" onClick={() => onIr()}>
-                <ArrowLeft size={15} strokeWidth={2} aria-hidden="true" />
-                Lago de datos
-            </button>
+            <div className="lago-regreso">
+                <button type="button" className="lago-volver" onClick={() => onIr()}>
+                    <ArrowLeft size={15} strokeWidth={2} aria-hidden="true" />
+                    Lago de datos
+                </button>
+            </div>
             <header>
                 <p className="lago-capa-nombre">{capa.label} · {capa.titulo}</p>
                 <h2 className="lago-titulo">{tabla.nombre}</h2>

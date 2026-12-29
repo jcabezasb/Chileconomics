@@ -137,6 +137,19 @@ test('recorrido: la curva sigue de una página a otra, y el botón atrás vuelve
     await pagina.close();
 });
 
+test('teléfono: "Inicio" queda a la vista en las páginas del final de la barra y vuelve a la portada', async () => {
+    const { pagina, errores } = await abrir('/datos#biblioteca', 'telefono', { activo: true, disponible: true });
+    const inicio = pagina.locator('.recorrido').getByRole('link', { name: 'Inicio' });
+    await pagina.locator('.recorrido [aria-current="page"]').waitFor();
+    await esperar(800); // la barra se desliza hasta la página actual
+    const caja = await inicio.boundingBox();
+    assert.ok(caja.x >= 0 && caja.x + caja.width <= 390, 'Inicio quedó fuera de la pantalla');
+    await inicio.click();
+    assert.equal(new URL(pagina.url()).pathname, '/');
+    assert.deepEqual(errores, []);
+    await pagina.close();
+});
+
 test('portada: parte con el nombre del sitio y al bajar muestra las cifras', async () => {
     const { pagina, errores } = await abrir('/', 'escritorio');
     assert.equal((await pagina.locator('h1').innerText()).replace(/\s/g, ''), 'Chileconomics');
