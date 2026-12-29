@@ -189,3 +189,31 @@ test('lago de datos: del catálogo a una tabla, y el botón atrás vuelve', asyn
     assert.deepEqual(errores, []);
     await pagina.close();
 });
+
+for (const pantalla of Object.keys(PANTALLAS)) {
+    test(`biblioteca en ${pantalla}: buscar, abrir un libro, pasar al siguiente y cerrarlo`, async () => {
+        const { pagina, errores } = await abrir('/datos#biblioteca', pantalla);
+        assert.ok(await pagina.locator('.estanteria').count() >= 4, 'faltan estanterías');
+        await pagina.getByPlaceholder(/^Buscar/).fill('desempleo');
+        await pagina.getByRole('button', { name: 'Abrir IPoM septiembre 2026' }).click();
+        const libro = pagina.getByRole('dialog', { name: 'IPoM septiembre 2026' });
+        await libro.getByRole('heading', { name: 'Ideas con «desempleo»' }).waitFor();
+        assert.match(pagina.url(), /#biblioteca\/ipom-2026-09$/);
+        await libro.getByRole('button', { name: 'Inflación', exact: true }).click(); // espera a que termine la animación
+        await libro.getByRole('heading', { name: 'Inflación', exact: true }).waitFor();
+        assert.match(await libro.getByRole('link', { name: 'Ir al documento' }).getAttribute('href'), /^https:\/\/www\.bcentral\.cl\//);
+
+        // El siguiente es el que está al lado en la repisa, sea cual sea: agregar una ficha no debe romper esta prueba.
+        const lomos = await pagina.locator('.lomo').evaluateAll((nodos) => nodos.map((nodo) => nodo.getAttribute('aria-label')));
+        const vecino = lomos[lomos.indexOf('Abrir IPoM septiembre 2026') + 1];
+        await libro.getByRole('button', { name: /^Siguiente/ }).click();
+        await pagina.getByRole('dialog', { name: vecino.replace('Abrir ', ''), exact: true }).waitFor();
+        await pagina.keyboard.press('Escape');
+        await pagina.getByRole('dialog').waitFor({ state: 'detached' });
+        assert.match(pagina.url(), /#biblioteca$/);
+        // Con teclado se sigue desde el libro que se estaba leyendo.
+        await pagina.waitForFunction((lomo) => document.activeElement?.getAttribute('aria-label') === lomo, vecino, { timeout: 3000 });
+        assert.deepEqual(errores, []);
+        await pagina.close();
+    });
+}

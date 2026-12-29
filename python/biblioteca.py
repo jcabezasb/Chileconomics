@@ -12,6 +12,8 @@ from urllib.parse import urlsplit
 import yaml
 
 from config import cargar
+from lago import rutas
+from lago.archivos import leer_json
 
 CARPETA = Path(__file__).resolve().parents[1] / "biblioteca"
 OBLIGATORIOS = {"titulo": str, "nombre_corto": str, "institucion": str, "fecha": date, "enlace": str,
@@ -63,6 +65,8 @@ def _revisar_datos(datos, nombre):
         _exigir(campo not in OPCIONALES or type(valor) is OPCIONALES[campo], nombre, f"{campo} no es válido")
         if campo in ("enlace", "enlace_pdf", "copia_leida"):
             _exigir(_es_https(valor), nombre, f"{campo} no es un enlace https")
+        if campo == "enlace_pdf":  # el sitio y el chat le agregan "#page=N"
+            _exigir("#" not in valor, nombre, "enlace_pdf no lleva # (la página se agrega sola)")
     _exigir(datos["tipo"] in cargar("biblioteca")["tipos"], nombre, f"el tipo {datos['tipo']!r} no existe")
     _exigir(datos["paginas"] > datos["desfase_pdf"] >= 0, nombre, "paginas o desfase_pdf no son válidos")
 
@@ -115,8 +119,13 @@ def leer_fichas(carpeta=CARPETA):
 
 
 def formato_sitio():
-    """Contenido de gold biblioteca.json: los temas y los documentos, con las fechas como texto."""
+    """Contenido de gold biblioteca.json: los temas, los documentos (con las fechas como texto) y el nombre de cada
+    serie que explican."""
     documentos = [{campo: valor.isoformat() if isinstance(valor, date) else valor for campo, valor in ficha.items()}
                   for ficha in leer_fichas()]
     config = cargar("biblioteca")
-    return {"temas": config["temas"], "grafico_por_tema": config["grafico_por_tema"], "documentos": documentos}
+    citadas = {clave for ficha in documentos for clave in ficha["series"]}
+    catalogo = leer_json(Path(rutas.SILVER) / "catalogo.json", {"series": []})["series"]
+    nombres = {serie["clave"]: serie["nombre"] for serie in catalogo if serie["clave"] in citadas}
+    return {"temas": config["temas"], "grafico_por_tema": config["grafico_por_tema"], "series": nombres,
+            "documentos": documentos}

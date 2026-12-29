@@ -124,6 +124,9 @@ python -m pytest python/tests
 - `src/features/fuentes/`: sección Fuentes. Qué es cada fuente en `sourcesCatalog.js`; las fechas
   (último dato y `checked_at`, día en que se revisó la fuente) se leen de los JSON en `sourcesView.js`,
   que marca como atrasada una fuente con más de `maximo_dias_sin_revisar` días sin revisarse (de gold `fuentes.json`).
+- `src/features/biblioteca/`: sección Biblioteca (`/datos#biblioteca`): una estantería por institución y un libro por
+  documento, que se abre con su ficha, resumen y enlace (`#biblioteca/ipom-2026-12`). Lee `biblioteca.json`: una ficha nueva en
+  `biblioteca/` aparece sola, y una institución nueva agrega su estantería. Cálculos en `bibliotecaView.js`.
 - `src/features/lago/`: sección Lago de datos (`/datos#lago`): catálogo de las tablas bronze, silver y gold, con su
   fuente, descarga, versión de cada día y comparación entre versiones. Cada tabla y versión tiene su enlace
   (`#lago/silver/bcch/dolar@2026-12-15`). Lee `lago.json` y `lago_versiones.json` de gold (`python/publicar_lago.py`,

@@ -11,6 +11,12 @@ estas fichas dicen qué razones da cada informe, y en qué página. Plan complet
 - **Las cifras son las de ese momento.** El dato vigente sale siempre de los datos del sitio, no de la ficha.
 - Las fichas las prepara la IA leyendo el documento y **las aprueba el dueño en un PR**.
 
+## En el sitio
+
+La sección Biblioteca (`/datos#biblioteca`) muestra cada ficha como un libro, en la estantería de su `institucion`. Una
+ficha nueva aparece sola; una institución que no estaba agrega su estantería (escribirla siempre igual). El resumen del
+libro es la **primera idea de cada tema**: conviene que sea la más importante.
+
 ## Formato
 
 Un archivo Markdown por documento, con nombre `<documento>-<año>-<mes>.md` (parte con una letra; solo
@@ -23,7 +29,7 @@ minúsculas sin tilde, números y guiones: es el código con que lo cita el chat
 | `fecha` | Día de publicación (`AAAA-MM-DD`) |
 | `cierre` | Opcional: hasta qué día llegan los datos que usó el documento. Si tiene varios cierres, no se pone |
 | `enlace` | Página oficial del documento |
-| `enlace_pdf` | Opcional: PDF oficial, solo si se abre en el navegador. Si el sitio obliga a descargarlo (como el del CFA), no se pone y las citas llevan a `enlace` |
+| `enlace_pdf` | Opcional: PDF oficial, sin `#` (el sitio y el chat le agregan la página), solo si se abre en el navegador. Si el sitio obliga a descargarlo (como el del CFA), no se pone y las citas llevan a `enlace` |
 | `copia_leida` | Opcional: si no se pudo leer el PDF oficial, de dónde salió la copia con que se hizo la ficha |
 | `tipo` | Uno de los de `config/biblioteca.yaml` |
 | `paginas` | Cuántas páginas tiene el PDF |
@@ -34,5 +40,5 @@ Después, una sección por tema (`## Inflación`; los temas están en `config/bi
 punto. Cada punto termina con la **página impresa**: `(p. 4)`, `(p. 4, 18)` o `(p. 45-46)`.
 
 Las fichas las lee y las revisa `python/biblioteca.py`; las pruebas, en `python/tests/test_biblioteca.py`.
-`python/construir_gold.py` las publica en `public/data/gold/biblioteca.json`, que es lo que lee el chat: después de
+`python/construir_gold.py` las publica en `public/data/gold/biblioteca.json`, que es lo que leen el chat y la sección Biblioteca del sitio: después de
 cambiar una ficha, correr `npm run construir-gold`.

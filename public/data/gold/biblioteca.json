@@ -20,6 +20,33 @@
   "sector_externo": "dolar",
   "politica_monetaria": "tpm"
  },
+ "series": {
+  "pib_total": "PIB nominal",
+  "consumo_privado": "Consumo privado",
+  "inversion": "Inversión (formación bruta de capital fijo)",
+  "ipc_general": "IPC general",
+  "ipc_core": "IPC subyacente (sin volátiles)",
+  "ipc_volatile": "IPC volátil",
+  "dolar": "Dólar observado",
+  "tcr": "Tipo de cambio real",
+  "cobre": "Precio del cobre",
+  "petroleo_wti": "Precio del petróleo WTI",
+  "tpm": "Tasa de política monetaria",
+  "desempleo": "Tasa de desempleo",
+  "imacec": "IMACEC",
+  "imacec_mineria": "IMACEC minería",
+  "imacec_no_minero": "IMACEC no minero",
+  "dipres_ingresos": "Ingresos totales",
+  "dipres_iva": "Impuesto al valor agregado (IVA)",
+  "dipres_combustibles": "Combustibles",
+  "dipres_cobre": "Cobre bruto (Codelco)",
+  "dipres_gastos": "Gastos totales",
+  "dipres_gasto_capital": "Gasto de capital",
+  "dipres_inversion": "Inversión",
+  "dipres_balance": "Balance efectivo",
+  "dipres_mineria_privada": "Tributación minería privada",
+  "dipres_resto_contribuyentes": "Tributación resto de contribuyentes"
+ },
  "documentos": [
   {
    "id": "ipom-2026-12",
