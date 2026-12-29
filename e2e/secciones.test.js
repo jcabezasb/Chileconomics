@@ -203,13 +203,16 @@ for (const pantalla of Object.keys(PANTALLAS)) {
         await libro.getByRole('heading', { name: 'Inflación', exact: true }).waitFor();
         assert.match(await libro.getByRole('link', { name: 'Ir al documento' }).getAttribute('href'), /^https:\/\/www\.bcentral\.cl\//);
 
+        // El siguiente es el que está al lado en la repisa, sea cual sea: agregar una ficha no debe romper esta prueba.
+        const lomos = await pagina.locator('.lomo').evaluateAll((nodos) => nodos.map((nodo) => nodo.getAttribute('aria-label')));
+        const vecino = lomos[lomos.indexOf('Abrir IPoM septiembre 2026') + 1];
         await libro.getByRole('button', { name: /^Siguiente/ }).click();
-        await pagina.getByRole('dialog', { name: 'IPoM diciembre 2026' }).waitFor();
+        await pagina.getByRole('dialog', { name: vecino.replace('Abrir ', ''), exact: true }).waitFor();
         await pagina.keyboard.press('Escape');
         await pagina.getByRole('dialog').waitFor({ state: 'detached' });
         assert.match(pagina.url(), /#biblioteca$/);
         // Con teclado se sigue desde el libro que se estaba leyendo.
-        await pagina.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Abrir IPoM diciembre 2026', null, { timeout: 3000 });
+        await pagina.waitForFunction((lomo) => document.activeElement?.getAttribute('aria-label') === lomo, vecino, { timeout: 3000 });
         assert.deepEqual(errores, []);
         await pagina.close();
     });
