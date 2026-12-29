@@ -167,6 +167,24 @@ test('arrastrar sobre la curva arma una pregunta para el asistente', async () =>
     await pagina.close();
 });
 
+test('una ventana que se está cerrando ya no recibe clics', async () => {
+    const { pagina, errores } = await abrir('/datos#regiones', 'escritorio');
+    await pagina.getByRole('button', { name: /^PIB Real/ }).first().click();
+    const boton = pagina.getByRole('dialog').getByRole('button').first();
+    await boton.waitFor();
+    // Todo dentro de la página, para mirar justo mientras se cierra (dura un cuarto de segundo).
+    const alcanzable = await boton.evaluate(async (nodo) => {
+        const { x, y, width, height } = nodo.getBoundingClientRect();
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        while (!nodo.closest('.se-cierra')) await new Promise(requestAnimationFrame);
+        return nodo.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    });
+    assert.equal(alcanzable, false);
+    await pagina.getByRole('dialog').waitFor({ state: 'detached' });
+    assert.deepEqual(errores, []);
+    await pagina.close();
+});
+
 test('lago de datos: del catálogo a una tabla, y el botón atrás vuelve', async () => {
     const { pagina, errores } = await abrir('/datos#lago', 'escritorio');
     // Las tablas se piden a GitHub: aquí se responden con el archivo del repositorio.

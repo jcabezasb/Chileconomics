@@ -47,6 +47,7 @@ const Ventana = ({ etiqueta, className = '', fondo = '', onClose, children }) =>
                 aria-modal="true"
                 aria-label={etiqueta}
                 tabIndex={-1}
+                inert={seCierra}
                 onClick={(event) => event.stopPropagation()}
             >
                 {children(cerrar)}
