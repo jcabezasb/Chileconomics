@@ -244,6 +244,11 @@
     background: var(--bg-primary);
 }
 
+/* Lo que recibe el foco con el teclado no queda tapado por esa franja. */
+.lago-tabla :is(button, a, select, input, [tabindex]) {
+    scroll-margin-top: 4rem;
+}
+
 .lago-volver {
     display: inline-flex;
     align-items: center;
@@ -612,8 +617,10 @@
     margin-bottom: 0.5rem;
 }
 
+/* Cabe entera, con sus encabezados, entre la franja para volver y la barra de abajo. */
 .lago-filas-marco {
-    max-height: 560px;
+    --cabe: calc(100svh - 4rem - var(--alto-recorrido));
+    max-height: min(560px, var(--cabe));
     overflow: auto;
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -692,7 +699,7 @@
     }
 
     .lago-filas-marco {
-        max-height: 70vh;
+        max-height: min(70vh, var(--cabe));
     }
 }
 
