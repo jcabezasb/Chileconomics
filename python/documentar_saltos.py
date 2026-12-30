@@ -89,8 +89,8 @@ def documento(catalogo=None, cfg=None):
 > El método está en `python/saltos.py` y los números en `config/calidad.yaml` (sección `saltos`). No se edita
 > a mano.
 
-Después de cada sincronización, `python/calidad.py` mira el último dato de cada serie y avisa (en el issue
-"Avisos de datos") si es **muy anormal comparado con la historia de esa misma serie**: si su cambio respecto
+Después de cada sincronización, `python/calidad.py` mira el último dato de cada serie y los que llegaron o
+cambiaron en los últimos {cfg['dias_recientes']} días, y avisa (en el issue "Avisos de datos") si alguno es **muy anormal comparado con la historia de esa misma serie**: si su cambio respecto
 del dato anterior está a más de N desviaciones de lo habitual. Un cambio de 3 puntos es enorme para el IPC y
 normal para las exportaciones de cerezas; por eso cada serie se mide contra sí misma.
 
