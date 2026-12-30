@@ -8,6 +8,17 @@
     margin-bottom: 1rem;
 }
 
+.fiscal-aviso {
+    margin: 0 0 1rem;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.fiscal-aviso.is-grafico {
+    margin: 0.75rem 0;
+}
+
 .fiscal-period {
     display: inline-flex;
     align-items: center;

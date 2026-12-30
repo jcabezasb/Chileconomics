@@ -19,6 +19,26 @@ def test_var_12_meses_mensual_usa_el_mismo_mes_del_anio_anterior():
     assert c.var_12_meses(serie) == s(("2026-01-01", 10.0))
 
 
+def test_var_por_rezago_compara_por_fecha_aunque_falte_un_mes():
+    # Falta junio de 2025: julio de 2026 se sigue comparando con julio de 2025, no con el dato de 12 lugares antes.
+    meses = [f"{2025 + i // 12}-{i % 12 + 1:02d}-01" for i in range(19)]
+    serie = s(*[(m, None if m == "2025-06-01" else 100 + i) for i, m in enumerate(meses)])
+    anual = {p["date"]: p["value"] for p in c.var_por_rezago(serie, 12)}
+    assert anual["2026-07-01"] == pytest.approx((118 / 106 - 1) * 100) and "2026-06-01" not in anual
+    # Mensual: sin junio, julio no tiene con qué compararse (no se publica el alza de dos meses).
+    mensual = {p["date"] for p in c.var_por_rezago(serie, 1)}
+    assert "2025-05-01" in mensual and not mensual & {"2025-06-01", "2025-07-01"}
+    # Trimestral: 12 meses atrás son 4 trimestres.
+    pib = s(("2025-01-01", 100), ("2025-07-01", 100), ("2025-10-01", 100), ("2026-01-01", 102), ("2026-04-01", 50))
+    assert c.var_por_rezago(pib, 12) == s(("2026-01-01", 2.0))
+
+
+def test_sin_variacion_desde_una_base_negativa():
+    wti = s(("2020-04-20", -36.98), ("2020-04-21", 8.91), ("2021-04-20", 62.67), ("2021-04-21", 61.35))
+    assert [p["date"] for p in c.var_12_meses(wti)] == ["2021-04-21"]
+    assert c.var_por_rezago(s(("2025-01-01", -5), ("2026-01-01", 5)), 12) == []
+
+
 def test_var_12_meses_diaria_busca_hasta_7_dias_antes():
     serie = s(("2025-03-07", 100), ("2025-03-10", 200), ("2026-03-08", 110), ("2026-03-10", 210), ("2026-03-20", 1))
     # 8 mar 2026 (domingo) -> 8 mar 2025 no existe, usa el 7; el 20 de marzo no tiene dato en los 7 días previos.

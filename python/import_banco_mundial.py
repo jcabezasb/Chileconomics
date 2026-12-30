@@ -30,16 +30,17 @@ HEADERS = encabezados(_CONFIG)
 TIMEOUT = _CONFIG["timeout_segundos"]
 POR_PAGINA = _CONFIG["por_pagina"]
 DECIMALES = _CONFIG["decimales"]
+MINIMA_HISTORIA = _CONFIG["minima_proporcion_historia"]  # bajo esto, la respuesta vino recortada
 INDICADORES = cargar("series/banco_mundial")["indicadores"]
 
 
 class RespuestaIncompleta(ValueError):
-    """La API respondió con un error o con más de una página (se quedaría con una parte)."""
+    """La API respondió con un error, sin datos o con solo una parte de ellos."""
 
 
 def filas(contenido):
-    """Filas de una respuesta de la API ([metadatos, filas]). Error si la API avisa un problema o si la
-    respuesta no cabe en una página."""
+    """Filas de una respuesta de la API ([metadatos, filas]). Error si la API avisa un problema, si la respuesta no
+    cabe en una página o si no trae todas las filas que dice tener (o ninguna)."""
     respuesta = json.loads(contenido)
     if not isinstance(respuesta, list) or len(respuesta) < 2:
         mensaje = respuesta[0].get("message") if isinstance(respuesta, list) and respuesta else respuesta
@@ -47,7 +48,10 @@ def filas(contenido):
     meta = respuesta[0]
     if int(meta.get("pages", 1)) > 1:
         raise RespuestaIncompleta(f"la respuesta tiene {meta['pages']} páginas: subir banco_mundial.por_pagina")
-    return respuesta[1] or []
+    datos = respuesta[1] or []
+    if not datos or len(datos) < int(meta.get("total", 0)):
+        raise RespuestaIncompleta(f"la respuesta trae {len(datos)} filas de {meta.get('total')}")
+    return datos
 
 
 def leer_paises(contenido):
@@ -80,8 +84,16 @@ def leer_indicador(contenido):
 def bajar(url):
     respuesta = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
     respuesta.raise_for_status()
-    filas(respuesta.content)  # no se guarda en bronze una respuesta con error o incompleta
     return respuesta.content
+
+
+def revisar_historia(recurso, contenido):
+    """Error si la respuesta trae muchos menos datos que los que ya hay en silver. El 30 de diciembre de 2026 la API
+    entregó la inflación con un año por país (241 filas en vez de 17.556), sin avisar ningún error."""
+    registros = leer_paises(contenido) if recurso == "paises" else leer_indicador(contenido)
+    previos = len(silver.leer_registros(FUENTE, f"{recurso}.json") or [])
+    if not registros or len(registros) < previos * MINIMA_HISTORIA:
+        raise RespuestaIncompleta(f"llegaron {len(registros)} datos y ya había {previos}")
 
 
 def _guardar(recurso, contenido):
@@ -101,7 +113,9 @@ def descargar():
                 for clave, datos in INDICADORES.items()]
     for recurso, url in pedidos:
         try:
-            nuevo = _guardar(recurso, bajar(url))
+            contenido = bajar(url)
+            revisar_historia(recurso, contenido)  # no se guarda en bronze una respuesta con error o incompleta
+            nuevo = _guardar(recurso, contenido)
             revisados.append(recurso)
             print(f"{recurso}: {'versión nueva' if nuevo else 'sin cambios'}")
         except (requests.RequestException, ValueError) as error:

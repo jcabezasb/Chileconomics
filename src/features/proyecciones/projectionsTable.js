@@ -1,10 +1,20 @@
-import { formatGrowth } from './projectionsView';
+import { formatGrowth, latestForecast } from './projectionsView';
 
 const csvCell = (value) => (Number.isFinite(value) ? String(Math.round(value * 100) / 100) : '');
 const csvText = (text) => `"${String(text).replace(/"/g, '""')}"`;
 
+// Ediciones de un producto en la tabla por año: la última y, si un año ya terminado sigue sin dato efectivo,
+// la última que lo proyectó ("EEE diciembre 2026 (para 2026), EEE enero 2027").
+const edicionesDe = (product, rows) => {
+    const ultima = latestForecast(product)?.label;
+    const anteriores = rows
+        .filter((row) => row[`${product.id}Edition`] && row[`${product.id}Edition`] !== ultima)
+        .map((row) => `${row[`${product.id}Edition`]} (para ${row.year})`);
+    return [...anteriores, ultima];
+};
+
 // Tabla (y CSV) de lo que muestra el gráfico: por año, o las ediciones que proyectaron el año elegido.
-export const projectionsTable = ({ view, rows, revisions, products, editions, targetYear }) => {
+export const projectionsTable = ({ view, rows, revisions, products, targetYear }) => {
     if (view === 'revisiones') {
         const entries = revisions
             .flatMap((entry) => entry.points.map((point) => ({ ...point, product: entry.short })))
@@ -27,7 +37,7 @@ export const projectionsTable = ({ view, rows, revisions, products, editions, ta
     }
     return {
         title: 'Crecimiento del PIB: efectivo y proyectado',
-        subtitle: `Variación anual (%). Proyecciones: ${products.map((product) => editions[product.id]).join(', ')}.`,
+        subtitle: `Variación anual (%). Proyecciones: ${products.flatMap((product) => edicionesDe(product, rows)).join(', ')}.`,
         columns: [
             { key: 'year', label: 'Año', width: '4rem' },
             { key: 'actual', label: 'Efectivo', align: 'right' },

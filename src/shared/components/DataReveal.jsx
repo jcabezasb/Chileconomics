@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AsciiReveal } from 'ascii-reveal';
+import { AsciiReveal } from '../../vendor/ascii-reveal/index.js';
 import '../../styles/dataReveal.css';
 
 // En celular o con "reducir movimiento" el texto no se revuelve: se mantiene el brillo mientras

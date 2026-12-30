@@ -107,7 +107,7 @@ def _definiciones():
         ("pib_crecimiento", "Crecimiento del PIB",
          "Cuánto creció la economía respecto del mismo trimestre del año anterior.",
          "Variación % del PIB real respecto de 4 trimestres atrás", "%", "T", ["pib_real"],
-         lambda s: var_por_rezago(s["pib_real"], 4)),
+         lambda s: var_por_rezago(s["pib_real"], 12)),
         ("pib_per_capita", "PIB per cápita",
          "Lo que produce la economía por habitante en un año (precios encadenados, referencia 2018).",
          "Suma de los 4 trimestres del PIB real × 10⁹ / población del año", "pesos por habitante", "A",
@@ -327,6 +327,14 @@ def _serie_silver(clave):
     return None
 
 
+def falta_silver(*claves):
+    """True (y lo dice) si falta alguna de estas series: el archivo que las usa no se rehace a medias, se conserva."""
+    faltan = [clave for clave in claves if _serie_silver(clave) is None]
+    if faltan:
+        print(f"   falta silver de {', '.join(faltan)}")
+    return bool(faltan)
+
+
 def construir_indicadores():
     """Escribe series/<id>.json y devuelve los metadatos de los que se pudieron calcular."""
     metadatos = []
@@ -419,6 +427,8 @@ def gold_dipres():
     """Finanzas públicas: montos mensuales y, por partida y período, monto, % del PIB y variación real."""
     partidas = import_dipres.formato_sitio()
     if not partidas:
+        return None
+    if falta_silver("ipc_general", "pib_total"):
         return None
     _, por_mes = import_dipres.leer_silver()
     ipc = ipc_mensual(_serie_silver("ipc_general"))
@@ -646,12 +656,12 @@ def gold_fuentes(catalogo_series):
 
 def gold_per_capita():
     """PIB per cápita del último año móvil: nacional y ranking de regiones."""
+    # Sin una región, el ranking y el promedio serían otros.
+    if falta_silver("pib_real", "pob_total", *(f"{serie}_{rid}" for rid in REGION_IDS for serie in ("pib_reg", "pob_reg"))):
+        return None
     nacional = _serie_silver("pib_real"), _serie_silver("pob_total")
     regiones = {rid: (_serie_silver(f"pib_reg_{rid}"), _serie_silver(f"pob_reg_{rid}")) for rid in REGION_IDS}
-    if nacional[0] is None:
-        return None
-    filas, promedio = ranking_per_capita({rid: ultimo_per_capita_movil(*datos) for rid, datos in regiones.items()
-                                          if datos[0] is not None})
+    filas, promedio = ranking_per_capita({rid: ultimo_per_capita_movil(*datos) for rid, datos in regiones.items()})
     for fila in filas:
         fila["nombre"] = REGION_NOMBRES[fila["region"]]
     return {

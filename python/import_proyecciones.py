@@ -46,6 +46,7 @@ BCCH_SITE = _CONFIG["ipom"]["sitio"]
 IPOM_MIN_VINTAGES = _CONFIG["ipom"]["minimo_ediciones"]
 IMF_API = _CONFIG["fmi"]["api"]
 IMF_SERIES = _CONFIG["fmi"]["serie"]  # Chile, PIB a precios constantes, variación anual (%)
+WEO_MONTHS = _CONFIG["fmi"]["meses_edicion"]
 HEADERS = encabezados(_CONFIG)
 TIMEOUT = _CONFIG["timeout_segundos"]
 DECIMALS = _CONFIG["decimales"]
@@ -70,16 +71,17 @@ def to_number(text):
 
 
 def parse_range(value):
-    """Celda de la fila PIB -> [mínimo, máximo] (iguales si es un número) o None.
+    """Celda de la fila PIB -> [mínimo, máximo] (iguales si es un número) o None si no se entiende.
 
-    Formatos del Excel: "4,5 - 5,5", "4,25-5,25", "-2,5 / -1,5", "-0,5 /0", "5,2" o un número.
+    Formatos del Excel: "4,5 - 5,5", "4,25-5,25", "-2,5 / -1,5", "-0,5 /0", "5,2" o un número. También con
+    guion largo ("4,5 – 5,5"), que Excel y Word ponen solos al escribir.
     """
     if isinstance(value, bool) or value is None:
         return None
     if isinstance(value, (int, float)):
         number = round(float(value), DECIMALS)
         return [number, number]
-    text = str(value).strip()
+    text = re.sub("[\u2010-\u2015\u2212]", "-", str(value)).strip()  # todos los guiones y el signo menos -> "-"
     match = re.fullmatch(rf"({NUMBER})\s*(?:/|-)\s*({NUMBER})", text)
     if match:
         low, high = sorted([to_number(match.group(1)), to_number(match.group(2))])
@@ -126,10 +128,13 @@ def parse_ipom(rows):
             target = int(cell(years_row, column))
         if not isinstance(published, (datetime, date)):
             continue
-        value = parse_range(cell(pib_row, column))
-        if target is None or value is None:
-            continue
+        text = cell(pib_row, column)
+        if target is None or text is None or not str(text).strip():
+            continue  # vacía: ese IPoM no proyectó ese año
+        value = parse_range(text)
         key = f"{published.year}-{published.month:02d}-01"
+        if value is None:  # saltarla borraría la proyección sin que nadie se entere
+            raise ValueError(f"No se entiende la proyección de {target} del IPoM {key[:7]}: {text!r}")
         vintage = by_date.setdefault(key, {
             "date": key,
             "label": month_label("IPoM", published.year, published.month),
@@ -158,6 +163,10 @@ def download_ipom(today):
     response = requests.get(link, headers=HEADERS, timeout=TIMEOUT)
     response.raise_for_status()
     vintages = read_ipom_excel(response.content)
+    previous = {row["edicion"] for row in silver.leer_registros(FUENTE, "ipom.json") or []}
+    lost = previous - {vintage["label"] for vintage in vintages}
+    if lost:
+        raise ValueError(f"El Excel del IPoM ya no trae ediciones que antes traía: {', '.join(sorted(lost))}")
     bronze.guardar_version(FUENTE, "ipom", response.content, "xlsx", "copias", hoy=today)
     print(f"ipom: {len(vintages)} ediciones, la última {vintages[-1]['label']}")
     return link
@@ -184,12 +193,16 @@ def parse_weo(data_xml):
 
 def weo_vintage(flow, values, published):
     """Edición del WEO a partir del nombre del dataflow (WEO_2025_OCT_VINTAGE) o de la fecha de
-    publicación (dataflow WEO, la edición vigente). Solo se guardan los años desde el de la edición."""
+    publicación (dataflow WEO, la edición vigente). Solo se guardan los años desde el de la edición.
+    Si el FMI corrige la vigente meses después, sigue siendo la última de abril u octubre."""
     match = re.fullmatch(r"WEO_(\d{4})_([A-Z]{3})_VINTAGE", flow)
     if match and match.group(2) in MONTH_CODES:
         year, month = int(match.group(1)), MONTH_CODES[match.group(2)]
     elif flow == "WEO" and published:
         year, month = int(published[:4]), int(published[5:7])
+        if month < WEO_MONTHS[0]:  # antes de la primera del año: la última del año anterior
+            year, month = year - 1, WEO_MONTHS[-1]
+        month = max(m for m in WEO_MONTHS if m <= month)
     else:
         return None
     projected = {key: value for key, value in values.items() if int(key) >= year}
@@ -208,7 +221,8 @@ def flow_of_resource(resource):
 
 
 def download_weo(today):
-    """Descarga cada edición del WEO y guarda en bronze las que traen proyecciones."""
+    """Descarga cada edición del WEO y guarda en bronze las que traen proyecciones. Error si falta la vigente:
+    con solo las antiguas, una edición nueva podría faltar sin aviso."""
     catalog = requests.get(f"{IMF_API}/dataflow/IMF.RES/all/all", headers=HEADERS, timeout=TIMEOUT)
     catalog.raise_for_status()
     flows = weo_flows(catalog.text)
@@ -218,7 +232,7 @@ def download_weo(today):
     if latest:
         wanted.append(("WEO", latest))
 
-    found = 0
+    found = set()
     for flow, version in wanted:
         response = requests.get(f"{IMF_API}/data/IMF.RES,{flow},{version}/{IMF_SERIES}", headers=HEADERS,
                                 timeout=TIMEOUT)
@@ -228,10 +242,10 @@ def download_weo(today):
         vintage = weo_vintage(flow, *parse_weo(response.text))
         if vintage:
             bronze.guardar_version(FUENTE, weo_resource(flow, version), response.content, "xml", "git", hoy=today)
-            found += 1
+            found.add(flow)
             print(f"   FMI {flow} {version}: {vintage['label']}")
-    if not found:
-        raise ValueError("La API del FMI no entregó ninguna edición del WEO")
+    if "WEO" not in found:
+        raise ValueError(f"La API del FMI no entregó la edición vigente del WEO (sí {len(found)} anteriores)")
 
 
 # Silver: dos tablas largas, una fila por edición y año proyectado.

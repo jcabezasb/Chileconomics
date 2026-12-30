@@ -63,6 +63,22 @@
     text-decoration-color: var(--text-primary);
 }
 
+/* Aviso cuando algo falla (LimiteDeError). El margen es para cuando va solo, sin el marco del sitio. */
+.aviso-de-error {
+    gap: 1rem;
+    padding: 2rem;
+}
+
+.pagina .aviso-de-error {
+    padding: 0;
+}
+
+.aviso-de-error-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
 .placeholder-badge {
     flex: none;
     font-family: var(--font-mono);

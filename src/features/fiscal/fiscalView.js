@@ -53,6 +53,22 @@ export const nodeStats = (data, id, period) => {
     };
 };
 
+const tienePib = (data) => (period) => nodeStats(data, 'ingresos', period).pctPib !== null;
+
+// La sección abre en el período más nuevo que ya tiene % del PIB: la DIPRES publica cada trimestre semanas
+// antes que el Banco Central publique el PIB de ese trimestre.
+export const periodoInicial = (data) => data.periods.find(tienePib(data)) || data.periods[0];
+
+const TRIMESTRES = ['primer', 'segundo', 'tercer', 'cuarto'];
+
+// Por qué falta el % del PIB del período más nuevo (null si no falta).
+export const avisoSinPib = (data) => {
+    const [ultimo] = data.periods;
+    if (!ultimo || tienePib(data)(ultimo)) return null;
+    const trimestre = TRIMESTRES[Math.ceil(ultimo.months / 3) - 1];
+    return `${ultimo.short} aún no tiene % del PIB: el Banco Central todavía no publica el PIB del ${trimestre} trimestre.`;
+};
+
 // Árbol con los números del período. share = peso dentro del total de su rama (ingresos o gastos).
 export const buildTreeView = (data, period) => {
     const decorate = (node, rootValue, depth) => {

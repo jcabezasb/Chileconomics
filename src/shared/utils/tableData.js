@@ -44,19 +44,43 @@ export const formatPeriod = (key, frequency) => {
 // Mismo período un año antes ('2026-10' -> '2025-10', '2026-T4' -> '2025-T4').
 const previousYearKey = (key) => `${Number(key.slice(0, 4)) - 1}${key.slice(4)}`;
 
-// Agrupa filas [{ date, a, b }] por período: promedio, suma o último valor de cada columna.
+const monthName = (month) => MONTHS_SHORT[month - 1];
+const quarterName = (month) => `${Math.ceil(month / 3)}T`;
+
+// Qué parte de un período tiene datos: '' si está completo; 'ene–sep', '1T–3T' u '11 de 12 meses' (con un hueco) si no.
+// Se cuentan meses, o trimestres en una serie trimestral. Un mes de una serie diaria se da por completo.
+const partialCoverage = (dates, frequency, native) => {
+    if (frequency !== 'year' && frequency !== 'quarter') return '';
+    const quarterly = native === 'quarter';
+    const step = quarterly ? 3 : 1;
+    const expected = (frequency === 'year' ? 12 : 3) / step;
+    const months = [...new Set(dates.map((date) => Number(date.slice(5, 7))))].sort((a, b) => a - b);
+    if (!months.length || months.length >= expected) return '';
+    const [first, last] = [months[0], months.at(-1)];
+    if ((last - first) / step + 1 !== months.length) return `${months.length} de ${expected} ${quarterly ? 'trimestres' : 'meses'}`;
+    const name = quarterly ? quarterName : monthName;
+    return first === last ? name(first) : `${name(first)}–${name(last)}`;
+};
+
+// Agrupa filas [{ date, a, b }] por período: promedio, suma o último valor de cada columna. `partial` dice qué parte del
+// período tiene datos cuando está incompleto (el año en curso, o el primero de una serie que parte a mitad de año). No aplica al último
+// valor, que se lee igual en cualquier mes.
 export const groupRows = (rows, keys, frequency, aggregate = 'mean') => {
     const groups = new Map();
+    const native = detectFrequency(rows);
     (rows || []).forEach((row) => {
         const key = periodKey(row.date, frequency);
-        if (!groups.has(key)) groups.set(key, { key, date: row.date, values: {} });
+        if (!groups.has(key)) groups.set(key, { key, date: row.date, values: {}, dates: [] });
         const group = groups.get(key);
         group.date = row.date < group.date ? row.date : group.date;
+        let hasData = false;
         keys.forEach((column) => {
             const value = Number(row[column]);
             if (row[column] === null || row[column] === undefined || !Number.isFinite(value)) return;
+            hasData = true;
             (group.values[column] ||= []).push({ date: row.date, value });
         });
+        if (hasData) group.dates.push(row.date);
     });
 
     const reduce = (points) => {
@@ -71,6 +95,7 @@ export const groupRows = (rows, keys, frequency, aggregate = 'mean') => {
         .map((group) => ({
             key: group.key,
             date: group.date,
+            partial: aggregate === 'last' ? '' : partialCoverage(group.dates, frequency, native),
             ...Object.fromEntries(keys.map((column) => [column, reduce(group.values[column])]))
         }));
 };
@@ -82,9 +107,11 @@ const change = (value, previous, percentUnit) => {
 };
 
 // Variación de una columna contra el período anterior y contra el mismo período del año anterior.
-// En series diarias, si ese día del año anterior no tuvo dato se busca hasta 7 días antes.
+// Un período incompleto no se compara: su suma es menor y su promedio no incluye los mismos meses (muchas series tienen
+// estacionalidad). En series diarias, si ese día del año anterior no tuvo dato se busca hasta 7 días antes.
 export const addChanges = (rows, column, frequency, percentUnit) => {
-    const byKey = new Map(rows.map((row) => [row.key, row[column]]));
+    const comparable = (row) => (row && !row.partial ? row[column] : null);
+    const byKey = new Map(rows.map((row) => [row.key, comparable(row)]));
     const sameDayLastYear = (key) => {
         const target = new Date(`${previousYearKey(key)}T00:00:00Z`);
         for (let back = 0; back <= 7; back += 1) {
@@ -94,12 +121,13 @@ export const addChanges = (rows, column, frequency, percentUnit) => {
         return null;
     };
     return rows.map((row, index) => {
-        const previous = index > 0 ? rows[index - 1][column] : null;
+        const current = comparable(row);
+        const previous = comparable(rows[index - 1]);
         const lastYear = frequency === 'day' ? sameDayLastYear(row.key) : byKey.get(previousYearKey(row.key));
         return {
             ...row,
-            change: change(row[column], previous, percentUnit),
-            yoy: frequency === 'year' ? null : change(row[column], lastYear ?? null, percentUnit)
+            change: change(current, previous, percentUnit),
+            yoy: frequency === 'year' ? null : change(current, lastYear ?? null, percentUnit)
         };
     });
 };

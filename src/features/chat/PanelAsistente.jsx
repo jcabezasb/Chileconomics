@@ -76,7 +76,6 @@ const Grafico = ({ grafico, onVerEnSitio }) => {
                     detailed
                     valueFormatter={formato}
                     averageFormatter={formato}
-                    axisFormatter={formato}
                 />
             </Suspense>
         </figure>

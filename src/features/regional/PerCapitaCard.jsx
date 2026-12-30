@@ -1,7 +1,7 @@
 import TrendChart from '../../shared/components/TrendChart';
 import { REGION_SHORT_NAME_BY_ID } from '../../shared/constants/regions';
-import { formatNumber } from '../../shared/utils/format';
-import { formatGrowth } from './useRegionalView';
+import { formatNumber, trendOf } from '../../shared/utils/format';
+import { TREND_COLOR, formatGrowth } from './useRegionalView';
 import { formatMillions } from './regionalTables';
 
 // '2026-04-01' -> '2T 2026'
@@ -29,7 +29,7 @@ const PerCapitaCard = ({ view, onOpenRanking }) => {
                     {Number.isFinite(selected?.growth) ? (
                         <div
                             className="regional-pib-trend"
-                            style={{ color: selected.growth >= 0 ? 'var(--trend-up)' : 'var(--trend-down)' }}
+                            style={{ color: TREND_COLOR[trendOf(selected.growth)] }}
                         >
                             {formatGrowth(selected.growth)} real a/a
                         </div>

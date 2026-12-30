@@ -9,30 +9,43 @@ Uso: npm run sync-data        (requiere BCCH_USER y BCCH_PASSWORD en .env)
 
 import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+
+from config import cargar
 
 CARPETA = Path(__file__).parent
 OBLIGATORIA = "sync_bcch_data.py"
 OPCIONALES = ("import_ied_paises.py", "import_proyecciones.py", "import_mercados_eeuu.py", "import_banco_mundial.py",
               "import_dipres.py")
+MAXIMO_MINUTOS = cargar("fuentes")["descarga"]["maximo_minutos"]
 
 
 def correr(script):
-    return subprocess.run([sys.executable, CARPETA / script], capture_output=True, text=True, encoding="utf-8",
-                          errors="replace")
+    """Corre un importador: (código de salida, todo lo que imprimió). Si pasa el plazo, se corta y cuenta como falla."""
+    try:
+        # -u: sin guardar la salida en memoria, para no perderla si hay que cortarlo.
+        resultado = subprocess.run([sys.executable, "-u", CARPETA / script], stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, timeout=MAXIMO_MINUTOS * 60)
+        return resultado.returncode, resultado.stdout.decode("utf-8", errors="replace")
+    except subprocess.TimeoutExpired as error:
+        salida = (error.stdout or b"").decode("utf-8", errors="replace")
+        return 1, f"{salida}\nSe cortó: tardó más de {MAXIMO_MINUTOS} minutos."
 
 
 def main():
     scripts = (OBLIGATORIA, *OPCIONALES)
+    codigos = {}
     with ThreadPoolExecutor(len(scripts)) as grupo:
-        resultados = dict(zip(scripts, grupo.map(correr, scripts), strict=True))
-    for script, resultado in resultados.items():
-        # ::group:: y ::warning:: son marcas de GitHub Actions: un bloque plegable por fuente y un aviso arriba.
-        print(f"::group::{script}\n{resultado.stdout}{resultado.stderr}\n::endgroup::")
-        if resultado.returncode and script != OBLIGATORIA:
-            print(f"::warning::{script} falló: se conservan los datos anteriores de esa fuente")
-    return resultados[OBLIGATORIA].returncode
+        tareas = {grupo.submit(correr, script): script for script in scripts}
+        for tarea in as_completed(tareas):  # cada una se muestra al terminar, sin esperar a las demás
+            script = tareas[tarea]
+            codigos[script], salida = tarea.result()
+            # ::group:: y ::warning:: son marcas de GitHub Actions: un bloque plegable por fuente y un aviso arriba.
+            print(f"::group::{script}\n{salida}\n::endgroup::", flush=True)
+            if codigos[script] and script != OBLIGATORIA:
+                print(f"::warning::{script} falló: se conservan los datos anteriores de esa fuente", flush=True)
+    return codigos[OBLIGATORIA]
 
 
 if __name__ == "__main__":

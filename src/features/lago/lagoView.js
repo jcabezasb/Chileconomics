@@ -2,6 +2,7 @@
 // python/publicar_lago.py). Funciones puras.
 import { MONTHS_SHORT } from '../../shared/utils/dates';
 import { formatNumber } from '../../shared/utils/format';
+import { decodificarHash } from '../../shared/utils/hash';
 
 export const CAPAS = [
     { id: 'bronze', label: 'Bronze', titulo: 'Copia exacta', texto: 'Lo que entrega cada fuente, sin tocar: Excel, CSV, JSON o XML.' },
@@ -127,7 +128,7 @@ export const filtrarFilas = ({ columnas, filas, claves }, filtro) => {
 // '#lago/silver/bcch/dolar@2026-12-15' -> { id: 'silver/bcch/dolar', fecha: '2026-12-15' }. Así cada tabla,
 // y cada versión de una tabla, tiene un enlace que se puede compartir.
 export const destinoDesdeHash = (hash) => {
-    const texto = decodeURIComponent(String(hash || '')).replace(/^#lago\/?/i, '');
+    const texto = decodificarHash(hash).replace(/^#lago\/?/i, '');
     const [, id = '', fecha = ''] = texto.match(/^(.*?)(?:@(\d{4}-\d{2}-\d{2}))?$/) || [];
     return { id: hash && /^#lago\//i.test(hash) ? id : '', fecha };
 };

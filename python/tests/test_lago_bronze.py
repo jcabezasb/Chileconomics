@@ -135,3 +135,12 @@ def test_change_log_tool_lists_versions(lago, capsys):
     assert 'valores revisados (1): {"fecha": "2026-01-02", "antes": "900", "despues": "901"}' in salida
     assert lago_cambios.main([]) == 0
     assert "bcch: 2 versiones, 1 recursos, última 2026-12-07" in capsys.readouterr().out
+
+
+def test_una_linea_cortada_del_registro_no_impide_leer_ni_agregar(lago, capsys):
+    bronze.registrar("x", {"recurso": "a"})
+    with open(lago / "bronze/x/registro.jsonl", "a", encoding="utf-8") as archivo:
+        archivo.write('{"recurso": "b", "camb')
+    bronze.registrar("x", {"recurso": "c"})
+    assert [entrada["recurso"] for entrada in bronze.leer_registro("x")] == ["a", "c"]
+    assert "línea 2" in capsys.readouterr().out
