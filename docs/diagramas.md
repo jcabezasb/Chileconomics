@@ -208,7 +208,7 @@ Un gráfico nuevo define sus dominios y dibuja sus marcas; la medición, los eje
                         ├─ Vercel          vista previa                           │                        │
                         └─ CodeRabbit      revisión                             ──┘                        │
                                                                                                            ▼
- data-sync, modelos, casen ── commit de datos (sin PR; calidad.py antes, CI diario) ────────────────► chileconomics.cl
+ data-sync, modelos, casen ── commit de datos (sin PR; calidad.py antes, CI diario) ────────────► chileconomics.cl
 ```
 
 | Red de seguridad | Qué atrapa | Dónde |
