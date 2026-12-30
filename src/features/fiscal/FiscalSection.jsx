@@ -3,12 +3,12 @@ import { ArrowLeft, Download, Table2 } from 'lucide-react';
 import DataReveal from '../../shared/components/DataReveal';
 import DataTableModal from '../../shared/components/DataTableModal';
 import SeriesTable from '../../shared/components/SeriesTable';
+import TreeTable from '../../shared/components/TreeTable';
 import { IconButton, Segmented } from '../../shared/components/controls';
 import { downloadCsv } from '../../shared/utils/download';
 import { formatNumber } from '../../shared/utils/format';
 import FiscalHistoryChart from './FiscalHistoryChart';
-import FiscalTree from './FiscalTree';
-import { FISCAL_COLORS as COLORS, formatPct, formatPesos, formatSignedPct, pctAxis } from './fiscalFormat';
+import { FISCAL_COLORS as COLORS, formatPct, formatPesos, formatSignedPct, formatThousandMillions, pctAxis } from './fiscalFormat';
 import { FISCAL_NOTES } from './fiscalNotes';
 import { findNode, monthlyRows, treeCsv } from './fiscalView';
 import useFiscalView from './useFiscalView';
@@ -19,6 +19,11 @@ const MODES = [
     { id: 'pib', label: '% del PIB' },
     { id: 'monto', label: 'Monto' },
     { id: 'real', label: 'Var. real' }
+];
+const COLUMNS = [
+    { key: 'value', label: '$ mil mill.', title: 'Miles de millones de pesos', format: formatThousandMillions },
+    { key: 'pctPib', label: '% PIB', format: formatPct, opcional: true },
+    { key: 'realChange', label: 'Var. real', title: 'Variación real contra los mismos meses del año anterior', format: formatSignedPct, cambio: true }
 ];
 const thousandMillionsAxis = (value) => formatNumber(value / 1e3, 0);
 
@@ -161,7 +166,7 @@ const FiscalSection = () => {
 
                         <div className="fiscal-trees">
                             {view.tree.map((root) => (
-                                <FiscalTree key={root.id} root={root} selectedId={selectedId} onSelect={selectNode} />
+                                <TreeTable key={root.id} root={root} nameLabel="Partida" columns={COLUMNS} selectedId={selectedId} onSelect={selectNode} />
                             ))}
                         </div>
 

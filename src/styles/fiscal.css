@@ -346,6 +346,14 @@
     }
 }
 
+/* Flecha más alta para el dedo; el margen negativo mantiene el alto de la fila */
+@media (max-width: 768px) {
+    .fiscal-toggle {
+        height: 32px;
+        margin: -5px 0;
+    }
+}
+
 @media (max-width: 640px) {
     .fiscal-kpis {
         grid-template-columns: minmax(0, 1fr);
