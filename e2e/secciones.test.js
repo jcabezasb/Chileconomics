@@ -421,3 +421,30 @@ test('comercio exterior: si falla la historia de un producto, elegir otro vuelve
     await pagina.locator('.comercio-grafico .plot path').first().waitFor();
     await pagina.close();
 });
+
+test('asistente: una pregunta que falla o se detiene vuelve al cuadro', async () => {
+    const { pagina } = await abrir('/', 'telefono', { activo: true });
+    let falla = true;
+    const enviados = [];
+    await pagina.route('**/api/chat', async (pedido) => {
+        enviados.push(pedido.request().postDataJSON().mensajes.map((m) => m.texto));
+        if (falla) await pedido.abort('internetdisconnected');
+        // Si no falla, se queda esperando: así se puede detener.
+    });
+    await pagina.keyboard.press('Control+k');
+    const cuadro = pagina.locator('.asistente-entrada');
+    const pregunta = `¿Inflación? ${'x'.repeat(300)}`;
+    await cuadro.fill(pregunta);
+    await cuadro.press('Enter');
+    assert.match(await pagina.locator('.asistente-error').innerText(), /No hay conexión/);
+    assert.equal(await cuadro.inputValue(), pregunta);
+    assert.ok(await pagina.locator('.asistente-cuerpo').evaluate((c) => c.scrollWidth <= c.clientWidth), 'una palabra larga se sale del panel');
+    if (process.env.CAPTURA) await pagina.screenshot({ path: process.env.CAPTURA });
+
+    falla = false;
+    await cuadro.press('Enter');
+    await pagina.getByLabel('Detener la respuesta').click();
+    assert.equal(await cuadro.inputValue(), pregunta);
+    assert.deepEqual(enviados, [[pregunta], [pregunta]]); // la que falló no se manda dos veces
+    await pagina.close();
+});

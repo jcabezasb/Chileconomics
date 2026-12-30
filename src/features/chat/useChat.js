@@ -4,17 +4,24 @@ import { leerEventos } from './leerEventos';
 const URL_CHAT = '/api/chat';
 const MAX_HISTORIA = 10;
 const ERROR_GENERICO = 'El chat no pudo responder. Intenta de nuevo.';
+const SIN_CONEXION = 'No hay conexión con el asistente. Revisa tu internet e intenta de nuevo.';
+
+// Un error que el servidor explicó, ya en palabras para la persona. Cualquier otro viene del navegador y en inglés
+// ("Failed to fetch"): se muestra SIN_CONEXION.
+class ErrorDelServidor extends Error {}
 
 // Estado del chat: si está disponible (la función responde y tiene clave), los mensajes, el envío y
 // los pasos que el servidor va contando mientras trabaja ("Buscando datos: Dólar observado").
 // Una respuesta tarda unos segundos, pero si los modelos gratuitos están saturados puede ser más: se puede detener.
 // `detener` corta la petición y saca la pregunta sin responder; `reiniciar` además borra todo.
+// `devuelta` es la pregunta que se detuvo o falló, para que el panel la deje otra vez en el cuadro.
 const useChat = () => {
     const [activo, setActivo] = useState(false);
     const [mensajes, setMensajes] = useState([]);
     const [cargando, setCargando] = useState(false);
     const [pasos, setPasos] = useState([]);
     const [error, setError] = useState('');
+    const [devuelta, setDevuelta] = useState(null);
     const ocupado = useRef(false);
     // La petición en curso, para poder cortarla.
     const enCurso = useRef(null);
@@ -34,7 +41,9 @@ const useChat = () => {
         ocupado.current = true;
         const controlador = new AbortController();
         enCurso.current = controlador;
-        const conversacion = [...mensajes, { rol: 'usuario', texto: pregunta }];
+        // La pregunta anterior que falló sigue a la vista: se reemplaza por esta, para no mandarla dos veces.
+        const respondidos = mensajes.at(-1)?.rol === 'usuario' ? mensajes.slice(0, -1) : mensajes;
+        const conversacion = [...respondidos, { rol: 'usuario', texto: pregunta }];
         setMensajes(conversacion);
         setCargando(true);
         setPasos([]);
@@ -50,7 +59,7 @@ const useChat = () => {
             });
             if (!respuesta.ok) {
                 const datos = await respuesta.json().catch(() => ({}));
-                throw new Error(datos.error || ERROR_GENERICO);
+                throw new ErrorDelServidor(datos.error || ERROR_GENERICO);
             }
             let final = null;
             if (String(respuesta.headers.get('content-type') || '').includes('application/json')) {
@@ -63,14 +72,17 @@ const useChat = () => {
                     if (evento.tipo === 'fin' || evento.tipo === 'error') final = evento;
                 });
             }
-            if (!final || final.tipo === 'error') throw new Error(final?.error || ERROR_GENERICO);
+            if (!final || final.tipo === 'error') throw new ErrorDelServidor(final?.error || ERROR_GENERICO);
             setMensajes((actuales) => [...actuales, {
                 rol: 'asistente', texto: final.respuesta, consultas: final.consultas, graficos: final.graficos || [],
                 documentos: final.documentos || [], nuevo: true
             }]);
         } catch (err) {
             // Si la persona la detuvo, no es un error: `detener` ya dejó todo como antes.
-            if (!controlador.signal.aborted) setError(err.message || ERROR_GENERICO);
+            if (!controlador.signal.aborted) {
+                setError(err instanceof ErrorDelServidor ? err.message : SIN_CONEXION);
+                setDevuelta({ texto: pregunta });
+            }
         } finally {
             // Solo si sigue siendo la petición en curso (al detenerla, se libera de inmediato).
             if (enCurso.current === controlador) {
@@ -89,17 +101,21 @@ const useChat = () => {
         ocupado.current = false;
         setCargando(false);
         setPasos([]);
-        setMensajes((actuales) => (actuales.at(-1)?.rol === 'usuario' ? actuales.slice(0, -1) : actuales));
-    }, []);
+        const ultimo = mensajes.at(-1);
+        if (ultimo?.rol !== 'usuario') return;
+        setMensajes(mensajes.slice(0, -1));
+        setDevuelta({ texto: ultimo.texto });
+    }, [mensajes]);
 
     const reiniciar = useCallback(() => {
         detener();
         setMensajes([]);
         setPasos([]);
         setError('');
+        setDevuelta(null);
     }, [detener]);
 
-    return { activo, mensajes, cargando, pasos, error, enviar, detener, reiniciar };
+    return { activo, mensajes, cargando, pasos, error, devuelta, enviar, detener, reiniciar };
 };
 
 export default useChat;
