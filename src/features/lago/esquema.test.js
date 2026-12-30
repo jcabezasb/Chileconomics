@@ -32,6 +32,8 @@ describe('esquema', () => {
         expect(descripcionDe('otra', { '* Yr': 'plazo' })).toBeUndefined();
     });
 
+    // Convierte en tabla todos los archivos del lago (más de 1.400, unos 60 MB): menos de 2 s con el equipo libre, pero
+    // con la CPU ocupada pasaba los 5 s que Vitest da a cada prueba. Por eso tiene su propio plazo.
     // Si falla: agregar la columna en config/lago.yaml (columnas) y correr npm run lago:publicar.
     it('todas las columnas del lago están descritas', () => {
         const faltan = new Set();
@@ -40,7 +42,7 @@ describe('esquema', () => {
             columnas.filter((columna) => !descripcionDe(columna, lago.columnas)).forEach((columna) => faltan.add(`${columna} (${id})`));
         });
         expect([...faltan]).toEqual([]);
-    });
+    }, 30000);
 });
 
 describe('varias tablas en una', () => {

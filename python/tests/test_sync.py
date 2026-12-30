@@ -407,3 +407,32 @@ def test_small_differences_in_a_sum_are_kept():
     total = [100.0] * 35 + [103.0]
     series = {"total": _mensual(total), "a": _mensual(a)}
     assert sync_bcch_data.descartar_sumas_inconsistentes(series, {"total": ["a"]}, SUMAS) == []
+
+
+def test_sums_need_every_part_and_enough_months():
+    a, b = _mensual([100.0] * 36), _mensual([50.0] * 36)
+    sola = {"sec": _mensual([150.0] * 35 + [0.01]), "a": a}  # no llegó una de las partes: no se puede comparar
+    assert sync_bcch_data.descartar_sumas_inconsistentes(sola, {"sec": ["a", "b"]}, SUMAS) == []
+    corta = {"sec": _mensual([150.0] * 22 + [0.01]), "a": a, "b": b}  # 23 meses: menos que el mínimo
+    # Con tan poca historia no se sabe si es una suma, aunque casi todos los meses coincidan.
+    assert sync_bcch_data.descartar_sumas_inconsistentes(corta, {"sec": ["a", "b"]}, SUMAS) == []
+    assert corta["sec"][-1]["value"] == 0.01
+
+
+def test_months_without_a_value_are_not_compared_with_the_sum():
+    # Un mes sin dato en la suma y otro sin dato en una parte: se saltan, y el valor de relleno igual se descarta.
+    seccion, parte = [150.0] * 35 + [0.01], [100.0] * 36
+    seccion[5] = None
+    parte[7] = None
+    seccion[7] = 9.0
+    series = {"sec": _mensual(seccion), "a": _mensual(parte), "b": _mensual([50.0] * 36)}
+    assert sync_bcch_data.descartar_sumas_inconsistentes(series, {"sec": ["a", "b"]}, SUMAS) == [
+        ("sec", "2022-12-01", 0.01, 150.0)]
+    assert series["sec"][7]["value"] == 9.0
+
+
+def test_a_series_that_matches_only_some_months_is_not_a_sum():
+    # Coincide 30 de 36 meses (83%, menos que el 95% exigido): los que se alejan se conservan.
+    series = {"total": _mensual([100.0] * 30 + [150.0] * 6), "a": _mensual([100.0] * 36)}
+    assert sync_bcch_data.descartar_sumas_inconsistentes(series, {"total": ["a"]}, SUMAS) == []
+    assert series["total"][-1]["value"] == 150.0
