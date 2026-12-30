@@ -75,6 +75,7 @@ proyecciones:
     # imf.org bloquea a GitHub Actions; la API SDMX no.
     api: https://api.imf.org/external/sdmx/2.1
     serie: CHL.NGDP_RPCH.A  # Chile, PIB a precios constantes, variación anual (%)
+    meses_edicion: [4, 10]  # el WEO sale en abril y en octubre
   decimales: 2
 
 # Finanzas públicas (python/import_dipres.py). Qué filas se leen del Excel: config/dipres.yaml.
