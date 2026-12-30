@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { useSalida } from '../../shared/hooks/useSalida';
-import { formatPct, formatSignedPct, formatThousandMillions } from './fiscalFormat';
+import { useSalida } from '../hooks/useSalida';
 
 const changeClass = (value) => {
     if (!Number.isFinite(value) || Math.abs(value) < 0.05) return '';
     return value > 0 ? ' is-up' : ' is-down';
 };
 
-const TreeRow = ({ node, expanded, onToggle, selectedId, onSelect }) => {
+const cellClass = (column, value) => (
+    `fiscal-cell${column.opcional ? ' fiscal-col-pib' : ''}${column.cambio ? ` fiscal-change${changeClass(value)}` : ''}`
+);
+
+const TreeRow = ({ node, columns, expanded, onToggle, selectedId, onSelect }) => {
     const hasChildren = node.children.length > 0;
     const isOpen = expanded.has(node.id);
     const isRoot = node.depth === 0;
@@ -49,11 +52,9 @@ const TreeRow = ({ node, expanded, onToggle, selectedId, onSelect }) => {
                         ) : null}
                     </button>
                 </div>
-                <span className="fiscal-cell" role="cell">{formatThousandMillions(node.value)}</span>
-                <span className="fiscal-cell fiscal-col-pib" role="cell">{formatPct(node.pctPib)}</span>
-                <span className={`fiscal-cell fiscal-change${changeClass(node.realChange)}`} role="cell">
-                    {formatSignedPct(node.realChange)}
-                </span>
+                {columns.map((column) => (
+                    <span key={column.key} className={cellClass(column, node[column.key])} role="cell">{column.format(node[column.key])}</span>
+                ))}
             </div>
             {ramas.visible ? (
                 <div className={`desplegable${ramas.seCierra ? ' se-cierra' : tocada ? ' se-abre' : ''}`} role="presentation" inert={ramas.seCierra}>
@@ -62,6 +63,7 @@ const TreeRow = ({ node, expanded, onToggle, selectedId, onSelect }) => {
                             <TreeRow
                                 key={child.id}
                                 node={child}
+                                columns={columns}
                                 expanded={expanded}
                                 onToggle={onToggle}
                                 selectedId={selectedId}
@@ -75,12 +77,13 @@ const TreeRow = ({ node, expanded, onToggle, selectedId, onSelect }) => {
     );
 };
 
-// Tabla desplegable de una rama (ingresos o gastos). La raíz parte abierta, y también sus
-// componentes si son pocos (los gastos: corriente y de capital).
-const FiscalTree = ({ root, selectedId, onSelect }) => {
+// Tabla desplegable de un total y sus partes (ingresos, gastos, exportaciones...). Usa styles/fiscal.css.
+// columns: [{ key, label, title, format, opcional, cambio }]; `opcional` no se muestra en el teléfono y `cambio` va en
+// verde o rojo según su signo. La raíz parte abierta, y también sus componentes si son pocos y no hay `soloRaiz`.
+const TreeTable = ({ root, nameLabel, columns, selectedId, onSelect, soloRaiz = false }) => {
     const [expanded, setExpanded] = useState(() => new Set([
         root.id,
-        ...(root.children.length <= 3 ? root.children.map((child) => child.id) : [])
+        ...(!soloRaiz && root.children.length <= 3 ? root.children.map((child) => child.id) : [])
     ]));
     const toggle = (id) => setExpanded((current) => {
         const next = new Set(current);
@@ -92,14 +95,14 @@ const FiscalTree = ({ root, selectedId, onSelect }) => {
     return (
         <div className="fiscal-tree" role="table" aria-label={root.label}>
             <div className="fiscal-row fiscal-head" role="row">
-                <span role="columnheader">Partida</span>
-                <span className="fiscal-cell" role="columnheader" title="Miles de millones de pesos">$ mil mill.</span>
-                <span className="fiscal-cell fiscal-col-pib" role="columnheader">% PIB</span>
-                <span className="fiscal-cell" role="columnheader" title="Variación real contra los mismos meses del año anterior">Var. real</span>
+                <span role="columnheader">{nameLabel}</span>
+                {columns.map((column) => (
+                    <span key={column.key} className={cellClass(column)} role="columnheader" title={column.title}>{column.label}</span>
+                ))}
             </div>
-            <TreeRow node={root} expanded={expanded} onToggle={toggle} selectedId={selectedId} onSelect={onSelect} />
+            <TreeRow node={root} columns={columns} expanded={expanded} onToggle={toggle} selectedId={selectedId} onSelect={onSelect} />
         </div>
     );
 };
 
-export default FiscalTree;
+export default TreeTable;

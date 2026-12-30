@@ -70,6 +70,16 @@ export const SOURCE_GROUPS = [
                 keys: () => [SERIES.cobre]
             },
             {
+                id: 'comercio',
+                label: 'Exportaciones e importaciones de bienes',
+                section: 'comercio',
+                frequency: 'Mensual',
+                url: BDE_URL,
+                source: 'bcch',
+                period: 'M',
+                keys: () => ['expo_total']
+            },
+            {
                 id: 'desempleo',
                 label: 'Tasa de desempleo',
                 note: 'Elaborada por el INE',
