@@ -24,6 +24,8 @@ import import_proyecciones as ip  # noqa: E402
     (-0.0478, [-0.05, -0.05]),
     (None, None),
     ("s/i", None),
+    ("4,5 – 5,5", [4.5, 5.5]),  # guion largo
+    ("−2,5—−1,5", [-2.5, -1.5]),
 ])
 def test_parse_range(value, expected):
     assert ip.parse_range(value) == expected
@@ -63,6 +65,34 @@ def test_parse_ipom_groups_by_report():
     assert vintages[3] == {"date": "2026-09-01", "label": "IPoM septiembre 2026", "values": {"2026": [0.25, 0.75]}}
 
 
+def test_an_unreadable_projection_is_an_error_not_a_silent_gap():
+    rows = ipom_rows()
+    rows[4][7] = "0,25 / 0,75 (1)"
+    with pytest.raises(ValueError, match="2026 del IPoM 2026-09"):
+        ip.parse_ipom(rows)
+    rows[4][7] = " "  # una celda en blanco sí es normal
+    assert len(ip.parse_ipom(rows)) == 3
+
+
+class Respuesta:
+    def __init__(self, text="", ok=True):
+        self.text, self.content, self.ok, self.status_code = text, text.encode(), ok, 200 if ok else 500
+
+    def raise_for_status(self):
+        pass
+
+
+def test_ipom_that_loses_editions_is_rejected(lago, monkeypatch):
+    def edicion(anio):
+        return {"date": f"{anio}-09-01", "label": f"IPoM septiembre {anio}", "values": {str(anio): [1.0, 2.0]}}
+    ip.escribir_tabla("ipom.json", "proyecciones_ipom", [edicion(2025), edicion(2026)], "BC")
+    monkeypatch.setattr(ip.requests, "get", lambda url, **_: Respuesta('<a href="/a/Proyecciones IPoM 2010-2028.xlsx/x">'))
+    monkeypatch.setattr(ip, "read_ipom_excel", lambda content: [edicion(2025)])
+    with pytest.raises(ValueError, match="ya no trae ediciones que antes traía: IPoM septiembre 2026"):
+        ip.download_ipom(datetime(2026, 12, 6).date())
+    assert ip.bronze.recursos("proyecciones", "xlsx", "copias") == []
+
+
 def test_parse_ipom_requires_rows():
     with pytest.raises(ValueError):
         ip.parse_ipom([["Otra cosa", 1, 2]])
@@ -94,6 +124,9 @@ def test_weo_vintage_from_name_and_publication():
     assert ip.weo_vintage("WEO", values, "2026-10-13") == {
         "date": "2026-10-01", "label": "WEO octubre 2026", "values": {"2026": 2.0},
     }
+    # Una corrección posterior de la misma edición no crea otra ("WEO noviembre 2026").
+    assert ip.weo_vintage("WEO", values, "2026-11-20")["label"] == "WEO octubre 2026"
+    assert ip.weo_vintage("WEO", {"2026": 2.0, "2027": 2.5}, "2027-01-15")["label"] == "WEO octubre 2026"
     assert ip.weo_vintage("WEO", values, None) is None
     assert ip.weo_vintage("WEO_RARO", values, None) is None
 
@@ -102,6 +135,19 @@ def test_weo_flows():
     xml = ('<str:Dataflow id="WEO" version="9.0.0"/><str:Dataflow id="WEO" version="6.0.0"/>'
            '<str:Dataflow id="WEO_2026_APR_VINTAGE" version="1.0.0"/><str:Dataflow id="PCPS" version="9.0.0"/>')
     assert ip.weo_flows(xml) == [("WEO", "6.0.0"), ("WEO", "9.0.0"), ("WEO_2026_APR_VINTAGE", "1.0.0")]
+
+
+@pytest.mark.parametrize("vigente", [Respuesta(ok=False), Respuesta(WEO_XML.split("<Series")[0] + "</message:DataSet>"
+                                                                    "</message:StructureSpecificData>")])
+def test_weo_without_the_current_edition_is_a_failure(lago, monkeypatch, vigente):
+    catalogo = Respuesta('<x id="WEO" version="9.0.0"/><x id="WEO_2026_APR_VINTAGE" version="1.0.0"/>')
+
+    def get(url, **_):
+        return catalogo if "/dataflow/" in url else vigente if "IMF.RES,WEO," in url else Respuesta(WEO_XML)
+    monkeypatch.setattr(ip.requests, "get", get)
+    with pytest.raises(ValueError, match="edición vigente"):
+        ip.download_weo(datetime(2026, 12, 6).date())
+    assert ip.bronze.recursos("proyecciones", "xml", "git") == ["fmi_WEO_2026_APR_VINTAGE_1-0-0"]  # la otra se guarda
 
 
 def test_flow_of_resource_reverses_the_bronze_name():

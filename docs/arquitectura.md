@@ -162,12 +162,13 @@ Piezas:
   permite 5 consultas por segundo por cuenta: por eso las series no se piden en paralelo. Cada serie se pide
   con los mismos parámetros que `bcchapi` para guardar la respuesta exacta. Si una serie falla conserva la versión
   anterior; si fallan más del 20% no escribe nada y termina con error (así el sitio nunca publica datos
-  incompletos).
+  incompletos). Si la API no responde en tres series seguidas, no pide las que faltan; si rechaza la clave, termina
+  de inmediato.
 - **`src/data/seriesKeys.js`** lista las mismas claves del lado del frontend. Una prueba
   (`dataContract.test.js`) verifica que todas existan en gold.
 - **`python/import_dipres.py`** lee los Excel anuales de la DIPRES (hojas `Total` e `IngTrib`): el árbol
-  de partidas (`tree`) y una serie mensual por partida, en millones de pesos. En cada sincronización descarga el más
-  reciente; `--todos` descarga todos los años. Silver junta la última versión de cada año.
+  de partidas (`tree`) y una serie mensual por partida, en millones de pesos. En cada sincronización descarga los dos
+  más recientes (la DIPRES sigue corrigiendo el año cerrado); `--todos` descarga todos los años. Silver junta la última versión de cada año.
 - **`python/import_mercados_eeuu.py`**: curva del Tesoro (1, 2, 3, 5 y 10 años) y real TIPS (5 y 10),
   tasa efectiva y rango meta de la Fed (NY Fed, desde marzo de 2016) y, vía FRED, el índice amplio del
   dólar y el VIX, desde 2015. Bronze guarda un archivo por año del Tesoro y la NY Fed; en cada sincronización se
@@ -185,14 +186,16 @@ Piezas:
   `fuentes.json`, que sale de `config/fuentes.yaml`).
 - **Calidad de los datos** (`python/calidad.py`, umbrales en `config/calidad.yaml`): corre en cada
   sincronización, después de armar gold. Tres niveles:
-  - *error*: gold mal formado (falta un archivo, un NaN, fechas desordenadas o repetidas). El paso falla
+  - *error*: gold mal formado (falta un archivo o una serie de un paquete, viene vacío, un NaN) o una serie de
+    silver con fechas desordenadas o repetidas. El paso falla
     y no hay commit: el sitio sigue con los datos anteriores.
   - *alerta*: una serie cuyo último dato es más antiguo de lo normal para su frecuencia (diaria, mensual,
     trimestral o anual, con excepciones como la DIPRES o los bonos que no tienen tasa todos los días), una
     serie que perdió hoy más datos de los permitidos (`recortes.maximo_eliminados`, 3; cuenta fechas borradas y valores que pasaron a vacío,
-    desde el registro de revisiones) o una fuente que no se pudo consultar en días.
-  - *revisar*: la fuente cambió hoy gran parte de la historia de una serie, o el último dato es muy
-    anormal comparado con la historia de esa misma serie (`python/saltos.py`): su cambio está a más de 5
+    desde el registro de revisiones), una serie con un dato de fecha futura o a la que le falta un período en medio,
+    un indicador que no se actualizó porque falta una de sus series o una fuente que no se pudo consultar en días.
+  - *revisar*: la fuente cambió hoy gran parte de la historia de una serie, o un dato (el último y los que
+    llegaron o cambiaron en los últimos `saltos.dias_recientes` días, 7) es muy anormal comparado con la historia de esa misma serie (`python/saltos.py`): su cambio está a más de 5
     desviaciones de lo habitual (6 en las diarias), descontando la estacionalidad cuando la hay. El método
     de cada serie y los avisos que habría dado desde 2016 están en `docs/calidad-saltos.md`
     (`npm run calidad:documento`, también lo regenera la sincronización).
@@ -200,7 +203,7 @@ Piezas:
   Los avisos quedan en `public/data/gold/calidad.json` (solo cambia cuando cambian los avisos; si hubo un
   *error* no se escribe, así que ahí sigue el informe anterior), en el resumen de la corrida de Actions
   y en el issue **"Avisos de datos"**, que se crea solo, se actualiza en
-  cada corrida y se cierra cuando ya no quedan avisos. Además, `sync_bcch_data.py` descarta una respuesta
+  cada corrida (con un comentario, que llega por correo, solo si aparece un aviso que antes no estaba) y se cierra cuando ya no quedan avisos. Además, `sync_bcch_data.py` descarta una respuesta
   que llega con menos de la mitad de la historia que ya había (se conserva la versión anterior).
 - **Aviso de fuentes atrasadas** (`python/revisar_fuentes.py`): el último paso de la sincronización
   falla si una fuente lleva más de 3 días sin revisarse con éxito. La corrida queda en rojo y

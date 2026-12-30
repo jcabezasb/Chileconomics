@@ -246,6 +246,54 @@ def test_fecha_con_formato_raro_se_ignora():
         {"date": "2024-02-01", "value": 3.0}]
 
 
+@pytest.fixture
+def run_sync_diez(run_sync, monkeypatch):
+    """Diez series que ya tenían datos."""
+    series = {clave: {"id": f"ID.{clave.upper()}", "name": clave, "frequency": "M"} for clave in "abcdefghij"}
+    monkeypatch.setattr(sync_bcch_data, "SERIES_CONFIG", series)
+    previas = {clave: [{"date": "2023-01-01", "value": 1}] for clave in series}
+    return lambda respuestas: run_sync(respuestas, previas)
+
+
+def test_con_la_api_colgada_se_rinde_tras_varias_fallas_seguidas(run_sync_diez, lago, capsys):
+    buena, caida = respuesta([("01-01-2024", "3")]), RuntimeError("timeout")
+    code, _, session = run_sync_diez({"ID.A": buena, **{f"ID.{c}": caida for c in "BCDEFGHIJ"}})
+    assert code == 1 and len(session.params) == 1 + sync_bcch_data.MAX_STRAIGHT_FAILURES
+    assert "no responde" in capsys.readouterr().out
+    assert not (lago / "bronze").exists()
+
+
+def test_fallas_salteadas_o_series_que_no_existen_no_cortan_la_descarga(run_sync_diez, monkeypatch):
+    monkeypatch.setattr(sync_bcch_data, "MAX_FAILURE_SHARE", 0.9)
+    buena, caida, no_existe = respuesta([("01-01-2024", "3")]), RuntimeError("timeout"), respuesta([], codigo=-50)
+    code, _, session = run_sync_diez({f"ID.{c}": caida if c in "ACEG" else no_existe if c in "BIJ" else buena
+                                      for c in "ABCDEFGHIJ"})
+    assert code == 0 and len(session.params) == 10
+
+
+def test_con_la_clave_rechazada_no_se_insiste(run_sync_diez, monkeypatch, capsys):
+    rechazo = respuesta([], codigo=-5)
+    code, _, session = run_sync_diez({f"ID.{c}": rechazo for c in "ABCDEFGHIJ"})
+    assert code == 1 and len(session.params) == 1
+    assert "rechazó las credenciales" in capsys.readouterr().out
+
+    def catalogo(usuario, clave):
+        raise sync_bcch_data.CredencialesRechazadas("usuario o contraseña inválidos")
+    monkeypatch.setattr(sync_bcch_data, "descargar_catalogos", catalogo)
+    code, _, session = run_sync_diez({})
+    assert code == 1 and session.params == []
+
+
+def test_fechas_desordenadas_se_ordenan_y_repetidas_se_rechazan(run_sync, monkeypatch):
+    al_reves = respuesta([("01-03-2024", "3"), ("01-02-2024", "2"), ("01-01-2024", "NaN")])
+    assert sync_bcch_data.leer_respuesta(al_reves) == [{"date": "2024-02-01", "value": 2.0}, {"date": "2024-03-01", "value": 3.0}]
+    monkeypatch.setattr(sync_bcch_data, "MAX_FAILURE_SHARE", 0.6)
+    previas = {clave: [{"date": "2024-01-01", "value": 1}] for clave in "ab"}
+    repetida = respuesta([("01-01-2024", "1"), ("01-02-2024", "2"), ("01-02-2024", "3")])
+    code, data, _ = run_sync({"ID.A": repetida, "ID.B": respuesta([("01-01-2024", "5")])}, previas)
+    assert code == 0 and data["a"] == previas["a"] and data["b"][0]["value"] == 5.0
+
+
 def test_los_errores_no_muestran_las_credenciales(run_sync, capsys):
     run_sync({"ID.A": RuntimeError("500 for url: https://api?user=usuario&pass=clave"), "ID.B": respuesta([("01-01-2024", "2")])})
     salida = capsys.readouterr().out

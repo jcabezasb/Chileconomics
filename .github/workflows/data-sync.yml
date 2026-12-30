@@ -165,7 +165,7 @@ jobs:
           retention-days: 7
 
   # Issue "Avisos de datos": se crea (y GitHub avisa por correo) si aparecen avisos, se actualiza en cada
-  # corrida y se cierra solo cuando ya no quedan y los datos sin avisos llegaron a main. Va en un job
+  # corrida, con un comentario (otro correo) solo si aparece un aviso que antes no estaba, y se cierra solo cuando ya no quedan y los datos sin avisos llegaron a main. Va en un job
   # aparte, sin el código del repositorio ni los importadores, para que solo este job tenga permiso sobre
   # los issues. Solo toca el issue que abrió el propio bot (etiqueta, autor y título).
   avisos:
@@ -193,7 +193,17 @@ jobs:
             --json number,title --jq '[.[] | select(.title == "Avisos de datos")][0].number // empty')
           if [ "${{ needs.sync.outputs.hay_avisos }}" = "si" ]; then
             if [ -n "$numero" ]; then
-              gh issue edit "$numero" --body-file "$RUNNER_TEMP/avisos.md"
+              # GitHub no manda correo al editar el texto: los avisos nuevos van también en un comentario. Cada línea
+              # trae una marca invisible (python/calidad.py, _marca); es nueva si el texto anterior no la tenía.
+              cd "$RUNNER_TEMP"
+              gh issue view "$numero" --json body --jq .body > anterior.md
+              grep -o '<!-- aviso .* -->' anterior.md > conocidas.txt || true
+              { grep '<!-- aviso ' avisos.md || true; } | { grep -vFf conocidas.txt || true; } > nuevos.md
+              if [ -s nuevos.md ]; then
+                { echo "Avisos nuevos:"; echo; cat nuevos.md; } > comentario.md
+                gh issue comment "$numero" --body-file comentario.md
+              fi
+              gh issue edit "$numero" --body-file avisos.md
             else
               gh issue create --title "Avisos de datos" --label avisos-datos --body-file "$RUNNER_TEMP/avisos.md"
             fi

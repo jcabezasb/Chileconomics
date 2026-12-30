@@ -43,6 +43,10 @@ frescura:
   # ese año termina, así que dejan de revisarse cuando su año ya pasó.
   terminan_con_su_anio:
     - "eee_pib_*"
+  # Series que traen proyecciones: en las demás, un dato con fecha futura es un error de la fuente (y escondería que
+  # la serie dejó de actualizarse).
+  con_proyecciones:
+    - "pob_*"
 
 # --- ¿Se perdió historia? -----------------------------------------------------------------------------
 # Datos que existían y la fuente dejó de entregar en una corrida (registro de revisiones, tipo "eliminado").
@@ -57,7 +61,7 @@ revisiones:
   # Series con muy pocos datos se saltan (con 4 datos, cambiar 1 ya es el 25%).
   minimo_datos: 12
 
-# --- ¿El último dato es razonable? -------------------------------------------------------------------
+# --- ¿Los datos nuevos son razonables? ---------------------------------------------------------------
 # Cada serie se compara con su propia historia (python/saltos.py explica el método completo): el aviso salta
 # cuando el último cambio está a más de N desviaciones de lo habitual EN ESA SERIE. Un cambio de 3 puntos es
 # enorme para el IPC y normal para las exportaciones de cerezas. El método de cada serie (qué cambio se mide,
@@ -70,6 +74,9 @@ revisiones:
 # casi el doble, sobre todo por las colas gordas: en series económicas los cambios grandes son mucho más comunes
 # que en una distribución normal (donde 4 desviaciones pasan una vez cada 16 mil datos).
 saltos:
+  # Además del último dato, se miran los que llegaron o cambiaron en estos días: varias fuentes entregan un lote (la
+  # DIPRES, tres meses; el WTI, una semana). Un aviso de estos se borra solo al pasar el plazo.
+  dias_recientes: 7
   desviaciones:
     D: 6   # los mercados diarios tienen las colas más gordas: con 5 serían ~16 avisos al año, con 6 ~8
     M: 5

@@ -77,7 +77,8 @@ def ruta_dta(original):
         if len(nombres) != 1:
             raise ValueError(f"{original.name} debería traer un solo .dta y trae {nombres}")
         destino = original.parent / Path(nombres[0]).name
-        if not destino.exists():
+        # El tamaño, para no usar un .dta que quedó a medio descomprimir en una corrida interrumpida.
+        if not destino.exists() or destino.stat().st_size != comprimido.getinfo(nombres[0]).file_size:
             print(f"  descomprimiendo {nombres[0]}")
             with comprimido.open(nombres[0]) as fuente, open(destino, "wb") as salida:
                 while bloque := fuente.read(TROZO):
