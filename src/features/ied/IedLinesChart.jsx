@@ -1,11 +1,11 @@
 import { memo } from 'react';
 import Plot from '../../shared/charts/Plot';
 import { AreaMark, LineMark, Tip } from '../../shared/charts/marks';
-import { niceTicks } from '../../shared/charts/scales';
+import { niceTicks, tickDecimals } from '../../shared/charts/scales';
 import { formatNumber } from '../../shared/utils/format';
 import { iedLineStyle, iedSwatchBackground } from './iedSeries';
 
-const thousands = (value) => formatNumber(value / 1000, 0);
+const thousands = (value, ticks) => formatNumber(value / 1000, tickDecimals(ticks, 1000));
 
 // Vista tradicional: stock por año de los principales países (o regiones), una línea por cada uno.
 // La leyenda destaca una serie; la línea vertical marca el año elegido; tocar el gráfico cambia de año.
