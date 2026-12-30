@@ -1,6 +1,6 @@
 import { memo, useMemo } from 'react';
 import Plot from '../charts/Plot';
-import { AreaMark, LineMark, RuleMark, Tip } from '../charts/marks';
+import { AreaMark, DotMark, LineMark, RuleMark, Tip } from '../charts/marks';
 import { niceTicks, textWidth, tickDecimals } from '../charts/scales';
 import { MONTHS_SHORT } from '../utils/dates';
 import { downsampleLTTB, downsampleStride } from '../utils/downsample';
@@ -98,10 +98,13 @@ const TrendChart = ({
                         <g className="plot-draw" key={`${rows[0].date}-${rows.length}`}>
                             {lines.map((line, i) => {
                                 const points = rows.map((row, at) => [x(at), Number.isFinite(row[line.key]) ? y(row[line.key]) : NaN]);
+                                const conDato = points.filter((point) => Number.isFinite(point[1]));
                                 return (
                                     <g key={line.key} stroke={line.color}>
                                         {i === 0 ? <AreaMark points={points} height={plotHeight} /> : null}
                                         <LineMark points={points} style={{ strokeWidth: line.strokeWidth }} />
+                                        {/* Con un solo dato no hay línea que dibujar: se marca con un punto. */}
+                                        {conDato.length === 1 ? <DotMark x={conDato[0][0]} y={conDato[0][1]} color={line.color} /> : null}
                                     </g>
                                 );
                             })}

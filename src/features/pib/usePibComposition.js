@@ -13,7 +13,7 @@ const HISTORY_POINTS = 4;
 const COMPONENTS = [
     { id: 'pib', key: 'total', title: 'PIB Total', serie: SERIES.pibNominal },
     { id: 'consumo', key: 'consumo', title: 'Consumo Privado', serie: SERIES.consumo },
-    { id: 'inversion', key: 'inversion', title: 'Inversión (FBKF)', serie: INDICATORS.inversionTotal },
+    { id: 'inversion', key: 'inversion', title: 'Inversión total', serie: INDICATORS.inversionTotal },
     { id: 'gasto', key: 'gasto', title: 'Gasto Gobierno', serie: INDICATORS.gastoGobierno },
     { id: 'exportaciones', key: 'export', title: 'Exportaciones', serie: SERIES.exportaciones },
     { id: 'importaciones', key: 'import', title: 'Importaciones', serie: SERIES.importaciones }
