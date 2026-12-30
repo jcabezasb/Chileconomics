@@ -69,6 +69,13 @@ export const quitarDatosPersonales = (texto) => typeof texto !== 'string' ? text
     .replace(/\b\d{1,2}\.?\d{3}\.?\d{3}-?[\dkK]\b/g, '[RUT]')
     .replace(/\+?\d[\d\s().-]{6,}\d/g, (numero) => (FECHA_O_RANGO.test(numero) ? numero : '[número]'));
 
+// La respuesta puede repetir un dato que escribió la persona, pero está llena de montos ("36.520.123 millones"): aquí se
+// quita solo lo que tiene forma inequívoca de correo, RUT con guion o teléfono.
+export const limpiarRespuesta = (texto) => typeof texto !== 'string' ? texto : texto
+    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[correo]')
+    .replace(/\b\d{1,2}(?:\.\d{3}\.\d{3}|\d{6})-[\dkK]\b/g, '[RUT]')
+    .replace(/\+56[\s-]?\d(?:[\s-]?\d){7,8}\b|(?<![\d.,])9[\s-]?\d{4}[\s-]?\d{4}\b(?![.,]\d)/g, '[número]');
+
 // Lo que el modelo pidió a una herramienta podría repetir un dato que la persona escribió.
 // Se limpia cada texto antes de pasarlo a JSON, donde un salto de línea dentro de un teléfono ya no se reconoce.
 const limpiarTodo = (valor) => {
@@ -110,8 +117,8 @@ export const armarEntrada = ({ inicio, resultado, mensajes = [], respuesta = nul
         pregunta: ultimo?.role === 'user' ? quitarDatosPersonales(ultimo.content) : null,
         historial: mensajes.slice(0, -1).map(({ role, content }) => role === 'user'
             ? { rol: 'usuario', texto: quitarDatosPersonales(content) }
-            : { rol: 'asistente', texto: acortar(content, MAX_HISTORIAL_ASISTENTE) }),
-        respuesta: acortar(respuesta, MAX_RESPUESTA),
+            : { rol: 'asistente', texto: acortar(limpiarRespuesta(content), MAX_HISTORIAL_ASISTENTE) }),
+        respuesta: acortar(limpiarRespuesta(respuesta), MAX_RESPUESTA),
         duracion_ms: Math.max(0, ahora - inicio),
         modelo,
         intentos: intentos.map(({ modelo: cual, ms, estado }) => ({ modelo: cual, ms, estado })),

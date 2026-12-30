@@ -2,6 +2,7 @@
   "functions": {
     "api/chat.js": {
       "maxDuration": 90,
+      "supportsCancellation": true,
       "includeFiles": "public/data/gold/**"
     }
   },

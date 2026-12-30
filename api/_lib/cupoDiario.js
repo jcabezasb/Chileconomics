@@ -16,13 +16,15 @@ export const topeDesde = (texto) => {
     return Number.isFinite(n) && n >= 0 ? n : PREGUNTAS_DIARIAS;
 };
 
-// Contador en Upstash: suma 1 a la cuenta del día y la entrega. La clave expira sola en 2 días.
-export const contadorUpstash = ({ url, token, fetch: pedir = fetch }) => async (dia) => {
+// Los contadores reciben el día y cuánto sumar: 1 al llegar una pregunta, -1 para devolverla (ver devolverCupo).
+
+// Contador en Upstash: suma a la cuenta del día y la entrega. La clave expira sola en 2 días.
+export const contadorUpstash = ({ url, token, fetch: pedir = fetch }) => async (dia, cuanto = 1) => {
     const clave = `chat:preguntas:${dia}`;
     const res = await pedir(`${url.replace(/\/$/, '')}/pipeline`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify([['INCR', clave], ['EXPIRE', clave, '172800']]),
+        body: JSON.stringify([[cuanto > 0 ? 'INCR' : 'DECR', clave], ['EXPIRE', clave, '172800']]),
         signal: AbortSignal.timeout(5000)
     });
     if (!res.ok) throw new Error(`Upstash respondió ${res.status}`);
@@ -42,16 +44,13 @@ const cerrar = (cliente) => {
     }
 };
 
-export const contadorRedis = ({ url, crear, plazoMs = 4000 }) => {
+// Una conexión que quedó abierta de una pregunta anterior puede estar muerta sin que se note (la función estuvo congelada, o la
+// red la olvidó). Por eso se le espera poco (plazoReusadaMs) y, si no contesta, se intenta una vez más con una nueva. Si la
+// primera sí alcanzó a contar, esa pregunta cuenta doble: es preferible a no responderla.
+export const contadorRedis = ({ url, crear, plazoMs = 4000, plazoReusadaMs = 1500, plazoReintentoMs = 3000 }) => {
     let conexion = null;
-    return async (dia) => {
+    const intentar = async (dia, cuanto, plazo) => {
         const clave = `chat:preguntas:${dia}`;
-        // Si una conexión anterior se cerró (Redis se cayó y se agotaron los reintentos), se descarta
-        // y se abre una nueva.
-        if (conexion) {
-            const anterior = await conexion.catch(() => null);
-            if (!anterior?.isOpen) conexion = null;
-        }
         if (!conexion) {
             // Si no logra conectarse tras 2 reintentos, se rinde (y el chat avisa) en vez de esperar sin fin.
             const cliente = crear({ url, socket: { connectTimeout: 5000, reconnectStrategy: (n) => (n > 2 ? new Error('Redis no responde') : 500) } });
@@ -64,12 +63,13 @@ export const contadorRedis = ({ url, crear, plazoMs = 4000 }) => {
         // Si Redis no contesta a tiempo, se cierra esta conexión: la próxima pregunta abre otra.
         let reloj;
         const vence = new Promise((_, rechazar) => {
-            reloj = setTimeout(() => rechazar(new Error('Redis no respondió a tiempo')), plazoMs);
+            reloj = setTimeout(() => rechazar(new Error('Redis no respondió a tiempo')), plazo);
         });
         const pendiente = conexion;
         try {
             const cliente = await Promise.race([pendiente, vence]);
-            const [cuenta] = await Promise.race([cliente.multi().incr(clave).expire(clave, 172800).exec(), vence]);
+            const suma = cuanto > 0 ? cliente.multi().incr(clave) : cliente.multi().decr(clave);
+            const [cuenta] = await Promise.race([suma.expire(clave, 172800).exec(), vence]);
             return Number(cuenta);
         } catch (err) {
             if (conexion === pendiente) conexion = null;
@@ -79,14 +79,29 @@ export const contadorRedis = ({ url, crear, plazoMs = 4000 }) => {
             clearTimeout(reloj);
         }
     };
+    return async (dia, cuanto = 1) => {
+        // Si una conexión anterior se cerró (Redis se cayó y se agotaron los reintentos), se descarta
+        // y se abre una nueva.
+        if (conexion) {
+            const anterior = await conexion.catch(() => null);
+            if (!anterior?.isOpen) conexion = null;
+        }
+        if (!conexion) return intentar(dia, cuanto, plazoMs);
+        try {
+            return await intentar(dia, cuanto, plazoReusadaMs);
+        } catch (err) {
+            console.warn('Chat: la conexión a Redis que estaba abierta no respondió; se abre otra.', err?.message);
+            return intentar(dia, cuanto, plazoReintentoMs);
+        }
+    };
 };
 
 // Contador en memoria: solo para desarrollo local o mientras no se conecta Upstash. Es aproximado
 // (cada copia de la función cuenta por su lado).
 export const contadorEnMemoria = () => {
     const cuentas = new Map();
-    return async (dia) => {
-        const n = (cuentas.get(dia) || 0) + 1;
+    return async (dia, cuanto = 1) => {
+        const n = Math.max(0, (cuentas.get(dia) || 0) + cuanto);
         cuentas.clear();
         cuentas.set(dia, n);
         return n;
@@ -118,6 +133,22 @@ export const quedaCupo = async ({ contar, dia, tope, plazoMs = PLAZO_CONTADOR_MS
     } catch (err) {
         console.error('Chat: no se pudo leer el cupo diario', err?.message);
         return 'falla';
+    } finally {
+        clearTimeout(reloj);
+    }
+};
+
+// Devuelve al cupo del día una pregunta que ningún modelo alcanzó a responder: así una caída de OpenRouter no se lleva las
+// preguntas de hoy. Nunca falla: si no se puede, la pregunta queda contada.
+export const devolverCupo = async ({ contar, dia, plazoMs = PLAZO_CONTADOR_MS }) => {
+    let reloj;
+    const plazo = new Promise((_, rechazar) => {
+        reloj = setTimeout(() => rechazar(new Error('el contador tardó demasiado')), plazoMs);
+    });
+    try {
+        await Promise.race([contar(dia, -1), plazo]);
+    } catch (err) {
+        console.error('Chat: no se pudo devolver la pregunta al cupo diario', err?.message);
     } finally {
         clearTimeout(reloj);
     }

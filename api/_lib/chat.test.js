@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { conversar, MAX_VUELTAS, PLAZO_MS } from './conversar';
+import { conversar, MAX_HERRAMIENTAS, MAX_VUELTAS, PLAZO_MS } from './conversar';
 import { MAX_INTENTOS, crearLlamada, ErrorDelModelo, MODELOS_POR_DEFECTO, modelosDesde } from './openrouter';
 import { crearFuente } from './datos';
 import { revisarCitas } from './biblioteca';
 import { ejecutarHerramienta, TEMAS_BIBLIOTECA } from './herramientas';
 import { limitar, MAX_PREGUNTAS, VENTANA_MS } from './limites';
-import { contadorDesdeEntorno, contadorEnMemoria, contadorRedis, contadorUpstash, PREGUNTAS_DIARIAS, quedaCupo, topeDesde } from './cupoDiario';
+import { contadorDesdeEntorno, contadorEnMemoria, contadorRedis, contadorUpstash, devolverCupo, PREGUNTAS_DIARIAS, quedaCupo, topeDesde } from './cupoDiario';
 import { armarResumen } from './resumen';
 import { armarGraficos, graficosDeRespuesta, sacarMarcas, indicadorDe, seccionDe } from './graficos';
 import { textoDePaso } from './pasos';
@@ -70,6 +70,7 @@ const correr = (nombre, entrada) => ejecutarHerramienta(nombre, entrada, fuente)
 
 // Los console.warn silenciados en una prueba no deben seguir silenciados en la siguiente, aunque falle.
 afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
 });
 
@@ -100,12 +101,14 @@ describe('herramientas', () => {
         expect(correr('ultimo_dato', { clave: 'ied_paises' }).error).toMatch(/tabla/);
     });
 
-    it('el último dato nunca es una proyección a futuro', () => {
+    it('el último dato nunca es una proyección a futuro, con la fecha de Chile', () => {
+        // 23:30 del 31 de diciembre en Chile: en UTC ya es 2027.
+        vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2027-01-01T02:30:00Z') });
         const poblacion = { 'catalogo.json': { indicadores: [], series: [{ clave: 'pob_total', tipo: 'serie', nombre: 'Población', frecuencia: 'A', tipo_variacion: 'porcentual' }] },
             'series/pob_total.json': { desde: '2020-01-01', paso: '12m', valores: Array.from({ length: 51 }, (_, i) => 100 + i) } };
         const conFuturo = crearFuente((nombre) => poblacion[nombre] ?? null);
         const { resultado } = ejecutarHerramienta('ultimo_dato', { clave: 'pob_total' }, conFuturo);
-        expect(resultado.fecha).toBe(`${new Date().getFullYear()}-01-01`);
+        expect(resultado.fecha).toBe('2026-01-01');
         expect(resultado.nota).toMatch(/2070/);
         const [grafico] = armarGraficos([{ herramienta: 'ultimo_dato', entrada: { clave: 'pob_total' }, ok: true }], conFuturo);
         expect(grafico.puntos.at(-1).date).toBe(resultado.fecha);
@@ -131,6 +134,30 @@ describe('herramientas', () => {
     it('estadisticas da promedio, extremos y percentil del último dato', () => {
         expect(correr('estadisticas', { clave: 'inflacion' }).resultado).toMatchObject({
             promedio: 4.1667, minimo: { valor: 3.5 }, maximo: { fecha: '2025-03-01', valor: 5 }, percentil_del_ultimo: 100 });
+    });
+
+    it('acepta años como número y rechaza fechas y nombres que no existen', () => {
+        expect(correr('proyecciones_crecimiento', { anio: 2027 }).ok).toBe(true);
+        expect(correr('variacion', { clave: 'dolar', desde: 2025.5 }).ok).toBe(false);
+        expect(correr('serie', { clave: 'dolar', desde: 2025 }).ok).toBe(true);
+        expect(correr('serie', { clave: 'dolar', desde: '2024-13-45' }).error).toMatch(/fecha/);
+        for (const nombre of ['toString', 'constructor']) {
+            expect(correr('serie', { clave: 'dolar', agrupar: nombre }).error).toMatch(/agrupar/);
+            expect(correr('comparar_regiones', { tema: nombre }).error).toMatch(/Tema desconocido/);
+        }
+    });
+
+    it('una tabla que ninguna herramienta lee no se ofrece como serie, y se dice dónde está', () => {
+        const { resultados, nota } = correr('buscar_datos', { texto: 'IED' }).resultado;
+        expect(resultados).toEqual([]);
+        expect(nota).toMatch(/no puedes leer: IED.*Lago de datos/);
+        expect(correr('ultimo_dato', { clave: 'ied_paises' }).error).toMatch(/no puedes leer/);
+        expect(correr('buscar_datos', { texto: 'desempleo Marte' }).resultado.nota).toMatch(/Ninguna serie calza con todas/);
+        expect(correr('buscar_datos', { texto: 'desempleo Valparaíso' }).resultado.nota).toBeUndefined();
+    });
+
+    it('expande cada serie una sola vez', () => {
+        expect(fuente.datos('dolar')).toBe(fuente.datos('dolar'));
     });
 
     it('comparar_regiones ordena de mayor a menor', () => {
@@ -378,6 +405,29 @@ describe('conversar', () => {
         expect(llamar.mock.calls[MAX_VUELTAS - 1][0].tool_choice).toBe('none');
     });
 
+    it.each([['un texto', 'abc'], ['una lista con vacíos', [null]], ['un objeto', { length: 1, 0: {} }]])('si tool_calls es %s, no se cae', async (_, malas) => {
+        const mala = respuestaDe({ role: 'assistant', content: 'Listo', tool_calls: malas });
+        expect((await conversar({ llamar: llamadaFalsa([mala]), fuente, mensajes: PREGUNTA, hoy: '2026-12-06' })).respuesta).toBe('Listo');
+    });
+
+    it('corre como máximo MAX_HERRAMIENTAS por ronda', async () => {
+        const muchas = Array.from({ length: 500 }, (_, i) => pedirHerramienta(String(i), 'semaforo', '{}'));
+        const llamar = llamadaFalsa([respuestaDe({ role: 'assistant', content: null, tool_calls: muchas }, 'tool_calls'), respuestaDe({ role: 'assistant', content: 'Listo' })]);
+        const { consultas } = await conversar({ llamar, fuente, mensajes: PREGUNTA, hoy: '2026-12-06' });
+        expect(consultas).toHaveLength(MAX_HERRAMIENTAS);
+        const { messages } = llamar.mock.calls[1][0];
+        expect(messages.at(-MAX_HERRAMIENTAS - 1).tool_calls).toHaveLength(MAX_HERRAMIENTAS); // cada pedido con su resultado
+    });
+
+    it('una respuesta cortada por largo se muestra hasta la última frase completa', async () => {
+        const responder = async (content) => (await conversar({ fuente, mensajes: PREGUNTA, hoy: '2026-12-06',
+            llamar: llamadaFalsa([respuestaDe({ role: 'assistant', content }, 'length'), respuestaDe({ role: 'assistant', content: 'De nuevo.' })]) })).respuesta;
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        expect(await responder('Subió por la **energía.** La respuesta quedó a medio cami')).toBe('Subió por la **energía.**');
+        expect(await responder('Hay dos razones.\n1. La energía subió.\n2. El dól')).toBe('Hay dos razones.\n1. La energía subió.');
+        expect(await responder('La respuesta quedó a medio cami')).toBe('De nuevo.');
+    });
+
     it('deja de esperar al modelo si la persona se va', async () => {
         // Un modelo que nunca responde: solo termina si se corta la espera.
         const llamar = vi.fn((cuerpo, signal) => new Promise((_, rechazar) => {
@@ -460,6 +510,19 @@ describe('openrouter', () => {
         // El que no tiene cupo descansa: la llamada siguiente parte por otro.
         await llamar({});
         expect(modeloDe(fetch.mock.calls[3])).toBe('vacio:free');
+    });
+
+    it('si una respuesta viene cortada prueba otro modelo; la usa solo si nadie contesta completo', async () => {
+        const con = (finish_reason, content) => respuesta(200, { choices: [{ finish_reason, message: { content } }] });
+        const correrCon = (...respuestas) => {
+            const fetch = vi.fn();
+            respuestas.forEach((r) => fetch.mockResolvedValueOnce(r));
+            return crearLlamada({ clave: 'x', modelos: ['c1:free', 'c2:free'], fetch })({});
+        };
+        expect((await correrCon(con('length', 'A medio cami'), con('stop', 'Completa.'))).choices[0].message.content).toBe('Completa.');
+        expect((await correrCon(con('length', 'A medio cami'), respuesta(500, { error: { code: 500 } }))).choices[0].message.content).toBe('A medio cami');
+        expect((await correrCon(con('error', 'A medio cami'), con('stop', 'Completa.'))).choices[0].message.content).toBe('Completa.');
+        await expect(correrCon(con('error', 'A medio cami'), con('error', 'Otra a med'))).rejects.toMatchObject({ estado: 502 });
     });
 
     it('si el primero se demora, pregunta al segundo, gana el que contesta antes y el otro se corta', async () => {
@@ -623,6 +686,51 @@ describe('cupo diario y resumen', () => {
         expect(colgado.destroy).toHaveBeenCalled();
         expect(await contar('2026-12-14')).toBe(1);
         expect(crear).toHaveBeenCalledTimes(2);
+    });
+
+    it('si no contesta una conexión que venía abierta, reintenta con otra en la misma pregunta', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        let muda = false;
+        const cliente = (n) => {
+            const c = { isOpen: true, on: vi.fn(), destroy: vi.fn(), connect: async () => c,
+                multi: () => ({ incr: () => ({ expire: () => ({ exec: () => (muda && n === 1 ? new Promise(() => {}) : Promise.resolve([n, 1])) }) }) }) };
+            return c;
+        };
+        const crear = vi.fn().mockReturnValueOnce(cliente(1)).mockReturnValueOnce(cliente(2));
+        const contar = contadorRedis({ url: 'redis://x', crear, plazoReusadaMs: 10 });
+        expect(await contar('2026-12-14')).toBe(1);
+        muda = true;
+        expect(await contar('2026-12-14')).toBe(2);
+        expect(crear).toHaveBeenCalledTimes(2);
+    });
+
+    it('los plazos del contador caben en el de la pregunta, también con el reintento', async () => {
+        vi.useFakeTimers();
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        let muda = false;
+        const c = { isOpen: true, on: vi.fn(), destroy: vi.fn(), connect: async () => c,
+            multi: () => ({ incr: () => ({ expire: () => ({ exec: () => (muda ? new Promise(() => {}) : Promise.resolve([1, 1])) }) }) }) };
+        const contar = contadorRedis({ url: 'redis://x', crear: () => c });
+        await contar('2026-12-14');
+        muda = true;
+        const falla = vi.fn();
+        const pendiente = contar('2026-12-14').catch(falla);
+        await vi.advanceTimersByTimeAsync(4900); // quedaCupo espera 5 segundos
+        expect(falla).toHaveBeenCalled();
+        await pendiente;
+    });
+
+    it('devuelve una pregunta al cupo, y si no puede no rompe nada', async () => {
+        const contar = contadorEnMemoria();
+        await quedaCupo({ contar, dia: '2026-12-14', tope: 1 });
+        await devolverCupo({ contar, dia: '2026-12-14' });
+        expect(await quedaCupo({ contar, dia: '2026-12-14', tope: 1 })).toBe('si');
+        const pedir = vi.fn(async () => ({ ok: true, json: async () => [{ result: 6 }, { result: 1 }] }));
+        await devolverCupo({ contar: contadorUpstash({ url: 'https://x', token: 't', fetch: pedir }), dia: '2026-12-14' });
+        expect(JSON.parse(pedir.mock.calls[0][1].body)[0]).toEqual(['DECR', 'chat:preguntas:2026-12-14']);
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        await devolverCupo({ contar: async () => { throw new Error('caído'); }, dia: '2026-12-14' });
     });
 
     it('elige Upstash solo si están sus variables, y lee el tope', () => {

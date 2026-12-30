@@ -23,6 +23,13 @@ export const leerDelDisco = (nombre) => {
 };
 
 export const crearFuente = (leer) => {
+    // Cada serie se expande una sola vez por archivo leído: una pregunta usa varias veces la misma.
+    const expandidas = new WeakMap();
+    const expandirUnaVez = (serie) => {
+        if (!expandidas.has(serie)) expandidas.set(serie, expandir(serie));
+        return expandidas.get(serie);
+    };
+
     const catalogo = () => leer('catalogo.json') || { series: [], indicadores: [] };
 
     // Metadatos de una clave: indicador calculado o serie del catálogo (null si no existe).
@@ -40,7 +47,7 @@ export const crearFuente = (leer) => {
         const tipo = meta(clave)?.tipo;
         if (tipo !== 'serie' && tipo !== 'indicador') return null;
         const serie = leer(`series/${clave}.json`);
-        return serie ? expandir(serie) : [];
+        return serie ? expandirUnaVez(serie) : [];
     };
 
     return { catalogo, meta, datos, leer };

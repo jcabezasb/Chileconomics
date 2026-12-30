@@ -66,8 +66,21 @@ const enOrden = (modelos) => {
     return tramos.flatMap((tramo) => [...tramo.filter((m) => !descansa(m)), ...tramo.filter(descansa)]);
 };
 
+// Se lee como texto primero: si no es JSON válido (respuesta cortada o vacía), el error muestra
+// el comienzo de lo que llegó, para entender qué pasó en los registros de Vercel.
+const pedirTexto = async (pedir, opciones) => {
+    try {
+        const respuesta = await pedir(URL_OPENROUTER, opciones);
+        return { respuesta, texto: await respuesta.text() };
+    } catch (error) {
+        if (opciones.signal?.aborted) throw error; // se cortó a propósito: por plazo o porque la persona se fue
+        // Sin conexión ("fetch failed"): falló el servicio, no este código.
+        throw new ErrorDelModelo(502, `sin conexión con OpenRouter (${error?.cause?.code || error?.message})`);
+    }
+};
+
 const pedirUno = async ({ clave, modelo, cuerpo, signal, pedir }) => {
-    const respuesta = await pedir(URL_OPENROUTER, {
+    const { respuesta, texto } = await pedirTexto(pedir, {
         method: 'POST',
         headers: {
             Authorization: `Bearer ${clave}`,
@@ -79,9 +92,6 @@ const pedirUno = async ({ clave, modelo, cuerpo, signal, pedir }) => {
         body: JSON.stringify({ model: modelo, reasoning: razonamientoDe(modelo), ...cuerpo }),
         signal
     });
-    // Se lee como texto primero: si no es JSON válido (respuesta cortada o vacía), el error muestra
-    // el comienzo de lo que llegó, para entender qué pasó en los registros de Vercel.
-    const texto = await respuesta.text();
     let datos = null;
     try {
         datos = JSON.parse(texto);
@@ -100,12 +110,19 @@ const pedirUno = async ({ clave, modelo, cuerpo, signal, pedir }) => {
     return datos;
 };
 
-// Sirve si trae texto o pide herramientas (o si el proveedor filtró la pregunta: otro modelo haría lo mismo).
-const sirve = (datos) => {
+// Las herramientas que pide un mensaje. El modelo puede mandar cualquier cosa: solo cuentan las que vienen bien formadas.
+export const herramientasPedidas = (mensaje) => (Array.isArray(mensaje?.tool_calls) ? mensaje.tool_calls.filter((t) => t && typeof t === 'object') : []);
+
+// 'ok' si trae texto o pide herramientas (o si el proveedor filtró la pregunta: otro modelo haría lo mismo); 'cortada' si
+// el texto quedó a medias por el límite de largo; 'fallo' si el proveedor falló mientras escribía; 'vacia' si no trae nada.
+const comoVino = (datos) => {
     const eleccion = datos.choices?.[0];
     const contenido = eleccion?.message?.content;
-    return eleccion?.finish_reason === 'content_filter' || Boolean(eleccion?.message?.tool_calls?.length)
-        || (typeof contenido === 'string' && contenido.trim() !== '');
+    if (eleccion?.finish_reason === 'content_filter') return 'ok';
+    if (eleccion?.finish_reason === 'error') return 'fallo';
+    if (herramientasPedidas(eleccion?.message).length) return 'ok';
+    if (typeof contenido !== 'string' || !contenido.trim()) return 'vacia';
+    return eleccion.finish_reason === 'length' ? 'cortada' : 'ok';
 };
 
 // El error que mejor explica por qué fallaron todos: sin cupo (429 o 402) antes que otro.
@@ -132,6 +149,7 @@ export const crearLlamada = ({ clave, modelos, intentos = [], esperaMs = ESPERA_
         let enCurso = 0;
         let terminado = false;
         let vacia = null;
+        let cortada = null; // sirve solo si ningún otro modelo contesta completo
         let reloj;
         const terminar = (accion, valor) => {
             if (terminado) return;
@@ -141,7 +159,10 @@ export const crearLlamada = ({ clave, modelos, intentos = [], esperaMs = ESPERA_
             accion(valor);
             carrera.abort();
         };
-        function alCortar() { terminar(rechazar, signal.reason); }
+        function alCortar() {
+            if (cortada && signal.reason?.name === 'TimeoutError') terminar(resolver, cortada);
+            else terminar(rechazar, signal.reason);
+        }
         const quedan = () => siguiente < fila.length && (siguiente === 0 || intentos.length < MAX_INTENTOS);
         const lanzar = () => {
             clearTimeout(reloj);
@@ -154,13 +175,12 @@ export const crearLlamada = ({ clave, modelos, intentos = [], esperaMs = ESPERA_
             intentos.push(intento);
             const anotar = (estado) => { if (!terminado) Object.assign(intento, { ms: Date.now() - inicio, estado }); };
             pedirUno({ clave, modelo, cuerpo, signal: corte, pedir }).then((datos) => {
-                if (sirve(datos)) {
-                    anotar('ok');
-                    terminar(resolver, datos);
-                    return;
-                }
-                anotar('vacia');
-                vacia = datos;
+                const estado = comoVino(datos);
+                anotar(estado);
+                if (estado === 'ok') terminar(resolver, datos);
+                else if (estado === 'cortada') cortada ||= datos;
+                else if (estado === 'fallo') errores.push(new ErrorDelModelo(502, 'el proveedor falló mientras respondía'));
+                else vacia = datos;
             }, (error) => {
                 anotar(String(error?.estado || error?.name || 'error'));
                 errores.push(error);
@@ -170,7 +190,7 @@ export const crearLlamada = ({ clave, modelos, intentos = [], esperaMs = ESPERA_
                 if (terminado) return;
                 if (quedan() && (esGratis(fila[siguiente]) || !enCurso)) lanzar();
                 else if (!enCurso) {
-                    if (vacia) terminar(resolver, vacia);
+                    if (cortada || vacia) terminar(resolver, cortada || vacia);
                     else terminar(rechazar, errorPrincipal(errores));
                 }
             });
