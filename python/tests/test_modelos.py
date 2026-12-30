@@ -127,12 +127,11 @@ def test_paseo_aleatorio_se_estima_en_diferencias():
     assert salida["especificacion"]["orden"][1] == 1
 
 
-def test_max_iteraciones_decide_cuantos_candidatos_se_descartan():
+def test_max_iteraciones_viene_de_la_configuracion():
+    # Un modelo que no converge en ese máximo se descarta: con muy pocos pasos, uno que sí se puede estimar se pierde.
     valores = _ar1(300)
-    _, pocas = arima.elegir(valores, 0, ARIMA | {"max_iteraciones": 5})
-    _, muchas = arima.elegir(valores, 0, ARIMA)
-    assert not all(c["convergio"] for c in pocas)
-    assert all(c["convergio"] for c in muchas)
+    assert arima._ajustar(valores, (2, 0, 1), ARIMA | {"max_iteraciones": 1}) is None
+    assert arima._ajustar(valores, (2, 0, 1), ARIMA) is not None
 
 
 def test_criterio_bic_elige_entre_los_mismos_candidatos():
