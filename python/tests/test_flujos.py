@@ -24,34 +24,6 @@ def test_las_rutas_que_nombra_cada_flujo_existen(flujo):
     assert [ruta for ruta in sorted(rutas) if not (RAIZ / ruta).exists()] == []
 
 
-def _comandos(trabajo):
-    return "\n".join(paso.get("run", "") for paso in trabajo["steps"])
-
-
-@pytest.mark.parametrize("flujo", FLUJOS, ids=lambda flujo: flujo.stem)
-def test_todo_flujo_que_publica_datos_revisa_antes_la_calidad(flujo):
-    for trabajo in yaml.safe_load(flujo.read_text(encoding="utf-8"))["jobs"].values():
-        antes, push, _ = _comandos(trabajo).partition("git push")
-        assert not push or "python python/calidad.py" in antes
-
-
-@pytest.mark.parametrize("flujo", FLUJOS, ids=lambda flujo: flujo.stem)
-def test_cada_flujo_declara_sus_permisos_y_un_pr_no_puede_escribir(flujo):
-    contenido = yaml.safe_load(flujo.read_text(encoding="utf-8"))
-    assert "write" not in contenido["permissions"].values() or "pull_request" not in contenido[True]  # True: "on"
-    if "pull_request" in contenido[True]:
-        for trabajo in contenido["jobs"].values():
-            if "write" in trabajo.get("permissions", {}).values():
-                assert "github.event_name == 'workflow_dispatch'" in trabajo.get("if", "")
-
-
-def test_node_es_la_misma_version_en_todas_partes():
-    """Vercel usa engines (package.json); el CI y nvm, .nvmrc."""
-    version = (RAIZ / ".nvmrc").read_text(encoding="utf-8").strip()
-    assert json.loads((RAIZ / "package.json").read_text(encoding="utf-8"))["engines"]["node"] == f"{version}.x"
-    assert f"Node {version} " in (RAIZ / "README.md").read_text(encoding="utf-8")
-
-
 GH_FALSO = """#!/bin/bash
 # Un issue de mentira en un archivo: cuerpo.md es su texto y comentarios.md, lo que se comentó.
 case "$1 $2" in
@@ -86,3 +58,31 @@ def test_el_issue_de_avisos_se_comenta_solo_cuando_aparece_un_aviso_nuevo(tmp_pa
     assert "`cobre`" in comentario and "`dolar`" not in comentario
     assert correr(("cobre", "9 días")) is None  # uno se resolvió
     assert "`cobre`" in (tmp_path / "cuerpo.md").read_text(encoding="utf-8")
+
+
+def _comandos(trabajo):
+    return "\n".join(paso.get("run", "") for paso in trabajo["steps"])
+
+
+@pytest.mark.parametrize("flujo", FLUJOS, ids=lambda flujo: flujo.stem)
+def test_todo_flujo_que_publica_datos_revisa_antes_la_calidad(flujo):
+    for trabajo in yaml.safe_load(flujo.read_text(encoding="utf-8"))["jobs"].values():
+        antes, push, _ = _comandos(trabajo).partition("git push")
+        assert not push or "python python/calidad.py" in antes
+
+
+@pytest.mark.parametrize("flujo", FLUJOS, ids=lambda flujo: flujo.stem)
+def test_cada_flujo_declara_sus_permisos_y_un_pr_no_puede_escribir(flujo):
+    contenido = yaml.safe_load(flujo.read_text(encoding="utf-8"))
+    assert "write" not in contenido["permissions"].values() or "pull_request" not in contenido[True]  # True: "on"
+    if "pull_request" in contenido[True]:
+        for trabajo in contenido["jobs"].values():
+            if "write" in trabajo.get("permissions", {}).values():
+                assert "github.event_name == 'workflow_dispatch'" in trabajo.get("if", "")
+
+
+def test_node_es_la_misma_version_en_todas_partes():
+    """Vercel usa engines (package.json); el CI y nvm, .nvmrc."""
+    version = (RAIZ / ".nvmrc").read_text(encoding="utf-8").strip()
+    assert json.loads((RAIZ / "package.json").read_text(encoding="utf-8"))["engines"]["node"] == f"{version}.x"
+    assert f"Node {version} " in (RAIZ / "README.md").read_text(encoding="utf-8")
