@@ -15,6 +15,7 @@ export const SECTION_COMPONENTS = {
     regiones: section(() => import('../regional/RegionalSection'), () => loadPaquete('regiones')),
     ied: section(() => import('../ied/IedSection'), () => loadPaquete('ied'), () => loadGoldJson('ied_paises.json')),
     pib: section(() => import('../pib/PibCompositionSection'), () => loadPaquete('pib')),
+    comercio: section(() => import('../comercio/ComercioSection'), () => loadGoldJson('comercio_resumen.json')),
     fiscal: section(() => import('../fiscal/FiscalSection'), () => loadGoldJson('finanzas_publicas.json')),
     fuentes: section(() => import('../fuentes/SourcesSection'), () => loadGoldJson('fuentes.json')),
     biblioteca: section(() => import('../biblioteca/BibliotecaSection'), () => loadGoldJson('biblioteca.json')),

@@ -167,6 +167,31 @@ def test_comercio_exterior_json(lago):
     assert datos["tree"]["importaciones"] == [{"id": "impo_total_fob", "label": "Bienes (valor FOB)"}]
 
 
+def test_comercio_resumen_json(lago):
+    _sembrar_bcch({"expo_total": _mensual(2024, [100.0] * 12 + [110.0] * 12),
+                   "expo_mineria": _mensual(2024, [60.0] * 24),
+                   "expo_cobre": _mensual(2024, [50.0] * 24),
+                   "expo_litio_carbonato": _mensual(2024, [5.0] * 23),  # le falta el último mes
+                   "impo_total_fob": _mensual(2024, [80.0] * 24)})
+    datos = gold.gold_comercio_resumen()
+    assert datos["last_period"] == "2025-12" and set(datos["tree"]) == {"exportaciones", "importaciones"}
+    assert datos["stats"]["expo_total"] == {"values": 110.0, "sum_12m": 1320.0, "var_12m": 10.0, "var_12m_sum": 10.0,
+                                            "share_total": 100.0}
+    # El peso es sobre el total del grupo, no sobre la serie que la contiene: cobre 600 de 1.320.
+    assert datos["stats"]["expo_cobre"]["share_total"] == 45.5
+    assert datos["stats"]["expo_litio_carbonato"]["sum_12m"] is None  # sin el último mes no se inventa
+    assert datos["stats"]["expo_litio_carbonato"]["share_total"] is None
+    series = datos["series"]
+    assert "expo_mineria" not in series and series["balanza"]["sum_12m"][-1] == 360.0
+    assert series["expo_sin_cobre"]["sum_12m"][-1] == 720.0 and series["peso_cobre"]["sum_12m"][-1] == 45.5
+    assert len(series["peso_cobre"]["sum_12m"]) == 24 and series["peso_cobre"]["sum_12m"][0] is None
+
+
+def test_comercio_resumen_sin_silver_no_se_escribe(lago):
+    _sembrar_bcch({"dolar": [{"date": "2026-01-02", "value": 900.0}]})
+    assert gold.gold_comercio_resumen() is None
+
+
 def test_comercio_exterior_unidad_de_cada_serie(lago):
     # El total de importaciones viene en CIF y en FOB: cada serie publica la suya.
     _sembrar_bcch({clave: _mensual(2024, [70.0] * 24) for clave in ("expo_total", "impo_total", "impo_total_fob")})
