@@ -21,19 +21,23 @@ const ROW_HEIGHT = 34;
 const OVERSCAN = 10;
 const AGGREGATE_LABELS = { mean: 'promedio de', sum: 'suma de', last: 'último dato de' };
 
+// '2025', o '2026 (ene–sep)' si el período está incompleto.
+const periodLabel = (row, frequency) => `${formatPeriod(row.key, frequency)}${row.partial ? ` (${row.partial})` : ''}`;
+
 const SortHeader = ({ id, label, align, sort, onSort }) => {
     const active = sort.key === id;
     const Icon = sort.dir === 'asc' ? ArrowUp : ArrowDown;
     return (
-        <button
-            type="button"
-            className={`series-table-sort${active ? ' is-active' : ''}${align === 'right' ? ' is-right' : ''}`}
-            onClick={() => onSort(id)}
-            aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-        >
-            <span>{label}</span>
-            {active ? <Icon size={12} strokeWidth={2.4} aria-hidden="true" /> : null}
-        </button>
+        <div role="columnheader" aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+            <button
+                type="button"
+                className={`series-table-sort${active ? ' is-active' : ''}${align === 'right' ? ' is-right' : ''}`}
+                onClick={() => onSort(id)}
+            >
+                <span>{label}</span>
+                {active ? <Icon size={12} strokeWidth={2.4} aria-hidden="true" /> : null}
+            </button>
+        </div>
     );
 };
 
@@ -76,10 +80,12 @@ const SeriesTable = ({
         return withChanges.filter((row) => (!from || row.key >= from) && (!to || row.key <= to));
     }, [data, columns, frequency, nativeFrequency, aggregate, single, percentUnit, range]);
 
-    // Rango de la columna única: barra de fondo y marcas de máximo/mínimo.
+    const hasPartial = rows.some((row) => row.partial);
+
+    // Rango de la columna única: barra de fondo y marcas de máximo/mínimo (sin los períodos incompletos).
     const extremes = useMemo(() => {
         if (!single) return null;
-        const values = rows.map((row) => row[single.key]).filter(Number.isFinite);
+        const values = rows.filter((row) => !row.partial).map((row) => row[single.key]).filter(Number.isFinite);
         if (!values.length) return null;
         return { min: Math.min(...values), max: Math.max(...values) };
     }, [rows, single]);
@@ -117,7 +123,7 @@ const SeriesTable = ({
 
     // Copiar y CSV llevan los valores completos, no los redondeados de la pantalla.
     const exportRows = () => sortedRows.map((row) => [
-        formatPeriod(row.key, frequency),
+        periodLabel(row, frequency),
         ...columns.map((column) => row[column.key]),
         ...(single ? [row.change] : []),
         ...(showYoY ? [row.yoy] : [])
@@ -155,8 +161,8 @@ const SeriesTable = ({
                 </div>
             ) : null}
 
-            <div className="series-table-frame">
-                <div className="series-table-head" style={{ gridTemplateColumns }}>
+            <div className="series-table-frame" role="table" aria-rowcount={sortedRows.length + 1}>
+                <div className="series-table-head" role="row" aria-rowindex={1} style={{ gridTemplateColumns }}>
                     {header.map((column) => (
                         <SortHeader
                             key={column.id}
@@ -174,31 +180,34 @@ const SeriesTable = ({
                     <div
                         ref={bodyRef}
                         className="series-table-body"
+                        role="rowgroup"
                         style={{ height: viewportHeight }}
                         onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
                     >
-                        <div style={{ height: sortedRows.length * ROW_HEIGHT, position: 'relative' }}>
+                        <div role="presentation" style={{ height: sortedRows.length * ROW_HEIGHT, position: 'relative' }}>
                             {visibleRows.map((row, index) => {
                                 const position = first + index;
                                 const value = single ? row[single.key] : null;
-                                const isMax = extremes && value === extremes.max;
-                                const isMin = extremes && value === extremes.min && extremes.min !== extremes.max;
+                                const isMax = extremes && !row.partial && value === extremes.max;
+                                const isMin = extremes && !row.partial && value === extremes.min && extremes.min !== extremes.max;
                                 const barWidth = extremes && Number.isFinite(value) && extremes.max !== extremes.min
-                                    ? 8 + ((value - extremes.min) / (extremes.max - extremes.min)) * 92
+                                    ? Math.min(Math.max(8 + ((value - extremes.min) / (extremes.max - extremes.min)) * 92, 0), 100)
                                     : 0;
                                 return (
                                     <div
                                         key={row.key}
+                                        role="row"
+                                        aria-rowindex={position + 2}
                                         className={`series-table-row${position % 2 ? ' is-odd' : ''}`}
                                         style={{ gridTemplateColumns, top: position * ROW_HEIGHT, height: ROW_HEIGHT }}
                                     >
-                                        <span className="series-table-date">
-                                            {formatPeriod(row.key, frequency)}
+                                        <span role="cell" className="series-table-date">
+                                            {periodLabel(row, frequency)}
                                             {isMax ? <em className="series-table-badge">máx</em> : null}
                                             {isMin ? <em className="series-table-badge">mín</em> : null}
                                         </span>
                                         {columns.map((column) => (
-                                            <span key={column.key} className="series-table-value">
+                                            <span key={column.key} role="cell" className="series-table-value">
                                                 {single && barWidth ? (
                                                     <i className="series-table-bar" style={{ width: `${barWidth}%` }} aria-hidden="true" />
                                                 ) : null}
@@ -206,12 +215,12 @@ const SeriesTable = ({
                                             </span>
                                         ))}
                                         {single ? (
-                                            <span className={`series-table-change is-${Math.sign(roundChange(row.change) || 0)}`}>
+                                            <span role="cell" className={`series-table-change is-${Math.sign(roundChange(row.change) || 0)}`}>
                                                 {formatChange(row.change, percentUnit)}
                                             </span>
                                         ) : null}
                                         {showYoY ? (
-                                            <span className={`series-table-change is-${Math.sign(roundChange(row.yoy) || 0)}`}>
+                                            <span role="cell" className={`series-table-change is-${Math.sign(roundChange(row.yoy) || 0)}`}>
                                                 {formatChange(row.yoy, percentUnit)}
                                             </span>
                                         ) : null}
@@ -229,6 +238,7 @@ const SeriesTable = ({
                 <span>
                     {sortedRows.length.toLocaleString('es-CL')} filas
                     {frequency !== nativeFrequency ? ` · ${AGGREGATE_LABELS[aggregate]} ${FREQUENCY_LABELS[frequency].aggregate}` : ''}
+                    {hasPartial ? ` · entre paréntesis, la parte con datos de un período incompleto${single ? ' (no se compara)' : ''}` : ''}
                 </span>
                 <div className="series-table-actions">
                     <button type="button" className="series-table-action" onClick={copy}>

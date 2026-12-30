@@ -21,6 +21,9 @@
       comercio exterior de bienes: cada serie mes a mes con su suma de 12 meses y sus variaciones, la
       balanza comercial, el árbol de cada grupo (de qué serie es parte cada una) y la participación de
       cada serie en la que la contiene
+  comercio_resumen.json
+      lo que la sección Comercio exterior muestra al abrirse: el último dato de cada serie, su peso en el total y
+      la historia de los totales, la balanza y el cobre frente al resto
 
 Las series de comercio exterior (bcch_shared.COMERCIO_EXTERIOR) quedan fuera de series/ y del catálogo de gold:
 el sitio las lee de comercio_exterior.json.
@@ -104,7 +107,7 @@ def _definiciones():
         ("pib_crecimiento", "Crecimiento del PIB",
          "Cuánto creció la economía respecto del mismo trimestre del año anterior.",
          "Variación % del PIB real respecto de 4 trimestres atrás", "%", "T", ["pib_real"],
-         lambda s: var_por_rezago(s["pib_real"], 4)),
+         lambda s: var_por_rezago(s["pib_real"], 12)),
         ("pib_per_capita", "PIB per cápita",
          "Lo que produce la economía por habitante en un año (precios encadenados, referencia 2018).",
          "Suma de los 4 trimestres del PIB real × 10⁹ / población del año", "pesos por habitante", "A",
@@ -324,6 +327,14 @@ def _serie_silver(clave):
     return None
 
 
+def falta_silver(*claves):
+    """True (y lo dice) si falta alguna de estas series: el archivo que las usa no se rehace a medias, se conserva."""
+    faltan = [clave for clave in claves if _serie_silver(clave) is None]
+    if faltan:
+        print(f"   falta silver de {', '.join(faltan)}")
+    return bool(faltan)
+
+
 def construir_indicadores():
     """Escribe series/<id>.json y devuelve los metadatos de los que se pudieron calcular."""
     metadatos = []
@@ -416,6 +427,8 @@ def gold_dipres():
     """Finanzas públicas: montos mensuales y, por partida y período, monto, % del PIB y variación real."""
     partidas = import_dipres.formato_sitio()
     if not partidas:
+        return None
+    if falta_silver("ipc_general", "pib_total"):
         return None
     _, por_mes = import_dipres.leer_silver()
     ipc = ipc_mensual(_serie_silver("ipc_general"))
@@ -594,6 +607,45 @@ def gold_comercio_exterior():
     return payload
 
 
+# Series que el resumen trae enteras, porque la sección las dibuja al abrirse. Las demás se piden al elegirlas.
+COMERCIO_EN_RESUMEN = ("expo_total", "impo_total_fob", "expo_cobre")
+
+
+def gold_comercio_resumen():
+    """Lo que la sección Comercio exterior muestra al abrirse, sin bajar las 166 series: el último dato de cada una, su
+    peso en el total de su grupo, y la historia de los totales, de la balanza y del cobre frente al resto."""
+    completo = gold_comercio_exterior()
+    if completo is None:
+        return None
+    series, mes = completo["series"], completo["last_period"]
+    meses = _meses(completo["start"], mes)
+
+    def puntos(valores):
+        return [{"date": f"{m}-01", "value": v} for m, v in zip(meses, valores, strict=True)]
+
+    def ultimos(nodo, total):
+        campos = {campo: valores[-1] for campo, valores in series.get(nodo["id"], {}).items()}
+        suma = [{"date": mes, "value": campos.get("sum_12m")}]
+        total = total or suma  # la raíz es el total: pesa 100 %
+        peso = porcentaje_de(suma, total)
+        salida = {nodo["id"]: {**campos, "share_total": round(peso[0]["value"], DECIMALES_COMERCIO) if peso else None}}
+        for hijo in nodo.get("children", []):
+            salida.update(ultimos(hijo, total))
+        return salida
+
+    arbol = {grupo: completo["tree"].get(grupo, []) for grupo in ("exportaciones", "importaciones")}
+    resumen = {"last_update": completo["last_update"], "start": completo["start"], "last_period": mes, "tree": arbol,
+               "stats": {k: v for raices in arbol.values() for raiz in raices for k, v in ultimos(raiz, None).items()},
+               "series": {clave: series[clave] for clave in COMERCIO_EN_RESUMEN if clave in series}}
+    if "trade_balance" in completo:
+        resumen["series"]["balanza"] = completo["trade_balance"]
+    if "expo_total" in series and "expo_cobre" in series:
+        total, cobre = (puntos(series[clave]["sum_12m"]) for clave in ("expo_total", "expo_cobre"))
+        resumen["series"]["expo_sin_cobre"] = {"sum_12m": _en_meses(diferencia_por_fecha(total, cobre), meses)}
+        resumen["series"]["peso_cobre"] = {"sum_12m": _en_meses(porcentaje_de(cobre, total), meses)}
+    return resumen
+
+
 def gold_fuentes(catalogo_series):
     fechas = revisar_fuentes.fechas_revision()
     return {"maximo_dias_sin_revisar": revisar_fuentes.MAXIMO_DIAS,
@@ -604,12 +656,12 @@ def gold_fuentes(catalogo_series):
 
 def gold_per_capita():
     """PIB per cápita del último año móvil: nacional y ranking de regiones."""
+    # Sin una región, el ranking y el promedio serían otros.
+    if falta_silver("pib_real", "pob_total", *(f"{serie}_{rid}" for rid in REGION_IDS for serie in ("pib_reg", "pob_reg"))):
+        return None
     nacional = _serie_silver("pib_real"), _serie_silver("pob_total")
     regiones = {rid: (_serie_silver(f"pib_reg_{rid}"), _serie_silver(f"pob_reg_{rid}")) for rid in REGION_IDS}
-    if nacional[0] is None:
-        return None
-    filas, promedio = ranking_per_capita({rid: ultimo_per_capita_movil(*datos) for rid, datos in regiones.items()
-                                          if datos[0] is not None})
+    filas, promedio = ranking_per_capita({rid: ultimo_per_capita_movil(*datos) for rid, datos in regiones.items()})
     for fila in filas:
         fila["nombre"] = REGION_NOMBRES[fila["region"]]
     return {
@@ -639,12 +691,14 @@ ARCHIVOS_SITIO = {
     "pib_per_capita.json": (gold_per_capita, False),
     "desigualdad.json": (gold_desigualdad, False),
     "comercio_exterior.json": (gold_comercio_exterior, True),
+    "comercio_resumen.json": (gold_comercio_resumen, True),
     "biblioteca.json": (gold_biblioteca, False),
 }
 
 
 def construir_gold():
-    series = [serie for serie in catalogo.escribir_catalogo() if serie["clave"] not in COMERCIO_EXTERIOR]
+    todas = catalogo.escribir_catalogo()
+    series = [serie for serie in todas if serie["clave"] not in COMERCIO_EXTERIOR]
     escribir_series(series)
     for nombre, (armar, compacto) in ARCHIVOS_SITIO.items():
         datos = armar()
@@ -667,7 +721,8 @@ def construir_gold():
     print("Semáforo: " + ", ".join(f"{item['nombre']} {item['color']}" for item in luces["items"]))
     escribir_json(_gold("catalogo.json"), {"series": series, "indicadores": indicadores}, compacto=False)
     print(f"Catálogo: {len(series)} series y {len(indicadores)} indicadores")
-    escribir_json(_gold("fuentes.json"), gold_fuentes(series), compacto=False)
+    escribir_json(_gold("fuentes.json"), gold_fuentes(
+        [*series, *(serie for serie in todas if serie["clave"] == "expo_total")]), compacto=False)  # la fecha que ve Fuentes
     return 0
 
 

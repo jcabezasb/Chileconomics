@@ -1,13 +1,13 @@
 // Datos de la sección Indicadores: las tarjetas (último valor y su cambio) y las series del detalle. Todo viene
 // calculado de gold; las tarjetas usan el paquete de la sección y el detalle pide cada serie cuando se abre.
-import { formatDayLabel, formatMonthLabelSpace, formatNumber } from '../../shared/utils/format';
+import { formatDayLabel, formatMonthLabelSpace, formatNumber, trendOf } from '../../shared/utils/format';
 import { loadPaquete, loadSeries } from '../../data/gold/loadGold';
 import { INDICATORS, SERIES } from '../../data/seriesKeys';
 import { decimalsOf } from './indicatorFormat';
 
 const fmt = (value) => formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const sign = (value) => (value >= 0 ? '+' : '-');
-const signed = (value, suffix = '', prefix = '') => `${sign(value)}${prefix}${fmt(Math.abs(value))}${suffix}`;
+const SIGNS = { up: '+', down: '-', neutral: '' };
+const signed = (value, suffix = '', prefix = '') => `${SIGNS[trendOf(value)]}${prefix}${fmt(Math.abs(value))}${suffix}`;
 
 // Tarjetas en el orden en que se muestran. `delta(anterior, último)` es el cambio que acompaña al valor; el del
 // IMACEC viene de gold (`variacion`). El IPC se muestra como inflación.
@@ -19,7 +19,7 @@ const CARDS = [
     },
     {
         id: 'ipc', serie: INDICATORS.inflacion, title: 'IPC', subtitle: 'Var. % en 12 meses', formatPeriod: formatMonthLabelSpace,
-        suffix: '%', delta: difference, formatDelta: (delta) => signed(delta, '%')
+        suffix: '%', delta: difference, formatDelta: (delta) => signed(delta, ' pp')
     },
     {
         id: 'dolar', serie: SERIES.dolar, title: 'Tipo de cambio', subtitle: 'CLP/USD', formatPeriod: formatDayLabel,
@@ -27,7 +27,7 @@ const CARDS = [
     },
     {
         id: 'desempleo', serie: SERIES.desempleo, title: 'Desempleo', subtitle: '% de FT', formatPeriod: formatMonthLabelSpace,
-        suffix: '%', delta: difference, formatDelta: (delta) => signed(delta, 'pp')
+        suffix: '%', delta: difference, formatDelta: (delta) => signed(delta, ' pp')
     },
     {
         id: 'cobre', serie: SERIES.cobre, title: 'Cobre', subtitle: 'USD por libra', formatPeriod: formatDayLabel,
@@ -51,7 +51,7 @@ const buildCard = (card, series) => {
         subtitle,
         value: `${prefix}${formatNumber(last.value, decimalsOf(id))}${suffix}`,
         variation: known ? card.formatDelta(delta) : '',
-        trend: !known ? 'neutral' : delta >= 0 ? 'up' : 'down',
+        trend: trendOf(delta),
         period: card.formatPeriod(last.date)
     };
 };

@@ -20,9 +20,9 @@ describe('CSV de cada sección', () => {
     });
 
     it('Proyecciones: separa con punto y coma, no con coma', () => {
-        const products = [{ id: 'ipom', short: 'IPoM' }];
+        const products = [{ id: 'ipom', short: 'IPoM', vintages: [] }];
         const rows = [{ year: 2027, actual: null, ipomRange: { low: 1.25, high: 2.255 } }];
-        expect(lineas(projectionsTable({ view: 'anio', rows, products, editions: { ipom: 'dic 2026' } }).csv))
+        expect(lineas(projectionsTable({ view: 'anio', rows, products }).csv))
             .toEqual(['anio;efectivo;ipom_min;ipom_max', '2027;;1,25;2,255']);
         const revisions = [{ short: 'IPoM', points: [{ date: '2026-12-01', label: 'IPoM "dic" 2026', low: 1, high: 2.5 }] }];
         expect(lineas(projectionsTable({ view: 'revisiones', revisions, targetYear: 2027 }).csv))

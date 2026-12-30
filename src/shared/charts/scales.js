@@ -16,10 +16,13 @@ export const niceTicks = (values, { count = 5, zero = true } = {}) => {
     return Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toFixed(10)));
 };
 
-// Decimales que necesita el texto de un eje según la distancia entre sus marcas.
-export const tickDecimals = ([first, second]) => {
-    const step = second - first;
-    return step >= 1 ? 0 : step >= 0.1 ? 1 : 2;
+// Decimales que necesita el texto de un eje para que cada marca se lea exacta: 0 si van de 5 en 5, 1 si van de 2,5 en 2,5.
+// `divisor`: si el eje se muestra en otra unidad (1000: miles de lo que viene en los datos).
+export const tickDecimals = ([first, second], divisor = 1) => {
+    const step = (second - first) / divisor;
+    let decimals = 0;
+    while (decimals < 10 && Math.abs(step * 10 ** decimals - Math.round(step * 10 ** decimals)) > 1e-6) decimals += 1;
+    return decimals;
 };
 
 const TICK_GAP = 10;

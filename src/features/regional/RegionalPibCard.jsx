@@ -1,5 +1,6 @@
 import TrendChart from '../../shared/components/TrendChart';
 import { formatNumber } from '../../shared/utils/format';
+import { TREND_COLOR } from './useRegionalView';
 
 const RANGES = [
     { id: '1a', label: '1A' },
@@ -24,6 +25,7 @@ const RegionalPibCard = ({ view, onOpenTable, onOpenActivities }) => {
             tabIndex={0}
             onClick={onOpenTable}
             onKeyDown={(event) => {
+                if (event.target !== event.currentTarget) return; // las teclas de los botones de adentro son de ellos
                 if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
                     onOpenTable();
@@ -36,7 +38,7 @@ const RegionalPibCard = ({ view, onOpenTable, onOpenActivities }) => {
                     <div className="regional-pib-value">{pib.value}</div>
                     <div
                         className="regional-pib-trend"
-                        style={{ color: pib.trend === 'up' ? 'var(--trend-up)' : 'var(--trend-down)' }}
+                        style={{ color: TREND_COLOR[pib.trend] }}
                     >
                         {pib.variation} YoY
                         <span className="regional-pib-trend-note"> (Último dato)</span>
@@ -50,6 +52,7 @@ const RegionalPibCard = ({ view, onOpenTable, onOpenActivities }) => {
                                 key={range.id}
                                 type="button"
                                 className={`regional-range-button${timeRange === range.id ? ' is-active' : ''}`}
+                                aria-pressed={timeRange === range.id}
                                 onClick={stop(() => setTimeRange(range.id))}
                             >
                                 {range.label}

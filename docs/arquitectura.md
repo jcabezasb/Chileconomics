@@ -60,6 +60,8 @@ Todas las fuentes pasan por las mismas tres capas. El diseño completo está en
     pedido. Qué lleva cada uno está en `config/paquetes.yaml`.
   - Tablas de una sección: `finanzas_publicas.json` (por partida y período, el monto, el % del PIB y la
     variación real), `ied_paises.json` y `proyecciones.json`.
+  - `comercio_exterior.json`: exportaciones e importaciones de bienes, 166 series mes a mes con su suma de 12 meses y sus
+    variaciones. `comercio_resumen.json` trae solo lo que la sección muestra al abrirse, y pesa 20 veces menos.
   - Los indicadores calculados también están en `series/<id>.json`, con su nombre, fórmula y unidad: inflación (anual y mensual), crecimiento del PIB, variaciones en 12 meses
     (IMACEC, dólar, cobre, monedas, TCR, petróleo, dólar global, VIX), cambio del desempleo en 12
     meses, PIB per cápita nacional y regional, crecimiento del PIB de cada región, composición del PIB
@@ -155,17 +157,18 @@ Piezas:
   en su carpeta). Solo si falla el Banco Central se detiene la sincronización.
 - **`python/sync_bcch_data.py`** pregunta primero en el catálogo de la API (`SearchSeries`, 4 consultas) cuándo
   actualizó el Banco cada serie y baja solo las que cambiaron desde la última descarga (`bajadas`, en
-  `data/silver/bcch/_estado.json`): en un día normal, unas 12 de 444. Como resguardo, cada serie se vuelve a bajar
+  `data/silver/bcch/_estado.json`): en un día normal, unas 12 de ~450. Como resguardo, cada serie se vuelve a bajar
   al menos una vez por semana (`maximo_dias_sin_bajar`) y, si el catálogo no responde, se bajan todas. La API
   permite 5 consultas por segundo por cuenta: por eso las series no se piden en paralelo. Cada serie se pide
   con los mismos parámetros que `bcchapi` para guardar la respuesta exacta. Si una serie falla conserva la versión
   anterior; si fallan más del 20% no escribe nada y termina con error (así el sitio nunca publica datos
-  incompletos).
+  incompletos). Si la API no responde en tres series seguidas, no pide las que faltan; si rechaza la clave, termina
+  de inmediato.
 - **`src/data/seriesKeys.js`** lista las mismas claves del lado del frontend. Una prueba
   (`dataContract.test.js`) verifica que todas existan en gold.
 - **`python/import_dipres.py`** lee los Excel anuales de la DIPRES (hojas `Total` e `IngTrib`): el árbol
-  de partidas (`tree`) y una serie mensual por partida, en millones de pesos. En cada sincronización descarga el más
-  reciente; `--todos` descarga todos los años. Silver junta la última versión de cada año.
+  de partidas (`tree`) y una serie mensual por partida, en millones de pesos. En cada sincronización descarga los dos
+  más recientes (la DIPRES sigue corrigiendo el año cerrado); `--todos` descarga todos los años. Silver junta la última versión de cada año.
 - **`python/import_mercados_eeuu.py`**: curva del Tesoro (1, 2, 3, 5 y 10 años) y real TIPS (5 y 10),
   tasa efectiva y rango meta de la Fed (NY Fed, desde marzo de 2016) y, vía FRED, el índice amplio del
   dólar y el VIX, desde 2015. Bronze guarda un archivo por año del Tesoro y la NY Fed; en cada sincronización se
@@ -183,14 +186,16 @@ Piezas:
   `fuentes.json`, que sale de `config/fuentes.yaml`).
 - **Calidad de los datos** (`python/calidad.py`, umbrales en `config/calidad.yaml`): corre en cada
   sincronización, después de armar gold. Tres niveles:
-  - *error*: gold mal formado (falta un archivo, un NaN, fechas desordenadas o repetidas). El paso falla
+  - *error*: gold mal formado (falta un archivo o una serie de un paquete, viene vacío, un NaN) o una serie de
+    silver con fechas desordenadas o repetidas. El paso falla
     y no hay commit: el sitio sigue con los datos anteriores.
   - *alerta*: una serie cuyo último dato es más antiguo de lo normal para su frecuencia (diaria, mensual,
     trimestral o anual, con excepciones como la DIPRES o los bonos que no tienen tasa todos los días), una
     serie que perdió hoy más datos de los permitidos (`recortes.maximo_eliminados`, 3; cuenta fechas borradas y valores que pasaron a vacío,
-    desde el registro de revisiones) o una fuente que no se pudo consultar en días.
-  - *revisar*: la fuente cambió hoy gran parte de la historia de una serie, o el último dato es muy
-    anormal comparado con la historia de esa misma serie (`python/saltos.py`): su cambio está a más de 5
+    desde el registro de revisiones), una serie con un dato de fecha futura o a la que le falta un período en medio,
+    un indicador que no se actualizó porque falta una de sus series o una fuente que no se pudo consultar en días.
+  - *revisar*: la fuente cambió hoy gran parte de la historia de una serie, o un dato (el último y los que
+    llegaron o cambiaron en los últimos `saltos.dias_recientes` días, 7) es muy anormal comparado con la historia de esa misma serie (`python/saltos.py`): su cambio está a más de 5
     desviaciones de lo habitual (6 en las diarias), descontando la estacionalidad cuando la hay. El método
     de cada serie y los avisos que habría dado desde 2016 están en `docs/calidad-saltos.md`
     (`npm run calidad:documento`, también lo regenera la sincronización).
@@ -198,7 +203,7 @@ Piezas:
   Los avisos quedan en `public/data/gold/calidad.json` (solo cambia cuando cambian los avisos; si hubo un
   *error* no se escribe, así que ahí sigue el informe anterior), en el resumen de la corrida de Actions
   y en el issue **"Avisos de datos"**, que se crea solo, se actualiza en
-  cada corrida y se cierra cuando ya no quedan avisos. Además, `sync_bcch_data.py` descarta una respuesta
+  cada corrida (con un comentario, que llega por correo, solo si aparece un aviso que antes no estaba) y se cierra cuando ya no quedan avisos. Además, `sync_bcch_data.py` descarta una respuesta
   que llega con menos de la mitad de la historia que ya había (se conserva la versión anterior).
 - **Aviso de fuentes atrasadas** (`python/revisar_fuentes.py`): el último paso de la sincronización
   falla si una fuente lleva más de 3 días sin revisarse con éxito. La corrida queda en rojo y
@@ -227,13 +232,14 @@ trimestrales van con día `01`.
 | `features/regional/` | Mapa y fichas regionales. `useRegionalView` concentra los cálculos; los componentes solo dibujan |
 | `features/ied/` | Inversión extranjera directa. `IedFlowChart` dibuja globo, barra y mapa de Chile o lista de sectores (hacia Chile) o sectores, barra y globo (desde Chile); el globo va en un canvas (`GlobeCanvas`, más fluido que SVG al girar) y se gira con `useGlobeRotation`. `IedLinesChart` es la vista alternativa de líneas. `useIedView` carga las series por región y `ied_paises.json`, y maneja sentido, año y destacado. Geometría pura en `iedLayout.js`; países y su ubicación en `iedCountries.js` |
 | `features/pib/` | Composición del PIB por el lado del gasto (`usePibComposition`) |
-| `features/fiscal/` | Finanzas públicas: `useFiscalView` carga `finanzas_publicas.json` de gold, que ya trae el monto, el % del PIB y la variación real de cada partida por período; `fiscalView.js` arma el árbol, la historia y los textos; `FiscalTree` es la tabla desplegable |
+| `features/fiscal/` | Finanzas públicas: `useFiscalView` carga `finanzas_publicas.json` de gold, que ya trae el monto, el % del PIB y la variación real de cada partida por período; `fiscalView.js` arma el árbol, la historia y los textos; `TreeTable` (en `shared/components/`) es la tabla desplegable |
+| `features/comercio/` | Comercio exterior de bienes: exportaciones, importaciones, balanza, peso del cobre y la historia de cada producto. `useComercioView` carga `comercio_resumen.json` y pide `comercio_exterior.json` recién al elegir un producto; `comercioView.js` (funciones puras) arma los árboles y las filas del gráfico |
 | `features/fuentes/` | Fuentes: un botón por institución y una tabla con cada dato, la sección donde se usa, su frecuencia, el último dato y la fecha de revisión. `sourcesCatalog.js` es la lista fija; `sourcesView.js` (funciones puras) lee las fechas de `fuentes.json` |
 | `features/biblioteca/` | Biblioteca: los documentos de `biblioteca.json` como libros en estanterías, una por institución. El grosor del lomo sale de las páginas del documento; si todos los de una estantería tratan primero el mismo tema, la trama del lomo sube con el dato de ese momento (`estanterias`, en `bibliotecaView.js`). `Libro.jsx` lo abre en un `<dialog>` (la animación es solo CSS) y guarda cuál en la URL |
 | `features/lago/` | Lago de datos: catálogo de las tablas de las tres capas y ficha de cada una (fuente, de qué tablas sale y en cuáles se usa, filas, descarga del original y en CSV, versión de cada día y "Revisar cambios"). La tabla y la versión van en la URL (`useDestino`). `tablas.js` convierte JSON, CSV y XML en `{ columnas, filas, claves }` y compara dos versiones por sus claves; `mapa.js` arma el mapa de relaciones y los temas (`#lago/tema/inflacion`: todas las tablas de una materia y sus datos juntos, de cada capa); `esquema.js`, qué trae cada columna; `excel.js` lee los `.xlsx` con `fflate` y se descarga solo al abrir uno. Los datos se muestran como están en el archivo: aquí no se calcula nada |
 | `shared/charts/` | Base propia de los gráficos, en SVG: `Plot` (tamaño, ejes, cursor, tooltip y teclado), `marks` (líneas, barras, puntos, rangos), `scales` (marcas de los ejes), `Mini` (minigráfico sin ejes) y `trama` (la trama de puntos bajo las líneas y dentro de las barras) |
 | `features/blog*`, `contact/`, `development/` | Secciones de contenido |
-| `shared/components/` | `TrendChart` (gráfico de líneas en el tiempo), `SeriesTable` (tablas de series de tiempo: agrupar por período, variaciones, ordenar, copiar), `DataTable` (tablas simples), `DataTableModal`, `controls`, `DataReveal` (efecto de carga `ascii-reveal`, estilo dither, de todas las secciones de Datos: decodifica el contenido al llegar los datos y al cambiar de pestaña, período o región) |
+| `shared/components/` | `TrendChart` (gráfico de líneas en el tiempo), `SeriesTable` (tablas de series de tiempo: agrupar por período, variaciones, ordenar, copiar), `DataTable` (tablas simples), `DataTableModal`, `controls`, `DataReveal` (efecto de carga `ascii-reveal`, copiado en `src/vendor/`, estilo dither, de todas las secciones de Datos: decodifica el contenido al llegar los datos y al cambiar de pestaña, período o región) |
 | `shared/utils/` | Funciones puras con pruebas: fechas, formato, estadísticas, correlación, reducción de puntos |
 
 El código y los datos de cada sección se descargan recién al abrirla (`features/datos/sections.js`), y React va en

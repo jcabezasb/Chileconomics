@@ -4,7 +4,7 @@
   silver: data/silver/bcch/<clave>.json   {"clave", "datos": [{"date": "YYYY-MM-DD", "value"}]}
 
 Primero pregunta en el catálogo de la API cuándo actualizó el Banco cada serie y baja solo las que cambiaron
-(`por_bajar`): son unas 15 consultas en vez de 444. Si el catálogo falla, las baja todas.
+(`por_bajar`): son unas 15 consultas en vez de ~450. Si el catálogo falla, las baja todas.
 
 Lo que lee el sitio (public/data/gold/series y paquetes) lo arma después construir_gold.py.
 
@@ -25,13 +25,15 @@ import os
 import sys
 import time
 from datetime import date, datetime
+from itertools import pairwise
 from zoneinfo import ZoneInfo
 
 import requests
 from dotenv import load_dotenv
 
 from bcch_shared import COMERCIO_EXTERIOR, SERIES_CONFIG
-from buscar_series import descargar_catalogos
+from buscar_series import CredencialesRechazadas, ErrorApi, descargar_catalogos, leer_json_api
+from buscar_series import motivo as _motivo
 from config import ErrorDeConfiguracion, fuente, url_para_credenciales
 from lago import bronze, silver
 
@@ -44,21 +46,12 @@ MIN_HISTORY_SHARE = _CONFIG["minima_proporcion_historia"]  # bajo esto, la respu
 RETRIES = _CONFIG["reintentos"]
 DECIMALS = _CONFIG["decimales"]  # más que suficiente para cualquier serie; reduce el tamaño de los archivos
 TIMEOUT = _CONFIG["timeout_segundos"]
+MAX_STRAIGHT_FAILURES = _CONFIG["maximo_fallas_seguidas"]  # con tantas, la API está caída: no se pide más
 MAX_DAYS_WITHOUT_DOWNLOAD = _CONFIG["maximo_dias_sin_bajar"]
 
 
 # Series que se cuentan aparte para el tope de fallas (ver el docstring del módulo).
 GRUPO_APARTE = set(COMERCIO_EXTERIOR)
-
-
-class ErrorApi(Exception):
-    """La API respondió, pero con un código de error (credenciales, serie inexistente, etc.)."""
-
-
-def _motivo(error):
-    """Texto de un error para el registro público de Actions. Los errores de red traen la dirección completa,
-    con el usuario y la clave: de ellos solo se muestra el tipo."""
-    return str(error) if isinstance(error, ErrorApi) else type(error).__name__
 
 
 def descargar_serie(sesion, usuario, clave, codigo):
@@ -71,12 +64,7 @@ def descargar_serie(sesion, usuario, clave, codigo):
         "timeseries": codigo,
         "function": "GetSeries",
     })
-    respuesta.raise_for_status()
-    datos = respuesta.json()
-    if datos.get("Codigo") == -5:
-        raise ErrorApi("usuario o contraseña inválidos")
-    if (datos.get("Codigo") or 0) < 0:
-        raise ErrorApi(f"código {datos.get('Codigo')}: {datos.get('Descripcion')}")
+    leer_json_api(respuesta)
     return respuesta.content
 
 
@@ -92,10 +80,12 @@ def _fecha_iso(texto):
 
 
 def fechas_del_catalogo(usuario, clave):
-    """{código: día en que el Banco actualizó la serie}, o {} si el catálogo no responde."""
+    """{código: día en que el Banco actualizó la serie}, o {} si el catálogo no responde. Con la clave rechazada, error."""
     try:
         return {serie["seriesId"]: _fecha_iso(serie.get("updatedAt"))
                 for _, series in descargar_catalogos(usuario, clave) for serie in series}
+    except CredencialesRechazadas:
+        raise
     except Exception as error:
         print(f"El catálogo no respondió ({_motivo(error)}): se bajan todas las series.")
         return {}
@@ -121,7 +111,8 @@ def _numero(texto):
 
 
 def leer_respuesta(contenido):
-    """Respuesta de la API -> [{"date": "YYYY-MM-DD", "value": float | None}], desde el primer valor no nulo."""
+    """Respuesta de la API -> [{"date": "YYYY-MM-DD", "value": float | None}] en orden de fecha, desde el primer valor
+    no nulo. Error si una fecha viene dos veces (no se sabría cuál dato vale)."""
     observaciones = json.loads(bronze.decodificar(contenido)).get("Series", {}).get("Obs") or []
     registros = []
     for obs in observaciones:
@@ -130,6 +121,10 @@ def leer_respuesta(contenido):
             continue
         valor = _numero(obs.get("value"))
         registros.append({"date": fecha, "value": None if valor is None else round(valor, DECIMALS)})
+    registros.sort(key=lambda registro: registro["date"])
+    repetida = next((a["date"] for a, b in pairwise(registros) if a["date"] == b["date"]), None)
+    if repetida:
+        raise ErrorApi(f"la fecha {repetida} viene repetida")
     primero = next((i for i, registro in enumerate(registros) if registro["value"] is not None), None)
     return [] if primero is None else registros[primero:]
 
@@ -230,17 +225,27 @@ def construir_silver(claves):
 
 
 def _bajar(claves, usuario, clave_api):
-    """Baja las series pedidas: ({clave: respuesta de la API}, [claves sin datos])."""
+    """Baja las series pedidas: ({clave: respuesta de la API}, [claves sin datos]). Si fallan varias seguidas por red
+    (la API está caída o colgada), las que quedan cuentan como fallidas sin pedirlas. Con la clave rechazada, error."""
     sesion = requests.Session()
     exitosas, fallidas = {}, []
-    for clave in claves:
+    seguidas = 0  # fallas de red seguidas
+    for i, clave in enumerate(claves):
+        if seguidas == MAX_STRAIGHT_FAILURES:
+            print(f"La API del Banco Central no responde ({seguidas} series seguidas): no se piden las "
+                  f"{len(claves) - i} que faltan.")
+            return exitosas, fallidas + claves[i:]
         config = SERIES_CONFIG[clave]
         print(f"{clave}: {config['name']} ({config['id']})")
         try:
             contenido = descargar_con_reintentos(sesion, usuario, clave_api, config["id"])
+            seguidas = 0
             registros = leer_respuesta(contenido)
+        except CredencialesRechazadas:
+            raise
         except Exception as error:
             print(f"   ERROR: {_motivo(error)}")
+            seguidas = 0 if isinstance(error, ErrorApi) else seguidas + 1  # un ErrorApi es una respuesta de la API
             registros = []
         if registros and historia_recortada(clave, registros):
             print(f"   ERROR: llegaron solo {len(registros)} datos, muchos menos que los que ya había")
@@ -255,6 +260,15 @@ def _bajar(claves, usuario, clave_api):
 
 
 def sync_data():
+    try:
+        return _sincronizar()
+    except CredencialesRechazadas as error:
+        print(f"El Banco Central rechazó las credenciales ({error}): revisar BCCH_USER y BCCH_PASSWORD (.env o secretos "
+              "de GitHub). No se escribe nada.")
+        return 1
+
+
+def _sincronizar():
     load_dotenv()
     usuario = os.getenv("BCCH_USER")
     clave_api = os.getenv("BCCH_PASSWORD")

@@ -77,7 +77,7 @@ for (const pantalla of Object.keys(PANTALLAS)) {
             assert.ok(estado.desborde <= 0, `se desborda ${estado.desborde} px hacia el lado`);
             assert.ok(estado.salto < SALTO_MAXIMO, `salta al cargar (${estado.salto.toFixed(3)})`);
             assert.ok(estado.graficos.every(Boolean), 'hay un gráfico en blanco');
-            if (['indicadores', 'mercados', 'proyecciones', 'fiscal'].some((id) => ruta.endsWith(`#${id}`))) {
+            if (['indicadores', 'mercados', 'proyecciones', 'comercio', 'fiscal'].some((id) => ruta.endsWith(`#${id}`))) {
                 assert.ok(estado.graficos.length > 0, 'faltan los gráficos');
             }
             await pagina.close();
@@ -163,7 +163,7 @@ test('teléfono: la barra cabe entera, y cada grupo abre sus páginas y se cierr
     assert.match(await paginas.locator('[aria-current="page"]').innerText(), /^Biblioteca/);
     assert.equal(await paginas.getByRole('link').count(), 3);
     await barra.getByRole('button', { name: 'Datos' }).click();
-    assert.equal(await paginas.getByRole('link').count(), 7);
+    assert.equal(await paginas.getByRole('link').count(), 8);
 
     // Se cierra con Escape (el foco vuelve al botón) y al tocar fuera.
     await pagina.keyboard.press('Escape');
@@ -383,3 +383,125 @@ for (const pantalla of Object.keys(PANTALLAS)) {
         await pagina.close();
     });
 }
+
+test('comercio exterior: la historia de cada producto se pide recién al elegirlo', async () => {
+    const { pagina, errores } = await abrir('/datos#comercio', 'telefono');
+    const pedidos = [];
+    pagina.on('request', (pedido) => pedidos.push(new URL(pedido.url()).pathname.split('/').pop()));
+    await pagina.getByRole('button', { name: /^Peso del cobre/ }).click();
+    await pagina.getByRole('heading', { name: 'Cobre y todo lo demás que se exporta' }).waitFor();
+    assert.ok(!pedidos.includes('comercio_exterior.json'), 'el cobre ya viene en el resumen');
+    await pagina.getByRole('button', { name: 'Abrir Agro, silvicultura y pesca' }).click();
+    await pagina.getByRole('button', { name: 'Fruta', exact: true }).click();
+    await pagina.getByRole('heading', { name: 'Fruta', exact: true }).waitFor();
+    await pagina.locator('.comercio-grafico .plot path').first().waitFor();
+    assert.equal(pedidos.filter((nombre) => nombre === 'comercio_exterior.json').length, 1);
+    assert.deepEqual(errores, []);
+    await pagina.close();
+});
+
+test('comercio exterior: si falla la historia de un producto, elegir otro vuelve a cargarla', async () => {
+    const { pagina } = await abrir('/datos#comercio', 'escritorio');
+    let soltar;
+    const espera = new Promise((listo) => { soltar = listo; });
+    let pedidos = 0;
+    await pagina.route('**/comercio_exterior.json', async (pedido) => {
+        pedidos += 1;
+        if (pedidos === 1) return pedido.fulfill({ status: 500, body: '' });
+        await espera;
+        return pedido.continue();
+    });
+    await pagina.getByRole('button', { name: 'Minería', exact: true }).click();
+    const fallo = pagina.getByText('No se pudo cargar la historia de este producto.');
+    await fallo.waitFor();
+    await pagina.getByRole('button', { name: 'Industria', exact: true }).click();
+    await pagina.getByRole('status', { name: 'Cargando la historia' }).waitFor({ timeout: 3000 });
+    assert.equal(await fallo.count(), 0, 'sigue el error anterior mientras se carga');
+    soltar();
+    await pagina.locator('.comercio-grafico .plot path').first().waitFor();
+    await pagina.close();
+});
+
+// Una pestaña abierta desde antes de publicar pide un trozo de código que ya no existe.
+const sinCodigoDe = async (pagina, nombre) => {
+    await pagina.route(new RegExp(`/assets/${nombre}-.*\\.js$`), (pedido) => pedido.fulfill({ status: 404, body: 'No existe' }));
+    let cargas = 0;
+    pagina.on('load', () => { cargas += 1; });
+    return () => cargas;
+};
+
+for (const bloqueado of [false, true]) {
+    test(`una sección que no baja: ${bloqueado ? 'sin sessionStorage no recarga' : 'recarga una vez'} y deja un aviso con el marco vivo`, async () => {
+        const { pagina } = await abrir('/datos', 'escritorio');
+        if (bloqueado) {
+            await pagina.evaluate(() => Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('bloqueado'); } }));
+        }
+        const cargas = await sinCodigoDe(pagina, 'MercadosSection');
+        const ir = async (nombre) => {
+            await pagina.locator('.recorrido').getByRole('button', { name: 'Datos' }).click();
+            await pagina.locator('.recorrido-paginas').getByRole('link', { name: nombre }).click();
+        };
+        await ir(/^Tasas y mercados/);
+        if (!bloqueado) await pagina.waitForEvent('load');
+        const aviso = pagina.getByRole('alert');
+        await aviso.getByRole('button', { name: 'Recargar' }).waitFor();
+        await pagina.waitForTimeout(1500);
+        assert.equal(cargas(), bloqueado ? 0 : 1);
+        assert.equal(await pagina.locator('h1').innerText(), 'Tasas y mercados');
+
+        // El resto del sitio sigue funcionando.
+        await ir(/^Regiones/);
+        await pagina.locator('.regional-pib-card').first().waitFor();
+        assert.equal(await aviso.count(), 0);
+        await pagina.close();
+    });
+}
+
+test('si el panel del asistente no baja, la página de abajo sigue', async () => {
+    const { pagina } = await abrir('/datos#mercados', 'escritorio', { activo: true, disponible: true });
+    await sinCodigoDe(pagina, 'PanelAsistente');
+    const preguntar = pagina.getByRole('button', { name: 'Preguntar' });
+    await preguntar.click();
+    await pagina.waitForEvent('load');
+    // El aviso se cierra como cualquier ventana: con su botón, con Escape o con "atrás".
+    const aviso = pagina.getByRole('alert');
+    for (const cerrar of [
+        () => aviso.getByRole('button', { name: 'Cerrar' }).click(),
+        () => pagina.keyboard.press('Escape'),
+        () => pagina.goBack()
+    ]) {
+        await preguntar.click();
+        await aviso.waitFor();
+        await cerrar();
+        await aviso.waitFor({ state: 'detached' });
+        assert.equal(new URL(pagina.url()).hash, '#mercados');
+    }
+    await pagina.locator('.mk-chart').first().waitFor();
+    await pagina.close();
+});
+
+for (const hash of ['#%', '#ied/%E0%A4%A', '#biblioteca/%', '#lago/%E0']) {
+    test(`una dirección cortada (/datos${hash}) abre su sección`, async () => {
+        const { pagina, errores } = await abrir(`/datos${hash}`, 'escritorio');
+        assert.ok((await pagina.locator('.pagina').innerText()).trim().length > 20, 'la página está vacía');
+        assert.equal(await pagina.getByRole('alert').count(), 0);
+        await pagina.evaluate(() => { window.location.hash = '#100%'; });
+        await pagina.locator('.indicator-card').first().waitFor();
+        assert.deepEqual(errores, []);
+        await pagina.close();
+    });
+}
+
+test('portada: si las cifras no bajan a la primera, se vuelven a pedir', async () => {
+    const { pagina } = await abrir('/contacto', 'escritorio');
+    let pedidos = 0;
+    await pagina.route('**/paquetes/linea.json', (pedido) => {
+        pedidos += 1;
+        return pedidos === 1 ? pedido.abort() : pedido.continue();
+    });
+    await pagina.goto(new URL('/', servidor.resolvedUrls.local[0]).href);
+    await pagina.locator('.cielo-indicadores', { hasText: '—' }).waitFor({ state: 'attached' });
+    await pagina.locator('.cielo-indicadores', { hasNotText: '—' }).waitFor({ state: 'attached', timeout: 10000 });
+    assert.equal(pedidos, 2);
+    await pagina.close();
+});

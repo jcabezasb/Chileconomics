@@ -39,3 +39,10 @@ p {
         font-size: 0.92rem;
     }
 }
+
+/* Sección cuyos datos no se pudieron cargar (SinDatos) */
+.sin-datos {
+    padding: 2.5rem 1rem;
+    text-align: center;
+    color: var(--text-secondary);
+}

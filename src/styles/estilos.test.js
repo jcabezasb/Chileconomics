@@ -150,6 +150,7 @@ describe('colores de los gráficos', () => {
         const src = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
         const conColor = archivosJs(src)
             .map((ruta) => ruta.slice(src.length + 1))
+            .filter((ruta) => !ruta.startsWith('vendor/')) // código de terceros, copiado sin cambios
             .filter((ruta) => /['"`]#[0-9a-f]{3,8}['"`]/i.test(leer(`../${ruta}`)));
         expect(conColor).toEqual([]);
     });

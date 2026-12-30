@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import Trazo from './Trazo';
 import { ArrowRight, ArrowUp, Check, Square, X } from 'lucide-react';
+import useCapa from '../../shared/hooks/useCapa';
 import { formatNumber } from '../../shared/utils/format';
 import { EJEMPLOS, useAsistente } from './asistenteContexto';
 import { datosConsultados, formatoRespuesta, referenciasDe } from './formatoRespuesta';
@@ -75,7 +76,6 @@ const Grafico = ({ grafico, onVerEnSitio }) => {
                     detailed
                     valueFormatter={formato}
                     averageFormatter={formato}
-                    axisFormatter={formato}
                 />
             </Suspense>
         </figure>
@@ -129,38 +129,17 @@ const PanelAsistente = ({ onVerEnSitio }) => {
         };
     }, [abierto]);
 
-    // Mientras está abierto: Esc cierra, Tab recorre solo los controles del panel y, al cerrar, el foco
-    // vuelve al botón que lo abrió.
+    // Escape y "atrás" lo cierran, el teclado queda dentro del panel y, al cerrar, el foco vuelve a lo que lo abrió.
+    useCapa(fondoRef, cerrar, { activa: activo && abierto });
     useEffect(() => {
         if (!abierto) return undefined;
-        const anterior = document.activeElement;
         // En pantallas táctiles no se enfoca el campo al abrir: eso abriría el teclado y taparía las
-        // preguntas de ejemplo (issue #92). El foco va al panel, para que Esc y Tab sigan funcionando.
+        // preguntas de ejemplo (issue #92). El foco va al panel, para que Tab siga desde ahí.
         if (window.matchMedia?.('(pointer: coarse)').matches) panelRef.current?.focus();
         else entradaRef.current?.focus();
-        const alTeclear = (event) => {
-            if (event.key === 'Escape') cerrar();
-            if (event.key !== 'Tab' || !panelRef.current) return;
-            const controles = [...panelRef.current.querySelectorAll('button:not(:disabled), textarea, [href]')];
-            if (!controles.length) return;
-            const primero = controles[0];
-            const ultimo = controles[controles.length - 1];
-            if (event.shiftKey && (document.activeElement === primero || !panelRef.current.contains(document.activeElement))) {
-                event.preventDefault();
-                ultimo.focus();
-            } else if (!event.shiftKey && document.activeElement === ultimo) {
-                event.preventDefault();
-                primero.focus();
-            }
-        };
-        window.addEventListener('keydown', alTeclear);
         document.body.classList.add('asistente-abierto');
-        return () => {
-            window.removeEventListener('keydown', alTeclear);
-            document.body.classList.remove('asistente-abierto');
-            if (anterior instanceof HTMLElement && document.contains(anterior)) anterior.focus();
-        };
-    }, [abierto, cerrar]);
+        return () => document.body.classList.remove('asistente-abierto');
+    }, [abierto]);
 
     useEffect(() => {
         finRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });

@@ -11,7 +11,7 @@ Convenciones: `──►` lleva datos, `╌╌►` da una orden o un aviso, `[n]
         FUENTES                      GITHUB                              VERCEL                 PERSONA
 ┌──────────────────────┐   ┌───────────────────────────┐   ┌───────────────────────────┐   ┌─────────────┐
 │ Banco Central   API  │   │ Actions                   │   │ CDN                       │   │ Navegador   │
-│ BCCh (IED)      xlsx │   │  data-sync   4 veces/día  │   │  dist/       React + CSS  │──►│  React 19   │
+│ BCCh (IED)      xlsx │   │  data-sync   7 veces/día  │   │  dist/       React + CSS  │──►│  React 19   │
 │ BCCh (IPoM)     xlsx │──►│  modelos     tras el sync │   │  data/gold/  JSON         │──►│  SVG propio │
 │ FMI (WEO)       SDMX │   │  casen       a mano       │   │                           │   │             │
 │ DIPRES          xlsx │   │  ci          PR y main    │   ├───────────────────────────┤   │             │
@@ -98,12 +98,13 @@ estaba, y el aviso llega por un canal aparte.
 ```text
  config/                        LO LEE                                 GOBIERNA
  ├─ fuentes.yaml             ►  importadores, revisar_fuentes.py       direcciones, esperas, tolerancias
- ├─ series/bcch.yaml         ►  bcch_shared.py, catalogo.py            444 series: código, frecuencia, textos
+ ├─ series/bcch.yaml         ►  bcch_shared.py, catalogo.py            ~450 series: código, frecuencia, textos
  ├─ series/mercados_eeuu.yaml►  import_mercados_eeuu.py, catalogo.py   curva del Tesoro, Fed, FRED
  ├─ series/banco_mundial.yaml►  import_banco_mundial.py, catalogo.py   indicadores de todos los países
  ├─ series/tablas.yaml       ►  catalogo.py                            textos de las tablas (IED, proyecciones)
  ├─ dipres.yaml              ►  import_dipres.py                       filas y árbol del Excel fiscal
  ├─ paquetes.yaml            ►  construir_gold.py                      qué descarga cada sección
+ ├─ expedientes.yaml         ►  construir_gold.py                      datos que el asistente reúne por indicador
  ├─ lago.yaml                ►  publicar_lago.py                       fuente, origen, tema y textos de cada tabla
  ├─ semaforo.yaml            ►  semaforo.py                            umbrales de cada color
  ├─ calidad.yaml             ►  calidad.py, semaforo.py                atraso, recortes y saltos tolerados
@@ -137,6 +138,7 @@ la sincronización.
  regiones        useRegionalView.js          paquetes/regiones         + region_<id>, pib_per_capita.json
  ied             iedLayout.js                paquetes/ied              + ied_paises.json
  pib             usePibComposition.js        paquetes/pib
+ comercio        comercioView.js             comercio_resumen.json     + comercio_exterior.json al elegir un producto
  fiscal          fiscalView.js               finanzas_publicas.json
  fuentes         sourcesView.js              fuentes.json
  biblioteca      bibliotecaView.js           biblioteca.json, paquetes/linea
@@ -206,7 +208,7 @@ Un gráfico nuevo define sus dominios y dibuja sus marcas; la medición, los eje
                         ├─ Vercel          vista previa                           │                        │
                         └─ CodeRabbit      revisión                             ──┘                        │
                                                                                                            ▼
- data-sync, modelos, casen ── commit de datos (sin PR; los protege calidad.py) ─────────────────► chileconomics.cl
+ data-sync, modelos, casen ── commit de datos (sin PR; calidad.py antes, CI diario) ────────────► chileconomics.cl
 ```
 
 | Red de seguridad | Qué atrapa | Dónde |
@@ -214,6 +216,7 @@ Un gráfico nuevo define sus dominios y dibuja sus marcas; la medición, los eje
 | Contrato de datos | una clave que el sitio usa y gold no tiene | `src/data/dataContract.test.js` |
 | Estilos por sección | un componente sin la hoja que necesita | `src/styles/cargaPorSeccion.test.js` |
 | Navegador | gráficos en blanco, desbordes, saltos, errores de consola | `e2e/secciones.test.js` |
+| Navegación | "atrás", foco y teclado en lo que se abre encima de la página | `e2e/historial.test.js` |
 | Configuración | códigos repetidos, textos o frecuencias que faltan | `python/tests/test_config.py` |
 | Flujos | un flujo que nombra una ruta que ya no existe | `python/tests/test_flujos.py` |
 | Calidad | gold mal formado, series atrasadas, recortes, saltos | `python/calidad.py` |

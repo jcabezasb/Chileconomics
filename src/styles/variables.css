@@ -97,6 +97,8 @@
   }
 }
 
+/* Al imprimir se usa el tema claro (el bloque va sin sangría para que sus líneas calcen con las del tema claro) */
+@media not print {
 [data-theme="dark"] {
   --bg-primary: #08090a;
   --bg-card: #0e1011;
@@ -122,6 +124,7 @@
   --capa-silver: #5088d0;
   --capa-gold: #c29600;
   --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.5);
+}
 }
 
 [data-theme="light"] {

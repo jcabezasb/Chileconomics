@@ -129,7 +129,7 @@ def test_paseo_aleatorio_se_estima_en_diferencias():
 
 def test_max_iteraciones_decide_cuantos_candidatos_se_descartan():
     valores = _ar1(300)
-    _, pocas = arima.elegir(valores, 0, ARIMA | {"max_iteraciones": 1})
+    _, pocas = arima.elegir(valores, 0, ARIMA | {"max_iteraciones": 5})
     _, muchas = arima.elegir(valores, 0, ARIMA)
     assert not all(c["convergio"] for c in pocas)
     assert all(c["convergio"] for c in muchas)
@@ -394,7 +394,7 @@ def test_promedio_historico_pronostica_el_promedio_con_bandas_parejas():
 
 
 def test_orden_fijo_estima_un_ar1_sin_buscar():
-    ar1 = {"id": "ar1", "tipo": "arima", "orden": [1, 0, 0], "constante": True}
+    ar1 = {"id": "ar1", "tipo": "arima", "orden": [1, 0, 0], "constante": True, "max_iteraciones": 500}
     estimado = arima.estimar(ar1, _ar1(200, phi=0.7), FECHAS_FUTURAS, [95])
     especificacion = estimado["especificacion"]
     assert especificacion["orden"] == [1, 0, 0] and especificacion["busqueda"] == "orden fijo"

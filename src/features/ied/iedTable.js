@@ -1,10 +1,10 @@
-import { formatNumber } from '../../shared/utils/format';
+import { formatNumber, formatSigned } from '../../shared/utils/format';
 import { IED_ITEMS } from './iedGroups';
 
 export const formatMillions = (value) => (Number.isFinite(value) ? formatNumber(value, 0) : '–');
 export const formatShare = (share) => (Number.isFinite(share) ? `${formatNumber(share * 100, 1)}%` : '–');
 export const formatChange = (change) => (
-    Number.isFinite(change) ? `${change > 0 ? '+' : ''}${formatNumber(change, 1)}%` : '–'
+    Number.isFinite(change) ? `${formatSigned(change)}%` : '–'
 );
 
 const COLUMNS = (first) => [

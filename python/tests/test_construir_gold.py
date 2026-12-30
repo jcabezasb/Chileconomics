@@ -9,12 +9,12 @@ from lago import silver
 from lago.archivos import escribir_json
 from lago.gold import leer_serie
 
-# Serie mensual con un dato faltante y un cero, y los resultados que daba el sitio en JavaScript (yoyByLag,
-# antes de que el cálculo pasara a gold).
+# Serie mensual con un dato faltante (marzo de 2020) y un cero, y su variación en 12 meses: marzo de 2021 no tiene con
+# qué compararse y queda sin dato.
 MENSUAL = [{"date": f"20{20 + i // 12}-{i % 12 + 1:02d}-01", "value": v} for i, v in enumerate(
     [100, 101, None, 102.5, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112.2, 113, 0, 115, 116])]
-JS_YOY_12 = [("2021-02-01", 12.200000000000003), ("2021-03-01", 11.881188118811881), ("2021-04-01", -100),
-             ("2021-05-01", 11.650485436893204), ("2021-06-01", 11.538461538461538)]
+VAR_12 = [("2021-01-01", 11.0), ("2021-02-01", 11.089109), ("2021-04-01", -100.0), ("2021-05-01", 11.650485),
+          ("2021-06-01", 11.538462)]
 # Resultados del cálculo anterior del sitio (buildAnnualPerCapita): 2022 tiene un solo trimestre y no se calcula.
 PIB = [{"date": f"{2020 + i // 4}-{(i % 4) * 3 + 1:02d}-01", "value": v} for i, v in enumerate(range(10, 19))]
 POB = [{"date": "2020-01-01", "value": 19000000}, {"date": "2021-01-01", "value": 19100000},
@@ -22,9 +22,8 @@ POB = [{"date": "2020-01-01", "value": 19000000}, {"date": "2021-01-01", "value"
 JS_PER_CAPITA = [("2020-01-01", 2421.0526315789475), ("2021-01-01", 3246.0732984293195)]
 
 
-def test_var_por_rezago_matches_the_site():
-    assert gold.var_por_rezago(MENSUAL, 12) == [{"date": d, "value": round(v, 6)} for d, v in JS_YOY_12]
-    assert len(gold.var_por_rezago(MENSUAL, 4)) == 13
+def test_var_por_rezago_sin_dato_de_comparacion_no_se_publica():
+    assert gold.var_por_rezago(MENSUAL, 12) == [{"date": d, "value": v} for d, v in VAR_12]
 
 
 def test_per_capita_matches_the_site():
@@ -42,7 +41,7 @@ def _leer(lago, nombre):
 
 
 def test_site_files_keep_their_format(lago):
-    _sembrar_bcch({"dolar": [{"date": "2026-01-02", "value": 900.0}], "ipc_general": MENSUAL})
+    _sembrar_bcch({"dolar": [{"date": "2026-01-02", "value": 900.0}], "ipc_general": MENSUAL, "pib_total": []})
     silver.escribir("mercados_eeuu", "vix.json", {"clave": "vix", "datos": [{"date": "2026-01-02", "value": 15.0}]})
     silver.guardar_estado("mercados_eeuu", {"fuentes": {"fred": {"name": "FRED", "url": "u", "checked_at": "2026-12-06",
                                                                  "series": ["vix"]}}})
@@ -75,7 +74,7 @@ def test_site_files_keep_their_format(lago):
         "tree": [{"id": "ingresos", "label": "Ingresos", "children": [{"id": "iva", "label": "IVA"}]}],
         "extra": [{"id": "balance", "label": "Balance"}],
         "series": {"ingresos": [10, None, 12], "iva": [None, 4, None], "balance": [None, None, None]},
-        # Sin el mes de febrero de ingresos ni IPC/PIB en silver: nada se puede calcular y queda en null.
+        # Sin el mes de febrero de ingresos ni IPC/PIB de 2026: nada se puede calcular y queda en null.
         "periods": [{"id": "2026-ytd", "year": 2026, "months": 3, "partial": True}],
         "stats": {ident: {"2026-ytd": {"value": None, "pct_pib": None, "real_change": None}}
                   for ident in ("ingresos", "iva", "balance")}}
@@ -87,9 +86,11 @@ def test_site_files_keep_their_format(lago):
         "checked_at": "2026-12-06"}}
     inflacion = leer_serie("inflacion")
     assert inflacion["series_origen"] == ["ipc_general"]
-    assert inflacion["datos"][0] == {"date": "2021-02-01", "value": 12.2}
+    assert inflacion["datos"][:2] == [{"date": "2021-01-01", "value": 11}, {"date": "2021-02-01", "value": 11.089109}]
     catalogo = _leer(lago, "catalogo.json")
-    assert [i["id"] for i in catalogo["indicadores"]] == ["inflacion", "inflacion_mensual", "dolar_var12m", "vix_var12m"]
+    assert [i["id"] for i in catalogo["indicadores"]] == [
+        "inflacion", "inflacion_mensual", "dolar_var12m", "vix_var12m", "balance_fiscal_pib", "ingresos_fiscales_pib",
+        "pib_total_var12m"]
     luces = {item["id"]: item for item in _leer(lago, "semaforo.json")["items"]}
     assert luces["inflacion"]["color"] == "rojo"  # la serie de prueba termina en 11,5%
     assert luces["desempleo"]["color"] == "sin_datos"
@@ -167,6 +168,31 @@ def test_comercio_exterior_json(lago):
     assert datos["tree"]["importaciones"] == [{"id": "impo_total_fob", "label": "Bienes (valor FOB)"}]
 
 
+def test_comercio_resumen_json(lago):
+    _sembrar_bcch({"expo_total": _mensual(2024, [100.0] * 12 + [110.0] * 12),
+                   "expo_mineria": _mensual(2024, [60.0] * 24),
+                   "expo_cobre": _mensual(2024, [50.0] * 24),
+                   "expo_litio_carbonato": _mensual(2024, [5.0] * 23),  # le falta el último mes
+                   "impo_total_fob": _mensual(2024, [80.0] * 24)})
+    datos = gold.gold_comercio_resumen()
+    assert datos["last_period"] == "2025-12" and set(datos["tree"]) == {"exportaciones", "importaciones"}
+    assert datos["stats"]["expo_total"] == {"values": 110.0, "sum_12m": 1320.0, "var_12m": 10.0, "var_12m_sum": 10.0,
+                                            "share_total": 100.0}
+    # El peso es sobre el total del grupo, no sobre la serie que la contiene: cobre 600 de 1.320.
+    assert datos["stats"]["expo_cobre"]["share_total"] == 45.5
+    assert datos["stats"]["expo_litio_carbonato"]["sum_12m"] is None  # sin el último mes no se inventa
+    assert datos["stats"]["expo_litio_carbonato"]["share_total"] is None
+    series = datos["series"]
+    assert "expo_mineria" not in series and series["balanza"]["sum_12m"][-1] == 360.0
+    assert series["expo_sin_cobre"]["sum_12m"][-1] == 720.0 and series["peso_cobre"]["sum_12m"][-1] == 45.5
+    assert len(series["peso_cobre"]["sum_12m"]) == 24 and series["peso_cobre"]["sum_12m"][0] is None
+
+
+def test_comercio_resumen_sin_silver_no_se_escribe(lago):
+    _sembrar_bcch({"dolar": [{"date": "2026-01-02", "value": 900.0}]})
+    assert gold.gold_comercio_resumen() is None
+
+
 def test_comercio_exterior_unidad_de_cada_serie(lago):
     # El total de importaciones viene en CIF y en FOB: cada serie publica la suya.
     _sembrar_bcch({clave: _mensual(2024, [70.0] * 24) for clave in ("expo_total", "impo_total", "impo_total_fob")})
@@ -221,7 +247,20 @@ def test_every_indicator_is_defined(ident):
     assert ident in [d[0] for d in gold._definiciones()]
 
 
-def test_pib_per_capita_nacional_y_ranking(lago):
+def test_sin_una_serie_de_apoyo_se_conserva_el_archivo_anterior(lago):
+    # Faltan casi todas las regiones y el PIB nominal: antes salían un ranking incompleto y todo el % del PIB en null.
+    test_site_files_keep_their_format(lago)
+    trimestres = [{"date": f"2025-{mes:02d}-01", "value": 10} for mes in (1, 4, 7, 10)]
+    _sembrar_bcch({"pib_real": trimestres, "pob_total": [{"date": "2025-01-01", "value": 1e8}], "pib_reg_RM": trimestres})
+    (lago / "silver/bcch/pib_total.json").unlink()
+    escribir_json(lago / "gold/finanzas_publicas.json", {"antes": True})
+    gold.construir_gold()
+    assert _leer(lago, "finanzas_publicas.json") == {"antes": True}
+    assert not (lago / "gold/pib_per_capita.json").exists()
+
+
+def test_pib_per_capita_nacional_y_ranking(lago, monkeypatch):
+    monkeypatch.setattr(gold, "REGION_IDS", ["RM", "II"])
     trimestres = [f"{anio}-{mes:02d}-01" for anio in (2024, 2025) for mes in (1, 4, 7, 10)]
     poblacion = [{"date": "2024-01-01", "value": 1e8}, {"date": "2025-01-01", "value": 1e8}]
     _sembrar_bcch({"pib_real": [{"date": f, "value": 25} for f in trimestres], "pob_total": poblacion,

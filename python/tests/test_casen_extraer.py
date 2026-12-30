@@ -54,3 +54,11 @@ def test_ruta_dta_ignora_las_copias_ocultas_de_mac(tmp_path):
 
     assert extraer.ruta_dta(comprimido) == tmp_path / "casen_2006.dta"
     assert (tmp_path / "casen_2006.dta").exists()
+
+
+def test_ruta_dta_descomprime_de_nuevo_si_quedo_a_medias(tmp_path):
+    comprimido = tmp_path / "casen_2006.dta.zip"
+    with zipfile.ZipFile(comprimido, "w") as z:
+        z.writestr("casen_2006.dta", b"x" * 1000)
+    (tmp_path / "casen_2006.dta").write_bytes(b"x" * 10)  # la corrida anterior se interrumpió
+    assert extraer.ruta_dta(comprimido).stat().st_size == 1000

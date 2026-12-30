@@ -121,6 +121,8 @@ python -m pytest python/tests
   pesos y variaciones vienen de gold).
 - `src/features/fiscal/`: finanzas públicas (DIPRES). Monto, % del PIB y variación real vienen de
   gold; `fiscalView.js` arma árbol e historia; textos de cada partida en `fiscalNotes.js`.
+- `src/features/comercio/`: comercio exterior de bienes. Lee `comercio_resumen.json` (fichas, árbol y totales) y pide
+  `comercio_exterior.json`, más pesado, recién al elegir un producto. Todo viene calculado de gold; textos y filas en `comercioView.js`.
 - `src/features/fuentes/`: sección Fuentes. Qué es cada fuente en `sourcesCatalog.js`; las fechas
   (último dato y `checked_at`, día en que se revisó la fuente) se leen de los JSON en `sourcesView.js`,
   que marca como atrasada una fuente con más de `maximo_dias_sin_revisar` días sin revisarse (de gold `fuentes.json`).
@@ -152,13 +154,17 @@ python -m pytest python/tests
   sin ejes; `trama.js`, la trama de puntos del sitio (también la usa la curva del encabezado). Estilo de todo gráfico: línea fina
   y recta entre datos, trama bajo la serie principal, sin degradados ni brillos; en mapas y franjas, la variable `--trama`.
 - `src/shared/components/TrendChart.jsx`: gráfico de líneas en el tiempo (`detailed` agrega ejes).
+- `src/shared/components/TreeTable.jsx`: tabla desplegable de un total y sus partes (finanzas públicas y comercio exterior).
 - `src/shared/components/DataReveal.jsx`: efecto de carga de todas las secciones de Datos (`ascii-reveal`,
-  estilo dither, instalado desde GitHub fijado a un commit). Recibe `loading` y `replayOn` (lo que,
+  estilo dither, copiado en `src/vendor/ascii-reveal/`; no se edita: ver su `ORIGEN.md`). Recibe `loading` y `replayOn` (lo que,
   al cambiar, vuelve a decodificar el contenido); `data-ascii="skip"` deja quietas las barras de botones.
 - `e2e/`: prueba de humo con Chrome sobre el build, en escritorio y teléfono (una página nueva entra sola desde `routes.js`).
 - `src/styles/movimiento.css` y `src/shared/hooks/useSalida.js`: cómo se abre y se cierra todo (clases `aparece`, `desplegable`,
   `cuadro-flotante`; `useSalida` y `useCierre` dejan ver la salida antes de quitar algo). Toda ventana usa
   `src/shared/components/Ventana.jsx`. Algo nuevo que se abra usa esto, no una animación propia.
+- `src/shared/hooks/useCapa.js`: lo que se abre encima de la página (ventanas, fichas, libros, asistente): "atrás" y Escape cierran solo
+  lo de más arriba, el teclado no llega a lo de atrás y el foco vuelve. `Ventana.jsx` ya lo usa; lo que tiene su propia dirección
+  (`#ipc`, `#biblioteca/...`) se abre y se cierra con `abrirEnUrl` y `cerrarEnUrl`.
 - `src/shared/utils/`: funciones puras con pruebas (`*.test.js`).
 - `src/styles/`: `global.css` importa lo que usan todas las páginas; cada sección y cada artículo del blog importa su hoja en
   su componente, con sus ajustes para celular al final. Variables de tema en `variables.css`.

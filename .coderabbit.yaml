@@ -32,12 +32,13 @@ reviews:
     auto_pause_after_reviewed_commits: 0
 
   # Archivos que no se revisan: el lago de datos (bronze, silver y gold, generados por los scripts de
-  # Python) y el lockfile de npm.
+  # Python), el lockfile de npm y el código de terceros copiado en src/vendor.
   path_filters:
     - "!data/**"
     - "!public/data/**"
     - "!package-lock.json"
     - "!dist/**"
+    - "!src/vendor/**"
 
   # Reglas del proyecto (ver AGENTS.md y docs/).
   path_instructions:
@@ -76,7 +77,7 @@ reviews:
         - Estos scripts llenan el lago de datos: data/bronze (copia exacta de cada fuente, con versiones),
           data/silver (limpieza y catálogo) y public/data/gold (lo que lee el sitio, lo arma
           construir_gold.py). Nada de eso se edita a mano.
-        - Una serie nueva se describe en python/catalogo.py (y se regenera docs/catalogo.md). Los cálculos que
+        - Una serie nueva se describe en config/series/bcch.yaml (y se regenera docs/catalogo.md). Los cálculos que
           muestra el sitio van en gold: fórmulas en python/calculos.py, con pruebas.
         - Silver tiene solo dos formas (python/lago/silver.py): serie o tabla larga.
         - Los umbrales del semáforo (config/semaforo.yaml) son decisiones del dueño: no cambiarlos sin pedirlo.

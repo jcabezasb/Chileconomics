@@ -1,11 +1,12 @@
 """Pruebas de las revisiones de calidad de los datos (python/calidad.py)."""
 
 import json
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
 import calidad
+import construir_gold
 from config import cargar
 from lago import revisiones, rutas, silver
 from lago.archivos import escribir_json
@@ -117,6 +118,51 @@ def test_ignored_series_have_no_jump_warnings():
     assert [(a["clave"], a["nivel"]) for a in avisos] == [("cobre", "revisar")]
 
 
+def test_jump_in_the_middle_of_a_batch_is_a_warning(lago):
+    # Como la DIPRES, que entrega tres meses juntos: el error está en el primero y el último se ve normal.
+    datos = serie(*[100 + i % 3 for i in range(60)], anio=2021)
+    silver.escribir("bcch", "a.json", {"clave": "a", "datos": datos[:-3]})
+    datos[-3]["value"] *= 10
+    silver.escribir("bcch", "a.json", {"clave": "a", "datos": datos})
+    hoy, umbrales = date.fromisoformat(revisiones.hoy()), cargar("calidad")["saltos"]
+
+    def avisos(dia):
+        return [a["fecha"] for a in calidad.revisar_saltos([entrada("a", "M")], umbrales, recientes=lambda archivo:
+                                                           calidad.fechas_recientes(archivo, dia, 7, 0.25))]
+    assert avisos(hoy) == ["2025-10-01", "2025-11-01"]  # la subida y la vuelta a lo normal
+    assert avisos(hoy + timedelta(6)) == avisos(hoy) and avisos(hoy + timedelta(7)) == []
+
+
+def test_a_rewritten_history_does_not_bring_back_old_jumps(lago):
+    datos = serie(*[100 + i % 3 for i in range(60)], anio=2021)
+    silver.escribir("bcch", "a.json", {"clave": "a", "datos": datos})
+    datos = [{**p, "value": p["value"] * 1.5} for p in datos] + [{"date": "2026-01-01", "value": 150}]
+    silver.escribir("bcch", "a.json", {"clave": "a", "datos": datos})
+    hoy = date.fromisoformat(revisiones.hoy())
+    assert calidad.fechas_recientes("bcch/a.json", hoy, 7, 0.25) == {"2026-01-01"}
+    assert len(calidad.fechas_recientes("bcch/a.json", hoy, 7, 1)) == 61
+
+
+# --- Fechas de silver --------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("fechas, tipo", [
+    (["2026-01-01", "2026-02-01", "2026-03-01"], None),
+    (["2026-01-01", "2026-03-01", "2026-02-01"], "serie_invalida"),
+    (["2026-01-01", "2026-02-01", "2026-02-01"], "serie_invalida"),
+    (["2026-01-01", "2026-03-01"], "hueco"),
+    (["2026-11-01", "2026-12-01", "2027-01-01"], "fecha_futura"),
+])
+def test_dates_of_silver(fechas, tipo):
+    datos = {"bcch/a.json": [{"date": f, "value": 1} for f in fechas], "bcch/pob_x.json": [{"date": "2070-01-01", "value": 1}]}
+    avisos = calidad.revisar_fechas([entrada("a", "M"), entrada("pob_x", "A")], HOY, ["pob_*"], datos.get)
+    assert [a["tipo"] for a in avisos] == ([tipo] if tipo else [])
+
+
+def test_indicator_that_could_not_be_updated_is_an_alert():
+    avisos = calidad.revisar_conservados([{"id": "x"}, {"id": "y", "conservado": True, "faltan": ["pib_total"]}])
+    assert [(a["clave"], a["nivel"]) for a in avisos] == [("y", "alerta")] and "pib_total" in avisos[0]["detalle"]
+
+
 # --- Recortes y revisiones -------------------------------------------------------------------------
 
 def test_deleted_and_mass_revised_points_from_the_revision_log(lago):
@@ -153,11 +199,17 @@ SERIE = {"desde": "2026-01-01", "paso": "1m", "valores": [1.5, None, 2]}
 
 
 def _gold_minimo():
-    for nombre in calidad.ARCHIVOS_GOLD:
-        escribir_json(rutas.GOLD / nombre, {})
-    escribir_json(rutas.GOLD / "catalogo.json", {"series": [], "indicadores": [{"id": "x", "archivo": "series/x.json"}]})
-    escribir_json(rutas.GOLD / "series/x.json", SERIE)
-    escribir_json(rutas.GOLD / "paquetes/p.json", {"x": SERIE})
+    for nombre, campos in calidad.ARCHIVOS_GOLD.items():
+        escribir_json(rutas.GOLD / nombre, {campo: ["algo"] for campo in campos})
+    escribir_json(rutas.GOLD / "catalogo.json", {
+        "series": [{"clave": "dolar", "tipo": "serie", "hasta": "2026-12-01", "archivo": "bcch/dolar.json"},
+                   {"clave": "mundo_gini", "tipo": "tabla", "hasta": "2024-01-01", "archivo": "banco_mundial/mundo_gini.json"}],
+        "indicadores": [{"id": "x", "archivo": "series/x.json"}]})
+    escribir_json(rutas.GOLD / "mundo/mundo_gini.json", {"valores": {}})
+    for clave in ("x", "dolar"):
+        escribir_json(rutas.GOLD / f"series/{clave}.json", SERIE)
+    for nombre in construir_gold.definicion_paquetes():
+        escribir_json(rutas.GOLD / f"paquetes/{nombre}.json", {"dolar": SERIE})
 
 
 def test_valid_gold_has_no_errors(lago):
@@ -167,7 +219,7 @@ def test_valid_gold_has_no_errors(lago):
 
 def test_bad_series_nan_and_missing_files_are_errors(lago):
     _gold_minimo()
-    escribir_json(rutas.GOLD / "paquetes/p.json", {"x": {**SERIE, "paso": "1x"}})
+    escribir_json(rutas.GOLD / "paquetes/pib.json", {"x": {**SERIE, "paso": "1x"}})
     (rutas.GOLD / "series/x.json").write_text('{"desde": "2026-01-01", "paso": "1m", "valores": [NaN]}', encoding="utf-8")
     (rutas.GOLD / "semaforo.json").unlink()
     errores = calidad.revisar_gold()
@@ -176,7 +228,7 @@ def test_bad_series_nan_and_missing_files_are_errors(lago):
 
 
 @pytest.mark.parametrize("cambio", [{"valores": []}, {"valores": [1, None]}, {"valores": [1, "2"]}, {"valores": [True]},
-                                    {"desde": None}, {"desde": "2026-1-1"}, {"paso": "m"}])
+                                    {"desde": None}, {"desde": "2026-1-1"}, {"desde": "2026-13-45"}, {"paso": "m"}])
 def test_serie_compacta_mal_formada(cambio):
     assert calidad.problemas_de_compacta(SERIE) is None
     assert calidad.problemas_de_compacta({**SERIE, **cambio})
@@ -234,6 +286,19 @@ def test_main_writes_report_and_removes_issue_when_all_is_well(lago, monkeypatch
     assert calidad.main(["--issue", str(issue)], hoy=HOY) == 0
     assert json.loads((rutas.GOLD / "calidad.json").read_text(encoding="utf-8"))["avisos"] == []
     assert not issue.exists()
+
+
+@pytest.mark.parametrize("nombre, contenido", [
+    ("series/dolar.json", None), ("mundo/mundo_gini.json", None), ("paquetes/pib.json", None), ("desigualdad.json", None),
+    ("paquetes/linea.json", {"x": SERIE}), ("semaforo.json", {"items": []}), ("proyecciones.json", {}),
+])
+def test_incomplete_gold_is_an_error(lago, nombre, contenido):
+    _gold_minimo()
+    if contenido is None:
+        (rutas.GOLD / nombre).unlink()
+    else:
+        escribir_json(rutas.GOLD / nombre, contenido)
+    assert {e["clave"] for e in calidad.revisar_gold()} == {nombre}
 
 
 def test_solo_gold_checks_form_without_writing(lago, capsys):

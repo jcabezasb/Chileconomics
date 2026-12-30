@@ -3,7 +3,7 @@ import { loadGoldJson, loadPaquete } from '../../data/gold/loadGold';
 import { INDICATORS, SERIES, regionalKey } from '../../data/seriesKeys';
 import { REGION_ID_BY_NAME } from '../../shared/constants/regions';
 import useAsyncData from '../../shared/hooks/useAsyncData';
-import { formatNumber, formatQuarterLabel, formatShortDate } from '../../shared/utils/format';
+import { formatNumber, formatQuarterLabel, formatShortDate, formatSigned, trendOf } from '../../shared/utils/format';
 import { EMPTY_PER_CAPITA, perCapitaFromGold, valueAt } from './perCapitaView';
 
 // Cuántos puntos muestra cada rango: trimestres para el PIB, meses para el empleo.
@@ -13,16 +13,16 @@ const LABOR_POINTS = { '1a': 12, '2a': 24, '5a': 60, all: null };
 const takeLast = (series, count) => (count ? series.slice(-count) : series);
 const scale = (series, factor) => series.map((entry) => ({ ...entry, value: entry.value * factor }));
 export const formatGrowth = (value) => (
-    Number.isFinite(value) ? `${value > 0 ? '+' : ''}${formatNumber(value, 1)}%` : ''
+    Number.isFinite(value) ? `${formatSigned(value)}%` : ''
 );
-// Igual que formatGrowth pero con '+' también para 0 (formato histórico de la tarjeta regional).
-const percentLabel = (value) => `${value >= 0 ? '+' : ''}${formatNumber(value, 1)}%`;
+
+export const TREND_COLOR = { up: 'var(--trend-up)', down: 'var(--trend-down)', neutral: 'var(--text-secondary)' };
 
 // Titular de la tarjeta del PIB. El color (trend) sigue al signo de la variación en 12 meses, que es la que se muestra.
 export const pibHeadline = (latest, growth, regional) => ({
     value: latest ? `${formatNumber(latest.value, 1)} MM${regional ? ' CLP' : ''}` : '...',
-    variation: regional && growth !== null ? percentLabel(growth) : formatGrowth(growth),
-    trend: (growth ?? 0) >= 0 ? 'up' : 'down'
+    variation: formatGrowth(growth),
+    trend: trendOf(growth)
 });
 const edgeLabel = (entry) => formatQuarterLabel(entry?.date) || formatShortDate(entry?.date);
 
@@ -126,6 +126,7 @@ const useRegionalView = () => {
 
     return {
         loading: data === null || perCapitaData === null,
+        faltan: data !== null && !Object.keys(data).length,
         selectedRegion,
         regionId,
         toggleRegion,

@@ -25,17 +25,19 @@ def _redondear(serie):
 
 # --- Variaciones -----------------------------------------------------------------------------------
 
-def var_por_rezago(datos, rezago):
-    """Variación % respecto de `rezago` observaciones atrás (12 en mensuales = 12 meses; 4 en trimestrales).
+def var_por_rezago(datos, meses):
+    """Variación % respecto de `meses` meses atrás (12: un año, también en las trimestrales; 1: el mes anterior).
 
-    Se cuentan observaciones con dato, no fechas. Se usa para la inflación y el crecimiento del PIB.
+    Se busca la fecha, no la posición: si falta el dato de comparación, ese mes queda sin variación (con la posición, un
+    mes faltante haría comparar con 13 meses atrás). Tampoco hay variación desde una base cero o negativa.
     """
     puntos = validos(datos)
+    por_mes = {_numero_de_mes(p["date"]): p["value"] for p in puntos}
     out = []
-    for i in range(rezago, len(puntos)):
-        anterior = puntos[i - rezago]["value"]
-        if anterior:
-            out.append({"date": puntos[i]["date"], "value": (puntos[i]["value"] - anterior) / anterior * 100})
+    for p in puntos:
+        anterior = por_mes.get(_numero_de_mes(p["date"]) - meses)
+        if anterior is not None and anterior > 0:
+            out.append({"date": p["date"], "value": (p["value"] - anterior) / anterior * 100})
     return _redondear(out)
 
 
@@ -57,23 +59,19 @@ def var_12_meses(datos):
     """Variación % en 12 meses según la fecha (no la posición).
 
     Mensual: contra el mismo mes del año anterior. Diaria: contra el mismo día del año anterior o, si
-    ese día no hubo dato (fin de semana, feriado), el más cercano hasta 7 días antes.
+    ese día no hubo dato (fin de semana, feriado), el más cercano hasta 7 días antes. Desde una base cero o
+    negativa no hay variación (el WTI cerró en −37 dólares el 20 de abril de 2020).
     """
     puntos = validos(datos)
-    out = []
     if not es_diaria(puntos):
-        por_mes = {p["date"][:7]: p["value"] for p in puntos}
-        for p in puntos:
-            anterior = por_mes.get(f"{int(p['date'][:4]) - 1}-{p['date'][5:7]}")
-            if anterior:
-                out.append({"date": p["date"], "value": (p["value"] - anterior) / anterior * 100})
-        return _redondear(out)
+        return var_por_rezago(puntos, 12)
+    out = []
     por_dia = {p["date"]: p["value"] for p in puntos}
     for p in puntos:
         objetivo = _un_anio_antes(p["date"])
         anterior = next((por_dia[k] for k in ((objetivo - timedelta(days=atras)).isoformat() for atras in range(8))
                          if k in por_dia), None)
-        if anterior:
+        if anterior is not None and anterior > 0:
             out.append({"date": p["date"], "value": (p["value"] - anterior) / anterior * 100})
     return _redondear(out)
 

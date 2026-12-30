@@ -410,6 +410,13 @@ const partidasPlanas = (finanzas) => {
 
 const describirPeriodo = (p) => (p.partial ? `${p.year} acumulado a ${p.months} meses` : `${p.year} (año completo)`);
 
+// La variación de un monto negativo confunde: en un déficit, -50% es que se redujo a la mitad. Se dice con palabras.
+const sentidoDeLaVariacion = (id, { value, real_change: cambio } = {}) => {
+    if (!(value < 0) || !cambio) return {};
+    const que = id === 'balance' ? 'el déficit' : 'el monto negativo';
+    return { sentido_de_la_variacion: `${que} ${cambio < 0 ? 'se redujo' : 'aumentó'} en ese porcentaje, descontada la inflación` };
+};
+
 const finanzasPublicas = {
     definicion: {
         name: 'finanzas_publicas',
@@ -453,7 +460,11 @@ const finanzasPublicas = {
                 periodo: describirPeriodo(p),
                 monto: stats[p.id]?.value ?? null,
                 porcentaje_del_pib: redondear(stats[p.id]?.pct_pib, 2),
-                variacion_real_porcentual: redondear(stats[p.id]?.real_change, 2)
+                variacion_real_porcentual: redondear(stats[p.id]?.real_change, 2),
+                ...sentidoDeLaVariacion(partida.id, stats[p.id]),
+                // La DIPRES publica semanas antes que el Banco Central.
+                ...(Number.isFinite(stats[p.id]?.value) && !Number.isFinite(stats[p.id]?.pct_pib)
+                    ? { nota: 'sin % del PIB: el Banco Central todavía no publica el PIB de ese período' } : {})
             }))
         };
     }

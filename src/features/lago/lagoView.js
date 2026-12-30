@@ -2,6 +2,7 @@
 // python/publicar_lago.py). Funciones puras.
 import { MONTHS_SHORT } from '../../shared/utils/dates';
 import { formatNumber } from '../../shared/utils/format';
+import { decodificarHash } from '../../shared/utils/hash';
 
 export const CAPAS = [
     { id: 'bronze', label: 'Bronze', titulo: 'Copia exacta', texto: 'Lo que entrega cada fuente, sin tocar: Excel, CSV, JSON o XML.' },
@@ -27,9 +28,15 @@ export const tamano = (bytes) => {
 };
 
 // Un patrón con * como comodín, igual que en config/lago.yaml ('silver/bcch/*').
-const calza = (id, patron) => (
-    new RegExp(`^${patron.split('*').map((parte) => parte.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`).test(id)
-);
+// Cada patrón se compara con todas las tablas: su expresión se arma una sola vez.
+const expresiones = new Map();
+const calza = (id, patron) => {
+    if (!expresiones.has(patron)) {
+        const partes = patron.split('*').map((parte) => parte.replace(/[.+?^${}()|[\]\\]/g, '\\$&'));
+        expresiones.set(patron, new RegExp(`^${partes.join('.*')}$`));
+    }
+    return expresiones.get(patron).test(id);
+};
 export const coincide = (id, patrones = []) => (
     !patrones.some((patron) => patron.startsWith('!') && calza(id, patron.slice(1)))
     && patrones.some((patron) => !patron.startsWith('!') && calza(id, patron))
@@ -121,7 +128,7 @@ export const filtrarFilas = ({ columnas, filas, claves }, filtro) => {
 // '#lago/silver/bcch/dolar@2026-12-15' -> { id: 'silver/bcch/dolar', fecha: '2026-12-15' }. Así cada tabla,
 // y cada versión de una tabla, tiene un enlace que se puede compartir.
 export const destinoDesdeHash = (hash) => {
-    const texto = decodeURIComponent(String(hash || '')).replace(/^#lago\/?/i, '');
+    const texto = decodificarHash(hash).replace(/^#lago\/?/i, '');
     const [, id = '', fecha = ''] = texto.match(/^(.*?)(?:@(\d{4}-\d{2}-\d{2}))?$/) || [];
     return { id: hash && /^#lago\//i.test(hash) ? id : '', fecha };
 };
