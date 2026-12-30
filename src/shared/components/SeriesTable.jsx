@@ -233,7 +233,7 @@ const SeriesTable = ({
                 <span>
                     {sortedRows.length.toLocaleString('es-CL')} filas
                     {frequency !== nativeFrequency ? ` · ${AGGREGATE_LABELS[aggregate]} ${FREQUENCY_LABELS[frequency].aggregate}` : ''}
-                    {hasPartial ? ` · entre paréntesis, los meses con datos de un período incompleto${single ? ' (no se compara)' : ''}` : ''}
+                    {hasPartial ? ` · entre paréntesis, la parte con datos de un período incompleto${single ? ' (no se compara)' : ''}` : ''}
                 </span>
                 <div className="series-table-actions">
                     <button type="button" className="series-table-action" onClick={copy}>

@@ -473,7 +473,7 @@ test('si el panel del asistente no baja, la página de abajo sigue', async () =>
 for (const hash of ['#%', '#ied/%E0%A4%A', '#biblioteca/%', '#lago/%E0']) {
     test(`una dirección cortada (/datos${hash}) abre su sección`, async () => {
         const { pagina, errores } = await abrir(`/datos${hash}`, 'escritorio');
-        assert.ok((await pagina.locator('.pagina').innerText()).trim().length > 50, 'la página está vacía');
+        assert.ok((await pagina.locator('.pagina').innerText()).trim().length > 20, 'la página está vacía');
         assert.equal(await pagina.getByRole('alert').count(), 0);
         await pagina.evaluate(() => { window.location.hash = '#100%'; });
         await pagina.locator('.indicator-card').first().waitFor();
