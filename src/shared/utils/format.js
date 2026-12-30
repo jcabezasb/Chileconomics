@@ -16,17 +16,31 @@ const getNumberFormatter = (minimumFractionDigits, maximumFractionDigits) => {
     return numberFormatterCache.get(key);
 };
 
+// '-0,0' (un negativo que se redondea a cero) -> '0,0'
+const sinCeroNegativo = (text) => (/^-[0.,]+$/.test(text) ? text.slice(1) : text);
+
 export const formatNumber = (value, optionsOrDecimals = 1) => {
     if (typeof optionsOrDecimals === 'number') {
         const formatter = getNumberFormatter(optionsOrDecimals, optionsOrDecimals);
-        return formatter.format(value);
+        return sinCeroNegativo(formatter.format(value));
     }
     const options = optionsOrDecimals || {};
     const minimumFractionDigits = options.minimumFractionDigits ?? 1;
     const maximumFractionDigits = options.maximumFractionDigits ?? minimumFractionDigits;
     const formatter = getNumberFormatter(minimumFractionDigits, maximumFractionDigits);
-    return formatter.format(value);
+    return sinCeroNegativo(formatter.format(value));
 };
+
+// Sentido de un cambio tal como se muestra: 'neutral' si, redondeado, es cero.
+export const trendOf = (value, decimals = 1) => {
+    if (!Number.isFinite(value) || !/[1-9]/.test(formatNumber(value, decimals))) return 'neutral';
+    return value > 0 ? 'up' : 'down';
+};
+
+// Un cambio con su signo: '+0,3', '-0,3' o '0,0'.
+export const formatSigned = (value, decimals = 1) => (
+    `${trendOf(value, decimals) === 'up' ? '+' : ''}${formatNumber(value, decimals)}`
+);
 
 export const parseDateParts = (date) => {
     if (!date) return null;

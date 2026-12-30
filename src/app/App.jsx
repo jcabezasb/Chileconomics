@@ -7,10 +7,11 @@ import ChatProvider from '../features/chat/ChatProvider';
 import ContactSection from '../features/contact/ContactSection';
 import { SECTION_COMPONENTS } from '../features/datos/sections';
 import DevelopmentSection from '../features/development/DevelopmentSection';
+import LimiteDeError from '../shared/components/LimiteDeError';
 import PlaceholderSection from '../shared/components/PlaceholderSection';
-import useAsyncData from '../shared/hooks/useAsyncData';
 import useDocumentMeta from './hooks/useDocumentMeta';
 import useRoute from './hooks/useRoute';
+import useSeriesDeLinea from './hooks/useSeriesDeLinea';
 import useTheme from './hooks/useTheme';
 import Portada from './Portada';
 import Cielo from './linea/Cielo';
@@ -18,7 +19,7 @@ import Enlace from './linea/Enlace';
 import Logo from './linea/Logo';
 import Recorrido from './linea/Recorrido';
 import { formatearCifra } from './linea/lineaView';
-import { INDICADORES_PORTADA, SERIE_DE_PAGINA, cargarSeries, conPuntos } from './linea/series';
+import { INDICADORES_PORTADA, SERIE_DE_PAGINA, conPuntos } from './linea/series';
 import { PARADAS, paradaDe } from './routes';
 
 // Los artículos se descargan solo cuando se visitan (y cada sección de Datos, en features/datos/sections.js).
@@ -54,7 +55,6 @@ function App() {
     const { route, ir } = useRoute();
     useDocumentMeta(route);
     const { theme, toggleTheme } = useTheme();
-    const datos = useAsyncData(cargarSeries);
     const [indicador, setIndicador] = useState(INDICADORES_PORTADA[0]);
 
     const { section, parada } = route;
@@ -65,6 +65,7 @@ function App() {
     const articulo = BLOG_POSTS.find(({ slug }) => slug === route.slug);
     const titulo = portada ? indicador.nombre : articulo?.title || PARADAS[posicion].nombre;
     const pagina = section === 'blogPost' ? route.slug : parada;
+    const datos = useSeriesDeLinea(pagina);
 
     // "Ver en el sitio" del asistente: abre la ficha del indicador (/datos#ipc) o, si la serie no tiene
     // ficha, la sección de Datos donde está (/datos#mercados).
@@ -108,11 +109,13 @@ function App() {
                     ) : null}
                 </Cielo>
                 <div className="pagina" key={pagina}>
-                    <Suspense fallback={null}>
-                        {portada ? <Portada datos={datos} ir={ir} /> : null}
-                        {section === 'datos' ? <Seccion ir={ir} /> : null}
-                        {PAGINAS[section]?.(ir)}
-                    </Suspense>
+                    <LimiteDeError>
+                        <Suspense fallback={null}>
+                            {portada ? <Portada datos={datos} ir={ir} /> : null}
+                            {section === 'datos' ? <Seccion ir={ir} /> : null}
+                            {PAGINAS[section]?.(ir)}
+                        </Suspense>
+                    </LimiteDeError>
                 </div>
             </main>
 
