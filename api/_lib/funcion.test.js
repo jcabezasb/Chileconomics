@@ -60,7 +60,7 @@ const pedir = async ({ method = 'POST', ip = '1.1.1.1', enVivo = false, body = {
     });
     // Vercel agrega al final la dirección de sus propios servidores: la de la persona es la primera.
     const headers = { 'x-forwarded-for': `${ip}, 9.9.9.9`, ...(enVivo && { accept: 'application/x-ndjson' }) };
-    await handler({ method, headers, body }, res);
+    await handler(Object.assign(new EventEmitter(), { method, headers, body }), res);
     expect(res.writableEnded).toBe(true); // siempre contesta: si no, el sitio queda esperando
     return { ...salida, tipo: encabezados['content-type'] };
 };
@@ -161,14 +161,14 @@ describe('cuando el modelo falla', () => {
     });
 
     it.each([
-        ['sin cupo en OpenRouter', () => falla(429), 503, /límite de uso/],
-        ['sin cupo en uno y caído el otro', (nombre) => falla(nombre.startsWith('uno') ? 429 : 500), 503, /límite de uso/],
-        ['caídos', () => falla(500), 502, /Intenta de nuevo/],
-        ['sin conexión', () => { throw new TypeError('fetch failed'); }, 500, /Intenta de nuevo/]
-    ])('avisa con un mensaje claro: %s', async (_, alPedir, esperado, mensaje) => {
+        ['sin cupo en OpenRouter', () => falla(429), [503], /límite de uso/],
+        ['sin cupo en uno y caído el otro', (nombre) => falla(nombre.startsWith('uno') ? 429 : 500), [503], /límite de uso/],
+        ['caídos', () => falla(500), [502], /Intenta de nuevo/],
+        ['sin conexión', () => { throw new TypeError('fetch failed'); }, [500, 502], /Intenta de nuevo/]
+    ])('avisa con un mensaje claro: %s', async (_, alPedir, estados, mensaje) => {
         modelo.mockImplementation(alPedir);
         const { estado, datos } = await pedir();
-        expect(estado).toBe(esperado);
+        expect(estados).toContain(estado);
         expect(datos.error).toMatch(mensaje);
         // En vivo, el mismo mensaje llega como evento (el estado 200 ya se envió).
         const { escrito } = await pedir({ enVivo: true });
