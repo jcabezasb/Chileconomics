@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { ArrowLeft, Download } from 'lucide-react';
 import { Segmented } from '../../shared/components/controls';
 import { downloadCsv } from '../../shared/utils/download';
@@ -70,11 +70,9 @@ const DatosJuntos = ({ tablas, nombre, onIr }) => {
 };
 
 // Un tema del lago (la inflación, el empleo): cómo se arma cada tabla, qué es cada una y todos sus datos, desde la copia de la
-// fuente hasta lo que muestra el sitio.
-const LagoTema = ({ tema, lago, onIr }) => {
-    const [capa, setCapa] = useState('gold');
-    const [elegida, setElegida] = useState(null);
-    const [pedidas, setPedidas] = useState(() => new Set());
+// fuente hasta lo que muestra el sitio. `vista`: la capa y la frecuencia elegidas, que guarda LagoSection.
+const LagoTema = ({ tema, lago, vista = {}, onVista, onIr }) => {
+    const { capa = 'gold', elegida = null, pedidas = [] } = vista;
     const { repositorio, fuentes } = lago;
     const tablas = useMemo(() => tablasDeTema(tema, lago.tablas).map((tabla) => ({ ...tabla, url: urlVigente(tabla.archivo, repositorio) })), [tema, lago.tablas, repositorio]);
     const ids = useMemo(() => tablas.map(({ id }) => id), [tablas]);
@@ -86,7 +84,7 @@ const LagoTema = ({ tema, lago, onIr }) => {
     const frecuencia = frecuencias.includes(elegida) ? elegida : frecuencias[0];
     const juntas = frecuencias.length > 1 ? suyas.filter((tabla) => (tabla.frecuencia || frecuencias[0]) === frecuencia) : suyas;
     const bytes = suyas.reduce((suma, tabla) => suma + tabla.bytes, 0);
-    const listo = suyas.length <= ARCHIVOS_SIN_PREGUNTAR || pedidas.has(capa);
+    const listo = suyas.length <= ARCHIVOS_SIN_PREGUNTAR || pedidas.includes(capa);
 
     return (
         <article className="lago-tabla aparece">
@@ -116,7 +114,7 @@ const LagoTema = ({ tema, lago, onIr }) => {
             <section className="lago-bloque">
                 <h3>Todos los datos</h3>
                 <div className="lago-barra">
-                    <Segmented ariaLabel="Capa" options={OPCIONES.filter(({ id }) => deCapa(id).length)} value={capa} onChange={setCapa} />
+                    <Segmented ariaLabel="Capa" options={OPCIONES.filter(({ id }) => deCapa(id).length)} value={capa} onChange={(una) => onVista({ capa: una })} />
                     <span className="lago-cuenta">{suyas.length === 1 ? '1 tabla' : `${formatNumber(suyas.length, 0)} tablas`} · {tamano(bytes)}</span>
                 </div>
                 {frecuencias.length > 1 && listo ? (
@@ -125,7 +123,7 @@ const LagoTema = ({ tema, lago, onIr }) => {
                             ariaLabel="Frecuencia"
                             options={frecuencias.map((id) => ({ id, label: FRECUENCIAS[id] || id }))}
                             value={frecuencia}
-                            onChange={setElegida}
+                            onChange={(una) => onVista({ elegida: una })}
                         />
                     </div>
                 ) : null}
@@ -139,7 +137,7 @@ const LagoTema = ({ tema, lago, onIr }) => {
                 ) : (
                     <div className="lago-vacio">
                         <p>Son {formatNumber(suyas.length, 0)} archivos ({tamano(bytes)}).</p>
-                        <button type="button" className="lago-boton" onClick={() => setPedidas(new Set([...pedidas, capa]))}>Cargar todos los datos</button>
+                        <button type="button" className="lago-boton" onClick={() => onVista({ pedidas: [...pedidas, capa] })}>Cargar todos los datos</button>
                     </div>
                 )}
             </section>

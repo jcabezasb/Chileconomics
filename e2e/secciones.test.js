@@ -201,6 +201,35 @@ test('barra: un grupo abierto se cierra con "atrás" y al tocar el espacio libre
     await pagina.close();
 });
 
+for (const equipo of ['escritorio', 'telefono']) {
+    test(`"atrás" y "adelante" dejan la página donde uno estaba (${equipo})`, async () => {
+        const { pagina, errores } = await abrir('/', equipo);
+        const posicion = () => pagina.evaluate(() => Math.round(window.scrollY));
+        const ir = async (grupo, nombre) => {
+            await pagina.locator('.recorrido').getByRole('button', { name: grupo }).click();
+            await pagina.locator('.recorrido-paginas').getByRole('link', { name: nombre }).click();
+            await pagina.waitForTimeout(1500);
+        };
+        await pagina.locator('.indice').waitFor();
+        await pagina.evaluate(() => window.scrollTo(0, 900));
+        await ir('Datos', /^Tasas y mercados/);
+        await pagina.evaluate(() => window.scrollTo(0, 500));
+        await ir('Más', /^Contacto/);
+
+        await pagina.goBack();
+        await pagina.waitForTimeout(1500);
+        assert.equal(await posicion(), 500);
+        await pagina.goBack();
+        await pagina.waitForTimeout(1500);
+        assert.equal(await posicion(), 900);
+        await pagina.goForward();
+        await pagina.waitForTimeout(1500);
+        assert.equal(await posicion(), 500);
+        assert.deepEqual(errores, []);
+        await pagina.close();
+    });
+}
+
 test('portada: parte con el nombre del sitio y al bajar muestra las cifras', async () => {
     const { pagina, errores } = await abrir('/', 'escritorio');
     assert.equal((await pagina.locator('h1').innerText()).replace(/\s/g, ''), 'Chileconomics');
@@ -303,6 +332,20 @@ for (const pantalla of Object.keys(PANTALLAS)) {
         assert.match(relacion, /^Se usa en: IPC general/);
         await pagina.getByRole('button', { name: 'Copia de la fuente' }).click();
         await encabezados.getByText('indexDateString').waitFor();
+
+        // Al volver de una tabla con "atrás", el tema sigue en la misma capa y a la misma altura.
+        const ultima = pagina.locator('.lago-diccionario .lago-abrir').last();
+        const altura = await ultima.evaluate((boton) => {
+            window.scrollTo(0, boton.getBoundingClientRect().top + window.scrollY - 300);
+            return Math.round(window.scrollY);
+        });
+        await ultima.click();
+        await pagina.locator('.lago-diccionario').waitFor({ state: 'detached' });
+        await pagina.waitForTimeout(500);
+        await pagina.goBack();
+        await encabezados.getByText('indexDateString').waitFor({ timeout: 5000 });
+        await pagina.waitForTimeout(500);
+        assert.equal(await pagina.evaluate(() => Math.round(window.scrollY)), altura);
 
         await mapa.getByRole('button', { name: /^IPC general bcch/ }).first().click();
         assert.match(pagina.url(), /#lago\/bronze\/bcch\/ipc_general$/);
