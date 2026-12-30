@@ -20,7 +20,7 @@
 #       desde               primer mes "origen": desde ahí, en cada mes se estima solo con los datos hasta ese mes
 #                           y se compara el pronóstico con lo que pasó después
 #       reespecificar_cada  cada cuántos orígenes se repite la búsqueda de cada modelo (en los demás solo se
-#                           reestiman sus coeficientes): 1 es lo más fiel, pero la búsqueda del ARIMA tarda ~30 s
+#                           reestiman sus coeficientes): 1 es lo más fiel, pero la búsqueda del ARIMA tarda ~15 s
 #       referencia          id del modelo contra el que se compara el error de los demás (RMSE relativo)
 #       nota                cómo leer la evaluación (va a gold)
 #     modelos               los modelos que compiten. Cada uno:
@@ -39,7 +39,8 @@
 #                   y de 0 a max_q, y se elige la de menor criterio
 #   criterio        aic o bic (el BIC castiga más los parámetros extra y suele elegir modelos más chicos)
 #   max_iteraciones pasos máximos de la optimización que estima cada modelo. Un modelo que no converge antes se
-#                   descarta de la búsqueda; con los 50 de statsmodels se descartaban 19 de los 49 candidatos
+#                   descarta de la búsqueda. Con 50 se descartan 19 de los 49 candidatos de la inflación; con 500,
+#                   ninguno, pero cambia el modelo elegido y su pronóstico
 #   orden           opcional: [p, d, q] fijo, sin búsqueda (por ejemplo [1, 0, 0], un AR(1)). Entonces solo
 #                   se usan constante, max_iteraciones y orden
 
@@ -75,7 +76,7 @@ variables:
     max_p: 6
     max_q: 6
     criterio: aic
-    max_iteraciones: 500
+    max_iteraciones: 50
     explicacion: La inflación de cada mes se explica por la de los meses anteriores (parte AR, de autorregresiva)
       y por las sorpresas de los meses anteriores (parte MA, de media móvil). Primero una prueba estadística decide
       si se modela la inflación tal cual o su cambio mes a mes. Después se prueban todas las combinaciones de hasta
@@ -96,7 +97,7 @@ variables:
     tipo: arima
     orden: [1, 0, 0]
     constante: true
-    max_iteraciones: 500
+    max_iteraciones: 50
     explicacion: Referencia simple. La inflación de cada mes depende solo de la del mes anterior, y con el tiempo
       vuelve a su promedio. Es el modelo más chico con memoria; si el ARIMA automático no le gana, sus rezagos extra
       no aportan.

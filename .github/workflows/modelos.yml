@@ -41,8 +41,7 @@ jobs:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
     # La evaluación fuera de muestra (python/modelos/evaluacion.py) repite la estimación en ~200 meses: la de la
-    # inflación tardó 2,3 minutos en un PC (con un hilo; ver abajo), y cerca del doble desde que max_iteraciones es
-    # 500 (config/modelos.yaml). El tope deja margen para más variables.
+    # inflación tardó 2,3 minutos en un PC (con un hilo; ver abajo). El tope deja margen para más variables.
     timeout-minutes: 45
     permissions:
       contents: write  # commit de los modelos en main
