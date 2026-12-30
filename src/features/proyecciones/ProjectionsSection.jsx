@@ -7,7 +7,7 @@ import { IconButton, Segmented } from '../../shared/components/controls';
 import { downloadCsv } from '../../shared/utils/download';
 import ProjectionsRevisionChart from './ProjectionsRevisionChart';
 import ProjectionsYearChart from './ProjectionsYearChart';
-import { SOURCES, formatGrowth, latestForecast, productColor } from './projectionsView';
+import { SOURCES, formatGrowth, productColor } from './projectionsView';
 import { projectionsTable } from './projectionsTable';
 import useProjectionsView from './useProjectionsView';
 import '../../styles/projections.css';
@@ -102,7 +102,6 @@ const ProjectionsSection = () => {
     } = view;
     const [table, setTable] = useState(null);
     const closeTable = useCallback(() => setTable(null), []);
-    const editions = Object.fromEntries(products.map((product) => [product.id, latestForecast(product)?.label]));
 
     return (
         <section className="proj-section">
@@ -140,7 +139,7 @@ const ProjectionsSection = () => {
                                     ) : null}
                                 </div>
                                 {chartView === 'anual' ? (
-                                    <ProjectionsYearChart rows={rows} products={products} editions={editions} hoveredId={hoveredId} />
+                                    <ProjectionsYearChart rows={rows} products={products} hoveredId={hoveredId} />
                                 ) : (
                                     <ProjectionsRevisionChart
                                         series={revisions}
@@ -162,7 +161,7 @@ const ProjectionsSection = () => {
                                         icon={Table2}
                                         label="Ver tabla"
                                         showLabel
-                                        onClick={() => setTable(projectionsTable({ view: chartView, rows, revisions, products, editions, targetYear }))}
+                                        onClick={() => setTable(projectionsTable({ view: chartView, rows, revisions, products, targetYear }))}
                                     />
                                 </div>
                             </aside>

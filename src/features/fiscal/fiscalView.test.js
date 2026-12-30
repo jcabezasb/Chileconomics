@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildHistory, buildTreeView, monthlyRows, nodeStats, prepareFiscalData, treeCsv } from './fiscalView';
+import { avisoSinPib, buildHistory, buildTreeView, monthlyRows, nodeStats, periodoInicial, prepareFiscalData, treeCsv } from './fiscalView';
 import { formatNumber } from '../../shared/utils/format';
 import { formatPct, formatPesos } from './fiscalFormat';
 
@@ -63,6 +63,19 @@ describe('fiscalView', () => {
         expect(history.map((entry) => entry.label)).toEqual(['2025', '2026*']);
         expect(history[1].value).toBe(90);
         expect(monthlyRows(data, 'gastos')[12]).toEqual({ date: '2026-01-01', value: 15 });
+    });
+
+    it('abre en el último período con PIB y explica por qué falta el del más nuevo', () => {
+        // La DIPRES publica semanas antes que el Banco Central: 2026 (ene–jun) aún no tiene PIB.
+        expect(periodoInicial(data).id).toBe('2025');
+        expect(avisoSinPib(data)).toBe('ene–jun 2026 aún no tiene % del PIB: el Banco Central todavía no publica el PIB del segundo trimestre.');
+
+        const conPib = prepareFiscalData({
+            ...payload,
+            stats: { ...payload.stats, ingresos: { '2025': stat(120, 3), '2026-ytd': stat(60, 3.1) } }
+        });
+        expect(periodoInicial(conPib).id).toBe('2026-ytd');
+        expect(avisoSinPib(conPib)).toBeNull();
     });
 
     it('formatea montos en millones con la unidad adecuada', () => {
