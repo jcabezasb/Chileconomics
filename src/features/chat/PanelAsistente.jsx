@@ -102,8 +102,14 @@ const Pasos = ({ pasos }) => {
 
 // Panel del asistente: aparece al centro de la pantalla, sobre el sitio, al estilo de un buscador.
 const PanelAsistente = ({ onVerEnSitio }) => {
-    const { activo, abierto, cerrar, mensajes, cargando, pasos, error, enviar, detener, reiniciar } = useAsistente();
+    const { activo, abierto, cerrar, mensajes, cargando, pasos, error, devuelta, enviar, detener, reiniciar } = useAsistente();
     const [borrador, setBorrador] = useState('');
+    // Una pregunta detenida o que falló vuelve al cuadro, salvo que ya se esté escribiendo otra.
+    const [devueltaVista, setDevueltaVista] = useState(devuelta);
+    if (devuelta !== devueltaVista) {
+        setDevueltaVista(devuelta);
+        if (devuelta && !borrador.trim()) setBorrador(devuelta.texto);
+    }
     const finRef = useRef(null);
     const entradaRef = useRef(null);
     const panelRef = useRef(null);
@@ -238,13 +244,14 @@ const PanelAsistente = ({ onVerEnSitio }) => {
                         maxLength={1000}
                         aria-label="Tu pregunta"
                     />
-                    {/* Mientras responde, el botón de enviar pasa a ser el de detener. */}
+                    {/* Mientras responde, el botón de enviar pasa a ser el de detener. Con key son dos botones distintos: si React
+                        reusara el mismo, el clic en Detener terminaría enviando la pregunta que vuelve al cuadro. */}
                     {cargando ? (
-                        <button type="button" className="asistente-enviar" onClick={detener} aria-label="Detener la respuesta" title="Detener">
+                        <button key="detener" type="button" className="asistente-enviar" onClick={detener} aria-label="Detener la respuesta" title="Detener">
                             <Square size={14} fill="currentColor" aria-hidden="true" />
                         </button>
                     ) : (
-                        <button type="submit" className="asistente-enviar" disabled={!borrador.trim()} aria-label="Enviar">
+                        <button key="enviar" type="submit" className="asistente-enviar" disabled={!borrador.trim()} aria-label="Enviar">
                             <ArrowUp size={18} aria-hidden="true" />
                         </button>
                     )}

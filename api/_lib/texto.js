@@ -1,6 +1,9 @@
 // Utilidades de texto y números que comparten las piezas del chat.
 export const sinTildes = (texto) => String(texto || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
+// El día de hoy en Chile (AAAA-MM-DD): el servidor corre en UTC, que de noche ya va en el día siguiente.
+export const fechaDeChile = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date());
+
 // 1035.9 -> "1.035,9" (formato chileno).
 export const numero = (valor, decimales = 2) => new Intl.NumberFormat('es-CL', { maximumFractionDigits: decimales, useGrouping: 'always' }).format(valor);
 

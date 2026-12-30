@@ -233,6 +233,34 @@ describe('revisión de cifras', () => {
         expect(sacarSinRespaldo('Subió 37,1%. Después cambió +5,2%.', conSigno)).toBe('Subió 37,1%.');
     });
 
+    describe('dirección de un cambio', () => {
+        const mal = (texto, ...textos) => cifrasSinRespaldo(texto, numerosEnDatos(textos)).map((c) => c.crudo);
+
+        it.each(['cayó 5,2%', 'bajó un 5,2%', 'una caída de 5,2%', 'disminuyó en 5,2%', 'retrocedió cerca de 5,2%'])('"%s" no vale si el dato subió', (frase) => {
+            expect(mal(`El PIB ${frase}.`, '{"cambio":5.2}')).toEqual(['5,2']);
+            expect(mal(`El PIB ${frase}.`, '{"cambio":-5.2}')).toEqual([]);
+        });
+
+        it.each(['aumentó en 3,1%', 'creció cerca de un 3,1%', 'repuntó 3,1%', 'subió casi 3,1%'])('"%s" no vale si el dato bajó', (frase) => {
+            expect(mal(`El PIB ${frase}.`, '{"cambio":-3.1}')).toEqual(['3,1']);
+            expect(mal(`El PIB ${frase}.`, '{"cambio":3.1}')).toEqual([]);
+        });
+
+        it.each([
+            ['Cayó a 4,8%.', '4.8'], ['Bajó de 5,2% a 4,8%.', '5.2 4.8'], ['Una baja de 5,2% a 4,8%.', '5.2 4.8'],
+            ['El déficit subió 0,5 puntos.', '-0.5'], ['El peso cayó 5,2%.', '5.2'], ['La caída del crecimiento fue de 1,2 puntos.', '-1.2'],
+            ['El consumo cayó 0,3%.', 'El consumo privado cayó 0,3% en el tercer trimestre.'], ['La minería bajó 14,7%.', 'La producción se redujo 14,7%; subió el resto.'],
+            ['Bajó la energía, y los alimentos subieron 5,2%.', '5.2']
+        ])('no saca una cifra correcta: %s', (frase, dato) => {
+            expect(mal(frase, dato)).toEqual([]);
+        });
+
+        it('revisa también "por ciento"', () => {
+            expect(mal('Fue 9 por ciento.', '4.8')).toEqual(['9']);
+            expect(mal('Fue 4,8 por ciento.', '4.8')).toEqual([]);
+        });
+    });
+
     it('saca solo la frase con la cifra mala, y vuelve a revisar lo que queda', () => {
         expect(sacarSinRespaldo('El PIB cayó 5,2%. La inversión subió 5,2%.', numerosEnDatos(['-5.2']))).toBe('El PIB cayó 5,2%.');
         // "0,5 puntos" se apoyaba en la frase que se va: también se saca.
