@@ -105,6 +105,15 @@
     pointer-events: none;
 }
 
+/* Los que suben desde un botón de abajo (la barra del sitio) */
+.cuadro-flotante.hacia-arriba {
+    animation-name: subir;
+}
+
+.cuadro-flotante.hacia-arriba.se-cierra {
+    animation-name: irse;
+}
+
 /* <details>: donde el navegador no sabe animar hasta el alto del contenido, se abre de una vez. */
 @supports (interpolate-size: allow-keywords) {
     details {

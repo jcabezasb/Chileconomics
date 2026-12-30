@@ -118,13 +118,15 @@ const pintados = (pagina) => pagina.locator('.cielo canvas').evaluate((canvas) =
 test('recorrido: la curva sigue de una página a otra, y el botón atrás vuelve', async () => {
     const { pagina, errores } = await abrir('/datos', 'escritorio');
     const titulo = pagina.locator('h1');
-    const actual = pagina.locator('.recorrido [aria-current="page"]');
+    const actual = pagina.locator('.recorrido nav > [aria-current]');
     assert.ok(await pintados(pagina) > 1000, 'la curva está en blanco');
     await pagina.locator('.cielo canvas').evaluate((canvas) => { canvas.dataset.mismo = 'si'; });
 
-    await pagina.getByRole('link', { name: 'Regiones' }).click();
+    await pagina.getByRole('button', { name: 'Datos' }).click();
+    await pagina.locator('.recorrido').getByRole('link', { name: /^Regiones/ }).click();
     assert.equal(await titulo.innerText(), 'Regiones');
-    assert.equal(await actual.innerText(), 'Regiones');
+    assert.equal(await actual.innerText(), 'Datos');
+    await pagina.locator('.recorrido-paginas').waitFor({ state: 'detached' });
     assert.equal(await pagina.title(), 'Regiones | Chileconomics');
     await pagina.locator('.sigue').click();
     assert.equal(await titulo.innerText(), 'Inversión extranjera');
@@ -137,15 +139,64 @@ test('recorrido: la curva sigue de una página a otra, y el botón atrás vuelve
     await pagina.close();
 });
 
-test('teléfono: "Inicio" queda a la vista en las páginas del final de la barra y vuelve a la portada', async () => {
+test('teléfono: la barra cabe entera, y cada grupo abre sus páginas y se cierra', async () => {
     const { pagina, errores } = await abrir('/datos#biblioteca', 'telefono', { activo: true, disponible: true });
-    const inicio = pagina.locator('.recorrido').getByRole('link', { name: 'Inicio' });
-    await pagina.locator('.recorrido [aria-current="page"]').waitFor();
-    await esperar(800); // la barra se desliza hasta la página actual
-    const caja = await inicio.boundingBox();
-    assert.ok(caja.x >= 0 && caja.x + caja.width <= 390, 'Inicio quedó fuera de la pantalla');
-    await inicio.click();
+    const barra = pagina.locator('.recorrido');
+    await barra.getByRole('button', { name: 'Preguntar' }).waitFor();
+    // 360 px: los teléfonos más angostos usan una barra más apretada (linea.css).
+    for (const ancho of [390, 360]) {
+        await pagina.setViewportSize({ width: ancho, height: 844 });
+        const botones = await barra.locator('nav > *, .recorrido-preguntar').evaluateAll((todos) => todos.map((uno) => {
+            const { left, right } = uno.getBoundingClientRect();
+            return [Math.round(left), Math.round(right)];
+        }));
+        assert.equal(botones.length, 5);
+        botones.forEach(([izquierda, derecha], i) => {
+            assert.ok(izquierda >= (botones[i - 1]?.[1] ?? 0) - 1 && derecha <= ancho, `a ${ancho} px la barra no cabe o se superpone`);
+        });
+    }
+    await pagina.setViewportSize({ width: 390, height: 844 });
+
+    const respaldo = barra.getByRole('button', { name: 'Respaldo' });
+    const paginas = barra.locator('.recorrido-paginas');
+    await respaldo.click();
+    assert.match(await paginas.locator('[aria-current="page"]').innerText(), /^Biblioteca/);
+    assert.equal(await paginas.getByRole('link').count(), 3);
+    await barra.getByRole('button', { name: 'Datos' }).click();
+    assert.equal(await paginas.getByRole('link').count(), 7);
+
+    // Se cierra con Escape (el foco vuelve al botón) y al tocar fuera.
+    await pagina.keyboard.press('Escape');
+    await paginas.waitFor({ state: 'detached' });
+    assert.ok(await barra.getByRole('button', { name: 'Datos' }).evaluate((boton) => boton === document.activeElement));
+    await respaldo.click();
+    await pagina.mouse.click(195, 200);
+    await paginas.waitFor({ state: 'detached' });
+
+    await barra.getByRole('link', { name: 'Inicio' }).click();
     assert.equal(new URL(pagina.url()).pathname, '/');
+    assert.deepEqual(errores, []);
+    await pagina.close();
+});
+
+test('barra: un grupo abierto se cierra con "atrás" y al tocar el espacio libre de la barra', async () => {
+    const { pagina, errores } = await abrir('/datos#pib', 'escritorio');
+    const barra = pagina.locator('.recorrido');
+    const paginas = barra.locator('.recorrido-paginas');
+    await barra.getByRole('button', { name: 'Datos' }).click();
+    await paginas.getByRole('link', { name: /^Regiones/ }).click();
+    await paginas.waitFor({ state: 'detached' });
+
+    await barra.getByRole('button', { name: 'Respaldo' }).click();
+    await paginas.waitFor();
+    await pagina.goBack();
+    await paginas.waitFor({ state: 'detached', timeout: 5000 });
+
+    await barra.getByRole('button', { name: 'Respaldo' }).click();
+    await paginas.waitFor();
+    const { x, y, width, height } = await barra.locator('nav').boundingBox();
+    await pagina.mouse.click(x + width - 5, y + height / 2);
+    await paginas.waitFor({ state: 'detached', timeout: 5000 });
     assert.deepEqual(errores, []);
     await pagina.close();
 });

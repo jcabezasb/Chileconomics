@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PARADAS, PARADAS_DE_PORTADA, resolveRoute } from './routes';
+import { GRUPOS, PARADAS, PARADAS_DE_PORTADA, resolveRoute } from './routes';
 
 describe('rutas', () => {
     it('cada parada del recorrido lleva a su propia página', () => {
@@ -7,6 +7,12 @@ describe('rutas', () => {
             const { pathname, hash } = new URL(href, 'https://chileconomics.cl');
             expect(resolveRoute(pathname, hash).parada).toBe(id);
         });
+    });
+
+    it('cada página, menos la portada, está en un solo grupo de la barra y dice qué trae', () => {
+        const agrupadas = GRUPOS.flatMap(({ paradas }) => paradas);
+        expect(agrupadas).toEqual(PARADAS.slice(1));
+        expect(agrupadas.filter(({ detalle }) => !detalle)).toEqual([]);
     });
 
     it('el lago está en la barra, pero no en el índice de la portada', () => {

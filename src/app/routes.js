@@ -20,16 +20,25 @@ export const normalizePath = (pathname) => (
     pathname && pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname || '/'
 );
 
-// Todas las páginas en el orden del recorrido (la barra de abajo). Las secciones de Datos son paradas como las demás.
+// Todas las páginas en el orden del recorrido ("Sigue la línea"). Las secciones de Datos son paradas como las demás.
 export const PARADAS = [
-    { id: 'inicio', nombre: 'Inicio', corto: 'Inicio', href: SECTION_PATHS.landing },
-    ...DATOS_SECTIONS.map(({ id, label, corto }) => ({
-        id, nombre: label, corto, href: `${SECTION_PATHS.datos}${id === DEFAULT_SECTION ? '' : `#${id}`}`
+    { id: 'inicio', nombre: 'Inicio', href: SECTION_PATHS.landing },
+    ...DATOS_SECTIONS.map(({ id, label, detalle }) => ({
+        id, nombre: label, detalle, href: `${SECTION_PATHS.datos}${id === DEFAULT_SECTION ? '' : `#${id}`}`
     })),
-    { id: 'blog', nombre: 'Blog', corto: 'Blog', href: SECTION_PATHS.blog },
-    { id: 'videos', nombre: 'Videos', corto: 'Videos', href: SECTION_PATHS.videos },
-    { id: 'contacto', nombre: 'Contacto', corto: 'Contacto', href: SECTION_PATHS.contacto },
-    { id: 'desarrollo', nombre: 'En desarrollo', corto: 'Próximo', href: SECTION_PATHS.desarrollo }
+    { id: 'blog', nombre: 'Blog', detalle: 'artículos', href: SECTION_PATHS.blog },
+    { id: 'videos', nombre: 'Videos', detalle: 'próximamente', href: SECTION_PATHS.videos },
+    { id: 'contacto', nombre: 'Contacto', detalle: 'correo y redes', href: SECTION_PATHS.contacto },
+    { id: 'desarrollo', nombre: 'En desarrollo', detalle: 'lo que viene', href: SECTION_PATHS.desarrollo }
+];
+
+// Grupos de la barra de abajo: qué páginas abre cada uno, en el orden del recorrido.
+const RESPALDO = ['fuentes', 'biblioteca', 'lago'];
+const MAS = ['blog', 'videos', 'contacto', 'desarrollo'];
+export const GRUPOS = [
+    { id: 'datos', nombre: 'Datos', paradas: PARADAS.slice(1).filter(({ id }) => ![...RESPALDO, ...MAS].includes(id)) },
+    { id: 'respaldo', nombre: 'Respaldo', paradas: PARADAS.filter(({ id }) => RESPALDO.includes(id)) },
+    { id: 'mas', nombre: 'Más', paradas: PARADAS.filter(({ id }) => MAS.includes(id)) }
 ];
 
 // Las del índice de la portada: todas menos la propia portada y el lago, que se abre desde la barra.

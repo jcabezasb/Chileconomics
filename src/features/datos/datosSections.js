@@ -1,16 +1,16 @@
-// Secciones de la página Datos, en el orden del recorrido. El id va en la URL (/datos#proyecciones); `corto` es el
-// nombre en la barra de navegación.
+// Secciones de la página Datos, en el orden del recorrido. El id va en la URL (/datos#proyecciones); `detalle` dice
+// qué trae, en la barra de navegación.
 export const DATOS_SECTIONS = [
-    { id: 'indicadores', label: 'Indicadores', corto: 'Indicadores' },
-    { id: 'mercados', label: 'Tasas y mercados', corto: 'Mercados' },
-    { id: 'proyecciones', label: 'Proyecciones', corto: 'Proyecciones' },
-    { id: 'regiones', label: 'Regiones', corto: 'Regiones' },
-    { id: 'ied', label: 'Inversión extranjera', corto: 'Inversión' },
-    { id: 'pib', label: 'PIB', corto: 'PIB' },
-    { id: 'fiscal', label: 'Finanzas públicas', corto: 'Fiscal' },
-    { id: 'fuentes', label: 'Fuentes', corto: 'Fuentes' },
-    { id: 'biblioteca', label: 'Biblioteca', corto: 'Biblioteca' },
-    { id: 'lago', label: 'Lago de datos', corto: 'Lago' }
+    { id: 'indicadores', label: 'Indicadores', detalle: 'inflación, dólar, empleo' },
+    { id: 'mercados', label: 'Tasas y mercados', detalle: 'bonos, monedas, cobre' },
+    { id: 'proyecciones', label: 'Proyecciones', detalle: 'IPoM, FMI, encuestas' },
+    { id: 'regiones', label: 'Regiones', detalle: 'PIB, desempleo, población' },
+    { id: 'ied', label: 'Inversión extranjera', detalle: 'por país y sector' },
+    { id: 'pib', label: 'PIB', detalle: 'de qué se compone' },
+    { id: 'fiscal', label: 'Finanzas públicas', detalle: 'ingresos y gastos' },
+    { id: 'fuentes', label: 'Fuentes', detalle: 'de dónde sale cada dato' },
+    { id: 'biblioteca', label: 'Biblioteca', detalle: 'IPoM y otros informes' },
+    { id: 'lago', label: 'Lago de datos', detalle: 'todas las tablas' }
 ];
 
 export const DEFAULT_SECTION = DATOS_SECTIONS[0].id;
