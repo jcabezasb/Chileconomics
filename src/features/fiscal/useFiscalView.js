@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { loadGoldJson } from '../../data/gold/loadGold';
-import { buildHistory, buildTreeView, nodeStats, prepareFiscalData } from './fiscalView';
+import { avisoSinPib, buildHistory, buildTreeView, nodeStats, periodoInicial, prepareFiscalData } from './fiscalView';
 
 // Datos de la sección de finanzas públicas: el JSON de gold trae los montos de la DIPRES y, ya
 // calculados, el % del PIB y la variación real de cada partida en cada período.
@@ -23,7 +23,7 @@ const useFiscalView = () => {
 
     const period = useMemo(() => {
         if (!state?.periods) return null;
-        return state.periods.find((item) => item.id === periodId) || state.periods[0];
+        return state.periods.find((item) => item.id === periodId) || periodoInicial(state.data);
     }, [state, periodId]);
 
     const view = useMemo(() => {
@@ -32,7 +32,7 @@ const useFiscalView = () => {
         const tree = buildTreeView(data, period);
         const summary = ['ingresos', 'gastos', 'balance'].map((id) => ({ id, ...nodeStats(data, id, period) }));
         const historyOf = (id) => buildHistory(data, id, periods);
-        return { tree, summary, historyOf };
+        return { tree, summary, historyOf, aviso: avisoSinPib(data) };
     }, [state, period]);
 
     return {
