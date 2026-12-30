@@ -399,3 +399,25 @@ test('comercio exterior: la historia de cada producto se pide recién al elegirl
     assert.deepEqual(errores, []);
     await pagina.close();
 });
+
+test('comercio exterior: si falla la historia de un producto, elegir otro vuelve a cargarla', async () => {
+    const { pagina } = await abrir('/datos#comercio', 'escritorio');
+    let soltar;
+    const espera = new Promise((listo) => { soltar = listo; });
+    let pedidos = 0;
+    await pagina.route('**/comercio_exterior.json', async (pedido) => {
+        pedidos += 1;
+        if (pedidos === 1) return pedido.fulfill({ status: 500, body: '' });
+        await espera;
+        return pedido.continue();
+    });
+    await pagina.getByRole('button', { name: 'Minería', exact: true }).click();
+    const fallo = pagina.getByText('No se pudo cargar la historia de este producto.');
+    await fallo.waitFor();
+    await pagina.getByRole('button', { name: 'Industria', exact: true }).click();
+    await pagina.getByRole('status', { name: 'Cargando la historia' }).waitFor({ timeout: 3000 });
+    assert.equal(await fallo.count(), 0, 'sigue el error anterior mientras se carga');
+    soltar();
+    await pagina.locator('.comercio-grafico .plot path').first().waitFor();
+    await pagina.close();
+});

@@ -1,8 +1,11 @@
 """Pruebas del importador de mercados de EE.UU. con respuestas armadas en la prueba (mismo formato que las reales)."""
 
+import json
 import os
 import sys
 from datetime import date
+
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -99,3 +102,53 @@ def test_fuente_que_falla_conserva_su_fecha_de_revision(lago, monkeypatch):
     assert estado["treasury"]["checked_at"] == "2026-10-23"
     assert estado["fred"]["checked_at"] == "2026-10-24"
     assert im.silver.leer("mercados_eeuu", "ust_10.json")["datos"][-1] == {"date": "2026-10-16", "value": 5.09}
+
+
+def error_404():
+    respuesta = im.requests.Response()
+    respuesta.status_code = 404
+    return im.requests.HTTPError("404 Not Found", response=respuesta)
+
+
+def test_en_enero_el_tesoro_sin_archivo_del_ano_no_corta_la_descarga(lago, monkeypatch):
+    # Hasta el primer día hábil, el archivo del año nuevo no existe (404) y la Fed responde una lista vacía.
+    test_main_guarda_bronze_por_ano_y_arma_silver(lago, monkeypatch)
+    monkeypatch.setattr(im, "get", fake_get({
+        "csv/2027": error_404(),
+        "type=daily_treasury_yield_curve": TREASURY_CSV,
+        "type=daily_treasury_real_yield_curve": 'Date,"5 YR","10 YR"\n12/31/2026,1.6,2.0\n10/16/2026,1.5,1.9\n',
+        "startDate=2027": '{"refRates": []}',
+        "newyorkfed": json.dumps({"refRates": [
+            {"effectiveDate": dia, "percentRate": 3.88, "targetRateFrom": 3.75, "targetRateTo": 4.0}
+            for dia in ("2026-10-16", "2026-12-31")]}),
+        "fred": "observation_date,X\n2026-10-15,19.5\n",
+    }))
+    assert im.main(date(2027, 1, 2)) == 0
+    # La curva real, que se baja después de la nominal, también llegó hasta el último día de 2026.
+    assert im.silver.leer("mercados_eeuu", "tips_10.json")["datos"][-1] == {"date": "2026-12-31", "value": 2.0}
+    assert im.silver.estado("mercados_eeuu")["fuentes"]["treasury"]["checked_at"] == "2027-01-02"
+    assert "tesoro_nominal_2027" not in im.bronze.recursos("mercados_eeuu", "csv", "git")
+
+
+def test_404_de_un_ano_que_ya_se_tenia_si_es_un_error(lago, monkeypatch):
+    test_main_guarda_bronze_por_ano_y_arma_silver(lago, monkeypatch)
+    monkeypatch.setattr(im, "get", fake_get({"treasury": error_404(), "fred": "observation_date,X\n2026-10-15,19.5\n"}))
+    assert im.main(date(2026, 10, 24)) == 1
+    assert im.silver.estado("mercados_eeuu")["fuentes"]["treasury"]["checked_at"] == "2026-10-23"
+
+
+@pytest.mark.parametrize("respuestas", [
+    {"treasury": "<html>\n<body>En mantención</body>\n</html>"},           # una página en vez de los datos
+    {"newyorkfed": "<html></html>"},
+    {"newyorkfed": "[]"},
+    {"fred": "<html>\n<body>a,b</body>\n</html>"},
+    {"fred": "observation_date,X\n2026-10-14,19.4\n"},                      # historia cortada
+    {"treasury": 'Date,"1 Yr"\n10/16/2026,4.46\n10/15/2026,4.49\n'},       # faltan columnas
+])
+def test_una_respuesta_mala_no_reemplaza_lo_guardado(lago, monkeypatch, respuestas):
+    test_main_guarda_bronze_por_ano_y_arma_silver(lago, monkeypatch)
+    claves = ("ust_10", "tips_10", "effr", "vix")
+    antes = {clave: im.silver.leer("mercados_eeuu", f"{clave}.json") for clave in claves}
+    monkeypatch.setattr(im, "get", fake_get(respuestas))
+    assert im.main(date(2026, 10, 24)) == 1
+    assert {clave: im.silver.leer("mercados_eeuu", f"{clave}.json") for clave in claves} == antes

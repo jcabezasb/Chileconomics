@@ -20,14 +20,21 @@ const useComercioView = () => {
     // 'resumen' y 'cobre_resto' son vistas de varias series, que ya vienen en el resumen.
     const enResumen = ['resumen', 'cobre_resto'].includes(selectedId) || Boolean(resumen?.series[selectedId]);
     const falta = Boolean(resumen) && !enResumen && !completo;
+    const pedir = falta && completo === undefined;
     useEffect(() => {
-        if (!falta) return undefined;
+        if (!pedir) return undefined;
         let activo = true;
         loadGoldJson('comercio_exterior.json').then((datos) => activo && setCompleto(datos));
         return () => {
             activo = false;
         };
-    }, [falta, selectedId]);
+    }, [pedir]);
+
+    // Si la descarga falló (null), elegir de nuevo la vuelve a pedir.
+    const elegir = (id) => {
+        setSelectedId(id);
+        setCompleto((datos) => datos ?? undefined);
+    };
 
     const arboles = useMemo(() => (resumen ? arbolConDatos(resumen) : []), [resumen]);
 
@@ -45,8 +52,8 @@ const useComercioView = () => {
         arboles,
         filas,
         selectedId,
-        setSelectedId,
-        cargandoHistoria: falta && completo === undefined,
+        setSelectedId: elegir,
+        cargandoHistoria: pedir,
         errorHistoria: falta && completo === null
     };
 };
