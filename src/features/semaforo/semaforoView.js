@@ -2,7 +2,7 @@
 // vienen de gold (python/semaforo.py, con las reglas de config/semaforo.yaml); aquí solo se les da formato
 // y se compara la fecha del dato con hoy, como en Fuentes.
 import { MONTHS_SHORT } from '../../shared/utils/dates';
-import { formatNumber } from '../../shared/utils/format';
+import { formatNumber, formatSigned } from '../../shared/utils/format';
 import { DATOS_SECTIONS } from '../datos/datosSections';
 import { daysSince } from '../fuentes/sourcesView';
 import { FICHAS_INDICADORES } from '../overview/useIndicadorEnUrl';
@@ -25,7 +25,7 @@ export const formatearValor = (valor, unidad, decimales = 1) => {
     const cuantos = Number.isInteger(decimales) && decimales > 1 ? decimales : 1;
     const numero = formatNumber(valor, { minimumFractionDigits: cuantos, maximumFractionDigits: cuantos });
     if (unidad === '%') return `${numero}%`;
-    if (unidad === 'puntos porcentuales') return `${valor > 0 ? '+' : ''}${numero} pp`;
+    if (unidad === 'puntos porcentuales') return `${formatSigned(valor, cuantos)} pp`;
     return unidad ? `${numero} ${unidad}` : numero;
 };
 

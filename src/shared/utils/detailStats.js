@@ -1,5 +1,6 @@
 import { formatNumber } from './format';
 import { MONTHS_SHORT } from './dates';
+import { formatChange, roundChange } from './tableData';
 
 // isDaily: si no se indica, se adivina por el día (las series mensuales vienen con día 01).
 export const formatShortDate = (date, isDaily) => {
@@ -56,10 +57,10 @@ export const formatPeriodChange = (stats, isPercentUnit) => {
         ? diff
         : (stats.first.value ? (diff / Math.abs(stats.first.value)) * 100 : null);
     if (amount === null || !Number.isFinite(amount)) return null;
-    const sign = amount > 0 ? '+' : amount < 0 ? '−' : '';
+    const rounded = roundChange(amount);
     return {
-        text: `${sign}${formatNumber(Math.abs(amount), 1)}${isPercentUnit ? ' pp' : '%'}`,
-        direction: amount > 0 ? 'up' : amount < 0 ? 'down' : 'flat'
+        text: formatChange(amount, isPercentUnit),
+        direction: rounded > 0 ? 'up' : rounded < 0 ? 'down' : 'flat'
     };
 };
 

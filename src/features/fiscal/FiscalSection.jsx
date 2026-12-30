@@ -8,7 +8,7 @@ import { IconButton, Segmented } from '../../shared/components/controls';
 import { downloadCsv } from '../../shared/utils/download';
 import { formatNumber } from '../../shared/utils/format';
 import FiscalHistoryChart from './FiscalHistoryChart';
-import { FISCAL_COLORS as COLORS, formatPct, formatPesos, formatSignedPct, formatThousandMillions, pctAxis } from './fiscalFormat';
+import { FISCAL_COLORS as COLORS, formatPct, formatPesos, formatSignedPct, formatThousandMillions, pctAxis, thousandMillionsAxis } from './fiscalFormat';
 import { FISCAL_NOTES } from './fiscalNotes';
 import { findNode, monthlyRows, treeCsv } from './fiscalView';
 import useFiscalView from './useFiscalView';
@@ -25,7 +25,6 @@ const COLUMNS = [
     { key: 'pctPib', label: '% PIB', format: formatPct, opcional: true },
     { key: 'realChange', label: 'Var. real', title: 'Variación real contra los mismos meses del año anterior', format: formatSignedPct, cambio: true }
 ];
-const thousandMillionsAxis = (value) => formatNumber(value / 1e3, 0);
 
 // Series del gráfico según la partida elegida y el modo.
 const chartSetup = (selectedId, mode, historyOf, color) => {

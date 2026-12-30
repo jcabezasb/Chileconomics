@@ -29,7 +29,7 @@ const NO_MARGIN = {};
 //   label              descripción para lectores de pantalla; con ella el gráfico se recorre con las flechas.
 //   xDomain, yDomain   [mínimo, máximo] de cada eje. Las filas suelen ir en su posición (0, 1, 2...).
 //   xTicks             [{ at, label }]; los que no caben se saltan, conservando el último.
-//   yTicks, formatY    marcas del eje Y y su texto. Sin yTicks no hay eje ni grilla.
+//   yTicks, formatY    marcas del eje Y y su texto: formatY(valor, yTicks). Sin yTicks no hay eje ni grilla.
 //   targets            [{ x, y? }]: dónde se detiene el cursor. Con `y` se busca el punto más cercano en el plano.
 //   tooltip(i), dots(i) contenido del tooltip y puntos destacados [{ y, color }] del objetivo i.
 //   cursor             'line' (línea vertical), 'band' (franja del ancho de una unidad) o null.
@@ -39,7 +39,7 @@ const Plot = ({
 }) => {
     const [ref, size] = useSize();
     const [active, setActive] = useState(null); // { index, top }: objetivo elegido y altura del mouse
-    const axisWidth = yTicks.reduce((widest, value) => Math.max(widest, textWidth(formatY(value))), 0);
+    const axisWidth = yTicks.reduce((widest, value) => Math.max(widest, textWidth(formatY(value, yTicks))), 0);
     const { top = 8, right = 12, bottom = xTicks.length ? 24 : 0, left = axisWidth ? axisWidth + 12 : 0 } = margin;
     const [x0, x1] = xDomain;
     const [y0, y1] = yDomain || [yTicks[0], yTicks[yTicks.length - 1]];
@@ -104,7 +104,7 @@ const Plot = ({
                         {yTicks.map((value) => (
                             <g key={value} transform={`translate(0,${area.y(value)})`}>
                                 <line className="plot-grid" x2={area.width} />
-                                <text className="plot-tick" x={-8} dy="0.32em" textAnchor="end">{formatY(value)}</text>
+                                <text className="plot-tick" x={-8} dy="0.32em" textAnchor="end">{formatY(value, yTicks)}</text>
                             </g>
                         ))}
                         {target && cursor === 'band' ? <rect className="plot-band" x={at - area.unit / 2} width={area.unit} height={area.height} /> : null}
