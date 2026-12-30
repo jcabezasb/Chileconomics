@@ -7,8 +7,9 @@ import { paraMostrar, revisarCitas, idsCitados } from './biblioteca.js';
 import { DEFINICIONES, ejecutarHerramienta } from './herramientas.js';
 import { graficosDeRespuesta, sacarMarcas } from './graficos.js';
 import { INSTRUCCIONES } from './instrucciones.js';
+import { herramientasPedidas } from './openrouter.js';
 import { textoDePaso } from './pasos.js';
-import { cifrasSinRespaldo, numerosEnDatos, sacarSinRespaldo } from './verificar.js';
+import { cifrasSinRespaldo, hastaUltimaFrase, numerosEnDatos, sacarSinRespaldo } from './verificar.js';
 
 // Con el expediente (expediente.js) la mayoría de las preguntas se responde en la primera vuelta. Si hace falta otro dato,
 // quedan dos más: pedirlo y responder.
@@ -17,6 +18,9 @@ const MAX_TOKENS = 3000; // incluye lo que el modelo "piensa" antes de escribir 
 // Tiempo máximo de una pregunta: bastante más que lo normal (unos segundos), para el caso en que varios modelos fallen
 // seguido. Vercel corta la función a los `maxDuration` segundos de vercel.json; una prueba revisa que quede margen.
 export const PLAZO_MS = 60000;
+
+// Tope de herramientas por ronda: una respuesta usa una a tres, y un modelo descontrolado puede pedir cientos.
+export const MAX_HERRAMIENTAS = 8;
 
 export const NO_PUEDO = 'No puedo responder esa pregunta. Prueba preguntando por algún dato de la economía chilena.';
 export const SIN_RESPUESTA = 'No alcancé a armar una respuesta. Prueba con una pregunta más concreta.';
@@ -104,7 +108,9 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', e
     }, cancelada ? AbortSignal.any([AbortSignal.timeout(restante), cancelada]) : AbortSignal.timeout(restante));
     const textoDe = (datos) => {
         const contenido = datos.choices?.[0]?.message?.content;
-        return typeof contenido === 'string' ? contenido.trim() : '';
+        if (typeof contenido !== 'string') return '';
+        // Se quedó sin espacio a mitad de una frase: se muestra hasta la última completa.
+        return datos.choices[0].finish_reason === 'length' ? hastaUltimaFrase(contenido) : contenido.trim();
     };
     // Por qué vino vacía, para los registros de Vercel: modelo, motivo de término y tokens (nunca el
     // contenido de la conversación).
@@ -117,8 +123,9 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', e
     const datosLeidos = [resumen, expediente?.texto, ...datosPrevios];
     // Corre las herramientas que pidió el modelo y le devuelve su turno y un mensaje por resultado.
     const consultar = (mensaje) => {
-        historial.push({ role: 'assistant', content: mensaje.content || null, tool_calls: mensaje.tool_calls });
-        const resultados = mensaje.tool_calls.map((llamada) => resultadoHerramienta(llamada, fuente));
+        const pedidas = herramientasPedidas(mensaje).slice(0, MAX_HERRAMIENTAS);
+        historial.push({ role: 'assistant', content: mensaje.content || null, tool_calls: pedidas });
+        const resultados = pedidas.map((llamada) => resultadoHerramienta(llamada, fuente));
         consultas.push(...resultados.map((r) => r.consulta));
         resultados.flatMap((r) => r.documentos).forEach((id) => leidos.add(id));
         resultados.forEach(({ consulta }) => avisar({ tipo: 'paso', texto: textoDePaso(consulta.herramienta, consulta.entrada, fuente) }));
@@ -149,7 +156,7 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', e
                 corregida = textoDe(otra);
                 modelo = otra.model || modelo;
                 const mensaje = otra.choices?.[0]?.message;
-                if (eleccion === 'none' || !mensaje?.tool_calls?.length) break;
+                if (eleccion === 'none' || !herramientasPedidas(mensaje).length) break;
                 corregida = '';
                 consultar(mensaje);
             }
@@ -176,8 +183,7 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', e
         const mensaje = eleccion?.message;
         if (eleccion?.finish_reason === 'content_filter') return terminar(NO_PUEDO, datos.model);
 
-        const pedidas = mensaje?.tool_calls || [];
-        if (!pedidas.length || ultima) {
+        if (!herramientasPedidas(mensaje).length || ultima) {
             const texto = textoDe(datos);
             if (texto) return revisar(texto, datos);
             // Sin texto (se quedó sin espacio pensando, o pidió herramientas cuando ya no podía): se le
