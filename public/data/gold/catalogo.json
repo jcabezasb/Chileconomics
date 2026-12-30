@@ -6037,7 +6037,7 @@
    "codigo_fuente": "vix",
    "archivo": "mercados_eeuu/vix.json",
    "desde": "2015-01-02",
-   "hasta": "2026-12-28"
+   "hasta": "2026-12-29"
   },
   {
    "clave": "dipres_ingresos",
@@ -7136,7 +7136,7 @@
    "region": null,
    "codigo_fuente": "FP.CPI.TOTL.ZG",
    "archivo": "banco_mundial/mundo_inflacion.json",
-   "desde": "1960-01-01",
+   "desde": "2011-01-01",
    "hasta": "2025-01-01"
   },
   {
