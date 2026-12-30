@@ -95,6 +95,16 @@ describe('registro de conversaciones: datos personales', () => {
         expect(entrada.pregunta).toBe('RUT [RUT], fono [número]: ¿el dólar de 2010-2020?');
         expect(entrada.historial[0].texto).toBe('soy [correo]');
     });
+
+    it('los borra también si el asistente los repite, sin tocar los montos', () => {
+        const respuesta = 'Hola ana@correo.cl (12.345.678-9, +56 9 8765 4321): el PIB fue de 36.520.123 millones, 912345678 pesos por 1.234.567-8.';
+        const entrada = armarEntrada({ inicio: 0, ahora: 10, resultado: 'respondio', respuesta, mensajes: [
+            { role: 'user', content: 'Hola' }, { role: 'assistant', content: respuesta }, { role: 'user', content: '¿Y el dólar?' }] });
+        expect(entrada.respuesta).toBe('Hola [correo] ([RUT], [número]): el PIB fue de 36.520.123 millones, [número] pesos por [RUT].');
+        expect(entrada.historial.at(-1).texto).toBe(entrada.respuesta);
+        const montos = 'El dólar cerró en 912,34 y las exportaciones en 98.765.432 (2010-2020), 123.456.789 y 1.500.000 personas.';
+        expect(armarEntrada({ inicio: 0, ahora: 10, resultado: 'respondio', respuesta: montos, mensajes: [{ role: 'user', content: 'x' }] }).respuesta).toBe(montos);
+    });
 });
 
 describe('registro de conversaciones: guardar', () => {

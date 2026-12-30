@@ -29,6 +29,7 @@ pregunta -> api/chat.js
 - `api/_lib/cupoDiario.js`: el tope de preguntas al día para todo el sitio (contado en Redis).
 - `api/_lib/limites.js`: el límite por persona (5 preguntas por hora).
 - `api/_lib/registro.js`: el registro de cada pregunta (30 días en Redis), para revisar qué falla.
+- `api/_lib/vercel.js`: pide a Vercel que espere aunque la persona se haya ido (ver "Protecciones").
 - `api/_lib/datos.js`: lee gold. Solo acepta claves que están en el catálogo.
 - `api/_lib/pasos.js`: el texto de cada paso que se muestra en vivo ("Revisando la historia: Inflación").
 - `api/_lib/graficos.js`: los gráficos de la respuesta. El modelo también puede pedir uno sin gastar una consulta, con
@@ -60,6 +61,13 @@ Qué indicadores tienen expediente, sus partes y su contexto se definen en `conf
 regiones, la población o las proyecciones corren de inmediato la herramienta que corresponde. Si la pregunta no calza con
 nada, el modelo usa las herramientas como siempre.
 
+**Ante la duda, no hay expediente.** Un expediente equivocado es peor que ninguno, porque el modelo le cree. No se arma si la
+pregunta nombra otro país (`otros_paises`; no vale para el cobre y el petróleo, que son `mundial`), si es por otra serie
+que comparte la palabra (`no_si_dice`: "déficit comercial", "desempleo juvenil"), o si es por un tiempo que `periodo.js` no
+entiende o del que aún no hay datos ("hasta 2019", "ayer", un día exacto). En esos casos el modelo busca con las herramientas.
+Las preguntas reales, con lo que debe salir de cada una en tres fechas, están en `api/_lib/preguntas.test.js`: un caso que falle
+en producción se agrega ahí.
+
 **De dónde salen los aportes a la inflación.** El Banco Central publica índices de cinco partes que no se repiten y suman
 el IPC: alimentos volátiles, energía, resto de volátiles, bienes sin volátiles y servicios sin volátiles. El peso de cada
 una se despeja de los propios índices, por canasta (`pesos_canasta` en `python/calculos.py`), y el aporte es la parte de
@@ -73,9 +81,13 @@ Antes de mostrar la respuesta, `verificar.js` busca cada cifra en los datos que 
 conversación no cuenta como dato; para las preguntas anteriores, el servidor vuelve a armar sus datos desde gold.
 El error de una herramienta tampoco cuenta, porque puede repetir lo que escribió el modelo. Acepta redondeos,
 miles o millones, y la diferencia o variación entre dos cifras de la misma línea. El signo
-también cuenta: "+5%" o "subió 5%" no valen si el dato es -5%. Si alguna no aparece, se le pide al modelo
+también cuenta: "+5%" o "subió 5%" no valen si el dato es -5%, ni "cayó 5%" si es +5%. Si alguna no aparece, se le pide al modelo
 que corrija una vez, y ahí puede consultar el dato que le falte; si insiste, la frase con esa cifra se saca. **No** revisa que la frase interprete bien la cifra: eso
 sigue dependiendo del modelo.
+
+Sacar una cifra correcta es peor que dejar pasar una dudosa, así que hay cosas que no detecta: números escritos con letras
+("cinco por ciento"), una cifra inventada que coincide con otra de los datos (cerca de un tercio de las de un decimal, y la mayoría de los
+porcentajes enteros chicos), y la dirección cuando la frase es ambigua ("la caída se moderó", "el déficit subió", "el peso cayó").
 
 ### Respuesta en vivo
 
@@ -125,7 +137,7 @@ previa de Vercel o en producción, y cada pregunta gasta cupo.
 
 | Herramienta | Qué hace |
 |---|---|
-| `buscar_datos` | Busca en el catálogo (nombre, sinónimos, descripción) la clave que responde la pregunta |
+| `buscar_datos` | Busca en el catálogo (nombre, sinónimos, descripción) la clave que responde la pregunta. Las tablas (IED por país, CASEN, Banco Mundial) no las lee ninguna herramienta: solo dice que están en el sitio |
 | `ultimo_dato` | Último valor, su fecha y el dato anterior |
 | `serie` | Valores entre dos fechas; si son muchos, promedios por mes, trimestre o año |
 | `variacion` | Cambio entre dos fechas: % para niveles, diferencia en puntos para tasas (según el catálogo) |
@@ -170,7 +182,8 @@ compraron al menos US$10 de créditos. Para que el chat no se coma el cupo que s
   cobre, en 29 segundos: no era falta de tiempo).
 - **50 preguntas al día para todo el sitio** (`CHAT_PREGUNTAS_DIARIAS` lo cambia): lo normal es
   gastar entre 50 y 150 llamadas diarias, más los intentos en modelos saturados. El informe de los miércoles dice cuántas se usan.
-- **5 preguntas por hora por persona**, para que nadie gaste solo el cupo del día.
+- **5 preguntas por hora por persona**, para que nadie gaste solo el cupo del día. Una petición mal formada no cuenta.
+- Si ningún modelo alcanzó a responder, la pregunta vuelve al cupo del día (no al de la persona).
 
 El tope diario necesita un contador compartido, porque Vercel corre varias copias de la función y cada
 una olvida todo al apagarse. Ese contador vive en una base Redis gratuita (`REDIS_URL`; también sirve
@@ -248,7 +261,8 @@ queda guardada en la misma base Redis del tope diario (`api/_lib/registro.js`):
   el modelo que respondió, las herramientas que pidió y, si falló, el tipo y el mensaje del error. No
   se guarda la IP ni ningún otro dato de quien pregunta, y antes de guardar se borra de sus
   preguntas lo que parezca correo, RUT o teléfono. Un nombre o una dirección no se detectan (por eso el aviso
-  pide no escribirlos).
+  pide no escribirlos). De las respuestas se borra solo lo que tiene forma clara de correo, RUT con guion o teléfono,
+  para no borrar montos.
 - **Cómo terminó** (`resultado`): `respondio`, `sin_respuesta` (el modelo no armó texto), `no_puede`
   (el proveedor filtró la pregunta), `detenida` (la persona la detuvo o cerró la página),
   `tiempo_agotado`, `limite_modelos` (OpenRouter sin cupo o sin saldo), `error_modelo`, `error`,
@@ -301,7 +315,7 @@ Las preguntas de las vistas previas no se cuentan.
 
 ## Protecciones
 
-- Hasta 15 preguntas cada 10 minutos por IP (en la memoria de cada instancia: es un freno básico; el
+- Hasta 5 preguntas por hora por IP (en la memoria de cada instancia: es un freno básico; el
   tope real es el cupo de OpenRouter).
 - Preguntas de hasta 1.000 caracteres y solo los últimos 10 mensajes de la conversación.
 - Las herramientas solo leen gold, no escriben nada, y solo aceptan claves del catálogo.
@@ -311,5 +325,10 @@ Las preguntas de las vistas previas no se cuentan.
   `vercel.json`); si se pasa, el chat avisa que tardó demasiado. Lo normal son unos segundos: el resto es margen para
   cuando varios modelos fallan seguido. Mientras espera, la
   persona puede detener la respuesta (el botón de enviar pasa a ser ■) o empezar una conversación
-  nueva; en ambos casos la función deja de esperar al modelo.
+  nueva; en ambos casos la función deja de esperar al modelo. En Vercel eso necesita `supportsCancellation` en `vercel.json`;
+  como al cancelar Vercel puede terminar la función de inmediato, `api/_lib/vercel.js` le pide esperar a que se guarde el registro
+  (`detenida`). Esto solo se puede comprobar en una vista previa: detener una pregunta y ver que aparezca en
+  `chat:registro:preview:...` (hace falta una base conectada a *Preview*).
+- Si una respuesta llega cortada por largo se prueba otro modelo; si ninguno contesta completo, se muestra hasta la última
+  frase completa.
 - El texto del modelo se muestra como texto (párrafos, listas y negritas), nunca como HTML.

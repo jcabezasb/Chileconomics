@@ -6,7 +6,7 @@ import { MARCA } from './graficos.js';
 import { sinTildes } from './texto.js';
 
 const NUMERO = /(?<![\w.,])[-−+]?(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)(?![\w])/g;
-const SIN_UNIDAD = /^\s*(?:%|puntos?\b|pp\b|pesos\b|dolares\b|millones\b|mil\b)/;
+const SIN_UNIDAD = /^\s*(?:%|por ciento\b|puntos?\b|pp\b|pesos\b|dolares\b|millones\b|mil\b)/;
 
 // "1.035,9" -> { valor: 1035.9, decimales: 1 }
 const leer = (crudo) => {
@@ -15,23 +15,54 @@ const leer = (crudo) => {
     return { valor: Number(limpio), decimales: (limpio.split('.')[1] || '').length };
 };
 
-// El signo que la respuesta afirma: escrito ("+5,2%") o dicho justo antes ("subió un 5,2%"). "Cayó 5,2%" no afirma ninguno:
-// así se cuenta bien un -5,2%.
-const SUBE = /\b(?:subio|aumento|crecio|avanzo|alza|incremento|crecimiento)(?: de)?(?: un)? $/;
-const signoDe = (escrito, antes) => (escrito === '+' || (!escrito && SUBE.test(sinTildes(antes))) ? 1 : Number(/[-−]/.test(escrito)) * -1);
+// El signo que la respuesta afirma: escrito ("+5,2%") o dicho justo antes ("subió un 5,2%", "una caída de 5,2%"). Ante la duda
+// no afirma ninguno (0), porque sacar una cifra correcta es peor que dejar pasar una dudosa: "cayó a 4,8%" y "de 5% a 4,8%"
+// son niveles; "la caída se redujo" mezcla direcciones; y si sube el déficit (o el peso), el dato del balance (o del dólar) baja.
+const CERCA_DE = '(?: (?:en|un|cerca de|casi|alrededor de|aproximadamente|mas de|menos de))*';
+const VERBOS_ALZA = 'subio|aumento|crecio|avanzo|repunto|se expandio';
+const NOMBRES_ALZA = 'alza|incremento|crecimiento|aumento|repunte|avance';
+const VERBOS_BAJA = 'bajo|cayo|disminuyo|retrocedio|se contrajo|descendio';
+const NOMBRES_BAJA = 'baja|caida|disminucion|descenso|retroceso|contraccion|reduccion';
+const direccion = (verbos, nombres) => new RegExp(`\\b(?:(?:${verbos})|(?:${nombres})(?: anual| real)?(?: fue)?(?: de)?)${CERCA_DE} $`);
+const [SUBE, BAJA] = [direccion(VERBOS_ALZA, NOMBRES_ALZA), direccion(VERBOS_BAJA, NOMBRES_BAJA)];
+const HABLA_DE_ALZA = new RegExp(`\\b(?:${VERBOS_ALZA}|${NOMBRES_ALZA})\\b`);
+const HABLA_DE_BAJA = new RegExp(`\\b(?:${VERBOS_BAJA}|${NOMBRES_BAJA}|redujo|modero|menor|menos)\\b`);
+const AL_REVES = /\b(?:deficit|peso|perdida|deuda)\b/;
+const DE_A = /^\s*(?:%|puntos?|por ciento)?\s*(?:a|hasta)\s+[-−+]?\d/; // "un alza de 3% a 4%": es un nivel
 
-const numerosDe = (texto) => [...texto.matchAll(NUMERO)].map((m) => ({
-    crudo: m[0], ...leer(m[1]), signo: signoDe(m[0].slice(0, -m[1].length), texto.slice(Math.max(0, m.index - 24), m.index)), resto: sinTildes(texto.slice(m.index + m[0].length, m.index + m[0].length + 12))
-}));
+const signoDe = (escrito, antes, resto) => {
+    if (escrito) return escrito === '+' ? 1 : -1;
+    const frase = sinTildes(antes).split(/[.,;:!?(]\s+/).at(-1); // solo lo que va en la misma parte de la frase
+    if (DE_A.test(resto) || AL_REVES.test(frase)) return 0;
+    if (SUBE.test(frase)) return HABLA_DE_BAJA.test(frase) ? 0 : 1;
+    if (BAJA.test(frase)) return HABLA_DE_ALZA.test(frase) ? 0 : -1;
+    return 0;
+};
+
+const numerosDe = (texto) => [...texto.matchAll(NUMERO)].map((m) => {
+    const resto = sinTildes(texto.slice(m.index + m[0].length, m.index + m[0].length + 20));
+    return { crudo: m[0], ...leer(m[1]), signo: signoDe(m[0].slice(0, -m[1].length), texto.slice(Math.max(0, m.index - 90), m.index), resto), resto };
+});
+
+// Los informes dicen las bajas con palabras ("el consumo cayó 0,3%"): ahí el número vale también como negativo.
+const DICE_UNA_BAJA = /\b(?:baj|ca[iy]|cae|disminu|retroce|redu|contrac|contraj|contraer|descen|menor|menos|deficit|negativ|perd|recort|debajo|deprec)/;
+// "- 2025: bajó, cerró en 3,4" (expediente.js): 3,4 es un nivel, y el cambio ya va con su signo.
+const ANIO_EN_UNA_LINEA = /^- \d{4}: /;
+const FRASES = /(?<=[.;:]\s|"|\n)/;
 
 // Los números de los datos, con su signo. En JSON van con punto decimal ("1035.123"), que en chileno podrían ser miles: valen ambos.
 export const numerosEnDatos = (textos) => {
     const valores = new Set();
     textos.forEach((texto) => {
-        [...String(texto || '').replace(/\d{4}-\d{2}(-\d{2})?/g, ' ').matchAll(/((?<![\w.,)%])[-−])?(\d+(?:[.,]\d+)*)/g)].forEach(([, menos, crudo]) => {
-            const signo = menos ? -1 : 1;
-            valores.add(signo * leer(crudo).valor);
-            if (/^\d+\.\d+$/.test(crudo)) valores.add(signo * Number(crudo));
+        String(texto || '').replace(/\d{4}-\d{2}(-\d{2})?/g, ' ').split(FRASES).forEach((frase) => {
+            const baja = !ANIO_EN_UNA_LINEA.test(frase) && DICE_UNA_BAJA.test(sinTildes(frase));
+            [...frase.matchAll(/((?<![\w.,)%])[-−])?(\d+(?:[.,]\d+)*)/g)].forEach(([, menos, crudo]) => {
+                const leidos = [leer(crudo).valor, ...(/^\d+\.\d+$/.test(crudo) ? [Number(crudo)] : [])];
+                leidos.forEach((valor) => {
+                    valores.add(menos ? -valor : valor);
+                    if (baja) valores.add(-valor);
+                });
+            });
         });
     });
     valores.delete(NaN);
@@ -96,3 +127,7 @@ const limpiarLinea = (linea, datos) => {
 /** Saca las frases que tienen una cifra sin respaldo. */
 export const sacarSinRespaldo = (respuesta, datos) => respuesta.split('\n')
     .flatMap((linea) => (linea.trim() ? [limpiarLinea(linea, datos)].filter(Boolean) : [linea])).join('\n').trim();
+
+// Hasta la última frase completa de un texto que quedó cortado ('' si no hay ninguna). "2." al comienzo de una línea es el
+// número de una lista, no el final de una frase.
+export const hastaUltimaFrase = (texto) => (texto.match(/^[\s\S]*(?<!(?:^|\n)\s*\d{1,2})[.!?](?:\*\*)?(?:\s*\[[^\]\n]*\])*(?=\s|$)/)?.[0] || '').trim();

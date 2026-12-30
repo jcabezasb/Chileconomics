@@ -3,7 +3,11 @@
 # al modelo de una vez, en lugar de que el modelo los vaya pidiendo de a uno. python/construir_gold.py los publica en
 # public/data/gold/expedientes.json, con un resumen de cada año (cierre, promedio, mínimo y máximo).
 #
-#   palabras   cómo se nombra el indicador en una pregunta (sin tildes, en minúsculas)
+#   palabras   cómo se nombra el indicador en una pregunta (sin tildes, en minúsculas; son expresiones regulares)
+#   no_si_dice  opcional: con estas palabras la pregunta es por otro dato ("déficit comercial" no es el balance fiscal,
+#              "tasa de interés hipotecaria" no es la TPM). Entonces no hay expediente de este indicador y el modelo busca
+#              con sus herramientas: es más lento, pero no responde con la cifra de otra cosa
+#   mundial    true si el precio es el mismo en todo el mundo: nombrar otro país no cambia el dato
 #   tema       tema de la biblioteca con las razones (config/biblioteca.yaml)
 #   referencia  opcional: con qué comparar el dato
 #   partes     de qué está hecho: sus series, con un nombre corto
@@ -13,9 +17,101 @@
 # Meses en que empieza cada canasta del IPC del INE (el mes base). Los pesos de cada parte se calculan por canasta.
 canastas_ipc: ["2008-12", "2013-12", "2018-12", "2023-12"]
 
+# Otros países y zonas (sin tildes, expresiones regulares). El sitio es de Chile: si la pregunta nombra uno, no se arma el
+# expediente con el dato chileno. Ante la duda, mejor agregar uno que faltar.
+otros_paises:
+  - pais(es)?
+  - mundo
+  - mundial(es)?
+  - global(es)?
+  - latinoamerica\w*
+  - america latina
+  - sudamerica\w*
+  - centroamerica\w*
+  - ocde
+  - g7
+  - g20
+  - brics
+  - europa
+  - europe[oa]s?
+  - eurozona
+  - zona euro
+  - asia
+  - africa
+  - economias (avanzadas|desarrolladas|emergentes)
+  - estados unidos
+  - estadounidenses?
+  - ee\.? ?uu
+  - (en|de) usa
+  - norteamerica\w*
+  - gring[oa]s?
+  - fed
+  - reserva federal
+  - argentin[oa]s?
+  - peru
+  - peruan[oa]s?
+  - bolivia\w*
+  - brasil\w*
+  - uruguay\w*
+  - paraguay\w*
+  - colombia\w*
+  - ecuador
+  - ecuatorian[oa]s?
+  - venezuela
+  - venezolan[oa]s?
+  - mexico
+  - mexican[oa]s?
+  - costa rica
+  - panama
+  - cuba
+  - haiti
+  - canada
+  - canadienses?
+  - china
+  - chin[oa]s?
+  - japon
+  - japones(es|a|as)?
+  - corea
+  - corean[oa]s?
+  - india
+  - indonesia
+  - vietnam
+  - australia\w*
+  - nueva zelanda
+  - espana
+  - espanol(es|a|as)?
+  - portugal
+  - francia
+  - frances(es|a|as)?
+  - alemania
+  - aleman(es|a|as)?
+  - italia\w*
+  - inglaterra
+  - ingles(es|a|as)?
+  - reino unido
+  - britanic[oa]s?
+  - irlanda
+  - suiza
+  - suecia
+  - noruega
+  - polonia
+  - grecia
+  - turquia
+  - rusia
+  - rus[oa]s?
+  - ucrania\w*
+  - israel
+  - iran
+  - arabia saudita
+  - egipto
+  - sudafrica\w*
+  - nigeria
+
 indicadores:
   inflacion:
-    palabras: [inflacion, ipc, precios, costo de la vida]
+    # "Los precios del cobre" son otra cosa.
+    palabras: [inflacion, ipc, 'precios(?! del? (el |la |las |los )?(cobre|petroleo|dolar|vivienda|casas|departamentos|bencina|combustibles|acciones|litio))', costo de la vida]
+    no_si_dice: [subyacente, sin volatiles]
     tema: inflacion
     referencia: La meta del Banco Central es una inflación de 3% en un horizonte de dos años.
     suman: true
@@ -28,6 +124,8 @@ indicadores:
     acompanan: [inflacion_subyacente, dolar, petroleo_wti, tpm]
   imacec_var12m:
     palabras: [imacec, actividad, economia, crecimiento, crecio]
+    # "¿Cuánto creció el consumo?" es por otra serie.
+    no_si_dice: [per capita, 'por (habitante|persona)', consumo, inversion, 'exportacion(es)?', 'importacion(es)?', comercio exterior, deuda, gasto, credito, 'salarios?', 'sueldos?', remuneraciones, ventas, turismo, bolsa]
     tema: actividad
     partes:
       imacec_mineria_var12m: minería
@@ -38,6 +136,8 @@ indicadores:
     acompanan: [desempleo, tpm, cobre]
   pib_crecimiento:
     palabras: [pib, producto interno bruto]
+    # "El gasto como % del PIB" es por el gasto.
+    no_si_dice: [per capita, 'por (habitante|persona)', '(porcentaje|proporcion|parte|puntos|por ciento) del (pib|producto)', como porcentaje, nominal, composicion, ppa, paridad de poder, consumo, inversion, 'exportacion(es)?', 'importacion(es)?', deuda, gasto, deficit, superavit, balance]
     tema: actividad
     partes:
       imacec_mineria_var12m: minería
@@ -47,6 +147,7 @@ indicadores:
     acompanan: [desempleo, tpm, cobre]
   desempleo:
     palabras: [desempleo, desocupacion, cesantia, empleo]
+    no_si_dice: ['juvenil(es)?', jovenes, 'mujer(es)?', 'hombres?', 'femenin[oa]', 'masculin[oa]', 'migrantes?', 'extranjeros?', 'informal(es|idad)?', 'seguro de (cesantia|desempleo)', empleo publico, 'por (edad|sexo|genero|sector|rama)']
     tema: empleo
     partes:
       ocupados_regiones: personas con empleo
@@ -54,22 +155,42 @@ indicadores:
     acompanan: [imacec_var12m, imacec_comercio_var12m, imacec_servicios_var12m]
   dolar:
     palabras: [dolar, tipo de cambio, peso chileno]
+    no_si_dice: ['tipo de cambio (real|multilateral)', 'euros?', 'libras?', 'yen(es)?', 'yuan(es)?', dolar blue, dxy]
     tema: sector_externo
     acompanan: [dolar_global, cobre, diferencial_tasas_2, tpm]
   cobre:
     palabras: [cobre]
+    # El expediente es del precio.
+    no_si_dice: ['(produccion|exportacion(es)?|ventas|reservas|toneladas) (de |del )?cobre', '(produjo|exporto|exporta|produce)', codelco, royalty]
+    mundial: true
     tema: sector_externo
     acompanan: [dolar_global, vix, petroleo_wti]
   petroleo_wti:
     palabras: [petroleo, wti]
+    no_si_dice: [brent, '(produccion|importacion(es)?|consumo|reservas) (de |del )?petroleo']
+    mundial: true
     tema: sector_externo
     acompanan: [dolar_global, vix, cobre]
   tpm:
     palabras: [tpm, tasa de politica, tasa de interes, tasa del banco central, politica monetaria]
+    no_si_dice:
+      - hipotecari[oa]s?
+      - creditos?
+      - consumo
+      - tarjetas?
+      - depositos?
+      - captacion
+      - bonos?
+      - largo plazo
+      - tasas? (de interes )?real(es)?
+      - a (\d+|dos|cinco|diez|veinte|treinta) anos
+      - bcp
+      - bcu
     tema: politica_monetaria
     acompanan: [inflacion, inflacion_subyacente, imacec_var12m, effr]
   balance_fiscal_pib:
     palabras: [balance fiscal, deficit fiscal, deficit, superavit, cuentas fiscales]
+    no_si_dice: [cuenta corriente, 'comercial(es)?', balanza, 'estructural(es)?', primario, habitacional, 'de viviendas?']
     tema: finanzas_publicas
     partes:
       ingresos_fiscales_pib: ingresos del gobierno

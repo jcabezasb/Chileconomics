@@ -17,7 +17,7 @@
 //                       y se guarda 30 días el registro de cada pregunta (ver registro.js)
 import { createClient } from 'redis';
 import { conversar } from './_lib/conversar.js';
-import { contadorDesdeEntorno, quedaCupo, topeDesde } from './_lib/cupoDiario.js';
+import { contadorDesdeEntorno, devolverCupo, quedaCupo, topeDesde } from './_lib/cupoDiario.js';
 import { crearFuente, leerDelDisco } from './_lib/datos.js';
 import { armarExpediente, datosAnteriores } from './_lib/expediente.js';
 import { limitar } from './_lib/limites.js';
@@ -25,6 +25,8 @@ import { validarMensajes } from './_lib/mensajes.js';
 import { crearLlamada, ErrorDelModelo, modelosDesde } from './_lib/openrouter.js';
 import { anotar, armarEntrada, registroDesdeEntorno, resultadoDeError, resultadoDeRespuesta } from './_lib/registro.js';
 import { armarResumen } from './_lib/resumen.js';
+import { mantenerViva } from './_lib/vercel.js';
+import { fechaDeChile } from './_lib/texto.js';
 
 const fuente = crearFuente(leerDelDisco);
 const contador = contadorDesdeEntorno(process.env, createClient);
@@ -40,8 +42,6 @@ const responder = (res, estado, cuerpo) => {
     res.status(estado).json(cuerpo);
 };
 
-const fechaDeChile = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date());
-
 // Qué decirle a la persona según lo que falló.
 const mensajeDeError = (err) => {
     if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
@@ -55,7 +55,7 @@ const mensajeDeError = (err) => {
     return [500, 'El chat no pudo responder. Intenta de nuevo.'];
 };
 
-export default async function handler(req, res) {
+const atender = async (req, res) => {
     const clave = process.env.OPENROUTER_API_KEY;
     if (req.method === 'GET') {
         // El estado cambia solo al configurar la clave: la CDN de Vercel lo guarda 1 hora, así cada visita
@@ -66,18 +66,21 @@ export default async function handler(req, res) {
     if (req.method !== 'POST') return responder(res, 405, { error: 'Método no permitido.' });
     if (!clave) return responder(res, 503, { error: 'El chat no está disponible por ahora.' });
 
+    // Se valida antes de contar: una petición mal formada no gasta las preguntas de esa persona.
+    const { mensajes, error } = validarMensajes(req.body?.mensajes);
+    if (error) return responder(res, 400, { error });
+
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'desconocida';
     if (!limitar(ip)) {
         return responder(res, 429, { error: 'Hiciste muchas preguntas seguidas. Espera un rato y vuelve a intentarlo.' });
     }
 
-    const { mensajes, error } = validarMensajes(req.body?.mensajes);
-    if (error) return responder(res, 400, { error });
-
     // Si la persona detiene la pregunta o cierra la página, no se empieza o se deja de esperar al
-    // modelo (sin esto, la función seguiría ocupada hasta el plazo, que es de varios minutos).
+    // modelo (sin esto, la función seguiría ocupada hasta el plazo, PLAZO_MS). En Vercel el aviso llega como un error de la
+    // petición, y solo con "supportsCancellation" en vercel.json; en un servidor común, al cerrarse la respuesta.
     const persona = new AbortController();
     res.on('close', () => { if (!res.writableEnded) persona.abort(); });
+    req.on('error', () => persona.abort());
 
     // El tope del día se revisa al final, para no gastar cupo en peticiones que igual se rechazan.
     const recibida = Date.now(); // el registro usa este momento: de él depende cuándo se borra
@@ -149,12 +152,25 @@ export default async function handler(req, res) {
         console.error('Chat: error', err?.estado || err?.name, err?.message, `(${Date.now() - inicio} ms)`);
         const anotada = { inicio: recibida, resultado: resultadoDeError(err), mensajes, consultas, error: err, intentos, revision };
         const [estado, texto] = mensajeDeError(err);
+        // Si ningún modelo respondió, la pregunta no se descuenta del cupo del día.
+        const cerrar = () => Promise.all([
+            registrar(anotada),
+            intentos.some((i) => i.estado === 'ok') ? null : devolverCupo({ contar: contador.contar, dia: hoy })
+        ]);
         if (!enVivo) {
-            await registrar(anotada);
+            await cerrar();
             return responder(res, estado, { error: texto });
         }
         enviar({ tipo: 'error', error: texto });
-        await registrar(anotada);
+        await cerrar();
         return res.end();
     }
+};
+
+// Si la persona se va, Vercel puede terminar la función de inmediato: se le pide que espere, para alcanzar a cortar las
+// llamadas al modelo y guardar el registro.
+export default function handler(req, res) {
+    const respuesta = atender(req, res);
+    mantenerViva(respuesta);
+    return respuesta;
 }

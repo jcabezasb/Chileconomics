@@ -5,6 +5,7 @@
 // `ejecutar(entrada, fuente)` (lo que corre aquí). Si la entrada no sirve, `ejecutar` lanza un Error
 // con un mensaje que el modelo puede leer para corregir la pregunta.
 import { documentosDe, escribirCita, repartirEnElTiempo } from './biblioteca.js';
+import { fechaDeChile } from './texto.js';
 
 const FRECUENCIAS = { D: 'diaria', M: 'mensual', T: 'trimestral', A: 'anual' };
 const MAX_PUNTOS = 150;
@@ -29,6 +30,7 @@ const palabras = (texto) => normalizar(texto)
     .filter((p) => p.length > 1 && !PALABRAS_VACIAS.has(p));
 
 const texto = (valor, campo) => {
+    if (Number.isFinite(valor)) return String(valor); // un modelo chico manda 2027 en vez de "2027"
     if (typeof valor !== 'string' || !valor.trim()) throw new Error(`Falta "${campo}" (texto).`);
     return valor.trim();
 };
@@ -38,7 +40,7 @@ export const fechaOpcional = (valor, campo) => {
     const limpio = String(valor).trim();
     // Acepta "2024", "2024-03" o "2024-03-15".
     const m = limpio.match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/);
-    if (!m) throw new Error(`"${campo}" debe ser una fecha AAAA, AAAA-MM o AAAA-MM-DD.`);
+    if (!m || Number(m[2] || 1) < 1 || Number(m[2] || 1) > 12 || Number(m[3] || 1) < 1 || Number(m[3] || 1) > 31) throw new Error(`"${campo}" debe ser una fecha AAAA, AAAA-MM o AAAA-MM-DD.`);
     return `${m[1]}-${m[2] || '01'}-${m[3] || '01'}`;
 };
 
@@ -55,7 +57,9 @@ const serieDe = (fuente, clave) => {
     const meta = fuente.meta(clave);
     if (!meta) throw new Error(`No existe la clave "${clave}". Usa buscar_datos para encontrar la clave correcta.`);
     if (meta.tipo === 'tabla') {
-        throw new Error(`"${clave}" es una tabla, no una serie: usa finanzas_publicas o proyecciones_crecimiento.`);
+        throw new Error(/^proyecciones_/.test(clave)
+            ? `"${clave}" es una tabla: usa la herramienta proyecciones_crecimiento.`
+            : `"${clave}" es una tabla que no puedes leer. Dilo así, con su nombre ("${meta.nombre}"): está en el sitio, en Datos > Lago de datos.`);
     }
     const datos = fuente.datos(clave);
     if (!datos || !datos.length) throw new Error(`"${clave}" no tiene datos publicados.`);
@@ -84,7 +88,7 @@ export const datoEn = (datos, fecha) => {
 };
 
 // Los datos hasta hoy: la población trae además proyecciones (hasta 2070), y "el último dato" no puede ser una de ellas.
-export const hastaHoy = (datos, hoy = new Date().toISOString().slice(0, 10)) => {
+export const hastaHoy = (datos, hoy = fechaDeChile()) => {
     if (!datos?.length || datos[datos.length - 1].date <= hoy) return datos;
     const vigentes = datos.filter((p) => p.date <= hoy);
     return vigentes.length ? vigentes : datos;
@@ -134,7 +138,7 @@ const buscarDatos = {
             ...indicadores.map((i) => ({ ...i, clave: i.id, tipo: 'indicador', sinonimos: [] })),
             ...series
         ];
-        const resultados = candidatos
+        const encontrados = candidatos
             .map((c) => {
                 const campos = [
                     [palabras(c.nombre), 3], [palabras((c.sinonimos || []).join(' ')), 3],
@@ -149,10 +153,14 @@ const buscarDatos = {
                 });
                 // Se exige que coincidan casi todas las palabras buscadas; los indicadores suben un poco.
                 const suficiente = coincidencias >= Math.max(1, buscadas.length - 1);
-                return { c, puntaje: suficiente ? puntaje * (c.tipo === 'indicador' ? 1.2 : 1) + coincidencias : 0 };
+                return { c, coincidencias, puntaje: suficiente ? puntaje * (c.tipo === 'indicador' ? 1.2 : 1) + coincidencias : 0 };
             })
             .filter((r) => r.puntaje > 0)
-            .sort((a, b) => b.puntaje - a.puntaje)
+            .sort((a, b) => b.puntaje - a.puntaje);
+        // Las tablas se nombran aparte: ninguna herramienta lee su contenido, y pedirlas gastaba una ronda en un error.
+        const tablas = encontrados.filter(({ c }) => c.tipo === 'tabla').slice(0, 3).map(({ c }) => c.nombre);
+        const deSeries = encontrados.filter(({ c }) => c.tipo !== 'tabla');
+        const resultados = deSeries
             .slice(0, 8)
             .map(({ c }) => ({
                 ...describir(c),
@@ -160,9 +168,13 @@ const buscarDatos = {
                 descripcion: c.descripcion,
                 ...(c.desde ? { desde: c.desde, hasta: c.hasta } : {})
             }));
-        return resultados.length
-            ? { resultados }
-            : { resultados: [], nota: 'No hay series con esas palabras. Prueba con otras (por ejemplo, sinónimos).' };
+        const notas = [
+            !resultados.length && 'No hay series con esas palabras. Prueba con otras (por ejemplo, sinónimos).',
+            resultados.length && deSeries.every((r) => r.coincidencias < buscadas.length)
+                && 'Ninguna serie calza con todas las palabras: revisa que sea el dato pedido (puede ser un total, o de Chile y no de otro país). Si no lo es, dilo.',
+            tablas.length && `El sitio también tiene estas tablas, que no puedes leer: ${tablas.join('; ')}. Si preguntan por eso, di que están en Datos > Lago de datos.`
+        ].filter(Boolean);
+        return { resultados, ...(notas.length ? { nota: notas.join(' ') } : {}) };
     }
 };
 
@@ -217,7 +229,7 @@ const serie = {
         const tramo = entreFechas(datos, desde, hastaOpcional(entrada.hasta));
         if (!tramo.length) throw new Error(`No hay datos de "${meta.clave}" entre esas fechas (hay desde ${datos[0].date} hasta ${datos[datos.length - 1].date}).`);
         let periodo = entrada.agrupar && entrada.agrupar !== 'ninguno' ? entrada.agrupar : null;
-        if (periodo && !clavePeriodo[periodo]) throw new Error('"agrupar" debe ser ninguno, mes, trimestre o anio.');
+        if (periodo && !Object.hasOwn(clavePeriodo, periodo)) throw new Error('"agrupar" debe ser ninguno, mes, trimestre o anio.');
         if (!periodo && tramo.length > MAX_PUNTOS) {
             periodo = ['mes', 'trimestre', 'anio'].find((p) => agrupar(tramo, p).length <= MAX_PUNTOS) || 'anio';
         }
@@ -373,7 +385,7 @@ const compararRegiones = {
                 }))
             };
         }
-        const plantilla = TEMAS_REGIONALES[tema];
+        const plantilla = Object.hasOwn(TEMAS_REGIONALES, tema) ? TEMAS_REGIONALES[tema] : null;
         if (!plantilla) throw new Error(`Tema desconocido: usa ${['pib_per_capita', ...Object.keys(TEMAS_REGIONALES)].join(', ')}.`);
         const patron = new RegExp(`^${plantilla.replace('{r}', '([A-Z]+)')}$`);
         const { series, indicadores } = fuente.catalogo();
