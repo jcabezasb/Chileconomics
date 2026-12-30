@@ -47,6 +47,25 @@ def test_api_errors_and_incomplete_responses_are_rejected():
         bm.filas(json.dumps([{"message": [{"id": "120", "value": "Invalid value"}]}]).encode())
 
 
+def test_empty_or_partial_responses_are_rejected():
+    vacia = b'[{"page":0,"pages":0,"per_page":0,"total":0,"sourceid":null,"lastupdated":null},null]'  # respuesta real
+    parcial = json.dumps([{"pages": 1, "total": 17556}, [fila("CHL", 2024, 1)]]).encode()
+    for contenido in (vacia, parcial):
+        with pytest.raises(bm.RespuestaIncompleta, match="filas"):
+            bm.filas(contenido)
+
+
+def test_a_response_with_a_year_per_country_does_not_erase_the_history(lago, monkeypatch):
+    # Lo que pasó con la inflación el 30 de diciembre de 2026: llegó solo el último año de cada país.
+    completa = respuesta([fila(pais, anio, 3.0) for pais in ("CHL", "URY") for anio in range(1960, 2026)])
+    recortada = respuesta([fila("CHL", 2025, 3.0), fila("URY", 2025, 3.0)])
+    monkeypatch.setattr(bm, "INDICADORES", {"mundo_inflacion": {"codigo": "X", "unidad": "%"}})
+    for contenido, codigo in ((completa, 0), (recortada, 1), (completa, 0)):
+        monkeypatch.setattr(bm, "bajar", lambda url, contenido=contenido: PAISES if "/es/country" in url else contenido)
+        assert bm.main() == codigo
+        assert len(silver.leer_registros("banco_mundial", "mundo_inflacion.json")) == 132
+
+
 def test_silver_and_gold_with_chile_ranking(lago, monkeypatch):
     bronze = {"paises": PAISES,
               "mundo_gini": respuesta([fila("CHL", 2022, 43.2), fila("URY", 2022, 40.6), fila("LCN", 2022, 50.0),
