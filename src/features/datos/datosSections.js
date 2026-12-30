@@ -7,6 +7,7 @@ export const DATOS_SECTIONS = [
     { id: 'regiones', label: 'Regiones', detalle: 'PIB, desempleo, población' },
     { id: 'ied', label: 'Inversión extranjera', detalle: 'por país y sector' },
     { id: 'pib', label: 'PIB', detalle: 'de qué se compone' },
+    { id: 'comercio', label: 'Comercio exterior', detalle: 'exportaciones, importaciones' },
     { id: 'fiscal', label: 'Finanzas públicas', detalle: 'ingresos y gastos' },
     { id: 'fuentes', label: 'Fuentes', detalle: 'de dónde sale cada dato' },
     { id: 'biblioteca', label: 'Biblioteca', detalle: 'IPoM y otros informes' },

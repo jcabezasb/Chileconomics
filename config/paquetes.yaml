@@ -14,7 +14,8 @@
 
 # La curva que acompaña todas las páginas y el índice de la portada (src/app/linea).
 linea:
-  - series: [inflacion, dolar, imacec_var12m, desempleo, cobre, tpm, pib_crecimiento, ied_total, balance_fiscal_pib]
+  - series: [inflacion, dolar, imacec_var12m, desempleo, cobre, tpm, pib_crecimiento, ied_total, balance_fiscal_pib,
+             exportaciones_bienes_12m]
     anios: 15
     mensual: true
 

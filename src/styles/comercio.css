@@ -1,0 +1,52 @@
+/* Sección Comercio exterior (src/features/comercio). Las fichas, la tabla y el panel de historia son los de fiscal.css. */
+
+.comercio-periodo,
+.comercio-unidad {
+    margin: 0 0 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+}
+
+.comercio-unidad {
+    margin: 0.9rem 0 0;
+}
+
+.comercio-fichas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem 1.8rem;
+}
+
+.comercio-enlace a {
+    color: var(--accent-text);
+}
+
+.comercio-grafico {
+    height: 280px;
+    margin-top: 0.4rem;
+}
+
+@media (max-width: 960px) {
+    .comercio-fichas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .comercio-fichas {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.6rem;
+    }
+
+    .comercio-grafico {
+        height: 230px;
+    }
+}
+
+/* Los tres botones del gráfico en una línea, y los de tabla y volver debajo */
+@media (max-width: 640px) {
+    .comercio-section .fiscal-detail-actions {
+        flex-wrap: wrap;
+    }
+}

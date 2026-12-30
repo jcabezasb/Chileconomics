@@ -121,6 +121,8 @@ python -m pytest python/tests
   pesos y variaciones vienen de gold).
 - `src/features/fiscal/`: finanzas públicas (DIPRES). Monto, % del PIB y variación real vienen de
   gold; `fiscalView.js` arma árbol e historia; textos de cada partida en `fiscalNotes.js`.
+- `src/features/comercio/`: comercio exterior de bienes. Lee `comercio_resumen.json` (fichas, árbol y totales) y pide
+  `comercio_exterior.json`, más pesado, recién al elegir un producto. Todo viene calculado de gold; textos y filas en `comercioView.js`.
 - `src/features/fuentes/`: sección Fuentes. Qué es cada fuente en `sourcesCatalog.js`; las fechas
   (último dato y `checked_at`, día en que se revisó la fuente) se leen de los JSON en `sourcesView.js`,
   que marca como atrasada una fuente con más de `maximo_dias_sin_revisar` días sin revisarse (de gold `fuentes.json`).
@@ -152,6 +154,7 @@ python -m pytest python/tests
   sin ejes; `trama.js`, la trama de puntos del sitio (también la usa la curva del encabezado). Estilo de todo gráfico: línea fina
   y recta entre datos, trama bajo la serie principal, sin degradados ni brillos; en mapas y franjas, la variable `--trama`.
 - `src/shared/components/TrendChart.jsx`: gráfico de líneas en el tiempo (`detailed` agrega ejes).
+- `src/shared/components/TreeTable.jsx`: tabla desplegable de un total y sus partes (finanzas públicas y comercio exterior).
 - `src/shared/components/DataReveal.jsx`: efecto de carga de todas las secciones de Datos (`ascii-reveal`,
   estilo dither, copiado en `src/vendor/ascii-reveal/`; no se edita: ver su `ORIGEN.md`). Recibe `loading` y `replayOn` (lo que,
   al cambiar, vuelve a decodificar el contenido); `data-ascii="skip"` deja quietas las barras de botones.
