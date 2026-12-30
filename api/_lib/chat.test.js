@@ -46,7 +46,8 @@ const GOLD = {
         tree: [{ id: 'ingresos', label: 'Ingresos totales', children: [{ id: 'iva', label: 'Impuesto al valor agregado (IVA)' }] }],
         extra: [{ id: 'balance', label: 'Balance efectivo' }],
         periods: [{ id: '2026-ytd', year: 2026, months: 1, partial: true }, { id: '2025', year: 2025, months: 12, partial: false }],
-        stats: { iva: { 2025: { value: 100, pct_pib: 8.4, real_change: 2.3 }, '2026-ytd': { value: 9, pct_pib: null, real_change: null } } }
+        stats: { iva: { 2025: { value: 100, pct_pib: 8.4, real_change: 2.3 }, '2026-ytd': { value: 9, pct_pib: null, real_change: null } },
+            balance: { 2025: { value: -15, pct_pib: -2.8, real_change: 2.76 }, '2026-ytd': { value: -20, pct_pib: null, real_change: -50.14 } } }
     },
     'proyecciones.json': { ipom: { vintages: [{ date: '2026-09-01', label: 'IPoM septiembre 2026', values: { 2027: [2, 3] } }] } },
     'biblioteca.json': { temas: { inflacion: 'Inflación', riesgos: 'Riesgos' }, documentos: ['12', '09', '06', '03', '02', '01'].map((mes) => ({
@@ -143,6 +144,18 @@ describe('herramientas', () => {
         expect(iva).toMatchObject({ partida: 'Impuesto al valor agregado (IVA)', dentro_de: 'Ingresos totales' });
         expect(iva.periodos).toEqual([{ periodo: '2025 (año completo)', monto: 100, porcentaje_del_pib: 8.4, variacion_real_porcentual: 2.3 }]);
         expect(correr('finanzas_publicas', {}).resultado.partidas_principales.map((p) => p.id)).toEqual(['ingresos', 'iva', 'balance']);
+    });
+
+    it('finanzas_publicas dice si un déficit creció o se redujo, y por qué falta el % del PIB', () => {
+        const [acumulado, anio2025] = correr('finanzas_publicas', { partida: 'balance' }).resultado.periodos;
+        expect(acumulado).toMatchObject({
+            variacion_real_porcentual: -50.14,
+            sentido_de_la_variacion: 'el déficit se redujo en ese porcentaje, descontada la inflación',
+            porcentaje_del_pib: null,
+            nota: 'sin % del PIB: el Banco Central todavía no publica el PIB de ese período'
+        });
+        expect(anio2025.sentido_de_la_variacion).toBe('el déficit aumentó en ese porcentaje, descontada la inflación');
+        expect(anio2025).not.toHaveProperty('nota');
     });
 
     it('proyecciones_crecimiento y semáforo', () => {

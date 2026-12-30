@@ -111,8 +111,12 @@ export const latestForecast = (product) => {
     return { ...vintage, values };
 };
 
+// Última edición que proyectó un año que ya terminó, para mostrarla mientras no exista su dato efectivo
+// (el PIB del año sale en marzo del siguiente).
+const pastForecast = (product, year) => product.vintages.findLast((vintage) => vintage.values[year]);
+
 // Vista "Por año": crecimiento efectivo de los últimos años y, a continuación, la última proyección
-// de cada producto. Filas para un gráfico de barras: { year, actual, [id], [`${id}Range`] }.
+// de cada producto. Filas para un gráfico de barras: { year, actual, [id], [`${id}Range`], [`${id}Edition`] }.
 export const yearRows = ({ products, actual, history = 10 }) => {
     const actualYears = Object.keys(actual).map(Number);
     const lastActual = actualYears.length ? Math.max(...actualYears) : null;
@@ -125,9 +129,12 @@ export const yearRows = ({ products, actual, history = 10 }) => {
     for (let year = first; year <= last; year += 1) {
         const row = { year, actual: Number.isFinite(actual[year]) ? actual[year] : null };
         forecasts.forEach(({ product, forecast }) => {
-            const value = forecast.values[year];
+            const pending = lastActual !== null && year > lastActual && year < vintageYear(forecast);
+            const vintage = pending ? pastForecast(product, year) : forecast;
+            const value = vintage?.values[year];
             row[product.id] = value ? value.mid : null;
             row[`${product.id}Range`] = value ? value : null;
+            row[`${product.id}Edition`] = value ? vintage.label : null;
         });
         rows.push(row);
     }
