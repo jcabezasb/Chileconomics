@@ -24,7 +24,6 @@
 
   /* Espaciado */
   --spacing-sm: 0.5rem;
-  --spacing-md: 1rem;
 
   /* Mapas (regiones e IED): gris de las áreas, borde con el color de la tarjeta y el acento para
      hover y selección. Las secciones pueden redefinir --map-fill (regional.css). */
@@ -62,7 +61,6 @@
   --serie-2: #0a0a0a;
   --serie-3: #8c8c8c;
   --serie-4: #bdbdbd;
-  --serie-5: #e0e0e0;
   --sombra-trama: rgb(0 0 0 / 0.22);
   --capa-bronze: #a03c22;
   --capa-silver: #3f78b8;
@@ -91,7 +89,6 @@
     --serie-2: #e6e6e6;
     --serie-3: #7d8286;
     --serie-4: #4d5357;
-    --serie-5: #2a2e31;
     --sombra-trama: rgb(0 0 0 / 0.5);
     --capa-bronze: #b0452c;
     --capa-silver: #5088d0;
@@ -122,7 +119,6 @@
   --serie-2: #e6e6e6;
   --serie-3: #7d8286;
   --serie-4: #4d5357;
-  --serie-5: #2a2e31;
   --sombra-trama: rgb(0 0 0 / 0.5);
   --capa-bronze: #b0452c;
   --capa-silver: #5088d0;
@@ -151,7 +147,6 @@
   --serie-2: #0a0a0a;
   --serie-3: #8c8c8c;
   --serie-4: #bdbdbd;
-  --serie-5: #e0e0e0;
   --sombra-trama: rgb(0 0 0 / 0.22);
   --capa-bronze: #a03c22;
   --capa-silver: #3f78b8;

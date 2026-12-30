@@ -6,7 +6,7 @@ import { mergeSeriesByDate } from '../../../../shared/utils/dates';
 import { downloadCsv } from '../../../../shared/utils/download';
 import { latestValueOf, periodChangeOf } from '../../../../shared/utils/detailStats';
 import { DetailPanel, Legend } from '../DetailParts';
-import { buildCsv, multiSeriesTable, singleSeriesTable } from '../tables';
+import { csvTable, multiSeriesTable, singleSeriesTable } from '../tables';
 import BreakdownSection from './BreakdownSection';
 import { indexOrPercent, legendItems } from './breakdownUtils';
 
@@ -70,7 +70,7 @@ const ImacecBreakdown = ({ prepare, range, yoyEnabled }) => {
                     ? singleSeriesTable(raw[selectedGoods[0].key], selectedGoods[0].seriesLabel, format, { percentUnit: yoyEnabled, range })
                     : multiSeriesTable(goodsData, goodsDefs, format))}
                 onDownload={() => downloadCsv(
-                    buildCsv(goodsData, isSingle ? [{ key: 'value' }] : goodsDefs),
+                    csvTable(goodsData, isSingle ? [{ key: 'value' }] : goodsDefs),
                     `imacec-bienes${fileSuffix}.csv`
                 )}
             >
@@ -91,7 +91,7 @@ const ImacecBreakdown = ({ prepare, range, yoyEnabled }) => {
                 subtitle={unitLabel}
                 legend={<Legend items={legendItems(COMMERCE)} />}
                 table={() => multiSeriesTable(commerceData, COMMERCE, format)}
-                onDownload={() => downloadCsv(buildCsv(commerceData, COMMERCE), `imacec-comercio-servicios${fileSuffix}.csv`)}
+                onDownload={() => downloadCsv(csvTable(commerceData, COMMERCE), `imacec-comercio-servicios${fileSuffix}.csv`)}
             >
                 <TrendChart
                     data={commerceData}
@@ -109,7 +109,7 @@ const ImacecBreakdown = ({ prepare, range, yoyEnabled }) => {
                 latest={latestValueOf(series.no_minero, format)}
                 change={periodChangeOf(series.no_minero, yoyEnabled)}
                 table={() => singleSeriesTable(raw.no_minero, 'IMACEC no minero', format, { percentUnit: yoyEnabled, range })}
-                onDownload={() => downloadCsv(buildCsv(series.no_minero, [{ key: 'value' }]), `imacec-no-minero${fileSuffix}.csv`)}
+                onDownload={() => downloadCsv(csvTable(series.no_minero, [{ key: 'value' }]), `imacec-no-minero${fileSuffix}.csv`)}
             >
                 <TrendChart
                     data={series.no_minero}

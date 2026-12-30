@@ -1,16 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { chartRows, lastChange, lastYears, valueOn, staleBonds, weekly, yieldCurves } from './mercadosView';
+import { chartRows, lastChange, lastYears, staleBonds, weekly, yieldCurves } from './mercadosView';
 
 const s = (pairs) => pairs.map(([date, value]) => ({ date, value }));
 
 describe('mercadosView', () => {
-    it('valueOn toma el último dato hasta la fecha', () => {
-        const series = s([['2026-10-13', 1], ['2026-10-15', 2]]);
-        expect(valueOn(series, '2026-10-14')).toBe(1);
-        expect(valueOn(series, '2026-10-20')).toBe(2);
-        expect(valueOn(series, '2026-10-01')).toBeNull();
-    });
-
     it('lastYears cuenta desde el último dato de la serie', () => {
         const series = s([['2020-01-01', 1], ['2025-10-14', 2], ['2025-10-16', 3], ['2026-10-15', 4]]);
         expect(lastYears(series, 1).map((p) => p.value)).toEqual([3, 4]);

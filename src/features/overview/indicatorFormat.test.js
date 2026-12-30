@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { cardEdgeDates } from './indicatorFormat';
+import { cardEdgeDates, formatIndicatorValue } from './indicatorFormat';
+import { buildCards } from './indicators';
+import { SERIES } from '../../data/seriesKeys';
+
+describe('decimales', () => {
+    it('el cobre va con dos, en la tarjeta y en el detalle, como en la portada', () => {
+        const cobre = buildCards({ [SERIES.cobre]: [{ date: '2026-12-29', value: 5.3735 }, { date: '2026-12-30', value: 5.4511 }] })
+            .find(({ id }) => id === 'cobre');
+        expect(cobre.value).toBe('$5,45');
+        expect(formatIndicatorValue('cobre', 5.4511)).toBe('$5,45');
+        expect(formatIndicatorValue('cobre', 12.34, true)).toBe('12,3%');
+        expect(formatIndicatorValue('dolar', 984.83)).toBe('$984,8');
+    });
+});
 
 describe('cardEdgeDates', () => {
     it('series mensuales: mes y año en los dos extremos', () => {

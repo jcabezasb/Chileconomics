@@ -5,7 +5,8 @@ import { abrirExcel, letraDeColumna, numeroDeColumna, tablaDeCeldas, tablaDeHoja
 import {
     destinoDesdeHash, filtrarFilas, filtrarTablas, formatoDe, hashDe, nombreDescarga, posicionEn, urlVigente, versionesDe
 } from './lagoView';
-import { aCsv, compararTablas, decodificar, tablaDeCambios, tablaDesdeCsv, tablaDesdeJson, tablaDesdeTexto, tablaDesdeXml } from './tablas';
+import { aCsv } from '../../shared/utils/csv';
+import { compararTablas, decodificar, tablaDeCambios, tablaDesdeCsv, tablaDesdeJson, tablaDesdeTexto, tablaDesdeXml } from './tablas';
 
 const RAIZ = new URL('../../../', import.meta.url);
 const leerJson = (ruta) => JSON.parse(fs.readFileSync(new URL(ruta, RAIZ), 'utf8'));
@@ -99,6 +100,14 @@ describe('compararTablas', () => {
 
     it('se muestra como tabla', () => {
         expect(tablaDeCambios(compararTablas(antes, despues)).filas[0]).toEqual(['Revisado', '2026-03-01', 'value', 3, 3.5]);
+    });
+});
+
+describe('tablaDesdeCsv', () => {
+    it('lee saltos de línea dentro de comillas y salta las líneas en blanco', () => {
+        const { columnas, filas } = tablaDesdeCsv('\uFEFFa,"b, c",d\r\n1,"x\ny ""z""",\r\n\r\n2,,3\r\n');
+        expect(columnas).toEqual(['a', 'b, c', 'd']);
+        expect(filas).toEqual([['1', 'x\ny "z"', ''], ['2', '', '3']]);
     });
 });
 

@@ -3,6 +3,7 @@
 import { formatDayLabel, formatMonthLabelSpace, formatNumber, trendOf } from '../../shared/utils/format';
 import { loadPaquete, loadSeries } from '../../data/gold/loadGold';
 import { INDICATORS, SERIES } from '../../data/seriesKeys';
+import { decimalsOf } from './indicatorFormat';
 
 const fmt = (value) => formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const SIGNS = { up: '+', down: '-', neutral: '' };
@@ -48,7 +49,7 @@ const buildCard = (card, series) => {
         id,
         title,
         subtitle,
-        value: `${prefix}${fmt(last.value)}${suffix}`,
+        value: `${prefix}${formatNumber(last.value, decimalsOf(id))}${suffix}`,
         variation: known ? card.formatDelta(delta) : '',
         trend: trendOf(delta),
         period: card.formatPeriod(last.date)

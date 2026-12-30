@@ -8,7 +8,7 @@ import LagoFilas from './LagoFilas';
 import LagoMapa from './LagoMapa';
 import { CAPAS, FRECUENCIAS, fechaLarga, formatoDe, nombreDescarga, posicionEn, tamano, versionesDe } from './lagoView';
 import { grafoDe, linajeDe, temasDe } from './mapa';
-import { aCsv, compararTablas, decodificar, tablaDeCambios, tablaDesdeTexto } from './tablas';
+import { compararTablas, decodificar, tablaDeCambios, tablaDesdeTexto } from './tablas';
 import { useArchivos } from './useLago';
 
 const VISTAS = [
@@ -28,7 +28,7 @@ const ErrorDeCarga = ({ url, onReintentar }) => (
 );
 
 const DescargarCsv = ({ tabla, nombre, children }) => (
-    <button type="button" className="lago-boton" onClick={() => downloadCsv(aCsv(tabla), `${nombre}.csv`)}>
+    <button type="button" className="lago-boton" onClick={() => downloadCsv(tabla, `${nombre}.csv`)}>
         <Download size={14} strokeWidth={2} aria-hidden="true" />
         {children}
     </button>
