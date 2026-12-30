@@ -71,7 +71,7 @@ const TrendChart = ({
                 xTicks={detailed ? dateTicks(rows) : NONE}
                 yDomain={detailed ? undefined : paddedDomain(values)}
                 yTicks={yTicks}
-                formatY={(value) => axisFormatter(value, tickDecimals(yTicks))}
+                formatY={(value) => axisFormatter(value, tickDecimals(yTicks), yTicks)}
                 targets={rows.map((_, x) => ({ x }))}
                 cursor={detailed ? 'line' : null}
                 dots={(index) => lines.map((line) => ({ y: rows[index][line.key], color: line.color }))}

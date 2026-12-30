@@ -6,7 +6,7 @@
   "description": "Dashboard macroeconómico de Chile con datos oficiales del Banco Central",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "vite",
@@ -36,7 +36,6 @@
     "@fontsource-variable/geist-mono": "^6.0.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
-    "ascii-reveal": "github:quanhoangindex/ascii-reveal#7339882106c2a3b771c44670344b448f5c5a674a",
     "d3-geo": "^3.1.2",
     "d3-shape": "^3.2.1",
     "fflate": "^0.8.4",

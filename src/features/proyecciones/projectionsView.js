@@ -1,8 +1,9 @@
+import { tickDecimals } from '../../shared/charts/scales';
 import { formatNumber } from '../../shared/utils/format';
 import { MONTHS_LONG } from '../../shared/utils/dates';
 
-// Texto del eje Y de los gráficos: '3%' o '2,5%'.
-export const axisPercent = (value) => `${formatNumber(value, Number.isInteger(value) ? 0 : 1)}%`;
+// Texto del eje Y de los gráficos: '3%' o, si las marcas van de 2,5 en 2,5, '2,5%'.
+export const axisPercent = (value, ticks) => `${formatNumber(value, tickDecimals(ticks))}%`;
 
 // Proyecciones de crecimiento del PIB de Chile. Cada "producto" es una serie de ediciones
 // (vintages): en una fecha, una institución proyecta el crecimiento de uno o más años.

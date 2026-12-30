@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { pctAxis, thousandMillionsAxis } from '../../features/fiscal/fiscalFormat';
+import { axisPercent } from '../../features/proyecciones/projectionsView';
+import { formatNumber } from '../utils/format';
 import { fitTicks, nearestTarget, niceTicks, periodTicks, textWidth, tickDecimals } from './scales';
 
 describe('niceTicks', () => {
@@ -21,7 +24,20 @@ describe('niceTicks', () => {
     });
 
     it('decimales del eje según el paso', () => {
-        expect([[0, 5], [0, 0.5], [0, 0.05]].map(tickDecimals)).toEqual([0, 1, 2]);
+        expect([[0, 5], [0, 0.5], [0, 0.05], [0, 2.5], [0, 0.25], [0, 0.0025]].map((ticks) => tickDecimals(ticks))).toEqual([0, 1, 2, 1, 2, 4]);
+        expect(tickDecimals([0, 2500], 1000)).toBe(1);
+        expect(tickDecimals([])).toBe(0);
+    });
+
+    it('cada marca se lee como su valor exacto', () => {
+        const leer = (texto) => Number(texto.replaceAll('.', '').replace(',', '.').replace('−', '-').replace('%', ''));
+        [[7.6], [0.9], [1.9], [0.04], [-0.3, 0.6], [12.2, 5], [98000], [9000], [-2300, 4000]].forEach((values) => {
+            const ticks = niceTicks(values);
+            expect(ticks.map((tick) => leer(formatNumber(tick, tickDecimals(ticks))))).toEqual(ticks);
+            expect(ticks.map((tick) => leer(pctAxis(tick, ticks)))).toEqual(ticks);
+            expect(ticks.map((tick) => leer(axisPercent(tick, ticks)))).toEqual(ticks);
+            expect(ticks.map((tick) => leer(thousandMillionsAxis(tick, ticks)) * 1000).map(Math.round)).toEqual(ticks.map(Math.round));
+        });
     });
 });
 

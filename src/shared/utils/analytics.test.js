@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatNumber, formatQuarterLabel, formatShortDate } from './format';
+import { formatNumber, formatQuarterLabel, formatShortDate, formatSigned, trendOf } from './format';
 import { buildJoinedReturns, buildRollingCorrelation, correlationBetween, toWeekly } from './correlation';
 import { downsampleLTTB, downsampleStride } from './downsample';
 import { computeSeriesStats, formatPeriodChange, formatShortDate as formatDetailDate } from './detailStats';
@@ -10,6 +10,19 @@ describe('format', () => {
         expect(formatNumber(0.456, { minimumFractionDigits: 2 })).toBe('0,46');
         expect(formatShortDate('2026-04-09')).toBe('09/04/26');
         expect(formatQuarterLabel('2026-04-01')).toBe('T2-2026');
+    });
+});
+
+describe('cambios que se redondean a cero', () => {
+    it('van sin signo y sin sentido', () => {
+        expect(formatNumber(-0.04, 1)).toBe('0,0');
+        expect(formatNumber(-0.05, 1)).toBe('-0,1');
+        expect([0.04, -0.04, 0].map((value) => formatSigned(value))).toEqual(['0,0', '0,0', '0,0']);
+        expect([0.3, -0.3].map((value) => formatSigned(value))).toEqual(['+0,3', '-0,3']);
+        expect(formatSigned(0.04, 2)).toBe('+0,04');
+        expect([0.04, -0.04, 0.3, -0.3, null].map((value) => trendOf(value))).toEqual(['neutral', 'neutral', 'up', 'down', 'neutral']);
+        const casiIgual = [{ date: '2025-01-01', value: 100 }, { date: '2025-02-01', value: 99.97 }];
+        expect(formatPeriodChange(computeSeriesStats(casiIgual), false)).toEqual({ text: '0,0%', direction: 'flat' });
     });
 });
 

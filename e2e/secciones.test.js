@@ -448,3 +448,77 @@ test('asistente: una pregunta que falla o se detiene vuelve al cuadro', async ()
     assert.deepEqual(enviados, [[pregunta], [pregunta]]); // la que falló no se manda dos veces
     await pagina.close();
 });
+
+// Una pestaña abierta desde antes de publicar pide un trozo de código que ya no existe.
+const sinCodigoDe = async (pagina, nombre) => {
+    await pagina.route(new RegExp(`/assets/${nombre}-.*\\.js$`), (pedido) => pedido.fulfill({ status: 404, body: 'No existe' }));
+    let cargas = 0;
+    pagina.on('load', () => { cargas += 1; });
+    return () => cargas;
+};
+
+for (const bloqueado of [false, true]) {
+    test(`una sección que no baja: ${bloqueado ? 'sin sessionStorage no recarga' : 'recarga una vez'} y deja un aviso con el marco vivo`, async () => {
+        const { pagina } = await abrir('/datos', 'escritorio');
+        if (bloqueado) {
+            await pagina.evaluate(() => Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('bloqueado'); } }));
+        }
+        const cargas = await sinCodigoDe(pagina, 'MercadosSection');
+        const ir = async (nombre) => {
+            await pagina.locator('.recorrido').getByRole('button', { name: 'Datos' }).click();
+            await pagina.locator('.recorrido-paginas').getByRole('link', { name: nombre }).click();
+        };
+        await ir(/^Tasas y mercados/);
+        if (!bloqueado) await pagina.waitForEvent('load');
+        const aviso = pagina.getByRole('alert');
+        await aviso.getByRole('button', { name: 'Recargar' }).waitFor();
+        await pagina.waitForTimeout(1500);
+        assert.equal(cargas(), bloqueado ? 0 : 1);
+        assert.equal(await pagina.locator('h1').innerText(), 'Tasas y mercados');
+
+        // El resto del sitio sigue funcionando.
+        await ir(/^Regiones/);
+        await pagina.locator('.regional-pib-card').first().waitFor();
+        assert.equal(await aviso.count(), 0);
+        await pagina.close();
+    });
+}
+
+test('si el panel del asistente no baja, la página de abajo sigue', async () => {
+    const { pagina } = await abrir('/datos#mercados', 'escritorio', { activo: true, disponible: true });
+    await sinCodigoDe(pagina, 'PanelAsistente');
+    const preguntar = pagina.getByRole('button', { name: 'Preguntar' });
+    await preguntar.click();
+    await pagina.waitForEvent('load');
+    await preguntar.click();
+    await pagina.getByRole('alert').getByRole('button', { name: 'Cerrar' }).click();
+    await pagina.getByRole('alert').waitFor({ state: 'detached' });
+    await pagina.locator('.mk-chart').first().waitFor();
+    await pagina.close();
+});
+
+for (const hash of ['#%', '#ied/%E0%A4%A', '#biblioteca/%', '#lago/%E0']) {
+    test(`una dirección cortada (/datos${hash}) abre su sección`, async () => {
+        const { pagina, errores } = await abrir(`/datos${hash}`, 'escritorio');
+        assert.ok((await pagina.locator('.pagina').innerText()).trim().length > 20, 'la página está vacía');
+        assert.equal(await pagina.getByRole('alert').count(), 0);
+        await pagina.evaluate(() => { window.location.hash = '#100%'; });
+        await pagina.locator('.indicator-card').first().waitFor();
+        assert.deepEqual(errores, []);
+        await pagina.close();
+    });
+}
+
+test('portada: si las cifras no bajan a la primera, se vuelven a pedir', async () => {
+    const { pagina } = await abrir('/contacto', 'escritorio');
+    let pedidos = 0;
+    await pagina.route('**/paquetes/linea.json', (pedido) => {
+        pedidos += 1;
+        return pedidos === 1 ? pedido.abort() : pedido.continue();
+    });
+    await pagina.goto(new URL('/', servidor.resolvedUrls.local[0]).href);
+    await pagina.locator('.cielo-indicadores', { hasText: '—' }).waitFor({ state: 'attached' });
+    await pagina.locator('.cielo-indicadores', { hasNotText: '—' }).waitFor({ state: 'attached', timeout: 10000 });
+    assert.equal(pedidos, 2);
+    await pagina.close();
+});
