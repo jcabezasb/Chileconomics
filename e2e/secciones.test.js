@@ -63,6 +63,8 @@ for (const pantalla of Object.keys(PANTALLAS)) {
     test(`páginas en ${pantalla}`, { concurrency: 4 }, async (t) => {
         await Promise.all(RUTAS.map((ruta) => t.test(ruta, async () => {
             const { pagina, errores } = await abrir(ruta, pantalla);
+            // Un gráfico se dibuja un instante después de aparecer, cuando el navegador lo mide: se le espera. Si no llega, abajo falla.
+            await pagina.waitForFunction(() => [...document.querySelectorAll('.plot')].every((grafico) => grafico.querySelector('svg path, svg rect')), null, { timeout: 5000 }).catch(() => {});
             const estado = await pagina.evaluate(() => ({
                 texto: document.querySelector('main').innerText.trim().length,
                 desborde: document.documentElement.scrollWidth - window.innerWidth,
