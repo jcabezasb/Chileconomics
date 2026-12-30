@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, Copy, Download } from 'lucide-react';
 import { Segmented } from './controls';
 import { downloadCsv } from '../utils/download';
-import { formatNumber } from '../utils/format';
+import { numeroCompleto } from '../utils/csv';
 import {
     FREQUENCY_LABELS,
     FREQUENCY_ORDER,
@@ -20,9 +20,6 @@ import '../../styles/seriesTable.css';
 const ROW_HEIGHT = 34;
 const OVERSCAN = 10;
 const AGGREGATE_LABELS = { mean: 'promedio de', sum: 'suma de', last: 'último dato de' };
-const exportNumber = (value) => (
-    Number.isFinite(value) ? formatNumber(value, { minimumFractionDigits: 0, maximumFractionDigits: 4 }) : ''
-);
 
 // '2025', o '2026 (ene–sep)' si el período está incompleto.
 const periodLabel = (row, frequency) => `${formatPeriod(row.key, frequency)}${row.partial ? ` (${row.partial})` : ''}`;
@@ -124,17 +121,21 @@ const SeriesTable = ({
     const last = Math.min(sortedRows.length, Math.ceil((scrollTop + viewportHeight) / ROW_HEIGHT) + OVERSCAN);
     const visibleRows = sortedRows.slice(first, last);
 
+    // Copiar y CSV llevan los valores completos, no los redondeados de la pantalla.
     const exportRows = () => sortedRows.map((row) => [
         periodLabel(row, frequency),
-        ...columns.map((column) => exportNumber(row[column.key])),
-        ...(single ? [exportNumber(row.change)] : []),
-        ...(showYoY ? [exportNumber(row.yoy)] : [])
+        ...columns.map((column) => row[column.key]),
+        ...(single ? [row.change] : []),
+        ...(showYoY ? [row.yoy] : [])
     ]);
     const exportHeader = header.map((column) => column.label);
 
     const copy = async () => {
         try {
-            await navigator.clipboard.writeText(toTsv(exportHeader, exportRows()));
+            await navigator.clipboard.writeText(toTsv(
+                exportHeader,
+                exportRows().map(([period, ...values]) => [period, ...values.map(numeroCompleto)])
+            ));
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
         } catch {
@@ -247,10 +248,7 @@ const SeriesTable = ({
                     <button
                         type="button"
                         className="series-table-action"
-                        onClick={() => downloadCsv(
-                            [exportHeader.join(';'), ...exportRows().map((cells) => cells.join(';'))].join('\n'),
-                            filename
-                        )}
+                        onClick={() => downloadCsv({ columnas: exportHeader, filas: exportRows() }, filename)}
                     >
                         <Download size={13} aria-hidden="true" />
                         CSV

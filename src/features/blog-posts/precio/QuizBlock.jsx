@@ -6,11 +6,11 @@ const quizItems = [
         id: 'quiz-demand-up',
         question: 'Si aumenta la demanda y la oferta se mantiene, ¿qué pasa con el equilibrio?',
         options: [
-            'Sube el precio y sube la cantidad',
             'Baja el precio y sube la cantidad',
+            'Sube el precio y sube la cantidad',
             'Sube el precio y baja la cantidad'
         ],
-        correctIndex: 0,
+        correctIndex: 1,
         explanation: 'La demanda se desplaza a la derecha. El equilibrio se mueve hacia arriba y a la derecha.',
         chart: 'demand-up'
     },
@@ -18,11 +18,11 @@ const quizItems = [
         id: 'quiz-supply-up',
         question: 'Si aumenta la oferta y la demanda se mantiene, ¿qué pasa con el equilibrio?',
         options: [
-            'Baja el precio y sube la cantidad',
             'Sube el precio y baja la cantidad',
-            'No cambia'
+            'No cambia',
+            'Baja el precio y sube la cantidad'
         ],
-        correctIndex: 0,
+        correctIndex: 2,
         explanation: 'Con más oferta, el precio baja y la cantidad aumenta.',
         chart: 'supply-up'
     },
