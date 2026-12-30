@@ -117,15 +117,65 @@ def _years_saved(prefijo, extension):
             if r.startswith(prefijo) and r.rsplit("_", 1)[1].isdigit()}
 
 
-def _guardar(recurso, contenido, extension):
-    return bronze.guardar_version(FUENTE, recurso, contenido, extension, "git")
+class SinDatos(ValueError):
+    """La respuesta no trae ningún dato."""
+
+
+def leer_tesoro(contenido, columnas):
+    return parse_treasury_csv(contenido.decode("utf-8-sig"), columnas)
+
+
+def leer_effr(contenido):
+    payload = json.loads(contenido)
+    if not isinstance(payload, dict):
+        raise ValueError("la respuesta de la Fed de Nueva York cambió de forma")
+    return parse_effr(payload)
+
+
+def leer_fred(contenido, clave):
+    return {clave: parse_fred_csv(contenido.decode("utf-8-sig"))}
+
+
+def revisar(recurso, series, anteriores):
+    """Error si la respuesta no trae datos o si, en alguna serie, cubre menos fechas que lo ya guardado."""
+    if not any(series.values()):
+        raise SinDatos(f"{recurso}: la respuesta no trae datos")
+    for clave, antes in anteriores.items():
+        ahora = series.get(clave)
+        if antes and (not ahora or min(ahora) > min(antes) or max(ahora) < max(antes)):
+            raise ValueError(f"{recurso}: {clave} viene con menos historia que la guardada")
+
+
+def _guardar(recurso, contenido, extension, leer):
+    """Guarda la respuesta en bronze solo si `leer` la entiende y no es más corta que la anterior: una página de
+    error con código 200 no puede reemplazar datos buenos. True si es una versión nueva."""
+    guardada = bronze.ultima_version(FUENTE, recurso, extension, "git")
+    revisar(recurso, leer(contenido), leer(guardada.read_bytes()) if guardada else {})
+    return bool(bronze.guardar_version(FUENTE, recurso, contenido, extension, "git"))
+
+
+def _bajar_anio(recurso, url, extension, leer, es_anio_actual):
+    """Baja el archivo de un año. Los primeros días de enero el del año nuevo todavía no existe (el Tesoro responde
+    404 y la Fed una lista vacía): no es un error, salvo que ya se hubiera guardado alguna vez."""
+    aun_no_existe = es_anio_actual and bronze.ultima_version(FUENTE, recurso, extension, "git") is None
+    try:
+        return _guardar(recurso, get(url).content, extension, leer)
+    except requests.HTTPError as error:
+        if not (aun_no_existe and error.response is not None and error.response.status_code == 404):
+            raise
+    except SinDatos:
+        if not aun_no_existe:
+            raise
+    print(f"{recurso}: todavía sin datos")
+    return False
 
 
 def download_treasury(today):
     nuevos = 0
-    for short, (kind, _) in TREASURY.items():
+    for short, (kind, columnas) in TREASURY.items():
         for year in years_to_fetch(_years_saved(f"tesoro_{short}_", "csv"), int(START[:4]), today):
-            nuevos += bool(_guardar(f"tesoro_{short}_{year}", get(TREASURY_URL.format(year=year, kind=kind)).content, "csv"))
+            nuevos += _bajar_anio(f"tesoro_{short}_{year}", TREASURY_URL.format(year=year, kind=kind), "csv",
+                                  lambda contenido, columnas=columnas: leer_tesoro(contenido, columnas), year == today.year)
     return nuevos
 
 
@@ -133,13 +183,13 @@ def download_nyfed(today):
     nuevos = 0
     for year in years_to_fetch(_years_saved("nyfed_effr_", "json"), NYFED_START, today):
         url = NYFED_URL.format(start=f"{year}-01-01", end=min(today, date(year, 12, 31)).isoformat())
-        nuevos += bool(_guardar(f"nyfed_effr_{year}", get(url).content, "json"))
+        nuevos += _bajar_anio(f"nyfed_effr_{year}", url, "json", leer_effr, year == today.year)
     return nuevos
 
 
 def download_fred(today):
-    return sum(bool(_guardar(f"fred_{code}", get(FRED_URL.format(id=code, start=START)).content, "csv"))
-               for code in FRED.values())
+    return sum(_guardar(f"fred_{code}", get(FRED_URL.format(id=code, start=START)).content, "csv",
+                        lambda contenido, clave=key: leer_fred(contenido, clave)) for key, code in FRED.items())
 
 
 def _contenidos(prefijo, extension):
@@ -154,14 +204,14 @@ def read_bronze():
     out = {"treasury": {}, "nyfed": {}, "fred": {}}
     for short, (_, columns) in TREASURY.items():
         for _, content in _contenidos(f"tesoro_{short}_", "csv"):
-            for key, values in parse_treasury_csv(content.decode("utf-8-sig"), columns).items():
+            for key, values in leer_tesoro(content, columns).items():
                 out["treasury"].setdefault(key, {}).update(values)
     for _, content in _contenidos("nyfed_effr_", "json"):
-        for key, values in parse_effr(json.loads(content)).items():
+        for key, values in leer_effr(content).items():
             out["nyfed"].setdefault(key, {}).update({day: v for day, v in values.items() if day >= NYFED_FIRST_DAY})
     for key, code in FRED.items():
         for _, content in _contenidos(f"fred_{code}", "csv"):
-            out["fred"][key] = parse_fred_csv(content.decode("utf-8-sig"))
+            out["fred"].update(leer_fred(content, key))
     return out
 
 

@@ -77,3 +77,17 @@ def test_documento_del_catalogo_al_dia():
     import documentar_catalogo
     actual = documentar_catalogo.DOCUMENTO.read_text(encoding="utf-8")
     assert actual == documentar_catalogo.documento(), "Corre: npm run catalogo:documento"
+
+
+def test_documento_del_catalogo_no_cambia_solo_por_la_fecha(monkeypatch):
+    """Cada 1 de enero se empieza a pedir un año más de expectativas: sin datos nuevos, el documento queda igual."""
+    import bcch_shared
+    import documentar_catalogo
+    antes = documentar_catalogo.documento()
+    otro_anio = range(bcch_shared.EEE_FIRST_YEAR, bcch_shared.eee_pib_years().stop + 1)
+    monkeypatch.setattr(bcch_shared, "eee_pib_years", lambda today=None: otro_anio)
+    series = bcch_shared.build_series_config()
+    assert f"eee_pib_{otro_anio[-1]}" in series
+    monkeypatch.setattr(catalogo, "SERIES_CONFIG", series)
+    monkeypatch.setattr(catalogo, "SERIES_CATALOGO", {clave: datos["catalogo"] for clave, datos in series.items()})
+    assert documentar_catalogo.documento() == antes
