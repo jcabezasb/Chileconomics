@@ -46,7 +46,8 @@ def _paseo_aleatorio(n, semilla=3):
 
 
 ARIMA = {"id": "arima_automatico", "nombre": "ARIMA automático", "tipo": "arima", "max_d": 1, "prueba": "kpss",
-         "significancia": 0.05, "constante": True, "max_p": 2, "max_q": 1, "criterio": "aic", "explicacion": "Texto."}
+         "significancia": 0.05, "constante": True, "max_p": 2, "max_q": 1, "criterio": "aic", "max_iteraciones": 500,
+         "explicacion": "Texto."}
 VARIABLE = {"id": "inflacion", "nombre": "Inflación anual", "indicador": "inflacion", "desde": "2001-01-01",
             "minimo_observaciones": 60, "horizontes": [1, 3, 6, 12], "modelos": [ARIMA]}
 
@@ -126,6 +127,14 @@ def test_paseo_aleatorio_se_estima_en_diferencias():
     assert salida["especificacion"]["orden"][1] == 1
 
 
+def test_max_iteraciones_decide_cuantos_candidatos_se_descartan():
+    valores = _ar1(300)
+    _, pocas = arima.elegir(valores, 0, ARIMA | {"max_iteraciones": 1})
+    _, muchas = arima.elegir(valores, 0, ARIMA)
+    assert not all(c["convergio"] for c in pocas)
+    assert all(c["convergio"] for c in muchas)
+
+
 def test_criterio_bic_elige_entre_los_mismos_candidatos():
     salida = arima.estimar(ARIMA | {"criterio": "bic"}, _ar1(300), ["2026-01-01"], [95])
     esp = salida["especificacion"]
@@ -175,6 +184,8 @@ def test_configuracion_de_modelos_coherente():
         for modelo in variable["modelos"]:
             assert modelo["tipo"] in modelos.TIPOS, modelo["id"]
             assert modelo["explicacion"].strip()
+            if modelo["tipo"] == "arima":
+                assert modelo["max_iteraciones"] >= 1, modelo["id"]
             if modelo["tipo"] == "arima" and "orden" not in modelo:
                 assert modelo["criterio"] in arima.CRITERIOS and modelo["prueba"] in arima.PRUEBAS
                 assert 0 < modelo["significancia"] < 1 and modelo["max_d"] in (0, 1, 2)
