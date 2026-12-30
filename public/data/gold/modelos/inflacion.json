@@ -38,7 +38,7 @@
     "orden": [
      6,
      0,
-     0
+     6
     ],
     "constante": true,
     "diferenciacion": {
@@ -58,47 +58,77 @@
     "coeficientes": [
      {
       "nombre": "const",
-      "valor": 3.8328,
-      "error_estandar": 0.4745
+      "valor": 3.9337,
+      "error_estandar": 0.7737
      },
      {
       "nombre": "ar.L1",
-      "valor": 1.3014,
-      "error_estandar": 0.0525
+      "valor": 0.7404,
+      "error_estandar": 0.12
      },
      {
       "nombre": "ar.L2",
-      "valor": -0.3304,
-      "error_estandar": 0.0835
+      "valor": -0.0612,
+      "error_estandar": 0.0882
      },
      {
       "nombre": "ar.L3",
-      "valor": 0.1878,
-      "error_estandar": 0.0866
+      "valor": -0.1623,
+      "error_estandar": 0.0847
      },
      {
       "nombre": "ar.L4",
-      "valor": -0.2516,
-      "error_estandar": 0.0836
+      "valor": 0.0297,
+      "error_estandar": 0.0727
      },
      {
       "nombre": "ar.L5",
-      "valor": 0.2687,
-      "error_estandar": 0.0932
+      "valor": 0.6438,
+      "error_estandar": 0.0652
      },
      {
       "nombre": "ar.L6",
-      "valor": -0.2301,
-      "error_estandar": 0.0553
+      "valor": -0.3379,
+      "error_estandar": 0.0877
+     },
+     {
+      "nombre": "ma.L1",
+      "valor": 0.6503,
+      "error_estandar": 0.6502
+     },
+     {
+      "nombre": "ma.L2",
+      "valor": 0.6067,
+      "error_estandar": 0.1524
+     },
+     {
+      "nombre": "ma.L3",
+      "valor": 1.0148,
+      "error_estandar": 0.345
+     },
+     {
+      "nombre": "ma.L4",
+      "valor": 1.0371,
+      "error_estandar": 0.7949
+     },
+     {
+      "nombre": "ma.L5",
+      "valor": 0.1963,
+      "error_estandar": 0.2424
+     },
+     {
+      "nombre": "ma.L6",
+      "valor": 0.3945,
+      "error_estandar": 0.3001
      },
      {
       "nombre": "sigma2",
-      "valor": 0.1968,
-      "error_estandar": 0.0158
+      "valor": 0.1611,
+      "error_estandar": 0.1254
      }
     ],
-    "aic": 397.1896,
-    "bic": 427.108,
+    "aic": 360.4451,
+    "bic": 412.8022,
     "candidatos": [
      {
       "orden": [
@@ -166,7 +196,9 @@
        0,
        6
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 480.3852,
+      "bic": 510.3035
      },
      {
       "orden": [
@@ -354,7 +386,9 @@
        0,
        4
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 402.1026,
+      "bic": 435.7608
      },
      {
       "orden": [
@@ -362,7 +396,9 @@
        0,
        5
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 400.2414,
+      "bic": 437.6393
      },
      {
       "orden": [
@@ -370,7 +406,9 @@
        0,
        6
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 399.3762,
+      "bic": 440.5139
      },
      {
       "orden": [
@@ -398,7 +436,9 @@
        0,
        2
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 407.0254,
+      "bic": 436.9437
      },
      {
       "orden": [
@@ -406,7 +446,9 @@
        0,
        3
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 379.1331,
+      "bic": 412.7913
      },
      {
       "orden": [
@@ -414,7 +456,9 @@
        0,
        4
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 380.1618,
+      "bic": 417.5597
      },
      {
       "orden": [
@@ -422,7 +466,9 @@
        0,
        5
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 382.0958,
+      "bic": 423.2335
      },
      {
       "orden": [
@@ -430,7 +476,9 @@
        0,
        6
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 384.4974,
+      "bic": 429.3749
      },
      {
       "orden": [
@@ -448,7 +496,9 @@
        0,
        1
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 407.2635,
+      "bic": 437.1818
      },
      {
       "orden": [
@@ -456,7 +506,9 @@
        0,
        2
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 388.0493,
+      "bic": 421.7074
      },
      {
       "orden": [
@@ -464,7 +516,9 @@
        0,
        3
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 380.0806,
+      "bic": 417.4786
      },
      {
       "orden": [
@@ -472,7 +526,9 @@
        0,
        4
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 379.1585,
+      "bic": 420.2963
      },
      {
       "orden": [
@@ -480,7 +536,9 @@
        0,
        5
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 391.1434,
+      "bic": 436.0209
      },
      {
       "orden": [
@@ -488,7 +546,9 @@
        0,
        6
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 368.1303,
+      "bic": 416.7476
      },
      {
       "orden": [
@@ -526,7 +586,9 @@
        0,
        3
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 384.5476,
+      "bic": 425.6853
      },
      {
       "orden": [
@@ -534,7 +596,9 @@
        0,
        4
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 381.8853,
+      "bic": 426.7628
      },
      {
       "orden": [
@@ -542,7 +606,9 @@
        0,
        5
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 383.0044,
+      "bic": 431.6217
      },
      {
       "orden": [
@@ -550,7 +616,9 @@
        0,
        6
       ],
-      "convergio": false
+      "convergio": true,
+      "aic": 360.4451,
+      "bic": 412.8022
      }
     ]
    },
@@ -558,180 +626,180 @@
     {
      "date": "2026-12-01",
      "horizonte": 1,
-     "value": 4.6797,
+     "value": 5.45,
      "bandas": {
       "68": [
-       4.2386,
-       5.1208
+       5.0486,
+       5.8513
       ],
       "95": [
-       3.8103,
-       5.549
+       4.659,
+       6.241
       ]
      }
     },
     {
      "date": "2027-01-01",
      "horizonte": 2,
-     "value": 4.8247,
+     "value": 5.6486,
      "bandas": {
       "68": [
-       4.1007,
-       5.5486
+       4.9621,
+       6.3351
       ],
       "95": [
-       3.3978,
-       6.2515
+       4.2955,
+       7.0017
       ]
      }
     },
     {
      "date": "2027-02-01",
      "horizonte": 3,
-     "value": 4.8542,
+     "value": 6.2373,
      "bandas": {
       "68": [
-       3.9131,
-       5.7953
+       5.305,
+       7.1697
       ],
       "95": [
-       2.9994,
-       6.7091
+       4.3998,
+       8.0749
       ]
      }
     },
     {
      "date": "2027-03-01",
      "horizonte": 4,
-     "value": 4.8722,
+     "value": 6.1263,
      "bandas": {
       "68": [
-       3.7136,
-       6.0308
+       4.9155,
+       7.3372
       ],
       "95": [
-       2.5888,
-       7.1556
+       3.7399,
+       8.5128
       ]
      }
     },
     {
      "date": "2027-04-01",
      "horizonte": 5,
-     "value": 4.9316,
+     "value": 5.832,
      "bandas": {
       "68": [
-       3.5895,
-       6.2738
+       4.3428,
+       7.3212
       ],
       "95": [
-       2.2865,
-       7.5768
+       2.897,
+       8.767
       ]
      }
     },
     {
      "date": "2027-05-01",
      "horizonte": 6,
-     "value": 4.8587,
+     "value": 5.7039,
      "bandas": {
       "68": [
-       3.3234,
-       6.3939
+       3.9914,
+       7.4163
       ],
       "95": [
-       1.8329,
-       7.8845
+       2.3289,
+       9.0789
       ]
      }
     },
     {
      "date": "2027-06-01",
      "horizonte": 7,
-     "value": 4.8147,
+     "value": 5.4325,
      "bandas": {
       "68": [
-       3.0951,
-       6.5343
+       3.5225,
+       7.3424
       ],
       "95": [
-       1.4255,
-       8.2038
+       1.6681,
+       9.1968
       ]
      }
     },
     {
      "date": "2027-07-01",
      "horizonte": 8,
-     "value": 4.7628,
+     "value": 5.5957,
      "bandas": {
       "68": [
-       2.8873,
-       6.6382
+       3.57,
+       7.6213
       ],
       "95": [
-       1.0664,
-       8.4591
+       1.6033,
+       9.588
       ]
      }
     },
     {
      "date": "2027-08-01",
      "horizonte": 9,
-     "value": 4.6791,
+     "value": 5.4748,
      "bandas": {
       "68": [
-       2.6662,
-       6.692
+       3.3562,
+       7.5934
       ],
       "95": [
-       0.712,
-       8.6462
+       1.2992,
+       9.6503
       ]
      }
     },
     {
      "date": "2027-09-01",
      "horizonte": 10,
-     "value": 4.6093,
+     "value": 5.2635,
      "bandas": {
       "68": [
-       2.482,
-       6.7367
+       3.0607,
+       7.4662
       ],
       "95": [
-       0.4166,
-       8.8021
+       0.9221,
+       9.6048
       ]
      }
     },
     {
      "date": "2027-10-01",
      "horizonte": 11,
-     "value": 4.5142,
+     "value": 5.0969,
      "bandas": {
       "68": [
-       2.2914,
-       6.737
+       2.8202,
+       7.3736
       ],
       "95": [
-       0.1333,
-       8.8952
+       0.6098,
+       9.584
       ]
      }
     },
     {
      "date": "2027-11-01",
      "horizonte": 12,
-     "value": 4.4158,
+     "value": 4.8795,
      "bandas": {
       "68": [
-       2.1142,
-       6.7174
+       2.5332,
+       7.2259
       ],
       "95": [
-       -0.1204,
-       8.9519
+       0.2552,
+       9.5039
       ]
      }
     }
@@ -1350,7 +1418,7 @@
    ]
   }
  ],
- "huella_datos": "af7a40e16e2b5d007d1b1296e5b67871da59df5e4aa836a11d0d06e41bc9ae3d",
+ "huella_datos": "553c3a6164539668ce7a6c64141a967d7986ce6023e13940443bd114f9fdfb78",
  "evaluacion": {
   "metodo": "Fuera de muestra con origen móvil: en cada mes se estima solo con los datos hasta ese mes y se compara el pronóstico con lo que pasó después.",
   "nota": "Cada pronóstico se hizo solo con los datos hasta su mes de origen. Se usan los datos de hoy cortados en cada mes, no los que se conocían entonces (el lago guarda las versiones pasadas recién desde diciembre de 2026); para la inflación casi no hay diferencia, porque el IPC prácticamente no se revisa. Un RMSE relativo menor que 1 significa que el modelo le ganó al paseo aleatorio.",
@@ -1366,35 +1434,35 @@
     "errores": [
      {
       "horizonte": 1,
-      "rmse": 0.4597,
-      "mae": 0.3671,
-      "sesgo": -0.0282,
+      "rmse": 0.4395,
+      "mae": 0.3458,
+      "sesgo": -0.016,
       "n": 202,
-      "relativo_referencia": 0.9334
+      "relativo_referencia": 0.8924
      },
      {
       "horizonte": 3,
-      "rmse": 0.9642,
-      "mae": 0.7315,
-      "sesgo": -0.1044,
+      "rmse": 0.9466,
+      "mae": 0.7214,
+      "sesgo": -0.0735,
       "n": 200,
-      "relativo_referencia": 0.8893
+      "relativo_referencia": 0.8731
      },
      {
       "horizonte": 6,
-      "rmse": 1.6651,
-      "mae": 1.1616,
-      "sesgo": -0.2686,
+      "rmse": 1.687,
+      "mae": 1.1684,
+      "sesgo": -0.1769,
       "n": 197,
-      "relativo_referencia": 0.8932
+      "relativo_referencia": 0.9049
      },
      {
       "horizonte": 12,
-      "rmse": 2.7771,
-      "mae": 1.7688,
-      "sesgo": -0.6998,
+      "rmse": 2.729,
+      "mae": 1.7394,
+      "sesgo": -0.4599,
       "n": 191,
-      "relativo_referencia": 0.8962
+      "relativo_referencia": 0.8807
      }
     ]
    },
@@ -1528,7 +1596,7 @@
    },
    {
     "horizonte": 12,
-    "modelo": "promedio_historico"
+    "modelo": "arima_automatico"
    }
   ]
  }
