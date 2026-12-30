@@ -215,6 +215,7 @@ Un gráfico nuevo define sus dominios y dibuja sus marcas; la medición, los eje
 | Contrato de datos | una clave que el sitio usa y gold no tiene | `src/data/dataContract.test.js` |
 | Estilos por sección | un componente sin la hoja que necesita | `src/styles/cargaPorSeccion.test.js` |
 | Navegador | gráficos en blanco, desbordes, saltos, errores de consola | `e2e/secciones.test.js` |
+| Navegación | "atrás", foco y teclado en lo que se abre encima de la página | `e2e/historial.test.js` |
 | Configuración | códigos repetidos, textos o frecuencias que faltan | `python/tests/test_config.py` |
 | Flujos | un flujo que nombra una ruta que ya no existe | `python/tests/test_flujos.py` |
 | Calidad | gold mal formado, series atrasadas, recortes, saltos | `python/calidad.py` |

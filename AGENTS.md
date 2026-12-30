@@ -162,6 +162,9 @@ python -m pytest python/tests
 - `src/styles/movimiento.css` y `src/shared/hooks/useSalida.js`: cómo se abre y se cierra todo (clases `aparece`, `desplegable`,
   `cuadro-flotante`; `useSalida` y `useCierre` dejan ver la salida antes de quitar algo). Toda ventana usa
   `src/shared/components/Ventana.jsx`. Algo nuevo que se abra usa esto, no una animación propia.
+- `src/shared/hooks/useCapa.js`: lo que se abre encima de la página (ventanas, fichas, libros, asistente): "atrás" y Escape cierran solo
+  lo de más arriba, el teclado no llega a lo de atrás y el foco vuelve. `Ventana.jsx` ya lo usa; lo que tiene su propia dirección
+  (`#ipc`, `#biblioteca/...`) se abre y se cierra con `abrirEnUrl` y `cerrarEnUrl`.
 - `src/shared/utils/`: funciones puras con pruebas (`*.test.js`).
 - `src/styles/`: `global.css` importa lo que usan todas las páginas; cada sección y cada artículo del blog importa su hoja en
   su componente, con sus ajustes para celular al final. Variables de tema en `variables.css`.

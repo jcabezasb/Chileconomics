@@ -55,6 +55,7 @@ const ABRIR = {
     'ficha de un indicador': ['/datos', '.indicator-card', '/datos#ipc', 1],
     'detalle del PIB': ['/datos#pib', 'text=Ver detalle', '/datos#pib', 0],
     'tabla de Regiones': ['/datos#regiones', '.regional-pib-card.is-clickable', '/datos#regiones', 0],
+    'tabla de Comercio exterior': ['/datos#comercio', '[aria-label="Ver los datos"]', '/datos#comercio', 0],
     'libro': ['/datos#biblioteca', '[id^="lomo-"]', null, 2]
 };
 const tocar = (pagina, selector, cual) => pagina.locator(selector).nth(cual).click({ position: { x: 8, y: 8 } });
@@ -223,10 +224,12 @@ for (const [ruta, tarjeta] of [['/datos', '.indicator-card'], ['/datos#regiones'
 
 test('al cambiar de página el foco pasa a su título, y la barra de abajo no tapa lo enfocado', async () => {
     const { pagina, cerrar } = await abrir('/datos#pib');
+    const titulo = await pagina.locator('.sigue b').innerText();
     await pagina.locator('.sigue').press('Enter');
-    await pagina.locator('h1', { hasText: 'Finanzas públicas' }).waitFor();
+    await pagina.locator('h1', { hasText: titulo }).waitFor();
     assert.ok(await enfocado(pagina, 'h1'), 'el foco no pasó al título');
-    await pagina.waitForLoadState('networkidle');
+    await pagina.goto(new URL('/datos#fiscal', pagina.url()).href);
+    await pagina.reload({ waitUntil: 'networkidle' });
     for (let i = 0; i < 40; i += 1) {
         await pagina.keyboard.press('Tab');
         const tapado = await pagina.evaluate(() => {
@@ -236,6 +239,33 @@ test('al cambiar de página el foco pasa a su título, y la barra de abajo no ta
         });
         assert.equal(tapado, false, `Tab ${i + 1}: la barra tapa el foco`);
     }
+    await cerrar();
+});
+
+test('Comercio exterior: con teclado se elige un producto, y la ficha del cobre vuelve a la sección con "atrás"', async () => {
+    const { pagina, errores, cerrar } = await abrir('/datos#comercio');
+    const cobre = pagina.locator('.fiscal-kpi', { hasText: 'Peso del cobre' });
+    await cobre.press('Enter');
+    assert.equal(await cobre.getAttribute('aria-pressed'), 'true');
+    for (const salir of [() => pagina.goBack(), null]) {
+        await pagina.getByRole('link', { name: 'Ver el precio del cobre' }).press('Enter');
+        await ventana(pagina).waitFor();
+        assert.equal(await lugar(pagina), '/datos#cobre');
+        if (!salir) break;
+        await salir();
+        await ventana(pagina).waitFor({ state: 'detached' });
+        assert.equal(await lugar(pagina), '/datos#comercio');
+        await quieto(pagina);
+        await cobre.press('Enter');
+    }
+    // Cerrada con Escape, "atrás" vuelve a Comercio y no la abre de nuevo.
+    await pagina.keyboard.press('Escape');
+    await ventana(pagina).waitFor({ state: 'detached' });
+    assert.equal(await lugar(pagina), '/datos');
+    await pagina.goBack();
+    await pagina.locator('.comercio-section').waitFor();
+    assert.equal(await ventana(pagina).count(), 0);
+    assert.deepEqual(errores, []);
     await cerrar();
 });
 
