@@ -77,7 +77,7 @@ for (const pantalla of Object.keys(PANTALLAS)) {
             assert.ok(estado.desborde <= 0, `se desborda ${estado.desborde} px hacia el lado`);
             assert.ok(estado.salto < SALTO_MAXIMO, `salta al cargar (${estado.salto.toFixed(3)})`);
             assert.ok(estado.graficos.every(Boolean), 'hay un gráfico en blanco');
-            if (['indicadores', 'mercados', 'proyecciones', 'fiscal'].some((id) => ruta.endsWith(`#${id}`))) {
+            if (['indicadores', 'mercados', 'proyecciones', 'comercio', 'fiscal'].some((id) => ruta.endsWith(`#${id}`))) {
                 assert.ok(estado.graficos.length > 0, 'faltan los gráficos');
             }
             await pagina.close();
@@ -163,7 +163,7 @@ test('teléfono: la barra cabe entera, y cada grupo abre sus páginas y se cierr
     assert.match(await paginas.locator('[aria-current="page"]').innerText(), /^Biblioteca/);
     assert.equal(await paginas.getByRole('link').count(), 3);
     await barra.getByRole('button', { name: 'Datos' }).click();
-    assert.equal(await paginas.getByRole('link').count(), 7);
+    assert.equal(await paginas.getByRole('link').count(), 8);
 
     // Se cierra con Escape (el foco vuelve al botón) y al tocar fuera.
     await pagina.keyboard.press('Escape');
@@ -383,6 +383,44 @@ for (const pantalla of Object.keys(PANTALLAS)) {
         await pagina.close();
     });
 }
+
+test('comercio exterior: la historia de cada producto se pide recién al elegirlo', async () => {
+    const { pagina, errores } = await abrir('/datos#comercio', 'telefono');
+    const pedidos = [];
+    pagina.on('request', (pedido) => pedidos.push(new URL(pedido.url()).pathname.split('/').pop()));
+    await pagina.getByRole('button', { name: /^Peso del cobre/ }).click();
+    await pagina.getByRole('heading', { name: 'Cobre y todo lo demás que se exporta' }).waitFor();
+    assert.ok(!pedidos.includes('comercio_exterior.json'), 'el cobre ya viene en el resumen');
+    await pagina.getByRole('button', { name: 'Abrir Agro, silvicultura y pesca' }).click();
+    await pagina.getByRole('button', { name: 'Fruta', exact: true }).click();
+    await pagina.getByRole('heading', { name: 'Fruta', exact: true }).waitFor();
+    await pagina.locator('.comercio-grafico .plot path').first().waitFor();
+    assert.equal(pedidos.filter((nombre) => nombre === 'comercio_exterior.json').length, 1);
+    assert.deepEqual(errores, []);
+    await pagina.close();
+});
+
+test('comercio exterior: si falla la historia de un producto, elegir otro vuelve a cargarla', async () => {
+    const { pagina } = await abrir('/datos#comercio', 'escritorio');
+    let soltar;
+    const espera = new Promise((listo) => { soltar = listo; });
+    let pedidos = 0;
+    await pagina.route('**/comercio_exterior.json', async (pedido) => {
+        pedidos += 1;
+        if (pedidos === 1) return pedido.fulfill({ status: 500, body: '' });
+        await espera;
+        return pedido.continue();
+    });
+    await pagina.getByRole('button', { name: 'Minería', exact: true }).click();
+    const fallo = pagina.getByText('No se pudo cargar la historia de este producto.');
+    await fallo.waitFor();
+    await pagina.getByRole('button', { name: 'Industria', exact: true }).click();
+    await pagina.getByRole('status', { name: 'Cargando la historia' }).waitFor({ timeout: 3000 });
+    assert.equal(await fallo.count(), 0, 'sigue el error anterior mientras se carga');
+    soltar();
+    await pagina.locator('.comercio-grafico .plot path').first().waitFor();
+    await pagina.close();
+});
 
 // Una pestaña abierta desde antes de publicar pide un trozo de código que ya no existe.
 const sinCodigoDe = async (pagina, nombre) => {

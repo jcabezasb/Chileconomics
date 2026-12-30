@@ -63,7 +63,8 @@ const partialCoverage = (dates, frequency, native) => {
 };
 
 // Agrupa filas [{ date, a, b }] por período: promedio, suma o último valor de cada columna. `partial` dice qué parte del
-// período tiene datos cuando está incompleto (el año en curso, o el primero de una serie que parte a mitad de año).
+// período tiene datos cuando está incompleto (el año en curso, o el primero de una serie que parte a mitad de año). No aplica al último
+// valor, que se lee igual en cualquier mes.
 export const groupRows = (rows, keys, frequency, aggregate = 'mean') => {
     const groups = new Map();
     const native = detectFrequency(rows);
@@ -94,7 +95,7 @@ export const groupRows = (rows, keys, frequency, aggregate = 'mean') => {
         .map((group) => ({
             key: group.key,
             date: group.date,
-            partial: partialCoverage(group.dates, frequency, native),
+            partial: aggregate === 'last' ? '' : partialCoverage(group.dates, frequency, native),
             ...Object.fromEntries(keys.map((column) => [column, reduce(group.values[column])]))
         }));
 };
