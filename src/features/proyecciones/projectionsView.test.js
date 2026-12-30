@@ -12,6 +12,7 @@ import {
     summaryRows,
     yearRows
 } from './projectionsView';
+import { projectionsTable } from './projectionsTable';
 
 const series = {
     eee_pib_2026: [
@@ -81,6 +82,22 @@ describe('vistas', () => {
         expect(row2026).toMatchObject({ actual: null, eee: 0.2, ipom: 0.5, weo: 0.61 });
         expect(row2026.ipomRange).toEqual({ mid: 0.5, low: 0.25, high: 0.75 });
         expect(rows.find((row) => row.year === 2025)).toMatchObject({ actual: 2.5, eee: null, ipom: null });
+    });
+
+    it('por año: en enero, el año que terminó sigue con su última proyección hasta que haya PIB efectivo', () => {
+        const enero = buildProducts({
+            series: { ...series, eee_pib_2027: [...series.eee_pib_2027, { date: '2027-01-01', value: 2.8 }] },
+            payload
+        });
+        const fila = (actual, year) => yearRows({ products: enero, actual, history: 2 }).find((row) => row.year === year);
+        expect(fila({ 2024: 2.6, 2025: 2.5 }, 2026)).toMatchObject({ actual: null, eee: 0.2, eeeEdition: 'EEE octubre 2026', ipom: 0.5, weo: 0.61 });
+        expect(fila({ 2024: 2.6, 2025: 2.5 }, 2027)).toMatchObject({ eee: 2.8, eeeEdition: 'EEE enero 2027' });
+        // Con el PIB efectivo publicado, la proyección vieja sale.
+        expect(fila({ 2025: 2.5, 2026: 0.1 }, 2026)).toMatchObject({ actual: 0.1, eee: null });
+
+        const products = enero.filter((product) => product.id === 'eee');
+        const { subtitle } = projectionsTable({ view: 'anual', rows: yearRows({ products, actual: { 2025: 2.5 } }), products });
+        expect(subtitle).toBe('Variación anual (%). Proyecciones: EEE octubre 2026 (para 2026), EEE enero 2027.');
     });
 
     it('revisiones: cada edición que proyectó el año elegido', () => {

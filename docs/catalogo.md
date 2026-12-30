@@ -28,8 +28,7 @@ Las descripciones las redactó Claude y conviene que las valide un economista, s
 5. **Semáforo.** Los umbrales (al final de este documento) ya están revisados; si cambian, se ajustan en
    `config/semaforo.yaml`.
 6. **Series sin datos.** Algunas series están configuradas pero el Banco Central no publica datos
-   (marcadas «sin datos» abajo): minería en regiones donde casi no hay, y la expectativa del PIB de
-   un año que la encuesta aún no pregunta.
+   (marcadas «sin datos» abajo): minería en regiones donde casi no hay.
 
 ## Series nacionales del Banco Central
 
@@ -118,7 +117,7 @@ Las descripciones las redactó Claude y conviene que las valide un economista, s
 
 ### Encuesta de Expectativas Económicas
 
-Una serie por año proyectado (`eee_pib_2010` a `eee_pib_2029`). Ejemplo:
+Una serie por año proyectado (`eee_pib_2010` a `eee_pib_2028`). Ejemplo:
 
 | Clave | Nombre | Unidad | Frecuencia | Variación | Descripción | Sinónimos |
 |---|---|---|---|---|---|---|
