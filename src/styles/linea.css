@@ -5,6 +5,16 @@ body {
     padding-bottom: calc(var(--alto-recorrido) + env(safe-area-inset-bottom));
 }
 
+/* Lo que recibe el foco con el teclado no queda tapado por la barra de abajo. */
+html {
+    scroll-padding-bottom: calc(var(--alto-recorrido) + env(safe-area-inset-bottom) + 1rem);
+}
+
+/* El título recibe el foco al cambiar de página (Cielo): no es un control, así que no lleva marco. */
+h1:focus-visible {
+    outline: none;
+}
+
 @keyframes entrar {
     from {
         opacity: 0;
@@ -800,5 +810,14 @@ body {
 
     :is(.cielo, .cielo *, .recorrido *, .sigue, .sigue *, .indice *) {
         transition: none !important;
+    }
+}
+
+/* --- Al imprimir: sin los controles de navegación, que se repetirían en cada hoja --------------------- */
+@media print {
+    .barra button,
+    .recorrido,
+    .sigue {
+        display: none;
     }
 }

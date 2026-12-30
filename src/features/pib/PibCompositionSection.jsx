@@ -78,6 +78,7 @@ const PibCompositionSection = () => {
                                 <div className="overview-pib-control">
                                     <span className="overview-pib-label">Año</span>
                                     <select
+                                        aria-label="Año"
                                         className="period-select"
                                         value={selectedYear}
                                         onChange={(event) => setSelectedYear(event.target.value)}
@@ -90,6 +91,7 @@ const PibCompositionSection = () => {
                                 <div className="overview-pib-control">
                                     <span className="overview-pib-label">Trim.</span>
                                     <select
+                                        aria-label="Trimestre"
                                         className="period-select"
                                         value={selectedQuarter}
                                         onChange={(event) => setSelectedQuarter(event.target.value)}

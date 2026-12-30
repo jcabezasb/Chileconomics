@@ -28,15 +28,15 @@ const BlogPostPriceCoordinator = ({ ir }) => {
             <section className="blog-post-section">
                 <div className="blog-story-grid">
                     <div className="blog-story-card">
-                        <h3>Precio</h3>
+                        <h2>Precio</h2>
                         <p>La señal que ordena qué se produce, cuánto y para quién.</p>
                     </div>
                     <div className="blog-story-card">
-                        <h3>Demanda</h3>
+                        <h2>Demanda</h2>
                         <p>Cuánto están dispuestos a comprar a cada precio.</p>
                     </div>
                     <div className="blog-story-card">
-                        <h3>Oferta</h3>
+                        <h2>Oferta</h2>
                         <p>Cuánto están dispuestos a vender a cada precio.</p>
                     </div>
                 </div>

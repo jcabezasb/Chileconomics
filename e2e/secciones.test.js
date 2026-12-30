@@ -463,9 +463,19 @@ test('si el panel del asistente no baja, la página de abajo sigue', async () =>
     const preguntar = pagina.getByRole('button', { name: 'Preguntar' });
     await preguntar.click();
     await pagina.waitForEvent('load');
-    await preguntar.click();
-    await pagina.getByRole('alert').getByRole('button', { name: 'Cerrar' }).click();
-    await pagina.getByRole('alert').waitFor({ state: 'detached' });
+    // El aviso se cierra como cualquier ventana: con su botón, con Escape o con "atrás".
+    const aviso = pagina.getByRole('alert');
+    for (const cerrar of [
+        () => aviso.getByRole('button', { name: 'Cerrar' }).click(),
+        () => pagina.keyboard.press('Escape'),
+        () => pagina.goBack()
+    ]) {
+        await preguntar.click();
+        await aviso.waitFor();
+        await cerrar();
+        await aviso.waitFor({ state: 'detached' });
+        assert.equal(new URL(pagina.url()).hash, '#mercados');
+    }
     await pagina.locator('.mk-chart').first().waitFor();
     await pagina.close();
 });

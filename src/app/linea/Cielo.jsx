@@ -106,13 +106,23 @@ const Cielo = ({ titulo, serie, portada, theme, children }) => {
         'aria-valuetext': elegido ? elegido.valores : `${fechaDe(serie, leido)}: ${formatearCifra(serie, leido.value)}`
     } : {};
 
+    // Al cambiar de página el foco pasa a su título: el lector de pantalla la anuncia y Tab sigue desde arriba.
+    const encabezado = useRef(null);
+    const pagina = portada ? '' : titulo;
+    const anterior = useRef(pagina);
+    useEffect(() => {
+        if (anterior.current === pagina) return;
+        anterior.current = pagina;
+        encabezado.current?.focus({ preventScroll: true });
+    }, [pagina]);
+
     const Titulo = portada ? 'h2' : 'h1';
     return (
         <div className={`escena es-${vista}${serie.clave ? '' : ' sin-serie'}`}>
         <section className="cielo">
             {portada ? (
                 <>
-                    <h1 className="rotulo"><span>Chile</span><span>conomics</span></h1>
+                    <h1 className="rotulo" ref={encabezado} tabIndex={-1}><span>Chile</span><span>conomics</span></h1>
                     <div className="rotulo es-sumergido" ref={sumergido} aria-hidden="true"><span>Chile</span><span>conomics</span></div>
                 </>
             ) : null}
@@ -129,7 +139,7 @@ const Cielo = ({ titulo, serie, portada, theme, children }) => {
                 />
             </div>
             <div className="cielo-titular" key={portada ? 'cifras' : titulo}>
-                <Titulo>{titulo}</Titulo>
+                <Titulo ref={portada ? undefined : encabezado} tabIndex={portada ? undefined : -1}>{titulo}</Titulo>
                 {serie.clave ? (
                     <>
                         <span className="cielo-cifra">{leido ? <Cifra serie={serie} valor={leido.value} /> : '—'}</span>
