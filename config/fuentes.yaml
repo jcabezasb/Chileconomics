@@ -122,11 +122,16 @@ banco_mundial:
   # Todos los países y agregados (regiones, niveles de ingreso, OCDE, mundo), todos los años, en una sola
   # página: cada indicador trae ~17.500 filas. Si algún día trae más que esto, el importador avisa en vez de
   # quedarse con una parte.
-  url_indicador: "https://api.worldbank.org/v2/country/all/indicator/{codigo}?format=json&per_page={por_pagina}"
+  # source=2 son los World Development Indicators: sin eso la API elige la base, y el 30 de diciembre de 2026 entregó
+  # la inflación desde otra que solo trae el último año de cada país.
+  url_indicador: "https://api.worldbank.org/v2/country/all/indicator/{codigo}?source=2&format=json&per_page={por_pagina}"
   # Países con nombre en español, región y nivel de ingreso.
   url_paises: "https://api.worldbank.org/v2/es/country?format=json&per_page={por_pagina}"
   por_pagina: 20000
   decimales: 4
+  # Si un recurso llega con menos de esta proporción de los datos que ya tenía, se trata como una falla y se conserva
+  # lo anterior. El Banco Mundial revisa y a veces retira datos sueltos; perder más de un décimo de golpe es sospechoso.
+  minima_proporcion_historia: 0.9
 
 # Microdatos de la CASEN (python/casen/extraer.py, se corre a mano en un PC). Ediciones y columnas: config/casen.yaml.
 casen:
