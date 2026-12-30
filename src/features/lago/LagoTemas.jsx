@@ -45,7 +45,7 @@ const Detalle = ({ tema, porCapa, vecinos, onCerrar, onElegir, onAbrir }) => (
                 <Fragment key={id}>
                     {i ? <ArrowRight className="lago-tema-flecha" size={16} aria-hidden="true" /> : null}
                     <section className={`lago-tema-capa capa-${id}`} aria-label={label}>
-                        <h4>{label} <small>{titulo} · {cuantas(tablas.length)}</small></h4>
+                        <h3>{label} <small>{titulo} · {cuantas(tablas.length)}</small></h3>
                         <ul>
                             {tablas.map((tabla) => (
                                 <li key={tabla.id}><button type="button" onClick={() => onAbrir(tabla.id)}>{tabla.nombre}</button></li>
@@ -83,7 +83,7 @@ const LagoTemas = ({ lago, elegido, onElegir, onAbrir }) => {
     return (
         <section className="lago-bloque" aria-label="Mapa de temas">
             <div className="lago-leyenda">
-                <h3>Por tema</h3>
+                <h2>Por tema</h2>
                 <p>
                     {CAPAS.map(({ id, label, titulo }) => <span key={id} className={`lago-marca capa-${id}`}>{label}: {titulo.toLowerCase()}</span>)}
                     <span>Cada cuadrito es una tabla</span>

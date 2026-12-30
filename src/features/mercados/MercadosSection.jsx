@@ -1,4 +1,5 @@
 import DataReveal from '../../shared/components/DataReveal';
+import SinDatos from '../../shared/components/SinDatos';
 import { Segmented } from '../../shared/components/controls';
 import { formatNumber } from '../../shared/utils/format';
 import { CurveChart, Sparkline, TimeChart } from './MercadosCharts';
@@ -66,7 +67,7 @@ const RatesView = ({ view }) => {
             </div>
             <div className="mk-grid">
                 <div className="mk-panel" data-ascii="surface">
-                    <div className="mk-panel-head"><h3>Curvas de rendimiento</h3><Legend /></div>
+                    <div className="mk-panel-head"><h2>Curvas de rendimiento</h2><Legend /></div>
                     <p className="mk-panel-sub">Porcentaje anual al {formatDay(curves.date)}</p>
                     {curves.date ? <CurveChart curves={curves} /> : <p className="mk-empty">Sin datos de bonos.</p>}
                     {stale.length ? (
@@ -81,14 +82,14 @@ const RatesView = ({ view }) => {
                     </p>
                 </div>
                 <div className="mk-panel" data-ascii="surface">
-                    <div className="mk-panel-head"><h3>Tasas de política monetaria</h3><Legend labels={['Banco Central', 'Fed (efectiva)']} /></div>
+                    <div className="mk-panel-head"><h2>Tasas de política monetaria</h2><Legend labels={['Banco Central', 'Fed (efectiva)']} /></div>
                     <p className="mk-panel-sub">Porcentaje anual</p>
                     <TimeChart rows={charts.policy} lines={BOTH} step />
                 </div>
             </div>
             <div className="mk-panel" data-ascii="surface">
                 <div className="mk-panel-head">
-                    <h3>Diferencial de tasas: Chile − EE.UU.</h3>
+                    <h2>Diferencial de tasas: Chile − EE.UU.</h2>
                     <Segmented ariaLabel="Plazo del diferencial" options={tenorOptions(SPREAD_TENORS)} value={spreadTenor} onChange={setSpreadTenor} />
                 </div>
                 <p className="mk-panel-sub">Puntos porcentuales. Sobre cero, los bonos chilenos pagan más que los de EE.UU. al mismo plazo.</p>
@@ -125,12 +126,12 @@ const RealView = ({ view }) => {
             </div>
             <div className="mk-grid">
                 <div className="mk-panel" data-ascii="surface">
-                    <div className="mk-panel-head"><h3>Tasa real a {realTenor} años</h3><Legend labels={['Chile (UF)', 'EE.UU. (TIPS)']} /></div>
+                    <div className="mk-panel-head"><h2>Tasa real a {realTenor} años</h2><Legend labels={['Chile (UF)', 'EE.UU. (TIPS)']} /></div>
                     <p className="mk-panel-sub">Porcentaje anual sobre la inflación</p>
                     <TimeChart rows={charts.real} lines={BOTH} zero />
                 </div>
                 <div className="mk-panel" data-ascii="surface">
-                    <div className="mk-panel-head"><h3>Compensación inflacionaria a {realTenor} años</h3><Legend /></div>
+                    <div className="mk-panel-head"><h2>Compensación inflacionaria a {realTenor} años</h2><Legend /></div>
                     <p className="mk-panel-sub">Tasa nominal menos tasa real: la inflación que descuenta el mercado (%)</p>
                     <TimeChart rows={charts.breakeven} lines={BOTH} />
                 </div>
@@ -181,7 +182,7 @@ const MercadosSection = () => {
                     {active !== 'mercados' ? <Segmented ariaLabel="Rango" options={RANGES} value={range} onChange={setRange} /> : null}
                 </div>
                 {loading ? <div className="data-loading" role="status" aria-label="Cargando datos" /> : null}
-                {!loading && !rates ? <p className="mk-empty">Los datos de mercado aún no están disponibles.</p> : null}
+                {!loading && !rates ? <SinDatos /> : null}
                 {!loading && rates && active === 'tasas' ? <RatesView view={view} /> : null}
                 {!loading && rates && active === 'reales' ? <RealView view={view} /> : null}
                 {!loading && rates && active === 'mercados' ? <MarketsView view={view} /> : null}

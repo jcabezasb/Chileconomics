@@ -1,9 +1,9 @@
-import { useCallback, useState } from 'react';
 import DataReveal from '../../shared/components/DataReveal';
+import SinDatos from '../../shared/components/SinDatos';
 import IndicatorCard from './IndicatorCard';
 import IndicatorModal from './IndicatorModal';
 import { buildCards, getCards } from './indicators';
-import useIndicadorEnUrl from './useIndicadorEnUrl';
+import useIndicadorEnUrl, { abrirFicha, cerrarFicha } from './useIndicadorEnUrl';
 import useAsyncData from '../../shared/hooks/useAsyncData';
 import '../../styles/overview.css';
 
@@ -13,38 +13,27 @@ const EMPTY_CARDS = buildCards({});
 const OverviewSection = () => {
     const cards = useAsyncData(getCards);
     const [featured, ...others] = cards || EMPTY_CARDS;
-    const [activeIndicator, setActiveIndicator] = useState(null);
-    // La ficha también se puede abrir desde la URL (/datos#ipc), como hace "Ver en el sitio" del asistente.
-    const [pedido, limpiarPedido] = useIndicadorEnUrl();
-    // Un pedido nuevo por URL manda sobre la ficha que se había abierto a mano.
-    const [pedidoVisto, setPedidoVisto] = useState(pedido);
-    if (pedido !== pedidoVisto) {
-        setPedidoVisto(pedido);
-        setActiveIndicator(null);
-    }
-    const shown = activeIndicator
-        || cards?.find((card) => card.id === pedido)
-        || null;
-    const closeModal = useCallback(() => {
-        setActiveIndicator(null);
-        limpiarPedido();
-    }, [limpiarPedido]);
+    const pedido = useIndicadorEnUrl();
+    const shown = cards?.find((card) => card.id === pedido);
+    const faltan = cards?.every(({ period }) => !period);
 
     return (
         <section className="overview-section">
             <DataReveal loading={!cards}>
-                <div className="overview-grid">
-                    <div className="overview-featured">
-                        <IndicatorCard indicator={featured} onOpen={setActiveIndicator} featured />
+                {faltan ? <SinDatos /> : (
+                    <div className="overview-grid">
+                        <div className="overview-featured">
+                            <IndicatorCard indicator={featured} onOpen={abrirFicha} featured />
+                        </div>
+                        {others.map((indicator) => (
+                            <IndicatorCard key={indicator.id} indicator={indicator} onOpen={abrirFicha} />
+                        ))}
                     </div>
-                    {others.map((indicator) => (
-                        <IndicatorCard key={indicator.id} indicator={indicator} onOpen={setActiveIndicator} />
-                    ))}
-                </div>
+                )}
             </DataReveal>
             {shown ? (
                 // key: al cambiar de indicador la ficha parte de cero, sin datos del anterior.
-                <IndicatorModal key={shown.id} indicator={shown} onClose={closeModal} />
+                <IndicatorModal key={shown.id} indicator={shown} onClose={cerrarFicha} />
             ) : null}
         </section>
     );

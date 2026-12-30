@@ -373,6 +373,7 @@
 }
 
 .lago-bloque h3,
+.lago-leyenda h2,
 .lago-subtitulo {
     margin: 0 0 0.8rem;
     font-size: 1.1rem;
@@ -514,14 +515,14 @@
     border-top: 3px solid var(--capa);
 }
 
-.lago-tema-capa h4 {
+.lago-bloque .lago-tema-capa h3 {
     margin: 0;
     padding: 0.55rem 0;
     font-size: 0.95rem;
     font-weight: 500;
 }
 
-.lago-tema-capa h4 small {
+.lago-bloque .lago-tema-capa h3 small {
     font-size: 0.78rem;
     font-weight: 400;
     color: var(--text-secondary);

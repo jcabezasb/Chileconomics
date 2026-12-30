@@ -28,9 +28,15 @@ export const tamano = (bytes) => {
 };
 
 // Un patrón con * como comodín, igual que en config/lago.yaml ('silver/bcch/*').
-const calza = (id, patron) => (
-    new RegExp(`^${patron.split('*').map((parte) => parte.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`).test(id)
-);
+// Cada patrón se compara con todas las tablas: su expresión se arma una sola vez.
+const expresiones = new Map();
+const calza = (id, patron) => {
+    if (!expresiones.has(patron)) {
+        const partes = patron.split('*').map((parte) => parte.replace(/[.+?^${}()|[\]\\]/g, '\\$&'));
+        expresiones.set(patron, new RegExp(`^${partes.join('.*')}$`));
+    }
+    return expresiones.get(patron).test(id);
+};
 export const coincide = (id, patrones = []) => (
     !patrones.some((patron) => patron.startsWith('!') && calza(id, patron.slice(1)))
     && patrones.some((patron) => !patron.startsWith('!') && calza(id, patron))

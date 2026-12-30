@@ -143,7 +143,7 @@ const ComercioSection = ({ ir }) => {
                         <div className="fiscal-detail" ref={detalleRef}>
                             <div className="fiscal-detail-header">
                                 <div>
-                                    <h3 className="fiscal-detail-title">{titulo}</h3>
+                                    <h2 className="fiscal-detail-title">{titulo}</h2>
                                     <p className="fiscal-detail-note">{NOTAS[vista.id]}</p>
                                     {['expo_cobre', 'cobre_resto'].includes(selectedId) ? (
                                         <p className="fiscal-detail-note comercio-enlace"><Enlace href="/datos#cobre" ir={ir}>Ver el precio del cobre</Enlace></p>

@@ -3,6 +3,7 @@ import { Download } from 'lucide-react';
 import DataReveal from '../../shared/components/DataReveal';
 import DataTable from '../../shared/components/DataTable';
 import DataTableModal from '../../shared/components/DataTableModal';
+import SinDatos from '../../shared/components/SinDatos';
 import SeriesTable from '../../shared/components/SeriesTable';
 import { IconButton } from '../../shared/components/controls';
 import { downloadCsv } from '../../shared/utils/download';
@@ -47,27 +48,29 @@ const RegionalSection = () => {
                                 {selectedRegion || 'Chile (Nacional)'}
                             </h2>
 
-                            <div className="regional-metrics-grid">
-                                <div className="regional-metrics-left">
-                                    <RegionalPibCard
-                                        view={view}
-                                        onOpenTable={() => openTable(pibTable({ ...context, pib: view.pib }))}
-                                        onOpenActivities={() => setShowActivities(true)}
-                                    />
-                                    <PerCapitaCard
-                                        view={view}
-                                        onOpenRanking={() => openTable(perCapitaRankingTable(view.perCapita.ranking))}
-                                    />
-                                    <PopulationCards
-                                        population={view.population}
-                                        onOpenTable={() => openTable(populationTable({ ...context, population: view.population }))}
+                            {view.faltan ? <SinDatos /> : (
+                                <div className="regional-metrics-grid">
+                                    <div className="regional-metrics-left">
+                                        <RegionalPibCard
+                                            view={view}
+                                            onOpenTable={() => openTable(pibTable({ ...context, pib: view.pib }))}
+                                            onOpenActivities={() => setShowActivities(true)}
+                                        />
+                                        <PerCapitaCard
+                                            view={view}
+                                            onOpenRanking={() => openTable(perCapitaRankingTable(view.perCapita.ranking))}
+                                        />
+                                        <PopulationCards
+                                            population={view.population}
+                                            onOpenTable={() => openTable(populationTable({ ...context, population: view.population }))}
+                                        />
+                                    </div>
+                                    <LaborCards
+                                        cards={view.laborCards}
+                                        onOpenTable={(card) => openTable(laborTable({ ...context, card }))}
                                     />
                                 </div>
-                                <LaborCards
-                                    cards={view.laborCards}
-                                    onOpenTable={(card) => openTable(laborTable({ ...context, card }))}
-                                />
-                            </div>
+                            )}
                         </div>
                     </div>
                 </DataReveal>
