@@ -18,7 +18,7 @@ cada dato y cuándo se revisó.
 
 ## Instalación
 
-Requisitos: Node 22 (ver `.nvmrc`) y Python 3.12 (ver `.python-version`).
+Requisitos: Node 24 (ver `.nvmrc`) y Python 3.12 (ver `.python-version`).
 
 ```bash
 npm install
@@ -43,8 +43,11 @@ cp .env.example .env   # y completar BCCH_USER / BCCH_PASSWORD (el resto es opci
 | `npm run import-ied-paises` | Importa la IED por país y sector (Excel del Banco Central) |
 | `npm run import-proyecciones` | Importa las proyecciones del IPoM y del FMI |
 | `npm run import-mercados-eeuu` | Importa tasas y mercados de EE.UU. (Tesoro, NY Fed y FRED) |
+| `npm run import-banco-mundial` | Importa los indicadores del Banco Mundial para todos los países |
 | `npm run construir-gold` | Arma `public/data/gold/` (lo que lee el sitio) desde silver |
 | `npm run calidad` | Avisos de calidad: series atrasadas, datos perdidos, saltos raros y gold mal formado |
+| `npm run calidad:documento` | Regenera `docs/calidad-saltos.md` (cómo se revisa cada serie en busca de saltos) |
+| `npm run modelos` | Estima los modelos de series de tiempo con datos nuevos (requiere `pip install -r requirements-modelos.txt`) |
 | `npm run lago:publicar` | Rehace el índice de la sección *Lago de datos*: catálogo de tablas y días en que cambió cada una |
 | `npm run lago:cambios -- dipres` | Muestra qué cambió en cada versión guardada de una fuente (bronze) |
 | `npm run lago:revisiones -- bcch pib_total` | Cada dato revisado de una serie; con `--al YYYY-MM-DD`, la serie como estaba ese día |
@@ -60,6 +63,7 @@ src/
   data/         Claves de las series y carga de gold (lo único que lee el sitio)
   features/     Una carpeta por sección (overview, regional, pib, blog, ...)
   shared/       Gráficos, componentes y funciones reutilizables
+  vendor/       Código de terceros copiado tal cual, con su licencia (el efecto de carga)
   styles/       CSS: global.css (todas las páginas) y una hoja por sección
 config/         Configuración en YAML: fuentes, series, partidas de la DIPRES y semáforo (ver config/README.md)
 python/         Sincronización e importadores de cada fuente, catálogo y construcción de gold

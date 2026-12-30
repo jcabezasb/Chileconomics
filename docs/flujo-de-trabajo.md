@@ -50,11 +50,11 @@ En este proyecto:
 
 | Qué | Dónde | Cuándo |
 |---|---|---|
-| Lint, pruebas, build y prueba en el navegador | GitHub Actions (`ci.yml`) | Cada push a un Pull Request o a `main`, y a mano |
+| Lint, pruebas, build y prueba en el navegador | GitHub Actions (`ci.yml`) | Cada push a un Pull Request o a `main`, una vez al día (por los commits de datos del robot, que no lo activan) y a mano |
 | Actualizaciones de dependencias | Dependabot (`.github/dependabot.yml`) | Un Pull Request agrupado por semana (npm y pip) y por mes (Actions) |
 | Vista previa | Vercel | Cada push a una rama que no sea `main` |
 | Producción | Vercel | Cada push a `main` |
-| Datos (Banco Central, DIPRES, FMI, EE.UU.) | GitHub Actions (`data-sync.yml`) | Cuatro veces al día (ver los horarios en el archivo), al hacer merge a `main` y a mano (*Actions → Data Sync → Run workflow*) |
+| Datos (Banco Central, DIPRES, FMI, EE.UU.) | GitHub Actions (`data-sync.yml`) | Siete veces al día (ver los horarios en el archivo), al hacer merge a `main` y a mano (*Actions → Data Sync → Run workflow*) |
 | Modelos de series de tiempo (#56) | GitHub Actions (`modelos.yml`) | Después de cada sincronización (pero solo estima si una de sus variables tiene datos nuevos), al cambiar en `main` su configuración o su código, y a mano (*Actions → Modelos → Run workflow*) |
 
 La sincronización de datos hace commit en `main` solo si algo cambió (un dato, o el día en que se revisó
@@ -100,7 +100,7 @@ meses de ese año y deja los demás. Mientras no haya un informe nuevo, los dato
 
 El importador revisa que cada partida sea igual a la suma de sus componentes. Si la DIPRES cambia
 el formato del Excel, termina con un error que dice qué fila no encontró o qué suma no cuadra, y no
-toca el archivo de datos (en *Actions → Data Sync* el paso "Descargar finanzas públicas" queda con
+toca el archivo de datos (en *Actions → Data Sync* el paso "Descargar todas las fuentes" queda con
 aviso). En ese caso se puede importar a mano un archivo descargado, con el entorno de Python activo:
 `npm run import-dipres -- ~/Descargas/archivo.xlsx` (se pueden pasar varios, por ejemplo para
 corregir años anteriores).
