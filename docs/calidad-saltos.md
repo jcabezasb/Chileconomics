@@ -42,7 +42,7 @@ subió o bajó).
 
 **Por frecuencia:** diaria 95, mensual 159, trimestral 23.
 
-**Métodos:** % (log), estacional: 209; % (log): 126; diferencia: 41; % (log), con piso: 10; % (log), con piso, estacional: 9; diferencia, estacional: 7; escalonada (límite fijo): 7.
+**Métodos:** % (log), estacional: 209; % (log): 126; diferencia: 42; % (log), con piso: 10; % (log), con piso, estacional: 9; escalonada (límite fijo): 7; diferencia, estacional: 6.
 
 ## Actividad (8 series, 23 avisos)
 
@@ -350,7 +350,7 @@ subió o bajó).
 | `labor_des_reg_XIV` | Tasa de desempleo, Los Ríos | mensual | diferencia | es una tasa o un saldo: se mide la diferencia en su unidad | 2 | 2020-05 (+6,4), 2020-11 (-5,4) |
 | `labor_ftr_reg_IV` | Fuerza de trabajo, Coquimbo | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 2 | 2020-04 (-8,2), 2020-05 (-8,2) |
 | `labor_ftr_reg_IX` | Fuerza de trabajo, La Araucanía | mensual | % (log), estacional (26%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 26% de sus cambios) | 2 | 2020-04 (-8,7), 2020-05 (-8,1) |
-| `labor_ftr_reg_VII` | Fuerza de trabajo, Maule | mensual | % (log), estacional (47%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 47% de sus cambios) | 2 | 2020-04 (-6,0), 2020-05 (-8,3) |
+| `labor_ftr_reg_VII` | Fuerza de trabajo, Maule | mensual | % (log), estacional (48%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 48% de sus cambios) | 2 | 2020-04 (-6,0), 2020-05 (-8,3) |
 | `labor_ftr_reg_VIII` | Fuerza de trabajo, Biobío | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 2 | 2020-04 (-10,6), 2020-05 (-7,9) |
 | `labor_ftr_reg_X` | Fuerza de trabajo, Los Lagos | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 2 | 2020-04 (-10,4), 2020-05 (-5,1) |
 | `labor_ftr_reg_XII` | Fuerza de trabajo, Magallanes | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 2 | 2020-04 (-7,6), 2020-05 (-7,0) |
@@ -360,7 +360,7 @@ subió o bajó).
 | `labor_ocu_reg_II` | Ocupados, Antofagasta | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 2 | 2020-04 (-5,6), 2020-05 (-5,5) |
 | `labor_ocu_reg_IV` | Ocupados, Coquimbo | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 2 | 2020-04 (-8,4), 2020-05 (-9,8) |
 | `labor_ocu_reg_IX` | Ocupados, La Araucanía | mensual | % (log), estacional (28%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 28% de sus cambios) | 2 | 2020-04 (-10,5), 2020-05 (-11,2) |
-| `labor_ocu_reg_VI` | Ocupados, O'Higgins | mensual | % (log), estacional (51%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 51% de sus cambios) | 2 | 2020-04 (-6,4), 2020-05 (-5,6) |
+| `labor_ocu_reg_VI` | Ocupados, O'Higgins | mensual | % (log), estacional (52%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 52% de sus cambios) | 2 | 2020-04 (-6,4), 2020-05 (-5,6) |
 | `labor_ocu_reg_VIII` | Ocupados, Biobío | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 2 | 2020-04 (-10,9), 2020-05 (-9,4) |
 | `labor_ocu_reg_X` | Ocupados, Los Lagos | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 2 | 2020-04 (-9,1), 2020-05 (-5,9) |
 | `labor_ocu_reg_XII` | Ocupados, Magallanes | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 2 | 2020-04 (-8,9), 2020-05 (-8,0) |
@@ -372,8 +372,8 @@ subió o bajó).
 | `labor_des_reg_I` | Tasa de desempleo, Tarapacá | mensual | diferencia | es una tasa o un saldo: se mide la diferencia en su unidad | 1 | 2020-06 (+5,3) |
 | `labor_des_reg_RM` | Tasa de desempleo, Metropolitana | mensual | diferencia | es una tasa o un saldo: se mide la diferencia en su unidad | 1 | 2020-05 (+7,0) |
 | `labor_des_reg_XI` | Tasa de desempleo, Aysén | mensual | diferencia | es una tasa o un saldo: se mide la diferencia en su unidad | 1 | 2020-06 (+5,6) |
-| `labor_ftr_reg_VI` | Fuerza de trabajo, O'Higgins | mensual | % (log), estacional (35%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 35% de sus cambios) | 1 | 2020-04 (-6,8) |
-| `labor_ftr_reg_XVI` | Fuerza de trabajo, Ñuble | mensual | % (log), estacional (40%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 40% de sus cambios) | 1 | 2020-04 (-7,3) |
+| `labor_ftr_reg_VI` | Fuerza de trabajo, O'Higgins | mensual | % (log), estacional (36%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 36% de sus cambios) | 1 | 2020-04 (-6,8) |
+| `labor_ftr_reg_XVI` | Fuerza de trabajo, Ñuble | mensual | % (log), estacional (39%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 39% de sus cambios) | 1 | 2020-04 (-7,3) |
 | `labor_ocu_reg_XI` | Ocupados, Aysén | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 1 | 2020-05 (-5,6) |
 | `pib_reg_IX` | PIB regional, La Araucanía | trimestral | % (log), estacional (75%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 75% de sus cambios) | 1 | 2021-04 (+5,1) |
 | `pib_reg_RM` | PIB regional, Metropolitana | trimestral | % (log), estacional (65%) | siempre positiva: se mide el cambio porcentual; estacional (el mes del año explica el 65% de sus cambios) | 1 | 2021-07 (+5,2) |
@@ -390,10 +390,10 @@ subió o bajó).
 | `labor_des_reg_V` | Tasa de desempleo, Valparaíso | mensual | diferencia | es una tasa o un saldo: se mide la diferencia en su unidad | 0 | — |
 | `labor_des_reg_VI` | Tasa de desempleo, O'Higgins | mensual | diferencia, estacional (54%) | es una tasa o un saldo: se mide la diferencia en su unidad; estacional (el mes del año explica el 54% de sus cambios) | 0 | — |
 | `labor_des_reg_VII` | Tasa de desempleo, Maule | mensual | diferencia, estacional (41%) | es una tasa o un saldo: se mide la diferencia en su unidad; estacional (el mes del año explica el 41% de sus cambios) | 0 | — |
-| `labor_des_reg_VIII` | Tasa de desempleo, Biobío | mensual | diferencia, estacional (25%) | es una tasa o un saldo: se mide la diferencia en su unidad; estacional (el mes del año explica el 25% de sus cambios) | 0 | — |
+| `labor_des_reg_VIII` | Tasa de desempleo, Biobío | mensual | diferencia | es una tasa o un saldo: se mide la diferencia en su unidad | 0 | — |
 | `labor_des_reg_XII` | Tasa de desempleo, Magallanes | mensual | diferencia | es una tasa o un saldo: se mide la diferencia en su unidad | 0 | — |
 | `labor_des_reg_XV` | Tasa de desempleo, Arica y Parinacota | mensual | diferencia | es una tasa o un saldo: se mide la diferencia en su unidad | 0 | — |
-| `labor_des_reg_XVI` | Tasa de desempleo, Ñuble | mensual | diferencia, estacional (34%) | es una tasa o un saldo: se mide la diferencia en su unidad; estacional (el mes del año explica el 34% de sus cambios) | 0 | — |
+| `labor_des_reg_XVI` | Tasa de desempleo, Ñuble | mensual | diferencia, estacional (35%) | es una tasa o un saldo: se mide la diferencia en su unidad; estacional (el mes del año explica el 35% de sus cambios) | 0 | — |
 | `labor_ftr_reg_II` | Fuerza de trabajo, Antofagasta | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `labor_ftr_reg_III` | Fuerza de trabajo, Atacama | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
 | `labor_ftr_reg_XI` | Fuerza de trabajo, Aysén | mensual | % (log) | siempre positiva: se mide el cambio porcentual | 0 | — |
