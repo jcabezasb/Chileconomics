@@ -2,17 +2,13 @@ import { useMemo, useState } from 'react';
 import Ventana from '../../shared/components/Ventana';
 import PibComparisonChart from './PibComparisonChart';
 import { downloadCsv } from '../../shared/utils/download';
-import { formatNumber, formatQuarterLabel } from '../../shared/utils/format';
+import { formatQuarterLabel } from '../../shared/utils/format';
 import '../../styles/pibModal.css';
 
-const buildCsv = (rows) => {
-    if (!rows || !rows.length) return '';
-    const header = 'periodo;consumo;inversion;gasto_gobierno;exportaciones;importaciones;total_mm_clp';
-    const lines = rows.map((row) => (
-        `${row.name};${formatNumber(row.consumo, 1)};${formatNumber(row.inversion, 1)};${formatNumber(row.gasto, 1)};${formatNumber(row.export, 1)};${formatNumber(Math.abs(row.import), 1)};${formatNumber(row.total, 1)}`
-    ));
-    return [header, ...lines].join('\n');
-};
+const csvTable = (rows) => ({
+    columnas: ['periodo', 'consumo', 'inversion', 'gasto_gobierno', 'exportaciones', 'importaciones', 'total_mm_clp'],
+    filas: rows.map((row) => [row.name, row.consumo, row.inversion, row.gasto, row.export, Math.abs(row.import), row.total])
+});
 
 const PibModal = ({
     data,
@@ -71,9 +67,8 @@ const PibModal = ({
     // Sin rango (no hay períodos), el trimestre elegido en la sección, que ya viene completo.
     const hasRange = Boolean(periodOptions.length && rangeStart && rangeEnd);
     const chartData = hasRange ? rangeData : [{ ...data, name: 'Actual' }];
-    const csvContent = buildCsv(chartData);
 
-    const handleDownload = () => downloadCsv(csvContent, 'pib-corriente-composicion.csv');
+    const handleDownload = () => downloadCsv(csvTable(chartData), 'pib-corriente-composicion.csv');
 
     if (!data) return null;
 

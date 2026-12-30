@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { buildHistory, buildTreeView, monthlyRows, nodeStats, prepareFiscalData, treeCsv } from './fiscalView';
-import { formatNumber } from '../../shared/utils/format';
 import { formatPct, formatPesos } from './fiscalFormat';
 
 // Dos años: 2025 completo y 2026 hasta junio. Cada mes: ingresos 10, gastos 12 (tributarios 8 + otros 2).
@@ -52,10 +51,10 @@ describe('fiscalView', () => {
         expect(ingresos.share).toBe(100);
         expect(ingresos.children.map((child) => child.share)).toEqual([80, 20]);
         expect(ingresos.children[0].depth).toBe(1);
-        const csv = treeCsv(buildTreeView(data, data.periods[1]), formatNumber).split('\n');
-        expect(csv[0]).toBe('partida;monto_millones_pesos;porcentaje_pib;variacion_real_pct');
-        expect(csv[1]).toBe('Ingresos;120;3,00;');
-        expect(csv[2]).toBe('  Tributarios;96;2,40;');
+        const csv = treeCsv(buildTreeView(data, data.periods[1]));
+        expect(csv.columnas).toEqual(['partida', 'monto_millones_pesos', 'porcentaje_pib', 'variacion_real_pct']);
+        expect(csv.filas[0]).toEqual(['Ingresos', 120, 3, null]);
+        expect(csv.filas[1]).toEqual(['  Tributarios', 96, 2.4, null]);
     });
 
     it('arma la historia anual y la serie mensual', () => {

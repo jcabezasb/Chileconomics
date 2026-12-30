@@ -8,7 +8,7 @@ import LagoMapa from './LagoMapa';
 import { unirTablas } from './esquema';
 import { CAPAS, FRECUENCIAS, fechaLarga, formatoDe, tamano, urlVigente } from './lagoView';
 import { tablasDeTema } from './mapa';
-import { aCsv, decodificar, tablaDesdeTexto } from './tablas';
+import { decodificar, tablaDesdeTexto } from './tablas';
 import { useArchivos } from './useLago';
 
 const ARCHIVOS_SIN_PREGUNTAR = 40; // con más, los datos se bajan recién al pedirlos
@@ -58,7 +58,7 @@ const DatosJuntos = ({ tablas, nombre, onIr }) => {
     return (
         <>
             <div className="lago-acciones">
-                <button type="button" className="lago-boton is-principal" onClick={() => downloadCsv(aCsv(datos.tabla), `${nombre}.csv`)}>
+                <button type="button" className="lago-boton is-principal" onClick={() => downloadCsv(datos.tabla, `${nombre}.csv`)}>
                     <Download size={14} strokeWidth={2} aria-hidden="true" />
                     Descargar en CSV
                 </button>

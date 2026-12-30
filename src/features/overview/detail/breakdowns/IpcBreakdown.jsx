@@ -5,7 +5,7 @@ import useAsyncData from '../../../../shared/hooks/useAsyncData';
 import { mergeSeriesByDate } from '../../../../shared/utils/dates';
 import { downloadCsv } from '../../../../shared/utils/download';
 import { DetailPanel, Legend } from '../DetailParts';
-import { buildCsv, multiSeriesTable } from '../tables';
+import { csvTable, multiSeriesTable } from '../tables';
 import BreakdownSection from './BreakdownSection';
 import { legendItems, percentAxis, percentFormatter } from './breakdownUtils';
 
@@ -35,7 +35,7 @@ const IpcBreakdown = ({ mainSeries, prepare }) => {
                 subtitle="Var. % en 12 meses · la línea gris marca la meta de 3% del Banco Central"
                 legend={<Legend items={legendItems(IPC_SERIES)} />}
                 table={() => multiSeriesTable(data, IPC_SERIES, percentFormatter)}
-                onDownload={() => downloadCsv(buildCsv(data, IPC_SERIES), 'ipc-componentes.csv')}
+                onDownload={() => downloadCsv(csvTable(data, IPC_SERIES), 'ipc-componentes.csv')}
             >
                 <TrendChart
                     data={data}

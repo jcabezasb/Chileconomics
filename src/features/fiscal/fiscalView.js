@@ -95,19 +95,13 @@ export const findNode = (nodes, id) => {
     return null;
 };
 
-// CSV del árbol del período (todas las partidas, abiertas o no). Separador ';' y coma decimal.
-export const treeCsv = (tree, formatNumber) => {
-    const cell = (value, decimals) => (Number.isFinite(value) ? formatNumber(value, decimals) : '');
-    const lines = [];
+// Tabla para el CSV del árbol del período (todas las partidas, abiertas o no).
+export const treeCsv = (tree) => {
+    const filas = [];
     const visit = (node) => {
-        lines.push([
-            `${'  '.repeat(node.depth)}${node.label}`,
-            cell(node.value, 0),
-            cell(node.pctPib, 2),
-            cell(node.realChange, 1)
-        ].join(';'));
+        filas.push([`${'  '.repeat(node.depth)}${node.label}`, node.value, node.pctPib, node.realChange]);
         (node.children || []).forEach(visit);
     };
     tree.forEach(visit);
-    return ['partida;monto_millones_pesos;porcentaje_pib;variacion_real_pct', ...lines].join('\n');
+    return { columnas: ['partida', 'monto_millones_pesos', 'porcentaje_pib', 'variacion_real_pct'], filas };
 };

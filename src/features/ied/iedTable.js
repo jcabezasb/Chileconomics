@@ -31,35 +31,33 @@ const rankingRows = (items, total, totalChange) => {
     ];
 };
 
-const csvRow = (cells) => cells.join(';');
-const csvValue = (value) => (Number.isFinite(value) ? formatNumber(value, 1) : '');
-
 // Tablas del año elegido (por país, por sector y, hacia Chile, por región) y un CSV con todos los años.
 export const iedTable = ({ direction, year, regional, countries, sectors, regionalData, countryData }) => {
     const inward = direction === 'inward';
     const tables = [];
-    const csv = [];
+    let columnas = null;
+    const filas = [];
     if (countries) {
         tables.push({ heading: inward ? 'Por país de origen' : 'Por país de destino', columns: COLUMNS('País'), rows: rankingRows(countries.items, countries.total, countries.totalChange) });
-        csv.push(csvRow(['tipo', 'nombre', ...countryData.years]));
-        countries.items.forEach((item) => csv.push(csvRow(['país', item.label, ...item.values.map(csvValue)])));
-        csv.push(csvRow(['país', 'Total', ...countryData[direction].total.map(csvValue)]));
+        columnas = ['tipo', 'nombre', ...countryData.years];
+        countries.items.forEach((item) => filas.push(['país', item.label, ...item.values]));
+        filas.push(['país', 'Total', ...countryData[direction].total]);
     }
     if (sectors) {
         tables.push({ heading: 'Por sector económico', columns: COLUMNS('Sector'), rows: rankingRows(sectors.items, sectors.total, sectors.totalChange) });
-        if (!csv.length) csv.push(csvRow(['tipo', 'nombre', ...countryData.years]));
-        countryData.sectors[direction].items.forEach((item) => csv.push(csvRow(['sector', item.label, ...item.values.map(csvValue)])));
+        columnas ||= ['tipo', 'nombre', ...countryData.years];
+        countryData.sectors[direction].items.forEach((item) => filas.push(['sector', item.label, ...item.values]));
     }
     if (inward && regional) {
         tables.push({ heading: 'Por región', columns: COLUMNS('Región'), rows: rankingRows(regional.items, regional.total, regional.totalChange) });
-        if (!csv.length) csv.push(csvRow(['tipo', 'nombre', ...regionalData.years]));
-        IED_ITEMS.forEach((item) => csv.push(csvRow(['región', item.label, ...regionalData.years.map((entry) => csvValue(regionalData.values[item.id][entry]))])));
+        columnas ||= ['tipo', 'nombre', ...regionalData.years];
+        IED_ITEMS.forEach((item) => filas.push(['región', item.label, ...regionalData.years.map((entry) => regionalData.values[item.id][entry])]));
     }
     return {
         title: inward ? `Inversión extranjera directa en Chile, ${year}` : `Inversión directa de Chile en el exterior, ${year}`,
         subtitle: 'Stock a fin de año, millones de dólares. País del inversionista inmediato. Fuente: Banco Central de Chile.',
         tables,
-        csv: csv.join('\n'),
+        csv: columnas && { columnas, filas },
         filename: inward ? 'ied-en-chile.csv' : 'inversion-chile-en-el-exterior.csv'
     };
 };

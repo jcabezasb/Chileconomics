@@ -1,8 +1,5 @@
 import { formatGrowth } from './projectionsView';
 
-const csvCell = (value) => (Number.isFinite(value) ? String(Math.round(value * 100) / 100) : '');
-const csvText = (text) => `"${String(text).replace(/"/g, '""')}"`;
-
 // Tabla (y CSV) de lo que muestra el gráfico: por año, o las ediciones que proyectaron el año elegido.
 export const projectionsTable = ({ view, rows, revisions, products, editions, targetYear }) => {
     if (view === 'revisiones') {
@@ -18,10 +15,10 @@ export const projectionsTable = ({ view, rows, revisions, products, editions, ta
                 { key: 'value', label: 'Proyección', align: 'right', width: '8rem', emphasis: true }
             ],
             rows: entries.map((entry) => ({ id: `${entry.product}-${entry.date}`, label: entry.label, product: entry.product, value: formatGrowth(entry) })),
-            csv: [
-                'fecha,fuente,edicion,minimo,maximo',
-                ...entries.map((entry) => [entry.date, entry.product, csvText(entry.label), csvCell(entry.low), csvCell(entry.high)].join(','))
-            ].join('\n'),
+            csv: {
+                columnas: ['fecha', 'fuente', 'edicion', 'minimo', 'maximo'],
+                filas: entries.map((entry) => [entry.date, entry.product, entry.label, entry.low, entry.high])
+            },
             filename: `proyecciones_pib_${targetYear}.csv`
         };
     }
@@ -39,14 +36,14 @@ export const projectionsTable = ({ view, rows, revisions, products, editions, ta
             actual: formatGrowth(row.actual),
             ...Object.fromEntries(products.map((product) => [product.id, formatGrowth(row[`${product.id}Range`])]))
         })),
-        csv: [
-            ['anio', 'efectivo', ...products.flatMap((product) => [`${product.id}_min`, `${product.id}_max`])].join(','),
-            ...rows.map((row) => [
+        csv: {
+            columnas: ['anio', 'efectivo', ...products.flatMap((product) => [`${product.id}_min`, `${product.id}_max`])],
+            filas: rows.map((row) => [
                 row.year,
-                csvCell(row.actual),
-                ...products.flatMap((product) => [csvCell(row[`${product.id}Range`]?.low), csvCell(row[`${product.id}Range`]?.high)])
-            ].join(','))
-        ].join('\n'),
+                row.actual,
+                ...products.flatMap((product) => [row[`${product.id}Range`]?.low, row[`${product.id}Range`]?.high])
+            ])
+        },
         filename: 'proyecciones_pib.csv'
     };
 };

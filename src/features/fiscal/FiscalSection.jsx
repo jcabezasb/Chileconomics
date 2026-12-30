@@ -149,7 +149,7 @@ const FiscalSection = () => {
                             <IconButton
                                 icon={Download}
                                 label="Descargar período (CSV)"
-                                onClick={() => downloadCsv(treeCsv(view.tree, formatNumber), `finanzas-publicas-${period.id}.csv`)}
+                                onClick={() => downloadCsv(treeCsv(view.tree), `finanzas-publicas-${period.id}.csv`)}
                             />
                         </div>
 
