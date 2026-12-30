@@ -30,7 +30,7 @@ from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
 
 from lago import rutas
-from lago.archivos import escribir_bytes
+from lago.archivos import agregar_lineas, escribir_bytes
 
 MODOS = ("git", "copias")
 MAXIMO_DETALLE = 50  # elementos por lista en el registro de cambios
@@ -211,18 +211,23 @@ def recursos(fuente, extension, modo):
 
 def registrar(fuente, entrada):
     """Agrega una línea al registro de versiones de la fuente."""
-    ruta = _carpeta(fuente) / "registro.jsonl"
-    ruta.parent.mkdir(parents=True, exist_ok=True)
-    with open(ruta, "a", encoding="utf-8") as archivo:
-        archivo.write(json.dumps(entrada, ensure_ascii=False, default=str) + "\n")
+    agregar_lineas(_carpeta(fuente) / "registro.jsonl", json.dumps(entrada, ensure_ascii=False, default=str) + "\n")
 
 
 def leer_registro(fuente):
+    """Entradas del registro. Una línea cortada por una interrupción se salta con un aviso."""
     ruta = _carpeta(fuente) / "registro.jsonl"
     if not ruta.exists():
         return []
-    with open(ruta, encoding="utf-8") as archivo:
-        return [json.loads(linea) for linea in archivo if linea.strip()]
+    entradas = []
+    # errors="replace": un corte dentro de un carácter con tilde no impide leer el resto.
+    with open(ruta, encoding="utf-8", errors="replace") as archivo:
+        for numero, linea in enumerate(archivo, start=1):
+            try:
+                entradas += [json.loads(linea)] if linea.strip() else []
+            except ValueError:
+                print(f"Aviso: {fuente}/registro.jsonl, línea {numero}: quedó cortada y se salta")
+    return entradas
 
 
 def guardar_version(fuente, recurso, contenido: bytes, extension, modo, hoy=None):

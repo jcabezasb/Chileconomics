@@ -103,6 +103,12 @@ def test_history_measures_each_point_with_the_data_known_that_day():
     assert anormales[0] == "2015-01-01"  # el dato 61 (enero de 2015), al subir; y febrero, al volver
 
 
+def test_amounts_keep_the_thousands_separator():
+    valores = [1019.27 + i % 5 for i in range(119)] + [0.0]
+    texto = evaluar(mensual(valores))[1][2]
+    assert "pasó de 1.022,27 a 0,00" in texto and " veces su variación habitual" in texto
+
+
 # --- En calidad.py ---------------------------------------------------------------------------------
 
 def entrada(clave, frecuencia="M", tipo_variacion="porcentual"):

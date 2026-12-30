@@ -1,4 +1,4 @@
-"""Saltos: ¿el último dato de una serie es anormal comparado con la propia historia de la serie?
+"""Saltos: ¿un dato nuevo de una serie es anormal comparado con la propia historia de la serie?
 
 Cada serie se mide contra sí misma, no contra un límite común: un cambio de 3 puntos es enorme para el IPC
 y normal para las exportaciones de cerezas. La pregunta es "¿cuántas veces más grande que lo habitual fue
@@ -222,4 +222,5 @@ def evaluar(puntos, frecuencia, metodo, cfg):
     texto = describir_cambio(bruto, metodo, antes, ahora)
     if metodo["estacional"]:
         texto += " (descontado lo habitual en esa época del año)"
-    return fecha, z, f"{texto}: {abs(z):.1f} veces su variación habitual".replace(".", ",")
+    veces = f"{abs(z):.1f}".replace(".", ",")
+    return fecha, z, f"{texto}: {veces} veces su variación habitual"

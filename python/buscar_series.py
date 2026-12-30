@@ -27,6 +27,31 @@ TIMEOUT = _CONFIG["timeout_segundos"]
 FRECUENCIAS = ["DAILY", "MONTHLY", "QUARTERLY", "ANNUAL"]
 
 
+class ErrorApi(Exception):
+    """La API respondió, pero con un código de error (serie inexistente, etc.)."""
+
+
+class CredencialesRechazadas(ErrorApi):
+    """La API no aceptó el usuario o la clave: insistir no sirve y podría bloquear la cuenta."""
+
+
+def motivo(error):
+    """Texto de un error para mostrar o dejar en el registro público de Actions. Los errores de red traen la dirección
+    completa, con el usuario y la clave: de ellos solo se muestra el tipo."""
+    return str(error) if isinstance(error, ErrorApi) else type(error).__name__
+
+
+def leer_json_api(respuesta):
+    """JSON de una respuesta de la API; error si es de una falla HTTP o trae un código de error."""
+    respuesta.raise_for_status()
+    datos = respuesta.json()
+    if datos.get("Codigo") == -5:
+        raise CredencialesRechazadas("usuario o contraseña inválidos")
+    if (datos.get("Codigo") or 0) < 0:
+        raise ErrorApi(f"código {datos.get('Codigo')}: {datos.get('Descripcion')}")
+    return datos
+
+
 def normalizar(texto):
     """Minúsculas y sin tildes, para comparar 'Inversión' con 'inversion'."""
     sin_tildes = unicodedata.normalize("NFKD", texto or "")
@@ -40,12 +65,7 @@ def coincide(serie, palabras):
 
 def descargar_catalogo(usuario, clave, frecuencia):
     params = {"user": usuario, "pass": clave, "frequency": frecuencia, "function": "SearchSeries"}
-    respuesta = requests.get(API_URL, params=params, timeout=TIMEOUT)
-    respuesta.raise_for_status()
-    datos = respuesta.json()
-    if datos.get("Codigo") != 0:
-        raise RuntimeError(f"La API respondió: {datos.get('Descripcion')}")
-    return datos.get("SeriesInfos") or []
+    return leer_json_api(requests.get(API_URL, params=params, timeout=TIMEOUT)).get("SeriesInfos") or []
 
 
 def descargar_catalogos(usuario, clave, frecuencias=FRECUENCIAS):
@@ -58,9 +78,8 @@ def descargar_catalogos(usuario, clave, frecuencias=FRECUENCIAS):
 def descargar_valores(usuario, clave, serie_id):
     """Observaciones de una serie como [(fecha, valor)], con la fecha tal como la entrega la API."""
     params = {"user": usuario, "pass": clave, "timeseries": serie_id, "function": "GetSeries"}
-    respuesta = requests.get(API_URL, params=params, timeout=TIMEOUT)
-    respuesta.raise_for_status()
-    observaciones = (respuesta.json().get("Series") or {}).get("Obs") or []
+    datos = leer_json_api(requests.get(API_URL, params=params, timeout=TIMEOUT))
+    observaciones = (datos.get("Series") or {}).get("Obs") or []
     return [(obs.get("indexDateString"), obs.get("value")) for obs in observaciones]
 
 
@@ -76,7 +95,13 @@ def main():
     if not usuario or not clave:
         sys.exit("Faltan BCCH_USER y BCCH_PASSWORD (en .env o como variables de entorno).")
     url_para_credenciales(API_URL)
+    try:
+        buscar(args, usuario, clave)
+    except (requests.RequestException, ErrorApi) as error:
+        sys.exit(f"La API del Banco Central no respondió bien: {motivo(error)}")
 
+
+def buscar(args, usuario, clave):
     total = 0
     for frecuencia, series in descargar_catalogos(usuario, clave, [args.frecuencia] if args.frecuencia else FRECUENCIAS):
         encontradas = [s for s in series if coincide(s, args.palabras)]

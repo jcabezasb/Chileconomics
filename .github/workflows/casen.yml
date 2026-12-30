@@ -32,6 +32,8 @@ jobs:
     name: Indicadores de la CASEN (contra las cifras oficiales)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      TZ: America/Santiago  # las revisiones se anotan con el día en Chile, como en data-sync.yml
     steps:
       - uses: actions/checkout@v7
 
