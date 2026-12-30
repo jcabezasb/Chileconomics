@@ -31,6 +31,17 @@ def escribir_json(ruta, datos, compacto=True) -> bool:
     return escribir_bytes(ruta, a_json(datos, compacto))
 
 
+def agregar_lineas(ruta, texto):
+    """Agrega `texto` (líneas completas) al final de un registro .jsonl. Si una escritura anterior quedó a medias (sin
+    salto de línea), empieza en una línea nueva para no pegarse a la cortada."""
+    ruta = Path(ruta)
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    cortado = ruta.exists() and ruta.stat().st_size and not ruta.read_bytes().endswith(b"\n")
+    with open(ruta, "a", encoding="utf-8") as archivo:
+        # Todo en una sola escritura: si algo se corta, queda a lo más una línea incompleta.
+        archivo.write("\n" * bool(cortado) + texto)
+
+
 def leer_json(ruta, defecto=None):
     ruta = Path(ruta)
     if not ruta.exists():

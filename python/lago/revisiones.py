@@ -28,6 +28,7 @@ from datetime import date
 from pathlib import Path
 
 from lago import rutas
+from lago.archivos import agregar_lineas
 
 VALORES = ("valor", "minimo", "maximo")
 
@@ -98,17 +99,9 @@ def diferencias(anterior, nuevo, detectado=None):
 
 
 def _agregar(fuente, nombre, lineas):
-    destino = ruta(fuente, nombre)
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    # Si una escritura anterior quedó a medias (sin salto de línea), se empieza en una línea nueva.
-    cortado = destino.exists() and destino.stat().st_size and not destino.read_bytes().endswith(b"\n")
-    with open(destino, "a", encoding="utf-8") as archivo:
-        if cortado:
-            archivo.write("\n")
-        # Todo en una sola escritura: si algo se corta, queda a lo más una línea incompleta (que leer
-        # detecta como hueco).
-        archivo.write("".join(json.dumps(linea, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n"
-                              for linea in lineas))
+    agregar_lineas(ruta(fuente, nombre),
+                   "".join(json.dumps(linea, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n"
+                           for linea in lineas))
 
 
 def iniciar(fuente, nombre):
