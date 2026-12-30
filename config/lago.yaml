@@ -166,6 +166,10 @@ tablas:
     nombre: Comercio exterior de bienes
     descripcion: Exportaciones e importaciones por producto, su suma de 12 meses, variaciones y participación.
     origen: ["silver/bcch/expo_*", "silver/bcch/impo_*"]
+  gold/comercio_resumen:
+    nombre: Resumen del comercio exterior
+    descripcion: Último dato de cada producto y su peso en el total, y la historia de los totales, la balanza y el cobre frente al resto.
+    origen: ["silver/bcch/expo_*", "silver/bcch/impo_*"]
   gold/biblioteca:
     nombre: Biblioteca de documentos
     descripcion: Resumen por tema, con sus páginas, de los informes que explican los datos (IPoM, DIPRES, CFA e INE).
@@ -251,7 +255,7 @@ temas:
     nombre: Comercio exterior
     descripcion: Exportaciones e importaciones de bienes, por producto, y la balanza comercial.
     tablas: ["silver/bcch/expo_*", "silver/bcch/impo_*", "gold/series/balanza_comercial*", "gold/series/exportaciones_bienes_*",
-             "gold/series/importaciones_bienes_*", gold/comercio_exterior]
+             "gold/series/importaciones_bienes_*", gold/comercio_exterior, gold/comercio_resumen]
   finanzas_publicas:
     nombre: Finanzas públicas
     descripcion: Ingresos, gastos y balance del Gobierno Central, partida por partida.
