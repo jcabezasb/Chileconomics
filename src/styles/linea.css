@@ -82,6 +82,11 @@ body {
     transition: height 0.48s var(--sale);
 }
 
+/* Al volver con "atrás" no se anima: el navegador ya puso la página donde uno estaba (useRoute). */
+[data-volviendo] .cielo {
+    transition: none;
+}
+
 .sin-serie .cielo {
     height: clamp(260px, 40svh, 400px);
 }

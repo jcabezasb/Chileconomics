@@ -60,16 +60,32 @@ const bajarTodos = async (urls) => {
     return archivos;
 };
 
+// Últimos resultados ya convertidos: al volver con "atrás", la página se dibuja completa de inmediato y el navegador
+// puede dejarla a la misma altura.
+const MAXIMO_CONVERTIDOS = 4;
+const convertidos = new Map();
+
+const recordar = (clave, datos) => {
+    convertidos.delete(clave);
+    convertidos.set(clave, datos);
+    if (convertidos.size > MAXIMO_CONVERTIDOS) convertidos.delete(convertidos.keys().next().value);
+};
+
 // Baja una o más direcciones y convierte su contenido con `leer(bytes[])` (puede ser asíncrona).
 // Devuelve { loading, error, datos, reintentar }. `clave` identifica qué se pide: al cambiar, se vuelve a cargar.
 export const useArchivos = (urls, leer, clave) => {
     const [intento, setIntento] = useState(0);
     const [resultado, setResultado] = useState(null);
     const pedido = `${clave}|${intento}`;
+    const recordado = convertidos.get(clave);
     useEffect(() => {
         let vigente = true;
-        bajarTodos(urls).then(leer).then(
-            (datos) => vigente && setResultado({ pedido, datos }),
+        const lectura = convertidos.has(clave) ? Promise.resolve(convertidos.get(clave)) : bajarTodos(urls).then(leer);
+        lectura.then(
+            (datos) => {
+                recordar(clave, datos);
+                if (vigente) setResultado({ pedido, datos });
+            },
             (error) => {
                 console.error('No se pudo abrir la tabla:', error);
                 if (vigente) setResultado({ pedido, error });
@@ -82,10 +98,11 @@ export const useArchivos = (urls, leer, clave) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [pedido]);
     const listo = resultado?.pedido === pedido;
+    const datos = listo ? resultado.datos : recordado;
     return {
-        loading: !listo,
+        loading: !listo && !datos,
         error: listo ? resultado.error : undefined,
-        datos: listo ? resultado.datos : undefined,
+        datos,
         reintentar: () => setIntento((n) => n + 1)
     };
 };
