@@ -8,6 +8,6 @@ describe('titular del PIB regional', () => {
     });
 
     it('sin datos no inventa una variación', () => {
-        expect(pibHeadline(undefined, null, true)).toEqual({ value: '...', variation: '', trend: 'up' });
+        expect(pibHeadline(undefined, null, true)).toEqual({ value: '...', variation: '', trend: 'neutral' });
     });
 });

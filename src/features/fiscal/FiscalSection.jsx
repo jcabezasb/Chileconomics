@@ -8,7 +8,7 @@ import { downloadCsv } from '../../shared/utils/download';
 import { formatNumber } from '../../shared/utils/format';
 import FiscalHistoryChart from './FiscalHistoryChart';
 import FiscalTree from './FiscalTree';
-import { FISCAL_COLORS as COLORS, formatPct, formatPesos, formatSignedPct, pctAxis } from './fiscalFormat';
+import { FISCAL_COLORS as COLORS, formatPct, formatPesos, formatSignedPct, pctAxis, thousandMillionsAxis } from './fiscalFormat';
 import { FISCAL_NOTES } from './fiscalNotes';
 import { findNode, monthlyRows, treeCsv } from './fiscalView';
 import useFiscalView from './useFiscalView';
@@ -20,7 +20,6 @@ const MODES = [
     { id: 'monto', label: 'Monto' },
     { id: 'real', label: 'Var. real' }
 ];
-const thousandMillionsAxis = (value) => formatNumber(value / 1e3, 0);
 
 // Series del gráfico según la partida elegida y el modo.
 const chartSetup = (selectedId, mode, historyOf, color) => {
