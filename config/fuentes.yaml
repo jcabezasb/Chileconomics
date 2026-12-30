@@ -10,6 +10,12 @@ comun:
   user_agent: "Mozilla/5.0 (compatible; Chileconomics/1.0; +https://chileconomics.cl)"
   timeout_segundos: 120
 
+# Descarga de todas las fuentes a la vez (python/descargar_fuentes.py).
+descarga:
+  # Una fuente que tarda más que esto se corta y cuenta como fallida. Tiene que ser menos que el plazo del flujo
+  # (timeout-minutes en .github/workflows/data-sync.yml): si lo corta GitHub, se pierde lo que alcanzó a bajar.
+  maximo_minutos: 20
+
 # Aviso de fuentes atrasadas (python/revisar_fuentes.py y la sección Fuentes del sitio).
 revision:
   # Todas se revisan varias veces al día: tres días seguidos sin éxito ya no es una caída pasajera.
@@ -30,7 +36,12 @@ revision:
 bcch:
   api_url: https://si3.bcentral.cl/SieteRestWS/SieteRestWS.ashx
   descripcion: "Banco Central de Chile, Base de Datos Estadísticos (API SieteRestWS)"
+  # Una serie llega en un segundo o dos y armar un catálogo toma unos 20: con más de un minuto, la API está colgada.
+  timeout_segundos: 60
   reintentos: 2
+  # Si tantas series seguidas fallan por red (cada una con sus reintentos), no se piden las que faltan. Con la API
+  # colgada son unos 10 minutos en vez de horas.
+  maximo_fallas_seguidas: 3
   # Antes de bajar se pregunta en el catálogo de la API cuándo actualizó el Banco cada serie, y se bajan solo las
   # que cambiaron. De todos modos, cada serie se vuelve a bajar si pasaron más de estos días, por si alguna vez el
   # catálogo no avisa un cambio.

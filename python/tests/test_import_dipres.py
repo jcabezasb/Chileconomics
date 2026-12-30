@@ -58,7 +58,8 @@ def month_row(label, value, months, offset, rest=None):
 
 
 def write_workbook(path, year=2025, months=12, break_sum=False, format_2026=False, rest=None):
-    """rest: lo que traen los meses sin publicar. format_2026: como el informe 2026 (fila de meses solo hasta el último publicado y marca " */"
+    """rest: lo que traen los meses sin publicar.
+    format_2026: como el informe 2026 (fila de meses solo hasta el último publicado y marca " */"
     antes de algunas etiquetas)."""
     values = node_values()
     if break_sum:

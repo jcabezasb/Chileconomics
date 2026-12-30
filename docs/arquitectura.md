@@ -160,7 +160,8 @@ Piezas:
   permite 5 consultas por segundo por cuenta: por eso las series no se piden en paralelo. Cada serie se pide
   con los mismos parámetros que `bcchapi` para guardar la respuesta exacta. Si una serie falla conserva la versión
   anterior; si fallan más del 20% no escribe nada y termina con error (así el sitio nunca publica datos
-  incompletos).
+  incompletos). Si la API no responde en tres series seguidas, no pide las que faltan; si rechaza la clave, termina
+  de inmediato.
 - **`src/data/seriesKeys.js`** lista las mismas claves del lado del frontend. Una prueba
   (`dataContract.test.js`) verifica que todas existan en gold.
 - **`python/import_dipres.py`** lee los Excel anuales de la DIPRES (hojas `Total` e `IngTrib`): el árbol
