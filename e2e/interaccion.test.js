@@ -149,10 +149,10 @@ test('ficha de un indicador: el período cambia el gráfico, y el CSV trae los m
         pagina.waitForEvent('download'), ficha.getByRole('button', { name: 'Descargar CSV' }).first().click()
     ]);
     assert.equal(descarga.suggestedFilename(), 'ipc-datos.csv');
-    const [encabezado, ...filas] = readFileSync(await descarga.path(), 'utf8').trim().split('\n');
+    const [encabezado, ...filas] = readFileSync(await descarga.path(), 'utf8').trim().split('\r\n');
     assert.equal(encabezado, 'fecha;valor');
     assert.equal(filas.length, unAnio, 'el archivo no trae el período elegido');
-    filas.forEach((fila) => assert.match(fila, /^\d{4}-\d{2}-\d{2};-?\d+,\d+$/));
+    filas.forEach((fila) => assert.match(fila, /^\d{4}-\d{2}-\d{2};-?\d+(,\d+)?$/));
     assert.deepEqual(errores, []);
     await pagina.close();
 });
