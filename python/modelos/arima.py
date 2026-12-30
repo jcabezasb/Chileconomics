@@ -63,13 +63,14 @@ def _tendencia(d, constante):
     return "c" if d == 0 else "t"
 
 
-def _ajustar(valores, orden, constante):
-    """Modelo estimado, o None si la optimización no convergió."""
+def _ajustar(valores, orden, config):
+    """Modelo estimado, o None si la optimización no convergió en `max_iteraciones` pasos."""
     with warnings.catch_warnings():
         # Avisos de los valores iniciales de la optimización: no cambian el resultado; la convergencia se revisa abajo.
         warnings.simplefilter("ignore")
         try:
-            resultado = ARIMA(np.asarray(valores), order=orden, trend=_tendencia(orden[1], constante)).fit()
+            modelo = ARIMA(np.asarray(valores), order=orden, trend=_tendencia(orden[1], config["constante"]))
+            resultado = modelo.fit(method_kwargs={"maxiter": config["max_iteraciones"]})
         except (np.linalg.LinAlgError, ValueError):
             return None
     return resultado if resultado.mle_retvals.get("converged", True) else None
@@ -81,7 +82,7 @@ def elegir(valores, d, config):
     criterio = config["criterio"]
     estimados, candidatos = [], []
     for p, q in itertools.product(range(config["max_p"] + 1), range(config["max_q"] + 1)):
-        resultado = _ajustar(valores, (p, d, q), config["constante"])
+        resultado = _ajustar(valores, (p, d, q), config)
         if resultado is None:
             candidatos.append({"orden": [p, d, q], "convergio": False})
             continue
@@ -98,7 +99,7 @@ def especificar(config, valores):
     estimado)}. Con `orden` fijo en la configuración no hay búsqueda."""
     if "orden" in config:
         orden = tuple(config["orden"])
-        resultado = _ajustar(valores, orden, config["constante"])
+        resultado = _ajustar(valores, orden, config)
         if resultado is None:
             raise ValueError(f"el ARIMA{orden} no convergió")
         return {"orden": list(orden), "pruebas": [], "candidatos": [], "resultado": resultado}
@@ -110,7 +111,7 @@ def especificar(config, valores):
 def pronosticar(config, especificacion, valores, pasos):
     """Pronóstico puntual (lista de `pasos` valores) con la especificación ya elegida, reestimando sus
     coeficientes con `valores`. Lo usa la evaluación fuera de muestra. None si no convergió."""
-    resultado = _ajustar(valores, tuple(especificacion["orden"]), config["constante"])
+    resultado = _ajustar(valores, tuple(especificacion["orden"]), config)
     if resultado is None:
         return None
     return [float(x) for x in np.asarray(resultado.get_forecast(pasos).predicted_mean)]

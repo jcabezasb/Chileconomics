@@ -79,16 +79,10 @@ export const perCapitaRankingTable = ({ rows }) => {
                 ratio: Number.isFinite(row.ratio) ? `${formatNumber(row.ratio, 2)}×` : '',
                 growth: formatGrowth(row.growth)
             })),
-            csv: [
-                'posicion;region;pib_per_capita_clp;veces_promedio;variacion_real_pct',
-                ...rows.map((row) => [
-                    row.rank,
-                    regionName(row),
-                    Math.round(row.value),
-                    Number.isFinite(row.ratio) ? formatNumber(row.ratio, 2) : '',
-                    Number.isFinite(row.growth) ? formatNumber(row.growth, 1) : ''
-                ].join(';'))
-            ].join('\n'),
+            csv: {
+                columnas: ['posicion', 'region', 'pib_per_capita_clp', 'veces_promedio', 'variacion_real_pct'],
+                filas: rows.map((row) => [row.rank, regionName(row), row.value, row.ratio, row.growth])
+            },
             filename: 'pib-per-capita-regiones.csv'
         }
     };

@@ -16,7 +16,7 @@ import { YOY_ELIGIBLE, axisUnit, formatIndicatorValue, isPercentUnit } from '../
 import { IconButton, Segmented } from '../../../shared/components/controls';
 import { StatStrip } from './DetailParts';
 import DateRangePicker from './DateRangePicker';
-import { buildCsv, singleSeriesTable } from './tables';
+import { csvTable, singleSeriesTable } from './tables';
 import ImacecBreakdown from './breakdowns/ImacecBreakdown';
 import IpcBreakdown from './breakdowns/IpcBreakdown';
 import FxBreakdown from './breakdowns/FxBreakdown';
@@ -93,7 +93,7 @@ const IndicatorDetail = ({ indicator, onClose }) => {
                             icon={Download}
                             label="Descargar CSV"
                             showLabel
-                            onClick={() => downloadCsv(buildCsv(displayData, [{ key: 'value', header: 'valor' }]), `${id}-datos.csv`)}
+                            onClick={() => downloadCsv(csvTable(displayData, [{ key: 'value', header: 'valor' }]), `${id}-datos.csv`)}
                         />
                         {onClose ? <IconButton icon={X} label="Cerrar" onClick={onClose} /> : null}
                     </div>

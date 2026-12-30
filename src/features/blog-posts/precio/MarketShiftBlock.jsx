@@ -195,7 +195,7 @@ const ShiftPanel = ({ title, moving, demand, supply, shift }) => {
                 ) : null}
                 {decLabel ? (
                     <div className="shift-subtitle-dec">
-                        Reduccion: P={decLabel.price}, Q={decLabel.quantity}
+                        Reducción: P={decLabel.price}, Q={decLabel.quantity}
                     </div>
                 ) : null}
             </div>

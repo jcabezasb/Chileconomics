@@ -7,7 +7,7 @@ import { downloadCsv } from '../../../../shared/utils/download';
 import { formatNumber } from '../../../../shared/utils/format';
 import { buildJoinedReturns, buildRollingCorrelation, correlationBetween, toWeekly } from '../../../../shared/utils/correlation';
 import { DetailPanel, Legend } from '../DetailParts';
-import { buildCsv, multiSeriesTable } from '../tables';
+import { csvTable, multiSeriesTable } from '../tables';
 import BreakdownSection from './BreakdownSection';
 import { indexFormatter, legendItems, percentAxis, percentFormatter, plainAxis } from './breakdownUtils';
 
@@ -69,7 +69,7 @@ const CobreBreakdown = ({ cobreSeries, mainSeries, yoyEnabled, periodLabel }) =>
                     : 'Índice: inicio del período = 100 · cuando el cobre sube, el dólar suele bajar (el peso se aprecia)'}
                 legend={<Legend items={legendItems(PAIR)} />}
                 table={() => multiSeriesTable(pairData, PAIR, pairFormat)}
-                onDownload={() => downloadCsv(buildCsv(pairData, PAIR), `cobre-dolar${yoyEnabled ? '-var12m' : '-base100'}.csv`)}
+                onDownload={() => downloadCsv(csvTable(pairData, PAIR), `cobre-dolar${yoyEnabled ? '-var12m' : '-base100'}.csv`)}
             >
                 <TrendChart
                     data={pairData}
@@ -92,7 +92,7 @@ const CobreBreakdown = ({ cobreSeries, mainSeries, yoyEnabled, periodLabel }) =>
                     change={periodCorrelation !== null ? { text: `correlación ${periodLabel}`, direction: 'flat' } : null}
                     legend={<Legend items={legendItems(CORRELATION)} />}
                     table={() => multiSeriesTable(correlationData, CORRELATION, formatCorrelation)}
-                    onDownload={() => downloadCsv(buildCsv(correlationData, CORRELATION, 3), 'correlacion-cobre-dolar.csv')}
+                    onDownload={() => downloadCsv(csvTable(correlationData, CORRELATION), 'correlacion-cobre-dolar.csv')}
                 >
                     <TrendChart
                         data={correlationData}

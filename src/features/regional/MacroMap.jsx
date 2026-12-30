@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { ComposableMap, Geographies, ZoomableGroup } from "react-simple-maps";
+import useMediaQuery from "../../app/hooks/useMediaQuery";
 import MapRegion from "./MapRegion";
 import { mapView } from "./mapView";
 
@@ -23,19 +24,6 @@ const buildIntensity = (values) => {
 
 const NARROW_QUERY = "(max-width: 768px)";
 
-// true en pantallas angostas (celular); se actualiza si cambia el ancho.
-const useNarrow = () => {
-    const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && Boolean(window.matchMedia?.(NARROW_QUERY).matches));
-    useEffect(() => {
-        const media = window.matchMedia?.(NARROW_QUERY);
-        if (!media) return undefined;
-        const update = () => setNarrow(media.matches);
-        media.addEventListener?.("change", update);
-        return () => media.removeEventListener?.("change", update);
-    }, []);
-    return narrow;
-};
-
 // En celular los gestos táctiles no mueven el mapa: así deslizar sobre él baja por la página. El
 // acercamiento lo hace la región elegida (mapView). Con mouse se mantiene el filtro de d3-zoom.
 const noTouchZoom = (event) => (
@@ -53,7 +41,7 @@ const MacroMap = ({ onRegionSelect, selectedRegion, choropleth }) => {
     const [hasPulsed, setHasPulsed] = useState(false);
     const containerRef = useRef(null);
     const pulseTimerRef = useRef(null);
-    const narrow = useNarrow();
+    const narrow = useMediaQuery(NARROW_QUERY);
     const view = mapView(selectedRegion, narrow);
 
     useEffect(() => {

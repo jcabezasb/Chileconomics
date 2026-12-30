@@ -6,7 +6,7 @@ import { mergeSeriesByDate } from '../../../../shared/utils/dates';
 import { downloadCsv } from '../../../../shared/utils/download';
 import { latestValueOf, makeAxisFormatter, makeValueFormatter, periodChangeOf } from '../../../../shared/utils/detailStats';
 import { DetailPanel, Legend } from '../DetailParts';
-import { buildCsv, multiSeriesTable, singleSeriesTable } from '../tables';
+import { csvTable, multiSeriesTable, singleSeriesTable } from '../tables';
 import BreakdownSection from './BreakdownSection';
 import { indexOrPercent, legendItems, percentFormatter } from './breakdownUtils';
 
@@ -58,7 +58,7 @@ const FxBreakdown = ({ prepare, range, yoyEnabled }) => {
                         latest={latestValueOf(series, fxFormat)}
                         change={periodChangeOf(series, yoyEnabled)}
                         table={() => singleSeriesTable(raw.fx[currency.key] || [], `${currency.code}/CLP`, fxFormat, { percentUnit: yoyEnabled, range })}
-                        onDownload={() => downloadCsv(buildCsv(series, [{ key: 'value' }], 2), `${currency.key}-clp${fileSuffix}.csv`)}
+                        onDownload={() => downloadCsv(csvTable(series, [{ key: 'value' }]), `${currency.key}-clp${fileSuffix}.csv`)}
                     >
                         <TrendChart
                             data={series}
@@ -80,7 +80,7 @@ const FxBreakdown = ({ prepare, range, yoyEnabled }) => {
                     info="Mide la competitividad cambiaria ajustando por inflación. Un valor más alto indica un tipo de cambio real más depreciado."
                     legend={<Legend items={legendItems(TCR_SERIES)} />}
                     table={() => multiSeriesTable(prepared.tcr, TCR_SERIES, tcrUnits.format)}
-                    onDownload={() => downloadCsv(buildCsv(prepared.tcr, TCR_SERIES), `tcr${fileSuffix}.csv`)}
+                    onDownload={() => downloadCsv(csvTable(prepared.tcr, TCR_SERIES), `tcr${fileSuffix}.csv`)}
                 >
                     <TrendChart
                         data={prepared.tcr}
