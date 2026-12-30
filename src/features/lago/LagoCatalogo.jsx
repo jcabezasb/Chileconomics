@@ -22,7 +22,7 @@ const LagoCatalogo = ({ lago, versiones, filtros, onFiltrar, tema, onTema, onAbr
     return (
         <>
             <LagoTemas lago={lago} elegido={tema} onElegir={onTema} onAbrir={onAbrir} />
-            <h3 className="lago-subtitulo">Todas las tablas</h3>
+            <h2 className="lago-subtitulo">Todas las tablas</h2>
             <div className="lago-capas" role="group" aria-label="Capa del lago">
                 {capas.map(({ id, label, titulo, texto, cantidad: total, bytes }, indice) => (
                     <div key={id} className="lago-capa-paso">

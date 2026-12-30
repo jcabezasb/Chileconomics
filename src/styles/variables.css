@@ -100,32 +100,35 @@
   }
 }
 
-[data-theme="dark"] {
-  --bg-primary: #08090a;
-  --bg-card: #0e1011;
-  --bg-chip: #1a1d1f;
-  --border: #1f2326;
-  --border-strong: #33393d;
-  --text-primary: #ececec;
-  --text-secondary: #85898d;
-  --accent: #3dffb0;
-  --accent-text: #3dffb0;
-  --text-on-accent: #06120d;
-  --trend-up: #3dffb0;
-  --trend-down: #ff6b6b;
-  --semaforo-verde: #3dffb0;
-  --semaforo-amarillo: #f2c14e;
-  --semaforo-rojo: #ff6b6b;
-  --serie-1: #3dffb0;
-  --serie-2: #e6e6e6;
-  --serie-3: #7d8286;
-  --serie-4: #4d5357;
-  --serie-5: #2a2e31;
-  --sombra-trama: rgb(0 0 0 / 0.5);
-  --capa-bronze: #b0452c;
-  --capa-silver: #5088d0;
-  --capa-gold: #c29600;
-  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.5);
+/* Al imprimir se usa el tema claro */
+@media not print {
+  [data-theme="dark"] {
+    --bg-primary: #08090a;
+    --bg-card: #0e1011;
+    --bg-chip: #1a1d1f;
+    --border: #1f2326;
+    --border-strong: #33393d;
+    --text-primary: #ececec;
+    --text-secondary: #85898d;
+    --accent: #3dffb0;
+    --accent-text: #3dffb0;
+    --text-on-accent: #06120d;
+    --trend-up: #3dffb0;
+    --trend-down: #ff6b6b;
+    --semaforo-verde: #3dffb0;
+    --semaforo-amarillo: #f2c14e;
+    --semaforo-rojo: #ff6b6b;
+    --serie-1: #3dffb0;
+    --serie-2: #e6e6e6;
+    --serie-3: #7d8286;
+    --serie-4: #4d5357;
+    --serie-5: #2a2e31;
+    --sombra-trama: rgb(0 0 0 / 0.5);
+    --capa-bronze: #b0452c;
+    --capa-silver: #5088d0;
+    --capa-gold: #c29600;
+    --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.5);
+  }
 }
 
 [data-theme="light"] {

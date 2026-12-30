@@ -28,6 +28,7 @@ const ChatProvider = ({ onVerEnSitio, children }) => {
     useEffect(() => {
         if (!chat.activo) return undefined;
         const alTeclear = (event) => {
+            if (document.querySelector('dialog[open]')) return; // un libro abierto tapa el panel
             const escribiendo = /^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || '') || event.target?.isContentEditable;
             if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
                 event.preventDefault();

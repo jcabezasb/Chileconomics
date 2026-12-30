@@ -28,7 +28,7 @@
     "lint": "eslint . --max-warnings 0 --cache",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:navegador": "node --test --test-reporter=spec e2e/secciones.test.js",
+    "test:navegador": "node --test --test-reporter=spec e2e/*.test.js",
     "preview": "vite preview"
   },
   "dependencies": {

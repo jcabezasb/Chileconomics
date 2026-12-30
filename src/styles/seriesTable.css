@@ -38,6 +38,7 @@
 
 .series-table-sort {
     display: inline-flex;
+    width: 100%;
     align-items: center;
     gap: 0.3rem;
     min-width: 0;

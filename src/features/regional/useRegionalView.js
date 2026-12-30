@@ -126,6 +126,7 @@ const useRegionalView = () => {
 
     return {
         loading: data === null || perCapitaData === null,
+        faltan: data !== null && !Object.keys(data).length,
         selectedRegion,
         regionId,
         toggleRegion,

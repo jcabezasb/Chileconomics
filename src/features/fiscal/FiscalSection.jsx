@@ -168,7 +168,7 @@ const FiscalSection = () => {
                         <div className="fiscal-detail" ref={detailRef}>
                             <div className="fiscal-detail-header">
                                 <div>
-                                    <h3 className="fiscal-detail-title">{selectedLabel}</h3>
+                                    <h2 className="fiscal-detail-title">{selectedLabel}</h2>
                                     <p className="fiscal-detail-note">{FISCAL_NOTES[selectedId]}</p>
                                 </div>
                                 <div className="fiscal-detail-actions">

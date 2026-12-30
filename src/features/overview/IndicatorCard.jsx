@@ -38,6 +38,7 @@ const IndicatorCard = ({ indicator, onOpen, featured = false }) => {
             tabIndex={0}
             onClick={open}
             onKeyDown={(event) => {
+                if (event.target !== event.currentTarget) return; // las teclas de los botones de adentro son de ellos
                 if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
                     open();

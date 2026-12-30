@@ -106,6 +106,7 @@ const PibModal = ({
                         <div className="pib-modal-control">
                             <span className="pib-modal-label">Desde</span>
                             <select
+                                aria-label="Desde"
                                 className="period-select"
                                 value={rangeStart || ''}
                                 onChange={(event) => {
@@ -123,6 +124,7 @@ const PibModal = ({
                         <div className="pib-modal-control">
                             <span className="pib-modal-label">Hasta</span>
                             <select
+                                aria-label="Hasta"
                                 className="period-select"
                                 value={rangeEnd || ''}
                                 onChange={(event) => {
