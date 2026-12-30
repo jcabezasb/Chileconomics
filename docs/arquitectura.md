@@ -164,8 +164,8 @@ Piezas:
 - **`src/data/seriesKeys.js`** lista las mismas claves del lado del frontend. Una prueba
   (`dataContract.test.js`) verifica que todas existan en gold.
 - **`python/import_dipres.py`** lee los Excel anuales de la DIPRES (hojas `Total` e `IngTrib`): el árbol
-  de partidas (`tree`) y una serie mensual por partida, en millones de pesos. En cada sincronización descarga el más
-  reciente; `--todos` descarga todos los años. Silver junta la última versión de cada año.
+  de partidas (`tree`) y una serie mensual por partida, en millones de pesos. En cada sincronización descarga los dos
+  más recientes (la DIPRES sigue corrigiendo el año cerrado); `--todos` descarga todos los años. Silver junta la última versión de cada año.
 - **`python/import_mercados_eeuu.py`**: curva del Tesoro (1, 2, 3, 5 y 10 años) y real TIPS (5 y 10),
   tasa efectiva y rango meta de la Fed (NY Fed, desde marzo de 2016) y, vía FRED, el índice amplio del
   dólar y el VIX, desde 2015. Bronze guarda un archivo por año del Tesoro y la NY Fed; en cada sincronización se

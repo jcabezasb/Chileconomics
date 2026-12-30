@@ -83,6 +83,9 @@ dipres:
   pagina: https://www.dipres.gob.cl/598/w3-propertyvalue-15492.html
   # Millones de pesos: las sumas del Excel pueden diferir por redondeo.
   tolerancia: 5
+  # Cuántos informes anuales se bajan en cada corrida, del más nuevo al más antiguo. Con 2 llegan también las
+  # correcciones al año cerrado, que siguen después del primer informe del año nuevo (la de 2020 fue en mayo de 2021).
+  informes_a_revisar: 2
 
 # Tasas y mercados de EE.UU. (python/import_mercados_eeuu.py). Textos del catálogo:
 # config/series/mercados_eeuu.yaml.

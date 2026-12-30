@@ -8,14 +8,15 @@
 El JSON que lee la sección de finanzas públicas (public/data/gold/finanzas_publicas.json) lo arma
 construir_gold.py.
 
-Uso: npm run import-dipres                          (descarga el informe más reciente)
+Uso: npm run import-dipres                          (descarga los dos informes más recientes)
      npm run import-dipres -- --todos               (descarga los Excel de todos los años de la página)
      npm run import-dipres -- ruta/al/archivo.xlsx   (usa archivos ya descargados; se pueden pasar varios)
 
 Corre solo en la sincronización diaria de GitHub: busca en la página de la DIPRES
-(https://www.dipres.gob.cl/598/w3-propertyvalue-15492.html) el Excel "Informes de Ejecución
-Presupuestaria" más reciente, que es el primero de la lista, y lo importa. Si la DIPRES aún no publica
-un trimestre nuevo, el resultado es el mismo de antes.
+(https://www.dipres.gob.cl/598/w3-propertyvalue-15492.html) los Excel "Informes de Ejecución
+Presupuestaria" del año en curso y del anterior, que son los primeros de la lista, y los importa: la DIPRES
+corrige el año cerrado hasta mayo o junio del siguiente. Si aún no publica un trimestre nuevo, el resultado
+es el mismo de antes.
 
 Cada archivo trae los meses publicados de un año. Silver se arma con la última versión de cada Excel
 de bronze: los años se ordenan y cada archivo aporta los meses de su año (la DIPRES revisa cifras
@@ -52,6 +53,7 @@ MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio",
 TOLERANCE = _CONFIG["tolerancia"]  # millones de pesos: las sumas del Excel pueden diferir por redondeo
 HEADERS = encabezados(_CONFIG)
 TIMEOUT = _CONFIG["timeout_segundos"]
+REPORTS = _CONFIG["informes_a_revisar"]
 
 
 def _nodo(partida):
@@ -112,10 +114,11 @@ def read_sheet(workbook, name):
         label = next((cell for cell in cells[:3] if isinstance(cell, str) and re.search(r"[A-Za-z]", cell)), None)
         if label is None:
             continue
+        # {mes: número, o el texto tal cual si la celda trae otra cosa, como "n.d."}
         values = {
-            month: float(cells[column])
+            month: float(cells[column]) if isinstance(cells[column], (int, float)) else str(cells[column])
             for month, column in month_columns.items()
-            if column < len(cells) and isinstance(cells[column], (int, float))
+            if column < len(cells) and str(cells[column] if cells[column] is not None else "").strip()
         }
         rows.append((normalize(label), values))
 
@@ -155,8 +158,9 @@ def parse_workbook(path, name=None):
     if sheets["IngTrib"][0] not in (None, year):
         raise ValueError(f"{where}: las hojas Total e IngTrib son de años distintos")
 
-    # Meses publicados: los que tienen dato de ingresos totales (los demás vienen vacíos o en 0).
-    published = sorted(find_row(sheets["Total"][1], "TOTAL INGRESOS"))
+    # Meses publicados: los que tienen dato de ingresos totales (los demás vienen vacíos, en 0 o con un texto).
+    total = find_row(sheets["Total"][1], "TOTAL INGRESOS")
+    published = sorted(month for month, value in total.items() if value and not isinstance(value, str))
     if not published or published != list(range(1, len(published) + 1)):
         raise ValueError(f"{where}: meses publicados inesperados {published}")
 
@@ -166,7 +170,12 @@ def parse_workbook(path, name=None):
         if source is None:
             continue
         values = find_row(sheets[source["sheet"]][1], source["label"], source["after"], source["contains"])
-        series[item["id"]] = {month: values.get(month, 0.0) for month in published}
+        # Un mes publicado sin número en una partida ("n.d." o vacío) no es $0: no se sabe cuánto fue.
+        missing = [f"{MONTHS[month - 1]} ({values.get(month, 'vacío')})" for month in published
+                   if not isinstance(values.get(month), float)]
+        if missing:
+            raise ValueError(f"{where} ({year}): la fila '{source['label']}' no trae un número en {', '.join(missing)}")
+        series[item["id"]] = {month: values[month] for month in published}
     for item in walk(TREE):
         if item["sum_of_children"]:
             series[item["id"]] = {
@@ -301,14 +310,14 @@ def resource_name(link_or_path):
 
 
 def download(all_years=False):
-    """Descarga el informe más reciente (o todos): [(contenido, URL)]."""
+    """Descarga los informes más recientes (o todos): [(contenido, URL)], del más nuevo al más antiguo."""
     page = requests.get(SOURCE_URL, headers=HEADERS, timeout=TIMEOUT)
     page.raise_for_status()
     links = find_excels(page.text)
     if not links:
         raise ValueError("No se encontró el Excel de informes en la página de la DIPRES")
     files = []
-    for link in links if all_years else links[:1]:
+    for link in links if all_years else links[:REPORTS]:
         response = requests.get(link, headers=HEADERS, timeout=TIMEOUT)
         response.raise_for_status()
         files.append((response.content, link))

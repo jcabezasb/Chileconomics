@@ -47,16 +47,18 @@ def node_values():
     return values
 
 
-def month_row(label, value, months, offset):
+def month_row(label, value, months, offset, rest=None):
     cells = [None] * offset + [label]
     numbers = [None] * len(MONTH_HEADER)
     for position in MONTH_POSITIONS[:months]:
         numbers[position] = value
+    for position in MONTH_POSITIONS[months:]:
+        numbers[position] = rest
     return cells + numbers
 
 
-def write_workbook(path, year=2025, months=12, break_sum=False, format_2026=False):
-    """format_2026: como el informe 2026 (fila de meses solo hasta el último publicado y marca " */"
+def write_workbook(path, year=2025, months=12, break_sum=False, format_2026=False, rest=None):
+    """rest: lo que traen los meses sin publicar. format_2026: como el informe 2026 (fila de meses solo hasta el último publicado y marca " */"
     antes de algunas etiquetas)."""
     values = node_values()
     if break_sum:
@@ -76,13 +78,13 @@ def write_workbook(path, year=2025, months=12, break_sum=False, format_2026=Fals
         source = item["source"]
         if source["sheet"] == "Total":
             label = source["label"] + (" 1/" if item["id"] == "prestaciones" else "")
-            row = month_row(label, values[item["id"]], months, offset=1)
+            row = month_row(label, values[item["id"]], months, offset=1, rest=rest)
             if format_2026 and item["id"] == "tributarios":
                 row[0] = " */"
             total.append(row)
         else:
             # La hoja tributaria tiene una columna extra (ley aprobada) antes de los meses.
-            tax.append(["    " + source["label"], 999] + month_row(None, values[item["id"]], months, offset=0)[1:])
+            tax.append(["    " + source["label"], 999] + month_row(None, values[item["id"]], months, offset=0, rest=rest)[1:])
     workbook.save(path)
 
 
@@ -104,6 +106,44 @@ def test_rejects_workbook_whose_totals_do_not_add_up(tmp_path):
     write_workbook(path, break_sum=True)
     with pytest.raises(ValueError, match="no cuadran"):
         import_dipres.parse_workbook(str(path))
+
+
+def edit_row(path, sheet, label, month, value):
+    """Cambia la celda de un mes (1 a 12) en la fila con esa etiqueta."""
+    workbook = import_dipres.load_workbook(path)
+    for row in workbook[sheet].iter_rows():
+        if any(isinstance(c.value, str) and import_dipres.normalize(c.value) == import_dipres.normalize(label) for c in row):
+            row[2 + MONTH_POSITIONS[month - 1]].value = value
+    workbook.save(path)
+
+
+@pytest.mark.parametrize("value", ["n.d.", None])
+def test_a_missing_amount_in_a_published_month_is_an_error_not_zero(tmp_path, value):
+    path = tmp_path / "informe.xlsx"
+    write_workbook(path, year=2026, months=6)
+    balance = next(item for item in import_dipres.EXTRA if item["id"] == "balance")["source"]["label"]
+    edit_row(path, "Total", balance, 4, value)
+    with pytest.raises(ValueError, match="no trae un número en abril"):
+        import_dipres.parse_workbook(str(path))
+
+
+@pytest.mark.parametrize("value", [0, "n.d."])
+def test_future_months_filled_with_zeros_are_not_published(tmp_path, value):
+    path = tmp_path / "informe.xlsx"
+    write_workbook(path, year=2027, months=3, rest=value)
+    assert import_dipres.parse_workbook(str(path))["months"] == [1, 2, 3]
+
+
+def test_downloads_the_current_and_the_previous_year(monkeypatch):
+    class Respuesta:
+        content = b"excel"
+        text = "".join(f'<a href="articles-{n}_doc_xls_informes.xlsx?ts=1">x</a>' for n in (3, 2, 1))
+
+        def raise_for_status(self):
+            pass
+    monkeypatch.setattr(import_dipres.requests, "get", lambda url, **_: Respuesta())
+    assert [import_dipres.resource_name(link)[9] for _, link in import_dipres.download()] == ["3", "2"]
+    assert len(import_dipres.download(all_years=True)) == 3
 
 
 def test_merge_replaces_only_the_years_in_the_new_files(tmp_path):
