@@ -8,13 +8,13 @@ const GAP = 2;
 
 // Vista "Por año": barras grises con el crecimiento efectivo de los últimos años y, en los años
 // siguientes, una barra por cada producto con su última proyección (el IPoM con su rango).
-const ProjectionsYearChart = ({ rows, products, editions, hoveredId }) => {
+const ProjectionsYearChart = ({ rows, products, hoveredId }) => {
     // Barras de cada año, centradas en él: el dato efectivo o los productos que proyectan ese año.
     const groups = rows.map((row) => [
         ...(Number.isFinite(row.actual) ? [{ id: 'actual', name: 'PIB efectivo', color: 'var(--proj-actual)', value: row.actual, text: row.actual, max: 30 }] : []),
         ...products.filter((product) => row[`${product.id}Range`]).map((product) => {
             const range = row[`${product.id}Range`];
-            return { id: product.id, name: editions[product.id], color: productColor(product.id), value: range.mid, text: range, range, max: 22 };
+            return { id: product.id, name: row[`${product.id}Edition`], color: productColor(product.id), value: range.mid, text: range, range, max: 22 };
         })
     ]);
     const values = groups.flat().flatMap(({ value, range }) => (range ? [range.low, range.high] : [value]));

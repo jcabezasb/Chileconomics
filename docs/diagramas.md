@@ -137,6 +137,7 @@ la sincronización.
  regiones        useRegionalView.js          paquetes/regiones         + region_<id>, pib_per_capita.json
  ied             iedLayout.js                paquetes/ied              + ied_paises.json
  pib             usePibComposition.js        paquetes/pib
+ comercio        comercioView.js             comercio_resumen.json     + comercio_exterior.json al elegir un producto
  fiscal          fiscalView.js               finanzas_publicas.json
  fuentes         sourcesView.js              fuentes.json
  biblioteca      bibliotecaView.js           biblioteca.json, paquetes/linea
