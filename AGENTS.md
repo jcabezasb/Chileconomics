@@ -158,7 +158,8 @@ python -m pytest python/tests
 - `src/shared/components/DataReveal.jsx`: efecto de carga de todas las secciones de Datos (`ascii-reveal`,
   estilo dither, copiado en `src/vendor/ascii-reveal/`; no se edita: ver su `ORIGEN.md`). Recibe `loading` y `replayOn` (lo que,
   al cambiar, vuelve a decodificar el contenido); `data-ascii="skip"` deja quietas las barras de botones.
-- `e2e/`: prueba de humo con Chrome sobre el build, en escritorio y teléfono (una página nueva entra sola desde `routes.js`).
+- `e2e/`: pruebas con Chrome sobre el build: `secciones.test.js` abre cada página en escritorio y teléfono (una nueva entra sola desde `routes.js`)
+  e `interaccion.test.js` usa los controles (chat simulado, mapa, períodos, CSV, tema).
 - `src/styles/movimiento.css` y `src/shared/hooks/useSalida.js`: cómo se abre y se cierra todo (clases `aparece`, `desplegable`,
   `cuadro-flotante`; `useSalida` y `useCierre` dejan ver la salida antes de quitar algo). Toda ventana usa
   `src/shared/components/Ventana.jsx`. Algo nuevo que se abra usa esto, no una animación propia.
