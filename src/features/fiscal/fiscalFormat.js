@@ -1,3 +1,4 @@
+import { tickDecimals } from '../../shared/charts/scales';
 import { formatNumber } from '../../shared/utils/format';
 
 // Montos de la DIPRES (millones de pesos) en la unidad más legible: billones, miles de millones o millones.
@@ -30,9 +31,9 @@ export const formatSignedPct = (value) => {
     return `${sign}${formatNumber(Math.abs(rounded), 1)}%`;
 };
 
-export const pctAxis = (value) => `${value < 0 ? '−' : ''}${formatNumber(Math.abs(value), 0)}%`;
-
-// Marcas del eje Y (incluyen el cero): vive en shared/utils para usarla también en proyecciones.
+// Textos del eje Y: reciben el valor y todas las marcas, para mostrar los decimales que hagan falta.
+export const pctAxis = (value, ticks) => `${value < 0 ? '−' : ''}${formatNumber(Math.abs(value), tickDecimals(ticks))}%`;
+export const thousandMillionsAxis = (value, ticks) => formatNumber(value / 1e3, tickDecimals(ticks, 1e3));
 
 // Ingresos contra gastos: el acento contra el gris de la paleta; el balance, en la serie neutra fuerte.
 export const FISCAL_COLORS = {

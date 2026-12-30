@@ -5,16 +5,22 @@
 #   gold (public/data/gold): lo que lee el sitio, armado al final por construir_gold.py (y docs/catalogo.md);
 #   lago.json y lago_versiones.json: el índice de las tres capas que muestra la sección "Lago de datos".
 # Si algo cambió, hace commit en main, lo que dispara la publicación en Vercel (producción).
-# Corre cuatro veces al día, al hacer merge a main y a mano desde la pestaña Actions.
+# Corre siete veces al día, al hacer merge a main y a mano desde la pestaña Actions.
 name: Data Sync
 
 on:
-  # Horas en UTC (Chile continental es UTC-3 en verano y UTC-4 en invierno). Los minutos no son "en punto"
-  # a propósito: GitHub posterga mucho las corridas programadas a la hora exacta (con '0 0 * * *' la
-  # sincronización llegó a correr 19 horas tarde). El repositorio es público, así que los minutos de
-  # Actions no tienen costo; solo hay commit (y publicación en Vercel) si algún dato cambió.
+  # Horas en UTC (Chile continental es UTC-3 en verano y UTC-4 en invierno). GitHub no garantiza la hora de una
+  # corrida programada: las nuestras llegan unas 4 a 6 horas tarde (estimado, diciembre de 2026), también con minutos
+  # que no son "en punto". Por eso hay varias en la madrugada: con ese atraso llegan en la mañana de Chile, cuando
+  # salen el IPC, el Imacec y el desempleo. El repositorio es público, así que los minutos de Actions no tienen
+  # costo. Solo hay commit (y publicación en Vercel) si cambió un dato y en la primera corrida de cada día, que
+  # anota la fecha en que se revisó cada fuente: aunque todas publicaran, son 7 de los 100 despliegues diarios
+  # del plan gratuito. Más corridas solo repetirían descargas a las fuentes.
   schedule:
+    - cron: '23 6 * * *'   # madrugada: con el atraso habitual, llega cuando salen los datos de la mañana
+    - cron: '41 8 * * *'   # madrugada: lo mismo, un par de horas después
     - cron: '17 11 * * *'  # temprano en Chile: lo que el Banco Central publicó durante la noche
+    - cron: '37 13 * * *'  # media mañana: si llega a la hora, ya salieron los datos de la mañana
     - cron: '43 15 * * *'  # mediodía: publicaciones de la mañana del Banco Central, el INE y la DIPRES
     - cron: '29 21 * * *'  # tarde: después del cierre de los mercados de EE.UU. (Tesoro y Fed de Nueva York)
     - cron: '51 1 * * *'   # noche: lo que se haya publicado en la tarde
