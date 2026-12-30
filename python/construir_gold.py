@@ -397,9 +397,10 @@ def escribir_paquetes():
 
 def gold_expedientes():
     """Los expedientes del asistente (config/expedientes.yaml) con el resumen de cada año de su indicador."""
-    return {"indicadores": {
+    config = cargar("expedientes")
+    return {"otros_paises": config["otros_paises"], "indicadores": {
         clave: {**expediente, "anios": resumen_por_anio(leer_serie(clave)["datos"])}
-        for clave, expediente in cargar("expedientes")["indicadores"].items() if gold.ruta(clave).exists()}}
+        for clave, expediente in config["indicadores"].items() if gold.ruta(clave).exists()}}
 
 
 def borrar_retiradas(vigentes):
