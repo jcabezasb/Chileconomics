@@ -33,6 +33,51 @@ describe('groupRows', () => {
     });
 });
 
+describe('períodos incompletos', () => {
+    const serie = (desde, hasta, paso = 1) => {
+        const filas = [];
+        for (let mes = desde; mes <= hasta; mes += paso) {
+            filas.push({ date: `${2023 + Math.floor(mes / 12)}-${String((mes % 12) + 1).padStart(2, '0')}-01`, v: 10 });
+        }
+        return filas;
+    };
+    const porAnio = (filas, aggregate = 'sum') => addChanges(groupRows(filas, ['v'], 'year', aggregate), 'v', 'year', false);
+
+    it('el año en curso dice qué meses suma y no se compara con el año completo', () => {
+        const [, anterior, actual] = porAnio(serie(0, 32));
+        expect(anterior).toMatchObject({ key: '2024', partial: '', v: 120, change: 0 });
+        expect(actual).toMatchObject({ key: '2025', partial: 'ene–sep', v: 90, change: null });
+    });
+
+    it('tampoco se compara contra un primer año que parte a la mitad', () => {
+        expect(porAnio(serie(6, 35)).map((r) => [r.partial, r.change])).toEqual([['jul–dic', null], ['', null], ['', 0]]);
+    });
+
+    it('en series trimestrales cuenta trimestres', () => {
+        expect(porAnio(serie(0, 18, 3)).at(-1)).toMatchObject({ partial: '1T–3T', v: 30, change: null });
+        expect(porAnio(serie(0, 12, 3)).at(-1).partial).toBe('1T');
+    });
+
+    it('un hueco se cuenta, y los datos vacíos no cubren nada', () => {
+        const filas = serie(0, 11).map((fila) => (fila.date === '2023-04-01' ? { ...fila, v: null } : fila));
+        expect(porAnio(filas)[0].partial).toBe('11 de 12 meses');
+    });
+
+    it('vale también para promedios y para el trimestre en curso', () => {
+        expect(porAnio(serie(0, 32), 'mean').at(-1)).toMatchObject({ partial: 'ene–sep', v: 10, change: null });
+        const trimestres = addChanges(groupRows(serie(0, 12), ['v'], 'quarter', 'sum'), 'v', 'quarter', false);
+        expect(trimestres.at(-1)).toMatchObject({ key: '2024-T1', partial: 'ene', change: null, yoy: null });
+        expect(trimestres.at(-2)).toMatchObject({ key: '2023-T4', partial: '', change: 0 });
+    });
+
+    it('una serie diaria que llega a diciembre tiene el año completo', () => {
+        const diaria = Array.from({ length: 12 }, (_, i) => ({ date: `2026-${String(i + 1).padStart(2, '0')}-15`, v: 1 }));
+        expect(groupRows(diaria, ['v'], 'year')[0].partial).toBe('');
+        expect(groupRows(diaria.slice(0, 3), ['v'], 'year')[0].partial).toBe('ene–mar');
+        expect(groupRows(diaria, ['v'], 'month')[0].partial).toBe('');
+    });
+});
+
 describe('addChanges', () => {
     const monthly = ['2025-01', '2025-02', '2026-01', '2026-02'].map((key, i) => ({ key, date: `${key}-01`, v: [100, 110, 120, 99][i] }));
 

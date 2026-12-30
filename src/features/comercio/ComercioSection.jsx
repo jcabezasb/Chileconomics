@@ -7,6 +7,7 @@ import SeriesTable from '../../shared/components/SeriesTable';
 import TreeTable from '../../shared/components/TreeTable';
 import TrendChart from '../../shared/components/TrendChart';
 import { IconButton, Segmented } from '../../shared/components/controls';
+import { tickDecimals } from '../../shared/charts/scales';
 import { formatNumber } from '../../shared/utils/format';
 import { formatPct, formatSignedPct } from '../fiscal/fiscalFormat';
 import { buscarNodo, formatDolares, formatMillones, nombreMes } from './comercioView';
@@ -15,7 +16,7 @@ import '../../styles/fiscal.css';
 import '../../styles/comercio.css';
 
 const ultimo = (serie, campo) => serie?.[campo]?.at(-1) ?? null;
-const milesDeMillones = (value) => formatNumber(value / 1e3, value % 1e3 ? 1 : 0);
+const milesDeMillones = (value, _, ticks) => formatNumber(value / 1e3, tickDecimals(ticks, 1e3));
 const enteroPct = (value, decimales = 0) => `${formatNumber(value, decimales)}%`;
 
 const COLUMNS = [

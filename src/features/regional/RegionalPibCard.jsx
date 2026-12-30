@@ -1,5 +1,6 @@
 import TrendChart from '../../shared/components/TrendChart';
 import { formatNumber } from '../../shared/utils/format';
+import { TREND_COLOR } from './useRegionalView';
 
 const RANGES = [
     { id: '1a', label: '1A' },
@@ -36,7 +37,7 @@ const RegionalPibCard = ({ view, onOpenTable, onOpenActivities }) => {
                     <div className="regional-pib-value">{pib.value}</div>
                     <div
                         className="regional-pib-trend"
-                        style={{ color: pib.trend === 'up' ? 'var(--trend-up)' : 'var(--trend-down)' }}
+                        style={{ color: TREND_COLOR[pib.trend] }}
                     >
                         {pib.variation} YoY
                         <span className="regional-pib-trend-note"> (Último dato)</span>

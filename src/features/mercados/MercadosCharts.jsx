@@ -2,12 +2,12 @@ import { curveStepAfter } from 'd3-shape';
 import Plot from '../../shared/charts/Plot';
 import Mini from '../../shared/charts/Mini';
 import { AreaMark, DotMark, LineMark, RuleMark, Tip } from '../../shared/charts/marks';
-import { niceTicks, periodTicks } from '../../shared/charts/scales';
+import { niceTicks, periodTicks, tickDecimals } from '../../shared/charts/scales';
 import { formatNumber } from '../../shared/utils/format';
 import { COUNTRY_COLOR, formatDay, formatMonthTick, formatPoints, formatRate } from './mercadosFormat';
 import { TENOR_YEARS } from './mercadosView';
 
-const oneDecimal = (value) => formatNumber(value, 1);
+const axisLabel = (value, ticks) => formatNumber(value, Math.max(tickDecimals(ticks), 1));
 const yearOf = (date) => date.slice(0, 4);
 const twoMonthsOf = (date) => `${yearOf(date)}-${Math.floor((Number(date.slice(5, 7)) - 1) / 2)}`;
 
@@ -17,7 +17,7 @@ const LinesPlot = ({ rows, lines, xOf, title, format = formatRate, zero = false,
         <Plot
             label={`Gráfico de ${lines.map((line) => line.label).join(' y ')}. Usa las flechas izquierda y derecha para recorrerlo.`}
             yTicks={niceTicks(rows.flatMap((row) => lines.map((line) => row[line.key])), { zero })}
-            formatY={oneDecimal}
+            formatY={axisLabel}
             targets={rows.map((row, index) => ({ x: xOf(row, index) }))}
             dots={(index) => lines.map((line) => ({ y: rows[index][line.key], color: line.color }))}
             tooltip={(index) => (

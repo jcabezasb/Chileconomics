@@ -8,7 +8,7 @@ import { IconButton, Segmented } from '../../shared/components/controls';
 import { downloadCsv } from '../../shared/utils/download';
 import { formatNumber } from '../../shared/utils/format';
 import FiscalHistoryChart from './FiscalHistoryChart';
-import { FISCAL_COLORS as COLORS, formatPct, formatPesos, formatSignedPct, formatThousandMillions, pctAxis } from './fiscalFormat';
+import { FISCAL_COLORS as COLORS, formatPct, formatPesos, formatSignedPct, formatThousandMillions, pctAxis, thousandMillionsAxis } from './fiscalFormat';
 import { FISCAL_NOTES } from './fiscalNotes';
 import { findNode, monthlyRows, treeCsv } from './fiscalView';
 import useFiscalView from './useFiscalView';
@@ -25,7 +25,6 @@ const COLUMNS = [
     { key: 'pctPib', label: '% PIB', format: formatPct, opcional: true },
     { key: 'realChange', label: 'Var. real', title: 'Variación real contra los mismos meses del año anterior', format: formatSignedPct, cambio: true }
 ];
-const thousandMillionsAxis = (value) => formatNumber(value / 1e3, 0);
 
 // Series del gráfico según la partida elegida y el modo.
 const chartSetup = (selectedId, mode, historyOf, color) => {
@@ -90,7 +89,7 @@ const SummaryCard = ({ item, period, active, onSelect }) => {
             </span>
             <span className="fiscal-kpi-value">{formatPesos(item.value)}</span>
             <span className="fiscal-kpi-meta">
-                <span>{formatPct(item.pctPib)} del PIB</span>
+                <span>{Number.isFinite(item.pctPib) ? `${formatPct(item.pctPib)} del PIB` : 'Sin % del PIB aún'}</span>
                 {!isBalance ? <span>{formatSignedPct(item.realChange)} real</span> : <span>{period.short}</span>}
             </span>
         </button>
@@ -158,6 +157,8 @@ const FiscalSection = () => {
                             />
                         </div>
 
+                        {view.aviso ? <p className="fiscal-aviso">{view.aviso}</p> : null}
+
                         <div className="fiscal-kpis">
                             {view.summary.map((item) => (
                                 <SummaryCard key={item.id} item={item} period={period} active={selectedId === item.id} onSelect={selectNode} />
@@ -187,6 +188,7 @@ const FiscalSection = () => {
                                 </div>
                             </div>
                             {chart ? <FiscalHistoryChart data={chart.data} series={chart.series} axisFormat={chart.axisFormat} /> : null}
+                            {view.aviso && (selectedId === 'resumen' || mode === 'pib') ? <p className="fiscal-aviso is-grafico">{view.aviso}</p> : null}
                             {selectedId === 'resumen' ? (
                                 <div className="fiscal-legend">
                                     <span><i style={{ background: COLORS.ingresos }} />Ingresos</span>

@@ -2,6 +2,7 @@
 // de biblioteca/). Funciones puras.
 import { MONTHS_LONG, MONTHS_SHORT } from '../../shared/utils/dates';
 import { formatNumber } from '../../shared/utils/format';
+import { decodificarHash } from '../../shared/utils/hash';
 import { INDICADORES_PORTADA, SERIE_DE_PAGINA } from '../../app/linea/series';
 
 const MESES = MONTHS_LONG.join('|');
@@ -110,5 +111,5 @@ export const enlaceAPagina = ({ enlace_pdf: pdf, desfase_pdf: desfase }, pagina)
 export const resumenDe = ({ temas }) => Object.entries(temas).map(([tema, [idea]]) => ({ ...idea, tema }));
 
 // '#biblioteca/ipom-2026-12' -> 'ipom-2026-12'
-export const libroDesdeHash = (hash) => decodeURIComponent(String(hash || '')).match(/^#biblioteca\/([a-z0-9-]+)$/i)?.[1] || '';
+export const libroDesdeHash = (hash) => decodificarHash(hash).match(/^#biblioteca\/([a-z0-9-]+)$/i)?.[1] || '';
 export const hashDeLibro = (id = '') => `#biblioteca${id ? `/${id}` : ''}`;
