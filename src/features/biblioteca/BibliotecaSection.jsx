@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { loadGoldJson, loadPaquete } from '../../data/gold/loadGold';
 import DataReveal from '../../shared/components/DataReveal';
+import { abrirEnUrl, cambiarEnUrl, cerrarEnUrl } from '../../shared/hooks/useCapa';
 import useAsyncData from '../../shared/hooks/useAsyncData';
 import Estanteria from './Estanteria';
 import Libro from './Libro';
@@ -27,17 +28,17 @@ const useLibroEnUrl = () => {
             window.removeEventListener('popstate', leer);
         };
     }, []);
-    const abrir = useCallback((id) => {
-        window.location.hash = hashDeLibro(id);
-    }, []);
-    return [libroDesdeHash(hash), abrir];
+    return libroDesdeHash(hash);
 };
+const abrir = (id) => abrirEnUrl(hashDeLibro(id));
+const pasarA = (id) => cambiarEnUrl(hashDeLibro(id)); // "anterior" y "siguiente" no agregan pasos a "atrás"
+const cerrar = () => cerrarEnUrl(hashDeLibro());
 
 // Biblioteca: los documentos que explican el porqué de los datos. Una estantería por institución y un libro por documento;
 // al abrirlo se ve su ficha, el resumen por tema y el enlace al original.
 const BibliotecaSection = () => {
     const datos = useAsyncData(cargar);
-    const [id, abrir] = useLibroEnUrl();
+    const id = useLibroEnUrl();
     const [filtros, setFiltros] = useState({ busqueda: '', tema: '' });
     const biblioteca = datos?.biblioteca;
     const estantes = useMemo(() => (biblioteca ? estanterias(biblioteca, datos.series) : []), [biblioteca, datos]);
@@ -47,7 +48,6 @@ const BibliotecaSection = () => {
     );
     const estante = estantes.find(({ libros }) => libros.some(({ documento }) => documento.id === id));
     const posicion = estante?.libros.findIndex(({ documento }) => documento.id === id);
-    const cerrar = useCallback(() => abrir(), [abrir]);
 
     let contenido = null;
     if (datos && !biblioteca?.documentos.length) {
@@ -112,7 +112,7 @@ const BibliotecaSection = () => {
                     siguiente={estante.libros[posicion + 1]?.documento}
                     biblioteca={biblioteca}
                     filtros={filtros}
-                    onAbrir={abrir}
+                    onAbrir={pasarA}
                     onCerrar={cerrar}
                 />
             ) : null}

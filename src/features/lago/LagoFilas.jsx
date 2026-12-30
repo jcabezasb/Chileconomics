@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowDownUp, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { IconButton } from '../../shared/components/controls';
 import { formatNumber } from '../../shared/utils/format';
 import { filtrarFilas, textoDe } from './lagoView';
 
 const POR_PAGINA = 100;
+const PAUSA = 200; // ms sin escribir antes de filtrar: en una tabla de cien mil filas, hacerlo con cada letra traba el teclado
 const FECHA = /^\d{4}-\d{2}-\d{2}/;
 
 // Una tabla del lago por páginas (algunas tienen más de cien mil filas), con filtro por texto y orden inverso.
@@ -14,8 +15,18 @@ const LagoFilas = ({ tabla, recientesPrimero = false }) => {
     const porFecha = claves.length === 1 && FECHA.test(filas[0]?.[columnas.indexOf(claves[0])]);
     const ascendente = porFecha && filas[0][columnas.indexOf(claves[0])] < filas[filas.length - 1][columnas.indexOf(claves[0])];
     const [invertida, setInvertida] = useState(recientesPrimero && ascendente);
+    const [escrito, setEscrito] = useState('');
     const [filtro, setFiltro] = useState('');
     const [pagina, setPagina] = useState(0);
+
+    useEffect(() => {
+        if (escrito === filtro) return undefined;
+        const espera = setTimeout(() => {
+            setFiltro(escrito);
+            setPagina(0);
+        }, PAUSA);
+        return () => clearTimeout(espera);
+    }, [escrito, filtro]);
 
     const visibles = useMemo(() => {
         const pasan = filtrarFilas(tabla, filtro);
@@ -24,7 +35,10 @@ const LagoFilas = ({ tabla, recientesPrimero = false }) => {
 
     const paginas = Math.max(1, Math.ceil(visibles.length / POR_PAGINA));
     const inicio = pagina * POR_PAGINA;
-    const numerica = columnas.map((columna, i) => !claves.includes(columna) && filas.some((fila) => typeof fila[i] === 'number'));
+    const numerica = useMemo(
+        () => columnas.map((columna, i) => !claves.includes(columna) && filas.some((fila) => typeof fila[i] === 'number')),
+        [columnas, claves, filas]
+    );
 
     if (!filas.length) return <p className="lago-vacio">Este archivo no tiene filas.</p>;
     return (
@@ -36,11 +50,8 @@ const LagoFilas = ({ tabla, recientesPrimero = false }) => {
                     <input
                         type="search"
                         placeholder="Filtrar filas"
-                        value={filtro}
-                        onChange={(event) => {
-                            setFiltro(event.target.value);
-                            setPagina(0);
-                        }}
+                        value={escrito}
+                        onChange={(event) => setEscrito(event.target.value)}
                     />
                 </label>
                 <IconButton

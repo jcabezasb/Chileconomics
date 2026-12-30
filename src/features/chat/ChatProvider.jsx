@@ -1,5 +1,6 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import LimiteDeError, { AvisoDeError } from '../../shared/components/LimiteDeError';
+import useCapa from '../../shared/hooks/useCapa';
 import { ChatContext } from './asistenteContexto';
 import useChat from './useChat';
 
@@ -7,13 +8,19 @@ import useChat from './useChat';
 const PanelAsistente = lazy(() => import('./PanelAsistente'));
 
 // Si el panel no se pudo abrir, un aviso en su lugar; la página de abajo sigue funcionando.
-const PanelConError = ({ onCerrar }) => (
-    <div className="asistente-fondo">
-        <section className="asistente-panel" role="dialog" aria-label="Asistente de datos">
-            <AvisoDeError onCerrar={onCerrar} />
-        </section>
-    </div>
-);
+const PanelConError = ({ onCerrar }) => {
+    const capa = useRef(null);
+    const panel = useRef(null);
+    useCapa(capa, onCerrar);
+    useEffect(() => panel.current?.focus({ preventScroll: true }), []);
+    return (
+        <div ref={capa} className="asistente-fondo">
+            <section ref={panel} className="asistente-panel" role="dialog" aria-label="Asistente de datos" tabIndex={-1}>
+                <AvisoDeError onCerrar={onCerrar} />
+            </section>
+        </div>
+    );
+};
 
 // El asistente se puede abrir desde varios lugares (el cuadro de la portada, el botón Preguntar, la curva,
 // "¿Por qué se mueve así?" en las tarjetas y el atajo Ctrl+K). Este contexto guarda un solo chat para todos.
@@ -38,6 +45,7 @@ const ChatProvider = ({ onVerEnSitio, children }) => {
     useEffect(() => {
         if (!chat.activo) return undefined;
         const alTeclear = (event) => {
+            if (document.querySelector('dialog[open]')) return; // un libro abierto tapa el panel
             const escribiendo = /^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || '') || event.target?.isContentEditable;
             if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
                 event.preventDefault();

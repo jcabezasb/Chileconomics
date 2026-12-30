@@ -25,6 +25,7 @@ const RegionalPibCard = ({ view, onOpenTable, onOpenActivities }) => {
             tabIndex={0}
             onClick={onOpenTable}
             onKeyDown={(event) => {
+                if (event.target !== event.currentTarget) return; // las teclas de los botones de adentro son de ellos
                 if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
                     onOpenTable();
@@ -51,6 +52,7 @@ const RegionalPibCard = ({ view, onOpenTable, onOpenActivities }) => {
                                 key={range.id}
                                 type="button"
                                 className={`regional-range-button${timeRange === range.id ? ' is-active' : ''}`}
+                                aria-pressed={timeRange === range.id}
                                 onClick={stop(() => setTimeRange(range.id))}
                             >
                                 {range.label}

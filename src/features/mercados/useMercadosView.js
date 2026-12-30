@@ -29,8 +29,8 @@ const useMercadosView = () => {
     const [spreadTenor, setSpreadTenor] = useState('10');
     const [realTenor, setRealTenor] = useState('10');
 
-    // Lector de una serie (lista vacía si no está).
-    const get = useMemo(() => (data ? (key) => data[key] || [] : null), [data]);
+    // Lector de una serie (lista vacía si no está); null si no se pudo cargar el paquete.
+    const get = useMemo(() => (data && Object.keys(data).length ? (key) => data[key] || [] : null), [data]);
 
     const rates = useMemo(() => {
         if (!get) return null;
