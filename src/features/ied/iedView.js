@@ -2,7 +2,7 @@ import { IED_ITEMS } from './iedGroups';
 
 const yearOf = (date) => Number(date.slice(0, 4));
 const byYear = (series) => Object.fromEntries((series || []).map((point) => [yearOf(point.date), point.value]));
-const percentChange = (now, before) => (
+export const percentChange = (now, before) => (
     Number.isFinite(now) && Number.isFinite(before) && before !== 0 ? ((now - before) / before) * 100 : null
 );
 

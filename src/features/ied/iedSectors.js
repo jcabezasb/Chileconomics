@@ -20,7 +20,7 @@ const SECTORS = {
     'Otros servicios': { short: 'Otros servicios', icon: Briefcase }
 };
 
-const slug = (text) => text
+export const slug = (text) => text
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()

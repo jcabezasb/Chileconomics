@@ -25,7 +25,6 @@ const pointOn = (series, date) => {
     }
     return null;
 };
-export const valueOn = (series, date) => pointOn(series, date)?.value ?? null;
 
 const shiftYears = (date, years) => `${Number(date.slice(0, 4)) - years}${date.slice(4)}`;
 

@@ -1,16 +1,6 @@
 import { iedCountry } from './iedCountries';
-import { sectorItems } from './iedSectors';
-
-const slug = (text) => text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-
-const percentChange = (now, before) => (
-    Number.isFinite(now) && Number.isFinite(before) && before !== 0 ? ((now - before) / before) * 100 : null
-);
+import { sectorItems, slug } from './iedSectors';
+import { percentChange } from './iedView';
 
 // Un bloque del JSON (stock de un sentido) -> ítems en el orden del Excel, agrupados por continente.
 // kind: 'country' (tiene lugar en el globo), 'rest' ("Resto América"...), 'continent' (continente sin
