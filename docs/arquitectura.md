@@ -155,7 +155,7 @@ Piezas:
   en su carpeta). Solo si falla el Banco Central se detiene la sincronización.
 - **`python/sync_bcch_data.py`** pregunta primero en el catálogo de la API (`SearchSeries`, 4 consultas) cuándo
   actualizó el Banco cada serie y baja solo las que cambiaron desde la última descarga (`bajadas`, en
-  `data/silver/bcch/_estado.json`): en un día normal, unas 12 de 444. Como resguardo, cada serie se vuelve a bajar
+  `data/silver/bcch/_estado.json`): en un día normal, unas 12 de ~450. Como resguardo, cada serie se vuelve a bajar
   al menos una vez por semana (`maximo_dias_sin_bajar`) y, si el catálogo no responde, se bajan todas. La API
   permite 5 consultas por segundo por cuenta: por eso las series no se piden en paralelo. Cada serie se pide
   con los mismos parámetros que `bcchapi` para guardar la respuesta exacta. Si una serie falla conserva la versión
@@ -233,7 +233,7 @@ trimestrales van con día `01`.
 | `features/lago/` | Lago de datos: catálogo de las tablas de las tres capas y ficha de cada una (fuente, de qué tablas sale y en cuáles se usa, filas, descarga del original y en CSV, versión de cada día y "Revisar cambios"). La tabla y la versión van en la URL (`useDestino`). `tablas.js` convierte JSON, CSV y XML en `{ columnas, filas, claves }` y compara dos versiones por sus claves; `mapa.js` arma el mapa de relaciones y los temas (`#lago/tema/inflacion`: todas las tablas de una materia y sus datos juntos, de cada capa); `esquema.js`, qué trae cada columna; `excel.js` lee los `.xlsx` con `fflate` y se descarga solo al abrir uno. Los datos se muestran como están en el archivo: aquí no se calcula nada |
 | `shared/charts/` | Base propia de los gráficos, en SVG: `Plot` (tamaño, ejes, cursor, tooltip y teclado), `marks` (líneas, barras, puntos, rangos), `scales` (marcas de los ejes), `Mini` (minigráfico sin ejes) y `trama` (la trama de puntos bajo las líneas y dentro de las barras) |
 | `features/blog*`, `contact/`, `development/` | Secciones de contenido |
-| `shared/components/` | `TrendChart` (gráfico de líneas en el tiempo), `SeriesTable` (tablas de series de tiempo: agrupar por período, variaciones, ordenar, copiar), `DataTable` (tablas simples), `DataTableModal`, `controls`, `DataReveal` (efecto de carga `ascii-reveal`, estilo dither, de todas las secciones de Datos: decodifica el contenido al llegar los datos y al cambiar de pestaña, período o región) |
+| `shared/components/` | `TrendChart` (gráfico de líneas en el tiempo), `SeriesTable` (tablas de series de tiempo: agrupar por período, variaciones, ordenar, copiar), `DataTable` (tablas simples), `DataTableModal`, `controls`, `DataReveal` (efecto de carga `ascii-reveal`, copiado en `src/vendor/`, estilo dither, de todas las secciones de Datos: decodifica el contenido al llegar los datos y al cambiar de pestaña, período o región) |
 | `shared/utils/` | Funciones puras con pruebas: fechas, formato, estadísticas, correlación, reducción de puntos |
 
 El código y los datos de cada sección se descargan recién al abrirla (`features/datos/sections.js`), y React va en

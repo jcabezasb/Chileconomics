@@ -153,7 +153,7 @@ python -m pytest python/tests
   y recta entre datos, trama bajo la serie principal, sin degradados ni brillos; en mapas y franjas, la variable `--trama`.
 - `src/shared/components/TrendChart.jsx`: gráfico de líneas en el tiempo (`detailed` agrega ejes).
 - `src/shared/components/DataReveal.jsx`: efecto de carga de todas las secciones de Datos (`ascii-reveal`,
-  estilo dither, instalado desde GitHub fijado a un commit). Recibe `loading` y `replayOn` (lo que,
+  estilo dither, copiado en `src/vendor/ascii-reveal/`; no se edita: ver su `ORIGEN.md`). Recibe `loading` y `replayOn` (lo que,
   al cambiar, vuelve a decodificar el contenido); `data-ascii="skip"` deja quietas las barras de botones.
 - `e2e/`: prueba de humo con Chrome sobre el build, en escritorio y teléfono (una página nueva entra sola desde `routes.js`).
 - `src/styles/movimiento.css` y `src/shared/hooks/useSalida.js`: cómo se abre y se cierra todo (clases `aparece`, `desplegable`,
