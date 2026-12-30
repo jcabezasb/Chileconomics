@@ -2,6 +2,54 @@
  "nota": "Avisos de la última revisión de calidad (python/calidad.py, umbrales en config/calidad.yaml).",
  "avisos": [
   {
+   "nivel": "alerta",
+   "tipo": "fecha_futura",
+   "clave": "dolar",
+   "nombre": "Dólar observado",
+   "fecha": null,
+   "detalle": "trae un dato con fecha futura (2027-01-04)"
+  },
+  {
+   "nivel": "alerta",
+   "tipo": "fecha_futura",
+   "clave": "tc_cny",
+   "nombre": "Tipo de cambio yuan",
+   "fecha": null,
+   "detalle": "trae un dato con fecha futura (2027-01-04)"
+  },
+  {
+   "nivel": "alerta",
+   "tipo": "fecha_futura",
+   "clave": "tc_eur",
+   "nombre": "Tipo de cambio euro",
+   "fecha": null,
+   "detalle": "trae un dato con fecha futura (2027-01-04)"
+  },
+  {
+   "nivel": "alerta",
+   "tipo": "fecha_futura",
+   "clave": "tc_ars",
+   "nombre": "Tipo de cambio peso argentino",
+   "fecha": null,
+   "detalle": "trae un dato con fecha futura (2027-01-04)"
+  },
+  {
+   "nivel": "alerta",
+   "tipo": "fecha_futura",
+   "clave": "tc_jpy",
+   "nombre": "Tipo de cambio yen",
+   "fecha": null,
+   "detalle": "trae un dato con fecha futura (2027-01-04)"
+  },
+  {
+   "nivel": "alerta",
+   "tipo": "fecha_futura",
+   "clave": "cobre",
+   "nombre": "Precio del cobre",
+   "fecha": null,
+   "detalle": "trae un dato con fecha futura (2027-01-04)"
+  },
+  {
    "nivel": "revisar",
    "tipo": "salto",
    "clave": "bcp_5",

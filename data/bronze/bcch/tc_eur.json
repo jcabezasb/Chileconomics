@@ -51120,6 +51120,31 @@
         "indexDateString": "30-12-2026",
         "value": "1086.83",
         "statusCode": "OK"
+      },
+      {
+        "indexDateString": "31-12-2026",
+        "value": "NaN",
+        "statusCode": "ND"
+      },
+      {
+        "indexDateString": "01-01-2027",
+        "value": "NaN",
+        "statusCode": "ND"
+      },
+      {
+        "indexDateString": "02-01-2027",
+        "value": "NaN",
+        "statusCode": "ND"
+      },
+      {
+        "indexDateString": "03-01-2027",
+        "value": "NaN",
+        "statusCode": "ND"
+      },
+      {
+        "indexDateString": "04-01-2027",
+        "value": "1087.41",
+        "statusCode": "OK"
       }
     ]
   },

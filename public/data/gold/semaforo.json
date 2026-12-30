@@ -2571,10 +2571,10 @@
    "id": "dolar",
    "nombre": "Dólar",
    "color": "amarillo",
-   "valor": 12.16,
+   "valor": 13.09,
    "decimales": 1,
    "unidad": "%",
-   "fecha": "2026-12-30",
+   "fecha": "2027-01-04",
    "frecuencia": "D",
    "maximo_dias": 7,
    "resumen": "último dato",
@@ -2603,11 +2603,6 @@
     "anterior": "verde"
    },
    "historia": [
-    {
-     "fecha": "2017-01-01",
-     "valor": -8.83,
-     "color": "verde"
-    },
     {
      "fecha": "2017-02-01",
      "valor": -6.68,
@@ -3201,6 +3196,11 @@
     {
      "fecha": "2026-12-01",
      "valor": 12.16,
+     "color": "amarillo"
+    },
+    {
+     "fecha": "2027-01-01",
+     "valor": 13.09,
      "color": "amarillo"
     }
    ]
