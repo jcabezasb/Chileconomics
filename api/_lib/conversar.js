@@ -88,7 +88,7 @@ export const conversar = async ({ llamar, fuente, mensajes, hoy, resumen = '', e
         };
     };
     const historial = [
-        { role: 'system', content: `${INSTRUCCIONES}${resumen ? `\n\n${resumen}` : ''}${expediente ? `\n\n# Expediente de esta pregunta\n${expediente.texto}` : ''}\n\nHoy es ${hoy}.` },
+        { role: 'system', content: `${INSTRUCCIONES}${resumen ? `\n\n${resumen}` : ''}${expediente ? `\n\n# Expediente de esta pregunta (datos de Chile)\n${expediente.texto}` : ''}\n\nHoy es ${hoy}.` },
         ...mensajes
     ];
     const termina = Date.now() + plazoMs;

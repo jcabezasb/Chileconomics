@@ -25,6 +25,7 @@ import { validarMensajes } from './_lib/mensajes.js';
 import { crearLlamada, ErrorDelModelo, modelosDesde } from './_lib/openrouter.js';
 import { anotar, armarEntrada, registroDesdeEntorno, resultadoDeError, resultadoDeRespuesta } from './_lib/registro.js';
 import { armarResumen } from './_lib/resumen.js';
+import { fechaDeChile } from './_lib/texto.js';
 
 const fuente = crearFuente(leerDelDisco);
 const contador = contadorDesdeEntorno(process.env, createClient);
@@ -39,8 +40,6 @@ const responder = (res, estado, cuerpo) => {
     res.setHeader('Cache-Control', 'no-store');
     res.status(estado).json(cuerpo);
 };
-
-const fechaDeChile = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date());
 
 // Qué decirle a la persona según lo que falló.
 const mensajeDeError = (err) => {

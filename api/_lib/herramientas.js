@@ -5,6 +5,7 @@
 // `ejecutar(entrada, fuente)` (lo que corre aquí). Si la entrada no sirve, `ejecutar` lanza un Error
 // con un mensaje que el modelo puede leer para corregir la pregunta.
 import { documentosDe, escribirCita, repartirEnElTiempo } from './biblioteca.js';
+import { fechaDeChile } from './texto.js';
 
 const FRECUENCIAS = { D: 'diaria', M: 'mensual', T: 'trimestral', A: 'anual' };
 const MAX_PUNTOS = 150;
@@ -84,7 +85,7 @@ export const datoEn = (datos, fecha) => {
 };
 
 // Los datos hasta hoy: la población trae además proyecciones (hasta 2070), y "el último dato" no puede ser una de ellas.
-export const hastaHoy = (datos, hoy = new Date().toISOString().slice(0, 10)) => {
+export const hastaHoy = (datos, hoy = fechaDeChile()) => {
     if (!datos?.length || datos[datos.length - 1].date <= hoy) return datos;
     const vigentes = datos.filter((p) => p.date <= hoy);
     return vigentes.length ? vigentes : datos;
