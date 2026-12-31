@@ -21,9 +21,9 @@ def _solucion(ruta):
     return ruta.parent / "soluciones" / ruta.name
 
 
-def _correr(ruta, monkeypatch, capsys):
-    """Lo que imprime el cuaderno con los datos del repositorio (sin instalar nada ni usar la red)."""
-    monkeypatch.setenv("CHILECONOMICS_DATOS", str(RAIZ / "public" / "data" / "gold"))
+def _correr(ruta, monkeypatch, capsys, datos=RAIZ / "public" / "data" / "gold"):
+    """Lo que imprime el cuaderno con los datos de la carpeta `datos` (sin instalar nada ni usar la red)."""
+    monkeypatch.setenv("CHILECONOMICS_DATOS", str(datos))
     import matplotlib.pyplot as plt
     monkeypatch.setattr(plt, "show", lambda: plt.close("all"))
     espacio = {}
@@ -43,6 +43,18 @@ def test_la_solucion_coincide_con_el_laboratorio(cuaderno, monkeypatch, capsys):
     assert "falta completar" not in salida
     assert "NO coincide" not in salida, salida
     assert salida.count(": coincide") >= 7
+
+
+def test_un_modelo_que_no_convergio_en_el_laboratorio_no_detiene_el_cuaderno(tmp_path, monkeypatch, capsys):
+    gold = RAIZ / "public" / "data" / "gold"
+    laboratorio = json.loads((gold / "modelos/laboratorio/inflacion.json").read_text(encoding="utf-8"))
+    laboratorio["candidatos"] = [{"orden": c["orden"], "convergio": False} if c["orden"][::2] == [3, 3] else c
+                                 for c in laboratorio["candidatos"]]
+    (tmp_path / "modelos/laboratorio").mkdir(parents=True)
+    (tmp_path / "modelos/laboratorio/inflacion.json").write_text(json.dumps(laboratorio), encoding="utf-8")
+    (tmp_path / "series").symlink_to(gold / "series")
+    salida = _correr(_solucion(CUADERNOS[1]), monkeypatch, capsys, tmp_path)
+    assert "NO coincide" not in salida, salida
 
 
 @pytest.mark.parametrize("cuaderno", CUADERNOS, ids=lambda c: c.stem)

@@ -214,7 +214,8 @@ test('laboratorio: mover los rezagos cambia el modelo, y cada paso tiene su dire
     await pagina.getByRole('group', { name: /^p:/ }).getByRole('button', { name: '2' }).click();
     await hasta(() => cifras.innerText(), (texto) => texto !== alInicio, 'las cifras siguen iguales');
     await pagina.getByRole('button', { name: 'El de menor AIC' }).click();
-    await hasta(() => cifras.innerText(), (texto) => /\b1\.º de/.test(texto), 'no quedó en el de menor AIC');
+    const aic = cifras.locator('div').filter({ has: pagina.getByText('AIC', { exact: true }) });
+    await hasta(() => aic.innerText(), (texto) => /\b1\.º de/.test(texto), 'no quedó en el de menor AIC');
     // La respuesta parte oculta, y vuelve a estarlo al cambiar de paso.
     await pagina.getByRole('button', { name: 'Ver respuesta' }).click();
     await pagina.getByRole('button', { name: 'Ver respuesta' }).waitFor({ state: 'detached' });
