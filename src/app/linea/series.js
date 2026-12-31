@@ -27,6 +27,7 @@ export const SERIE_DE_PAGINA = {
     ied: { clave: iedKey.total, detalle: 'Inversión extranjera acumulada, millones de US$', frase: 'la inversión extranjera', frecuencia: 'A', decimales: 0 },
     pib: { clave: INDICATORS.pibCrecimiento, detalle: 'PIB real, variación en 12 meses', frase: 'el PIB', frecuencia: 'T', ...porcentaje(1) },
     comercio: { clave: INDICATORS.exportaciones12m, detalle: 'Exportaciones de bienes en 12 meses, millones de US$', frase: 'las exportaciones', frecuencia: 'M', decimales: 0 },
+    laboratorio: INFLACION,
     fiscal: { clave: INDICATORS.balanceFiscalPib, detalle: 'Balance del Gobierno Central, % del PIB', frase: 'el balance fiscal', frecuencia: 'A', ...porcentaje(1) }
 };
 

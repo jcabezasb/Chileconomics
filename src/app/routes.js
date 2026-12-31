@@ -5,6 +5,7 @@ import { DATOS_SECTIONS, DEFAULT_SECTION, sectionFromHash } from '../features/da
 export const SECTION_PATHS = {
     landing: '/',
     datos: '/datos',
+    laboratorio: '/laboratorio',
     blog: '/blog',
     videos: '/videos',
     contacto: '/contacto',
@@ -26,6 +27,7 @@ export const PARADAS = [
     ...DATOS_SECTIONS.map(({ id, label, detalle }) => ({
         id, nombre: label, detalle, href: `${SECTION_PATHS.datos}${id === DEFAULT_SECTION ? '' : `#${id}`}`
     })),
+    { id: 'laboratorio', nombre: 'Laboratorio', detalle: 'series de tiempo', href: SECTION_PATHS.laboratorio },
     { id: 'blog', nombre: 'Blog', detalle: 'artículos', href: SECTION_PATHS.blog },
     { id: 'videos', nombre: 'Videos', detalle: 'próximamente', href: SECTION_PATHS.videos },
     { id: 'contacto', nombre: 'Contacto', detalle: 'correo y redes', href: SECTION_PATHS.contacto },
@@ -34,15 +36,15 @@ export const PARADAS = [
 
 // Grupos de la barra de abajo: qué páginas abre cada uno, en el orden del recorrido.
 const RESPALDO = ['fuentes', 'biblioteca', 'lago'];
-const MAS = ['blog', 'videos', 'contacto', 'desarrollo'];
+const MAS = ['laboratorio', 'blog', 'videos', 'contacto', 'desarrollo'];
 export const GRUPOS = [
     { id: 'datos', nombre: 'Datos', paradas: PARADAS.slice(1).filter(({ id }) => ![...RESPALDO, ...MAS].includes(id)) },
     { id: 'respaldo', nombre: 'Respaldo', paradas: PARADAS.filter(({ id }) => RESPALDO.includes(id)) },
     { id: 'mas', nombre: 'Más', paradas: PARADAS.filter(({ id }) => MAS.includes(id)) }
 ];
 
-// Las del índice de la portada: todas menos la propia portada y el lago, que se abre desde la barra.
-export const PARADAS_DE_PORTADA = PARADAS.filter(({ id }) => !['inicio', 'lago'].includes(id));
+// Las del índice de la portada: todas menos la propia portada, el lago y el laboratorio, que se abren desde la barra.
+export const PARADAS_DE_PORTADA = PARADAS.filter(({ id }) => !['inicio', 'lago', 'laboratorio'].includes(id));
 
 export const paradaDe = (id) => PARADAS.find((parada) => parada.id === id);
 

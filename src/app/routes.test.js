@@ -15,10 +15,12 @@ describe('rutas', () => {
         expect(agrupadas.filter(({ detalle }) => !detalle)).toEqual([]);
     });
 
-    it('el lago está en la barra, pero no en el índice de la portada', () => {
+    it('el lago y el laboratorio están en la barra, pero no en el índice de la portada', () => {
         const ids = (paradas) => paradas.map(({ id }) => id);
         expect(ids(PARADAS)).toContain('lago');
-        expect(ids(PARADAS_DE_PORTADA)).toEqual(ids(PARADAS).filter((id) => id !== 'inicio' && id !== 'lago'));
+        expect(ids(PARADAS_DE_PORTADA)).toEqual(ids(PARADAS).filter((id) => !['inicio', 'lago', 'laboratorio'].includes(id)));
+        expect(ids(GRUPOS.find(({ id }) => id === 'mas').paradas)).toContain('laboratorio');
+        expect(resolveRoute('/laboratorio', '#inflacion/elegir')).toEqual({ section: 'laboratorio', parada: 'laboratorio' });
     });
 
     it('la ficha de un indicador (/datos#ipc) se abre en Indicadores', () => {

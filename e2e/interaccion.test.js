@@ -203,3 +203,33 @@ test('cada gráfico dibuja su línea o sus barras', { concurrency: 4 }, async (t
         await pagina.close();
     })));
 });
+
+test('laboratorio: mover los rezagos cambia el modelo, y cada paso tiene su dirección', async () => {
+    const { pagina, errores } = await abrir('/laboratorio');
+    await pagina.getByRole('heading', { name: 'Autocorrelación (ACF)' }).waitFor();
+    await pagina.getByRole('button', { name: '2. Elegir' }).click();
+    assert.equal(new URL(pagina.url()).hash, '#inflacion/elegir');
+    const cifras = pagina.locator('.lab-cifras');
+    const alInicio = await cifras.innerText();
+    await pagina.getByRole('group', { name: /^p:/ }).getByRole('button', { name: '2' }).click();
+    await hasta(() => cifras.innerText(), (texto) => texto !== alInicio, 'las cifras siguen iguales');
+    await pagina.getByRole('button', { name: 'El de menor AIC' }).click();
+    await hasta(() => cifras.innerText(), (texto) => /\b1\.º de/.test(texto), 'no quedó en el de menor AIC');
+    // La respuesta parte oculta, y vuelve a estarlo al cambiar de paso.
+    await pagina.getByRole('button', { name: 'Ver respuesta' }).click();
+    await pagina.getByRole('button', { name: 'Ver respuesta' }).waitFor({ state: 'detached' });
+    await pagina.getByRole('button', { name: '1. Mirar' }).click();
+    await pagina.getByRole('button', { name: 'Ver respuesta' }).waitFor();
+    assert.deepEqual(errores, []);
+    await pagina.close();
+});
+
+test('laboratorio: sin sus datos lo avisa y deja el cuaderno a mano', async () => {
+    const pagina = await navegador.newPage();
+    pagina.setDefaultTimeout(10000);
+    await pagina.route('**/laboratorio/inflacion.json', (pedido) => pedido.fulfill({ status: 404, body: '' }));
+    await pagina.goto(new URL('/laboratorio', servidor.resolvedUrls.local[0]).href);
+    await pagina.locator('.laboratorio .sin-datos').waitFor();
+    assert.match(await pagina.getByRole('link', { name: 'Abrir en Google Colab' }).getAttribute('href'), /01-mirar\.ipynb$/);
+    await pagina.close();
+});
