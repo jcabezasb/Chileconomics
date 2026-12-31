@@ -786,3 +786,4 @@
 {"fecha": "2026-12-30", "recurso": "bcp_10", "archivo": "bcch/bcp_10.json", "huella": "sha256:a08bb8a7512807867f5308d7a5a2882a0190e961eed47a2097ef74144458b1b8", "bytes": 975946, "cambios": {"fechas_nuevas": ["2026-12-29"]}}
 {"fecha": "2026-12-30", "recurso": "bcu_5", "archivo": "bcch/bcu_5.json", "huella": "sha256:e660844cac522254983242f976556134d3a0259d531555479e3855d639297a9a", "bytes": 1059711, "cambios": {"fechas_nuevas": ["2026-12-29"]}}
 {"fecha": "2026-12-30", "recurso": "bcu_10", "archivo": "bcch/bcu_10.json", "huella": "sha256:b0bcd34b14493f33af86eb54c7593f6da1fc872a1444aaecd88c594d92e8a644", "bytes": 1053878, "cambios": {"fechas_nuevas": ["2026-12-29"]}}
+{"fecha": "2026-12-30", "recurso": "tpm", "archivo": "bcch/tpm.json", "huella": "sha256:6be38f289bf6699a6f204e0607fe8a696dfad191706e7bdfcec05ef5805c3218", "bytes": 1244359, "cambios": {"fechas_nuevas": ["2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04"]}}

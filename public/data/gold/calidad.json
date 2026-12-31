@@ -50,6 +50,14 @@
    "detalle": "trae un dato con fecha futura (2027-01-04)"
   },
   {
+   "nivel": "alerta",
+   "tipo": "fecha_futura",
+   "clave": "tpm",
+   "nombre": "Tasa de política monetaria",
+   "fecha": null,
+   "detalle": "trae un dato con fecha futura (2027-01-04)"
+  },
+  {
    "nivel": "revisar",
    "tipo": "salto",
    "clave": "bcp_5",
