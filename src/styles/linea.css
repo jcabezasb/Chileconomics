@@ -74,6 +74,22 @@ h1:focus-visible {
     color: var(--accent-text);
 }
 
+/* Enlace al código del sitio (GitHub), en el verde de la marca */
+.barra .barra-codigo {
+    gap: 0.5rem;
+    color: var(--accent-text);
+}
+
+.barra-codigo svg {
+    width: 16px;
+    height: 16px;
+}
+
+.barra-codigo:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+}
+
 .barra .marca {
     gap: 0.9rem;
     color: var(--text-primary);
@@ -668,7 +684,14 @@ h1:focus-visible {
         letter-spacing: 0.14em;
     }
 
+    /* Solo el símbolo, con el mismo espacio para el dedo que los demás */
+    .barra .barra-codigo {
+        justify-content: center;
+        min-width: 44px;
+    }
+
     .marca + .barra-lema,
+    .barra-codigo span,
     .cielo-pista,
     .recorrido-preguntar kbd {
         display: none;

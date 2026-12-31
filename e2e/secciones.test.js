@@ -534,3 +534,31 @@ test('portada: si las cifras no bajan a la primera, se vuelven a pedir', async (
     assert.equal(pedidos, 2);
     await pagina.close();
 });
+
+test('el enlace al código del sitio está en la barra de arriba y cabe, en verde, en escritorio y en teléfono', async () => {
+    for (const [ruta, pantalla] of [['/', 'escritorio'], ['/datos#lago', 'telefono']]) {
+        const { pagina, errores } = await abrir(ruta, pantalla);
+        if (pantalla === 'telefono') await pagina.setViewportSize({ width: 360, height: 844 });
+        const enlace = pagina.getByRole('link', { name: 'Código del sitio en GitHub' });
+        assert.equal(await enlace.getAttribute('href'), 'https://github.com/jcabezasb/Chileconomics');
+        const { cajas, color, verde, ancho } = await enlace.evaluate((nodo) => {
+            const muestra = nodo.parentElement.appendChild(document.createElement('i'));
+            muestra.style.color = 'var(--accent-text)';
+            const datos = {
+                cajas: [...nodo.parentElement.querySelectorAll('a, button, .marca')].map((uno) => uno.getBoundingClientRect())
+                    .map(({ left, right }) => [Math.round(left), Math.round(right)]),
+                color: getComputedStyle(nodo).color,
+                verde: getComputedStyle(muestra).color,
+                ancho: window.innerWidth
+            };
+            muestra.remove();
+            return datos;
+        });
+        assert.equal(color, verde);
+        cajas.forEach(([izquierda, derecha], i) => {
+            assert.ok(izquierda >= (cajas[i - 1]?.[1] ?? 0) && derecha <= ancho, `${ruta}: la barra de arriba no cabe o se superpone`);
+        });
+        assert.deepEqual(errores, []);
+        await pagina.close();
+    }
+});
