@@ -22,7 +22,9 @@ import { formatearCifra } from './linea/lineaView';
 import { INDICADORES_PORTADA, SERIE_DE_PAGINA, conPuntos } from './linea/series';
 import { PARADAS, paradaDe } from './routes';
 
-// Los artículos se descargan solo cuando se visitan (y cada sección de Datos, en features/datos/sections.js).
+// Los artículos se descargan solo cuando se visitan (y cada sección de Datos, en features/datos/sections.js). El
+// laboratorio, también.
+const LaboratorioSection = lazy(() => import('../features/laboratorio/LaboratorioSection'));
 const BlogPostPriceCoordinator = lazy(() => import('../features/blog-posts/BlogPostPriceCoordinator'));
 
 const VIDEO_ITEMS = [
@@ -47,6 +49,7 @@ const DEVELOPMENT_ITEMS = [
 const REPOSITORIO = 'https://github.com/jcabezasb/Chileconomics';
 
 const PAGINAS = {
+    laboratorio: () => <LaboratorioSection />,
     blog: (ir) => <BlogSection ir={ir} />,
     blogPost: (ir) => <BlogPostPriceCoordinator ir={ir} />,
     videos: () => <PlaceholderSection subtitle="Contenido audiovisual para explicar los datos con claridad y contexto." items={VIDEO_ITEMS} />,

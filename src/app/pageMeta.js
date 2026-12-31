@@ -17,6 +17,11 @@ const SECTION_META = {
         description: 'Indicadores, tasas y mercados, proyecciones, regiones, inversión extranjera, PIB y finanzas '
             + 'públicas de Chile, con datos del Banco Central, la DIPRES y el FMI.'
     },
+    laboratorio: {
+        title: 'Laboratorio de series de tiempo | Chileconomics',
+        description: 'Aprende a mirar una serie, elegir un modelo ARIMA y revisar sus residuos con la inflación de Chile. '
+            + 'Ejercicio académico, con cuadernos de Python.'
+    },
     blog: {
         title: 'Blog de divulgación | Chileconomics',
         description: 'Artículos breves para explicar conceptos de economía con datos y gráficos interactivos.'
@@ -41,6 +46,7 @@ const POST_META = {
 export const SITEMAP_PATHS = [
     SECTION_PATHS.landing,
     SECTION_PATHS.datos,
+    SECTION_PATHS.laboratorio,
     SECTION_PATHS.blog,
     ...Object.values(BLOG_POST_PATHS),
     SECTION_PATHS.contacto

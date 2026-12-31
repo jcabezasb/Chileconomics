@@ -105,6 +105,9 @@ def pendientes(leer_indicador, leer_publicado):
             vigente = indicador and publicado.get("huella_datos") == huella(variable, indicador)
         except ValueError:
             vigente = False
+        if vigente and variable.get("laboratorio"):  # su otro archivo: falta o quedó de una corrida anterior
+            armado = leer_publicado(f"laboratorio/{variable['id']}")
+            vigente = isinstance(armado, dict) and armado.get("huella_datos") == publicado["huella_datos"]
         if not vigente:
             ids.append(variable["id"])
     return ids
@@ -140,6 +143,27 @@ def estimar_variable(variable, indicador, bandas=BANDAS):
     if evaluado:
         salida["evaluacion"] = evaluado
     return salida
+
+
+def construir_laboratorio(leer_indicador, solo=None):
+    """{id: contenido de modelos/laboratorio/<id>.json} de las variables con bloque `laboratorio` (de todas, o solo de
+    las de la lista `solo`). Si una falla, no aparece en el resultado y en gold queda su archivo anterior."""
+    salidas = {}
+    for variable in VARIABLES:
+        config = variable.get("laboratorio")
+        if not config or (solo is not None and variable["id"] not in solo):
+            continue
+        # Se importa aquí por lo mismo que los estimadores: revisar los pendientes no necesita statsmodels.
+        laboratorio = importlib.import_module("modelos.laboratorio")
+        anual, mensual = leer_indicador(variable["indicador"]), leer_indicador(config["serie_mensual"])
+        try:
+            if not anual or not mensual:
+                raise ValueError(f"falta {variable['indicador'] if not anual else config['serie_mensual']}")
+            salidas[variable["id"]] = {**laboratorio.armar(variable, anual, mensual, BANDAS), "nota": NOTA,
+                                       "huella_datos": huella(variable, anual)}
+        except ValueError as error:
+            print(f"   laboratorio de {variable['id']}: no se pudo armar ({error}); queda el archivo anterior")
+    return salidas
 
 
 def construir(leer_indicador, solo=None):

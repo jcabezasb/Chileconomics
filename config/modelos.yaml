@@ -23,6 +23,8 @@
 #                           reestiman sus coeficientes): 1 es lo más fiel, pero la búsqueda del ARIMA tarda ~30 s
 #       referencia          id del modelo contra el que se compara el error de los demás (RMSE relativo)
 #       nota                cómo leer la evaluación (va a gold)
+#     laboratorio           opcional: datos para aprender en /laboratorio (serie mensual, modelo del que sale la grilla,
+#                           rezagos de las autocorrelaciones, residuos iniciales que se saltan y significancia)
 #     modelos               los modelos que compiten. Cada uno:
 #       id, nombre, explicacion   identificador, cómo se muestra y qué hace, en palabras simples
 #       tipo                      arima, paseo_aleatorio o promedio_historico (estos dos no tienen más campos)
@@ -65,6 +67,13 @@ variables:
       cada mes, no los que se conocían entonces (el lago guarda las versiones pasadas recién desde diciembre de
       2026); para la inflación casi no hay diferencia, porque el IPC prácticamente no se revisa. Un RMSE relativo
       menor que 1 significa que el modelo le ganó al paseo aleatorio.
+  # Datos de /laboratorio (python/modelos/laboratorio.py)
+  laboratorio:
+    serie_mensual: inflacion_mensual
+    modelo: arima_automatico  # de aquí salen la grilla y las reglas para elegir d
+    rezagos: 24
+    residuos_iniciales: 12  # el filtro parte sin historia: sus primeros errores no se revisan
+    significancia: 0.05
   modelos:
   - id: arima_automatico
     nombre: ARIMA automático

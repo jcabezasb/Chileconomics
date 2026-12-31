@@ -1,4 +1,5 @@
 -r requirements.txt
 -r requirements-modelos.txt
+matplotlib>=3.11.2  # los cuadernos (python/tests/test_cuadernos.py)
 pytest>=9.2.0
 ruff>=0.17.8

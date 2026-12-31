@@ -199,6 +199,8 @@ def revisar_modelos(carpeta=None):
     for nombre, contenido in contenidos.items():
         contenido = contenido if isinstance(contenido, dict) else {}
         modelos = contenido.get("modelos")
+        if nombre.startswith(f"{MODELOS}laboratorio/"):  # los candidatos que no convergieron no tienen pronóstico
+            modelos = [{"id": c.get("orden"), **c} for c in contenido.get("candidatos") or [] if c.get("convergio")]
         series = ([(f"{nombre}, modelo {(m or {}).get('id')}", (m or {}).get("pronostico")) for m in modelos]
                   if isinstance(modelos, list) and modelos else [(nombre, None)])
         horizontes = contenido.get("horizontes")

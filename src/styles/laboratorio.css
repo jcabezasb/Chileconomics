@@ -1,0 +1,197 @@
+/* Laboratorio de series de tiempo (/laboratorio) */
+@import './controls.css';
+
+.laboratorio {
+    display: grid;
+    gap: 1.6rem;
+    justify-items: start;
+}
+
+.laboratorio > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.lab-idea {
+    max-width: 68ch;
+}
+
+.lab-idea h2 {
+    margin: 0 0 0.6rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+}
+
+.lab-idea p,
+.lab-panel p,
+.lab-pregunta p,
+.lab-aviso,
+.lab-nota {
+    margin: 0;
+    color: var(--text-secondary);
+    line-height: 1.55;
+}
+
+.lab-controles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem 1.4rem;
+    font: 400 0.8rem var(--font-mono);
+    color: var(--text-secondary);
+}
+
+.lab-rezago {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.lab-rezago b {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.lab-boton {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 0.9rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--accent-text);
+    font: 500 0.78rem var(--font-mono);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.lab-boton:hover {
+    border-color: var(--accent);
+}
+
+.lab-cifras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.4rem;
+    margin: 0;
+}
+
+.lab-cifras dt,
+.lab-cifras span,
+.lab-pruebas span {
+    color: var(--text-secondary);
+    font: 400 0.75rem var(--font-mono);
+}
+
+.lab-cifras dd {
+    margin: 0.2rem 0 0;
+    font-size: 1.3rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.lab-paneles,
+.lab-cierre {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    width: 100%;
+}
+
+.lab-panel,
+.lab-pregunta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    min-width: 0;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    font-size: 0.88rem;
+}
+
+.lab-panel.is-ancho {
+    grid-column: 1 / -1;
+}
+
+.lab-panel h3,
+.lab-pregunta h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.lab-pregunta {
+    align-items: flex-start;
+}
+
+.lab-pregunta p:focus {
+    outline: none;
+}
+
+.lab-grafico {
+    height: 260px;
+    margin-top: auto;
+}
+
+.lab-grafico.is-bajo {
+    height: 200px;
+}
+
+.lab-banda {
+    fill: var(--text-primary);
+    opacity: 0.07;
+}
+
+.lab-abanico {
+    fill: var(--accent);
+    opacity: 0.14;
+}
+
+.lab-futuro .plot-line {
+    stroke-dasharray: 5 4;
+}
+
+.lab-pruebas {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+}
+
+.lab-pruebas dt {
+    font: 500 0.8rem var(--font-mono);
+}
+
+.lab-pruebas dd {
+    margin: 0.25rem 0 0;
+    color: var(--text-secondary);
+    line-height: 1.55;
+}
+
+.lab-pruebas b {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.lab-pruebas span {
+    display: block;
+}
+
+.lab-nota {
+    max-width: 80ch;
+    font-size: 0.8rem;
+}
+
+@media (max-width: 760px) {
+    .lab-paneles,
+    .lab-cierre {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lab-rezago .detail-segment {
+        min-height: 40px;
+        padding: 0 0.78rem;
+    }
+}

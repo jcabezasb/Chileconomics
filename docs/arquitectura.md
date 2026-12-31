@@ -120,6 +120,11 @@ Todas las fuentes pasan por las mismas tres capas. El diseño completo está en
     antes de publicar. Los dos flujos publican en `main`: si uno publica justo antes que el otro, el
     segundo vuelve a intentarlo sobre el `main` nuevo (hasta 3 veces). El archivo de una variable que
     se sacó de `config/modelos.yaml` (por ejemplo, porque se renombró) se borra en la corrida siguiente.
+  - `modelos/laboratorio/<variable>.json`: material del laboratorio (`/laboratorio` y `cuadernos/`), de las variables con bloque
+    `laboratorio` en `config/modelos.yaml`. Trae la serie y su versión mensual con sus autocorrelaciones, pruebas de raíz unitaria y promedio por mes, y
+    todos los candidatos del ARIMA automático con su pronóstico y la autocorrelación de sus residuos. Lo arma
+    `python/modelos/laboratorio.py` en la misma corrida y con la misma huella que `modelos/<variable>.json`; si falla, queda el
+    archivo anterior.
   - `biblioteca.json`: documentos que explican el porqué de los datos (IPoM, Informe de Finanzas Públicas, informes del Consejo Fiscal Autónomo y boletines del INE), desde las fichas de
     `biblioteca/`: enlace y resumen por tema, con la página de cada idea. Lo usan el chat y la sección Biblioteca.
   - `expedientes.json`: por indicador principal, sus partes, su contexto y el resumen de cada año, para que el chat

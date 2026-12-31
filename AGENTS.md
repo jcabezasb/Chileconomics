@@ -142,6 +142,11 @@ python -m pytest python/tests
 - `src/features/semaforo/`: bloque "¿Cómo está la economía?" de la portada. Lee `semaforo.json` de gold
   (color, valor, regla, fundamento, plazo de atraso e historia) y le da formato en `semaforoView.js`;
   la franja de colores de la historia en `HistoriaFranja.jsx`.
+- `src/features/laboratorio/`: laboratorio de series de tiempo (`/laboratorio#inflacion/elegir`, issue #56), para aprender. Un paso por
+  componente (`PasoMirar`, `PasoElegir`), con textos en `lecciones.js` y cálculos en `laboratorioView.js`. Los modelos vienen estimados de gold
+  `modelos/laboratorio/inflacion.json` (`python/modelos/laboratorio.py`): el navegador no calcula nada de eso.
+- `cuadernos/`: los mismos pasos en Python, para abrir en Colab, con partes `# COMPLETAR`; las respuestas, en `cuadernos/soluciones/`.
+  Cuaderno y solución son iguales salvo esas celdas, y `test_cuadernos.py` los corre: un cambio va en los dos.
 - `src/features/chat/`: asistente de datos (aparece solo si `/api/chat` está activo): panel central con
   pasos en vivo y gráficos, cuadro en la portada, preguntas desde la curva, "¿Por qué se mueve así?" en las tarjetas y atajo Ctrl+K.
 - `api/chat.js`: función de Vercel del chatbot; herramientas, instrucciones y ciclo con el modelo en
