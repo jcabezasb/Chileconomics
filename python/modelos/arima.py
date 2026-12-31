@@ -28,7 +28,7 @@ CRITERIOS = ("aic", "bic")
 PRUEBAS = ("kpss", "adf")
 
 
-def _prueba(valores, prueba, significancia):
+def probar(valores, prueba, significancia):
     """{estadistico, p_valor, estacionaria} de la prueba de raíz unitaria sobre `valores`."""
     with warnings.catch_warnings():
         # KPSS avisa cuando el p-valor cae fuera de su tabla (entre 0,01 y 0,10) y lo deja en el borde.
@@ -49,7 +49,7 @@ def elegir_d(valores, config):
     (max_d si ninguna lo es) y el resultado de cada prueba hecha."""
     pruebas = []
     for d in range(config["max_d"] + 1):
-        resultado = {"d": d, **_prueba(np.diff(valores, n=d), config["prueba"], config["significancia"])}
+        resultado = {"d": d, **probar(np.diff(valores, n=d), config["prueba"], config["significancia"])}
         pruebas.append(resultado)
         if resultado["estacionaria"]:
             return d, pruebas
@@ -117,14 +117,19 @@ def pronosticar(config, especificacion, valores, pasos):
     return [float(x) for x in np.asarray(resultado.get_forecast(pasos).predicted_mean)]
 
 
+def caminos(resultado, pasos, bandas):
+    """(media, {nivel: [(bajo, alto) por horizonte]}) del pronóstico de un modelo ya estimado."""
+    pronostico = resultado.get_forecast(pasos)
+    return (np.asarray(pronostico.predicted_mean),
+            {nivel: np.asarray(pronostico.conf_int(alpha=1 - nivel / 100)) for nivel in bandas})
+
+
 def estimar(config, valores, fechas_futuras, bandas):
     """Busca (o toma, si el orden es fijo) y estima el ARIMA de `config` (un modelo de config/modelos.yaml)
     sobre `valores` y pronostica en `fechas_futuras`. Devuelve {especificacion, pronostico}."""
     elegido = especificar(config, valores)
     resultado, pruebas, candidatos = elegido["resultado"], elegido["pruebas"], elegido["candidatos"]
-    pronostico = resultado.get_forecast(len(fechas_futuras))
-    media = np.asarray(pronostico.predicted_mean)
-    intervalos = {nivel: np.asarray(pronostico.conf_int(alpha=1 - nivel / 100)) for nivel in bandas}
+    media, intervalos = caminos(resultado, len(fechas_futuras), bandas)
     coeficientes = zip(resultado.param_names, resultado.params, np.asarray(resultado.bse), strict=True)
     return {
         "especificacion": {

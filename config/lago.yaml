@@ -204,6 +204,11 @@ tablas:
     descripcion: Pronósticos y evaluación de cada modelo de series de tiempo. Es un ejercicio académico, no un
       pronóstico oficial.
     origen: [gold/series/inflacion]
+  gold/modelos/laboratorio/inflacion:
+    nombre: Laboratorio de la inflación
+    descripcion: Autocorrelaciones, pruebas y todos los modelos ARIMA probados, con sus residuos y pronósticos, para
+      aprender series de tiempo.
+    origen: [gold/series/inflacion, gold/series/inflacion_mensual]
 
 # Temas: juntan todas las tablas de una materia (/datos#lago/tema/inflacion), con el mapa de cómo se arma cada una y los datos
 # completos. Basta nombrar las de silver y gold: las de bronze de que salen se agregan solas. Cada tabla de silver y de gold tiene que
@@ -215,7 +220,7 @@ temas:
       mercado.
     tablas: [gold/series/inflacion, gold/series/inflacion_mensual, "gold/series/inflacion*", silver/bcch/ipc_general, "silver/bcch/ipc_*",
              gold/series/ipc_general, "gold/series/ipc_*", "gold/series/compensacion_inflacion_chile_*",
-             gold/modelos/inflacion]
+             gold/modelos/inflacion, gold/modelos/laboratorio/inflacion]
   actividad:
     nombre: Actividad
     descripcion: PIB e IMACEC del país, por sector, y sus variaciones.

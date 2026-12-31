@@ -1,4 +1,5 @@
-"""Estima los modelos de series de tiempo y escribe public/data/gold/modelos/<variable>.json (issue #56).
+"""Estima los modelos de series de tiempo y escribe public/data/gold/modelos/<variable>.json (issue #56), y los datos
+del laboratorio (/laboratorio) en modelos/laboratorio/<variable>.json.
 
 Es un proceso aparte de la sincronización de datos: corre en su propio flujo de GitHub
 (.github/workflows/modelos.yml), después de cada sincronización, con sus propias dependencias
@@ -45,7 +46,14 @@ def _retiradas():
     """Archivos de gold/modelos de variables que ya no están en config/modelos.yaml (por ejemplo, porque se
     renombraron): hay que borrarlos."""
     vigentes = {f"{v['id']}.json" for v in modelos.VARIABLES}
-    return [archivo for archivo in sorted(_gold("modelos").glob("*.json")) if archivo.name not in vigentes]
+    con_laboratorio = {f"{v['id']}.json" for v in modelos.VARIABLES if v.get("laboratorio")}
+    return [*(a for a in sorted(_gold("modelos").glob("*.json")) if a.name not in vigentes),
+            *(a for a in sorted(_gold("modelos/laboratorio").glob("*.json")) if a.name not in con_laboratorio)]
+
+
+def _nombre(archivo):
+    """'inflacion' o 'laboratorio/inflacion'."""
+    return archivo.relative_to(_gold("modelos")).with_suffix("").as_posix()
 
 
 def main(argv=()):
@@ -63,7 +71,7 @@ def main(argv=()):
         # Un retiro también es trabajo pendiente: si la corrida que debía borrar el archivo no terminó, la
         # siguiente lo borra aunque ninguna variable tenga datos nuevos.
         for archivo in _retiradas():
-            print(f"{archivo.stem} (retirada)")
+            print(f"{_nombre(archivo)} (retirada)")
         return 0
     solo = None if args.todas else pendientes
     for variable in modelos.VARIABLES:
@@ -81,13 +89,19 @@ def main(argv=()):
                                                     for g in salida["evaluacion"]["ganadores"])
         print(f"{ident}: {elegidos}, con {salida['muestra']['observaciones']} datos "
               f"({'actualizado' if cambio else 'sin cambios'})")
+    armados = modelos.construir_laboratorio(leer_serie, solo)
+    for ident, salida in armados.items():
+        cambio = escribir_json(_gold(f"modelos/laboratorio/{ident}.json"), salida)
+        print(f"laboratorio/{ident}: {len(salida['candidatos'])} candidatos ({'actualizado' if cambio else 'sin cambios'})")
     # Un archivo de una variable que ya no está en config/modelos.yaml (por ejemplo, porque se renombró) se
     # borra: si no, quedaría publicado para siempre. El de una variable que falló sí está, y se conserva.
     for archivo in _retiradas():
         archivo.unlink()
-        print(f"{archivo.stem}: ya no está en config/modelos.yaml, se borra su archivo")
+        print(f"{_nombre(archivo)}: ya no está en config/modelos.yaml, se borra su archivo")
     faltan = [v["id"] for v in modelos.VARIABLES
               if (solo is None or v["id"] in solo) and v["id"] not in salidas]
+    faltan += [f"laboratorio/{v['id']}" for v in modelos.VARIABLES
+               if v.get("laboratorio") and (solo is None or v["id"] in solo) and v["id"] not in armados]
     if faltan:
         print(f"Sin estimar: {', '.join(faltan)}")
         return 1

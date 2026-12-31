@@ -13,7 +13,7 @@ import estimar_modelos
 import modelos
 from config import ErrorDeConfiguracion
 from lago import silver
-from modelos import arima, evaluacion, referencias, series
+from modelos import arima, evaluacion, laboratorio, referencias, series
 
 
 def _mensual(valores, desde=(2001, 1)):
@@ -242,6 +242,60 @@ def test_estimar_modelos_borra_las_variables_que_ya_no_estan_en_la_configuracion
     assert gold.construir_gold() == 0
     assert estimar_modelos.main() == 0
     assert sorted(p.name for p in (lago / "gold" / "modelos").iterdir()) == ["inflacion.json"]
+
+
+# --- Laboratorio (python/modelos/laboratorio.py) ------------------------------------------------------
+
+CON_LABORATORIO = {**VARIABLE, "laboratorio": {"serie_mensual": "inflacion_mensual", "modelo": "arima_automatico",
+                                               "rezagos": 24, "residuos_iniciales": 12, "significancia": 0.05}}
+
+
+def _gold_con_laboratorio(monkeypatch):
+    monkeypatch.setattr(modelos, "VARIABLES", [CON_LABORATORIO])
+    silver.escribir("bcch", "ipc_general.json", {"clave": "ipc_general", "datos": _ipc_desde_inflacion(_ar1(150))})
+    assert gold.construir_gold() == 0
+
+
+def test_estimar_modelos_publica_el_laboratorio_y_lo_repone_si_falta(lago, monkeypatch, capsys):
+    _gold_con_laboratorio(monkeypatch)
+    assert estimar_modelos.main() == 0
+    archivo = lago / "gold" / "modelos" / "laboratorio" / "inflacion.json"
+    salida = json.loads(archivo.read_text(encoding="utf-8"))
+    assert len(salida["candidatos"]) == 6
+    assert "académico" in salida["nota"]
+    capsys.readouterr()
+    assert estimar_modelos.main(["--pendientes"]) == 0
+    assert capsys.readouterr().out == ""
+    archivo.unlink()
+    assert estimar_modelos.main(["--pendientes"]) == 0
+    assert capsys.readouterr().out == "inflacion\n"
+
+
+def test_si_falla_el_laboratorio_queda_el_anterior_y_los_modelos_se_publican(lago, monkeypatch):
+    _gold_con_laboratorio(monkeypatch)
+    archivo = lago / "gold" / "modelos" / "laboratorio" / "inflacion.json"
+    archivo.parent.mkdir(parents=True)
+    archivo.write_text('{"antes": true}', encoding="utf-8")
+
+    def falla(*_):
+        raise ValueError("no se pudo")
+
+    monkeypatch.setattr(laboratorio, "armar", falla)
+    assert estimar_modelos.main() == 1
+    assert json.loads(archivo.read_text(encoding="utf-8")) == {"antes": True}
+    assert (lago / "gold" / "modelos" / "inflacion.json").exists()
+
+
+def test_se_borra_el_laboratorio_de_una_variable_que_ya_no_lo_tiene(lago, monkeypatch, capsys):
+    _gold_con_laboratorio(monkeypatch)
+    monkeypatch.setattr(modelos, "VARIABLES", [VARIABLE])
+    archivo = lago / "gold" / "modelos" / "laboratorio" / "inflacion.json"
+    archivo.parent.mkdir(parents=True)
+    archivo.write_text("{}", encoding="utf-8")
+    assert estimar_modelos.main(["--pendientes"]) == 0
+    assert "laboratorio/inflacion (retirada)" in capsys.readouterr().out
+    assert estimar_modelos.main() == 0
+    assert not archivo.exists()
 
 
 # --- Solo se estima con datos nuevos ---------------------------------------------------------------

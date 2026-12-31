@@ -234,6 +234,18 @@ def test_serie_compacta_mal_formada(cambio):
     assert calidad.problemas_de_compacta({**SERIE, **cambio})
 
 
+def test_el_laboratorio_se_revisa_por_sus_candidatos(lago):
+    puntos = [{"date": "2027-01-01", "value": 3.0}, {"date": "2027-02-01", "value": 3.1}]
+    candidatos = [{"orden": [1, 0, 0], "convergio": True, "pronostico": puntos}, {"orden": [2, 0, 0], "convergio": False}]
+    escribir_json(rutas.GOLD / "modelos/laboratorio/v.json", {"horizontes": [1, 2], "candidatos": candidatos})
+    assert calidad.revisar_modelos() == []
+    candidatos[0]["pronostico"] = puntos[:1]
+    escribir_json(rutas.GOLD / "modelos/laboratorio/v.json", {"horizontes": [1, 2], "candidatos": candidatos})
+    [error] = calidad.revisar_modelos()
+    assert error["clave"] == "modelos/laboratorio/v.json"
+    assert "[1, 0, 0]" in error["detalle"]
+
+
 def test_pronostico_de_un_modelo_mal_formado_es_error_solo_para_los_modelos(lago):
     _gold_minimo()
     bien = {"id": "a", "pronostico": [{"date": "2027-01-01", "value": 3.0}]}
