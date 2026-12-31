@@ -3,6 +3,7 @@
 import pytest
 
 from modelos import arima, laboratorio
+from modelos.series import redondear
 from test_modelos import ARIMA, VARIABLE, _ar1, _mensual
 
 LABORATORIO = {"serie_mensual": "inflacion_mensual", "modelo": "arima_automatico", "rezagos": 24,
@@ -16,9 +17,11 @@ def _serie(valores):
 
 @pytest.fixture(scope="module")
 def salida():
+    # La anual, sin redondear, como sale de gold.
+    anual = [x / 3 for x in _ar1(240)]
     # La mensual: ruido chico y un salto cada diciembre.
     mensual = [round(0.2 + (0.8 if i % 12 == 11 else 0) + x / 100, 4) for i, x in enumerate(_ar1(240))]
-    return laboratorio.armar(CON_LABORATORIO, _serie(_ar1(240)), _serie(mensual))
+    return laboratorio.armar(CON_LABORATORIO, _serie(anual), _serie(mensual))
 
 
 def _candidato(salida, orden):
@@ -52,14 +55,15 @@ def test_el_modelo_correcto_deja_residuos_limpios_y_uno_sin_memoria_no(salida):
 
 def test_ljung_box_descuenta_los_parametros_estimados(salida):
     from statsmodels.stats.diagnostic import acorr_ljungbox
-    valores = _ar1(240)
+    valores = [redondear(x / 3) for x in _ar1(240)]
     residuos = arima._ajustar(valores, (2, 0, 1), CON_LABORATORIO["modelos"][0]).resid[12:]
     esperado = acorr_ljungbox(residuos, lags=[24], model_df=3)["lb_pvalue"].iloc[0]
+    assert _candidato(salida, [2, 0, 1])["ljung_box"]["estadistico"] > 0
     assert _candidato(salida, [2, 0, 1])["ljung_box"]["p_valor"] == pytest.approx(esperado, abs=1e-4)
 
 
 def test_elegidos_coinciden_con_la_busqueda_del_arima(salida):
-    elegido = arima.especificar(CON_LABORATORIO["modelos"][0], _ar1(240))
+    elegido = arima.especificar(CON_LABORATORIO["modelos"][0], [x / 3 for x in _ar1(240)])
     assert salida["elegidos"]["aic"] == elegido["orden"]
     assert set(salida["elegidos"]) == {"aic", "bic"}
 
@@ -85,3 +89,11 @@ def test_la_autocorrelacion_parcial_nunca_pasa_de_uno():
     anual = [round(sum(meses[i - 12:i]), 4) for i in range(12, len(meses))]
     pacf = laboratorio._serie(_serie(anual), "2001-01-01", LABORATORIO)["pacf"]
     assert max(abs(r) for r in pacf) <= 1
+
+
+def test_los_modelos_se_estiman_con_los_datos_que_se_publican(salida):
+    # Los cuadernos parten de los datos publicados (redondeados): tienen que llegar al mismo AIC.
+    publicados = [punto["value"] for punto in salida["series"]["anual"]["datos"]]
+    for orden in ([1, 0, 0], [2, 0, 2]):
+        resultado = arima._ajustar(publicados, tuple(orden), CON_LABORATORIO["modelos"][0])
+        assert _candidato(salida, orden)["aic"] == pytest.approx(resultado.aic, abs=1e-4)

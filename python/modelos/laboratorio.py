@@ -50,7 +50,7 @@ def _candidato(orden, valores, modelo, config, futuras, bandas):
     p, _, q = orden
     residuos = np.asarray(resultado.resid)[config["residuos_iniciales"]:]
     prueba = acorr_ljungbox(residuos, lags=[config["rezagos"]], model_df=p + q)
-    p_valor = float(prueba["lb_pvalue"].iloc[0])
+    estadistico, p_valor = (float(prueba[columna].iloc[0]) for columna in ("lb_stat", "lb_pvalue"))
     media, intervalos = arima.caminos(resultado, len(futuras), bandas)
     return {
         "orden": list(orden),
@@ -59,7 +59,7 @@ def _candidato(orden, valores, modelo, config, futuras, bandas):
         "aic": redondear(resultado.aic),
         "bic": redondear(resultado.bic),
         **_autocorrelacion(residuos, config["rezagos"]),
-        "ljung_box": {"rezagos": config["rezagos"], "p_valor": redondear(p_valor),
+        "ljung_box": {"rezagos": config["rezagos"], "estadistico": redondear(estadistico), "p_valor": redondear(p_valor),
                       "pasa": p_valor > config["significancia"]},
         "pronostico": camino(futuras, media, intervalos),
     }
@@ -78,6 +78,7 @@ def armar(variable, anual, mensual, bandas=(68, 95)):
     config = variable["laboratorio"]
     modelo = next(m for m in variable["modelos"] if m["id"] == config["modelo"])
     fechas, valores = muestra(anual["datos"], variable["desde"], anual["frecuencia"])
+    valores = [redondear(v) for v in valores]  # los mismos que se publican: con ellos parten los cuadernos
     futuras = fechas_siguientes(fechas[-1], max(variable["horizontes"]), anual["frecuencia"])
     d, _ = arima.elegir_d(valores, modelo)
     candidatos = [_candidato((p, d, q), valores, modelo, config, futuras, bandas)

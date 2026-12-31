@@ -218,6 +218,7 @@ test('laboratorio: mover los rezagos cambia el modelo, y cada paso tiene su dire
     // La respuesta parte oculta, y vuelve a estarlo al cambiar de paso.
     await pagina.getByRole('button', { name: 'Ver respuesta' }).click();
     await pagina.getByRole('button', { name: 'Ver respuesta' }).waitFor({ state: 'detached' });
+    assert.ok(await pagina.locator('.lab-pregunta p').first().evaluate((respuesta) => respuesta === document.activeElement));
     await pagina.getByRole('button', { name: '1. Mirar' }).click();
     await pagina.getByRole('button', { name: 'Ver respuesta' }).waitFor();
     assert.deepEqual(errores, []);

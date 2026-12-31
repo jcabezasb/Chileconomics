@@ -7,9 +7,10 @@ const COLAB = 'https://colab.research.google.com/github/jcabezasb/Chileconomics/
 const siguenSucios = (datos) => {
     const { pasan, total } = residuosLimpios(datos);
     if (pasan) return `Mira primero sus residuos. Hoy ${pasan} de los ${total} modelos los dejan limpios: conviene elegir entre esos.`;
-    return `Con cuidado. Es el que mejor ajusta, pero sus residuos aún tienen autocorrelación: queda información sin usar. Y no es
-        culpa de los rezagos, porque ninguno de los ${total} modelos los deja limpios. Eso apunta a la variable: la inflación
-        anual suma 12 meses, y cada mes nuevo reemplaza al de hace un año.`;
+    return `Con cuidado. Es el de mejor equilibrio entre ajuste y tamaño de esta grilla, pero sus residuos aún tienen
+        autocorrelación: queda información sin usar. Ninguno de los ${total} modelos los deja limpios, porque lo que falta está
+        más lejos: la inflación anual suma 12 meses, y cada mes nuevo reemplaza al de hace un año. Con p y q de hasta 6 no se
+        alcanza ese rezago 12.`;
 };
 
 export const LECCIONES = {
@@ -28,9 +29,11 @@ export const LECCIONES = {
     elegir: {
         nombre: 'Elegir',
         titulo: 'Elige los rezagos y revisa lo que sobra',
-        idea: `Un ARIMA explica la inflación de este mes con la de los p meses anteriores y con las q sorpresas anteriores. Más
-            rezagos siempre ajustan mejor el pasado, y por eso el AIC y el BIC castigan cada parámetro extra: el menor gana. Pero
-            un buen modelo además deja residuos sin memoria. Mueve p y q, y mira las tres cosas.`,
+        idea: `Un ARIMA explica la inflación de este mes con la de los p meses anteriores y con las q sorpresas anteriores. En
+            teoría, más rezagos nunca ajustan peor el pasado, y por eso el AIC y el BIC castigan cada parámetro extra: el menor
+            gana. Pero un buen modelo además deja residuos sin memoria. Mueve p y q, y mira las tres cosas.`,
+        nota: `En los modelos grandes el cálculo a veces se detiene en una solución buena, pero no la mejor. Por eso el AIC puede
+            subir más de lo esperado al agregar un rezago.`,
         pregunta: '¿Le creerías al modelo de menor AIC?',
         respuesta: siguenSucios,
         cuaderno: `${COLAB}/02-elegir.ipynb`

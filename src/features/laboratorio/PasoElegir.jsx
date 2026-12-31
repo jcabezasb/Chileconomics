@@ -6,6 +6,7 @@ import { Segmented } from '../../shared/components/controls';
 import { MONTHS_SHORT } from '../../shared/utils/dates';
 import { formatNumber } from '../../shared/utils/format';
 import Correlograma from './Correlograma';
+import { LECCIONES } from './lecciones';
 import { candidato, comparacion, fueraDeBanda, textoP } from './laboratorioView';
 
 const MESES_DE_HISTORIA = 36;
@@ -73,6 +74,7 @@ const Resultado = ({ datos, modelo }) => {
                 <div><dt>Parámetros</dt><dd>{modelo.parametros}</dd></div>
                 <div><dt>Residuos</dt><dd>{pasa ? 'Limpios' : 'Con memoria'} <span>{textoP(valorP)}</span></dd></div>
             </dl>
+            <p className="lab-nota">{LECCIONES.elegir.nota}</p>
             <div className="lab-paneles">
                 <section className="lab-panel">
                     <h3>Pronóstico a 12 meses</h3>

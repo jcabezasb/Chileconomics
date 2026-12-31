@@ -46,6 +46,7 @@ const LaboratorioSection = () => {
                 <h2>{titulo}</h2>
                 <p>{idea}</p>
             </header>
+            {datos ? <p className="lab-nota">{datos.nota}</p> : null}
             {datos ? <Paso datos={datos} /> : null}
             {carga && !datos ? <SinDatos /> : null}
             {carga ? (
@@ -59,7 +60,6 @@ const LaboratorioSection = () => {
                     </aside>
                 </footer>
             ) : null}
-            {datos ? <p className="lab-nota">{datos.nota}</p> : null}
         </section>
     );
 };

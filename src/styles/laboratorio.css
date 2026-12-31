@@ -127,6 +127,10 @@
     align-items: flex-start;
 }
 
+.lab-pregunta p:focus {
+    outline: none;
+}
+
 .lab-grafico {
     height: 260px;
     margin-top: auto;
