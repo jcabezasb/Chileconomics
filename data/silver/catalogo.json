@@ -5792,6 +5792,28 @@
    "hasta": null
   },
   {
+   "clave": "eee_pib_2030",
+   "fuente": "Banco Central de Chile (Base de Datos Estadísticos)",
+   "tipo": "serie",
+   "nombre": "Expectativa de crecimiento del PIB 2030 (EEE)",
+   "descripcion": "Cuánto esperan los economistas que crezca el PIB de Chile en 2030: mediana de la Encuesta de Expectativas Económicas del Banco Central (una respuesta por encuesta mensual).",
+   "categoria": "expectativas",
+   "unidad": "% de crecimiento anual",
+   "frecuencia": "M",
+   "tipo_variacion": "diferencia",
+   "sinonimos": [
+    "expectativas",
+    "proyección de crecimiento",
+    "eee",
+    "encuesta"
+   ],
+   "region": null,
+   "codigo_fuente": "F089.PIB.V12.2030.M",
+   "archivo": "bcch/eee_pib_2030.json",
+   "desde": null,
+   "hasta": null
+  },
+  {
    "clave": "expo_total",
    "fuente": "Banco Central de Chile (Base de Datos Estadísticos)",
    "tipo": "serie",
